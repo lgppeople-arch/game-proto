@@ -1,0 +1,9 @@
+{
+  "name": "game-proto",
+  "private": true,
+  "description": "다크 판타지 전술 로그라이크 전투 프로토타입",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

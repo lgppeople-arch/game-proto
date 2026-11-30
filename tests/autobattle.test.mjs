@@ -1,0 +1,136 @@
+// 자동 대전 테스트: 양쪽 모두 AI가 조종하는 전투 100판을 돌려
+// 멈춤·오류·규칙 위반이 없는지 확인하고 승률을 출력한다.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { loadEngine } from "./load-engine.mjs";
+
+const { Engine, DATA } = loadEngine();
+const N = Number(process.env.BATTLES || 100);
+
+function checkInvariants(state) {
+  const seen = new Set();
+  for (const u of state.units) {
+    for (const k of ["hp", "morale", "ap", "fatigue"]) {
+      assert.ok(Number.isFinite(u[k]), `${u.id}.${k} 가 숫자가 아님: ${u[k]}`);
+    }
+    assert.ok(u.hp >= 0 && u.hp <= u.maxHp, `${u.id} 체력 범위 벗어남: ${u.hp}`);
+    assert.ok(u.morale >= 0 && u.morale <= 100, `${u.id} 사기 범위 벗어남: ${u.morale}`);
+    assert.ok(u.ap >= 0 && u.ap <= u.maxAP, `${u.id} 행동력 범위 벗어남: ${u.ap}`);
+    assert.ok(u.fatigue >= 0 && u.fatigue <= u.maxFatigue, `${u.id} 피로 범위 벗어남: ${u.fatigue}/${u.maxFatigue}`);
+    if (!u.alive) assert.equal(u.hp, 0, `${u.id} 사망했는데 체력이 남음`);
+    if (Engine.onField(u)) {
+      const k = `${u.col},${u.row}`;
+      assert.ok(!seen.has(k), `두 유닛이 같은 칸(${k})에 있음`);
+      seen.add(k);
+      assert.ok(u.col >= 0 && u.row >= 0 && u.col < state.map.cols && u.row < state.map.rows, `${u.id} 맵 밖`);
+    }
+  }
+}
+
+test("전투 생성: 아군 6명, 적 6~8명(리더 1명 포함), 지형 3종", () => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const s = Engine.createBattle({ seed, control: { ally: "ai", enemy: "ai" } });
+    const allies = s.units.filter((u) => u.side === "ally");
+    const foes = s.units.filter((u) => u.side === "enemy");
+    assert.equal(allies.length, 6);
+    assert.ok(foes.length >= 6 && foes.length <= 8, `적 수 ${foes.length}`);
+    assert.equal(foes.filter((u) => u.leader).length, 1);
+    const weapons = new Set(allies.map((u) => u.weapon));
+    assert.deepEqual([...weapons].sort(), ["bow", "spear", "sword"]);
+    const traits = new Set(allies.flatMap((u) => u.traits));
+    assert.equal(traits.size, 2, "두 특성이 모두 등장해야 함");
+    for (const t of s.map.tiles) assert.ok(t in DATA.terrain);
+  }
+});
+
+test("같은 시드는 같은 결과(재현성)", () => {
+  const a = Engine.runAutoBattle(4242), b = Engine.runAutoBattle(4242);
+  assert.equal(a.winner, b.winner);
+  assert.equal(a.round, b.round);
+  assert.equal(a.log.length, b.log.length);
+  assert.deepEqual(a.units.map((u) => u.hp), b.units.map((u) => u.hp));
+});
+
+test("명중률 미리보기 = 실제 판정에 쓰는 값, 5~95% 범위", () => {
+  const s = Engine.createBattle({ seed: 7, control: { ally: "ai", enemy: "ai" } });
+  for (const a of s.units) for (const d of s.units) {
+    if (a.side === d.side) continue;
+    const info = Engine.attackInfo(s, a, d);
+    assert.ok(info.chance >= 5 && info.chance <= 95);
+    assert.equal(info.crit + info.hit + info.graze + info.miss + info.fumble, 100);
+    assert.ok(info.crit >= 0 && info.hit >= 0 && info.graze >= 0 && info.miss >= 0);
+  }
+});
+
+test("지형 보정: 숲은 회피, 언덕은 명중", () => {
+  const s = Engine.createBattle({ seed: 11, control: { ally: "ai", enemy: "ai" } });
+  const a = s.units.find((u) => u.side === "ally" && u.weapon === "sword");
+  const d = s.units.find((u) => u.side === "enemy" && !u.leader);
+  // 맵을 비우고 두 유닛을 나란히 세운다
+  s.map.tiles = s.map.tiles.map(() => "plain");
+  for (const u of s.units) if (u !== a && u !== d) { u.alive = false; u.hp = 0; }
+  a.col = 5; a.row = 4; d.col = 6; d.row = 4;
+  const base = Engine.attackInfo(s, a, d).raw;
+  s.map.tiles[4 * s.map.cols + 6] = "forest";
+  assert.equal(Engine.attackInfo(s, a, d).raw, base - DATA.terrain.forest.evasion);
+  s.map.tiles[4 * s.map.cols + 6] = "plain";
+  s.map.tiles[4 * s.map.cols + 5] = "hill";
+  assert.equal(Engine.attackInfo(s, a, d).raw, base + DATA.terrain.hill.accuracy);
+});
+
+test("사기 연쇄: 리더가 죽으면 적 전원 사기가 크게 떨어진다", () => {
+  const s = Engine.createBattle({ seed: 3, control: { ally: "ai", enemy: "ai" } });
+  const leader = s.units.find((u) => u.leader);
+  const others = s.units.filter((u) => u.side === "enemy" && !u.leader);
+  const before = others.map((u) => u.morale);
+  // 리더를 빈사로 만들고 인접한 아군이 확정 명중하도록 세팅
+  const a = s.units.find((u) => u.side === "ally" && u.weapon === "sword");
+  s.activeId = a.id; a.ap = 9; a.fatigue = 0;
+  const spot = Engine.neighbors(s.map, leader.col, leader.row).find((n) => !Engine.unitAt(s, n.col, n.row));
+  a.col = spot.col; a.row = spot.row;
+  leader.hp = 1; a.meleeAcc = 500;
+  let killed = false;
+  for (let tries = 0; tries < 20 && !killed; tries++) {
+    a.ap = 9; a.fatigue = 0; s.activeId = a.id; s.over = false;
+    const ev = Engine.applyAction(s, { type: "attack", unitId: a.id, targetId: leader.id });
+    killed = ev.some((e) => e.t === "death" && e.u === leader.id);
+    if (!killed) { leader.hp = 1; s.activeId = a.id; }
+  }
+  assert.ok(killed, "리더 처치 실패");
+  others.forEach((u, i) => {
+    const drop = before[i] - u.morale;
+    assert.ok(drop >= 15 || u.status !== "normal", `${u.id} 사기 하락 ${drop}`);
+  });
+});
+
+test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력`, () => {
+  const res = { ally: 0, enemy: 0, draw: 0 };
+  const reasons = {};
+  let rounds = 0, actions = 0, breaks = 0, frenzy = 0, flee = 0, crits = 0, fumbles = 0, leaderKills = 0;
+  const t0 = Date.now();
+  for (let seed = 1; seed <= N; seed++) {
+    let steps = 0;
+    const s = Engine.runAutoBattle(seed, { onStep: (st) => { steps++; checkInvariants(st); } });
+    assert.ok(s.over, `seed ${seed} 끝나지 않음`);
+    assert.ok(["ally", "enemy", "draw"].includes(s.winner));
+    res[s.winner]++;
+    reasons[s.winner + "/" + s.endReason] = (reasons[s.winner + "/" + s.endReason] || 0) + 1;
+    rounds += s.round; actions += steps;
+    for (const e of s.log) {
+      if (e.t === "break") { breaks++; e.status === "frenzy" ? frenzy++ : flee++; }
+      if (e.t === "attack" && e.outcome === "crit") crits++;
+      if (e.t === "attack" && e.outcome === "fumble") fumbles++;
+      if (e.t === "leaderDown") leaderKills++;
+    }
+  }
+  const pct = (x) => ((100 * x) / N).toFixed(1) + "%";
+  const summary = [
+    `자동 대전 ${N}판 (시드 1~${N}, 양측 AI) — ${Date.now() - t0}ms`,
+    `  아군 승리 ${res.ally} (${pct(res.ally)}) / 적 승리 ${res.enemy} (${pct(res.enemy)}) / 무승부 ${res.draw} (${pct(res.draw)})`,
+    `  종료 사유: ${Object.entries(reasons).map(([k, v]) => `${k} ${v}`).join(", ")}`,
+    `  평균 라운드 ${(rounds / N).toFixed(1)}, 평균 행동 수 ${(actions / N).toFixed(0)}`,
+    `  사기 붕괴 ${breaks}회 (도주 ${flee}, 광란 ${frenzy}), 치명타 ${crits}회, 대실패 ${fumbles}회, 적 리더 처치 ${leaderKills}판`,
+  ].join("\n");
+  console.log("\n" + summary + "\n");
+  assert.equal(res.ally + res.enemy + res.draw, N);
+});
