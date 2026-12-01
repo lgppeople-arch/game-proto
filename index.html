@@ -174,6 +174,7 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
 .stat b { font-size: 14px; font-variant-numeric: tabular-nums; }
 .weapon { margin-top: 8px; font-size: 12px; color: var(--muted); }
 .weapon b { color: var(--text); }
+.lore { margin: 8px 0 0; font: italic 12.5px/1.5 var(--font-title); color: #a99fb8; border-left: 2px solid #4a3d5e; padding-left: 8px; }
 
 .preview .big { display: flex; align-items: baseline; gap: 10px; }
 .preview .pct { font: 800 34px/1 var(--font-ui); color: var(--gold2); font-variant-numeric: tabular-nums; }
@@ -337,18 +338,24 @@ var GAME_DATA = {
 
   weapons: {
     sword: { name: "검", type: "melee",  range: [1, 1], ap: 4, fatigue: 10, acc: 5,  dmg: [9, 14], crit: 12,
-             desc: "균형 잡힌 근접 무기. 피해와 치명타가 높다." },
+             desc: "피해와 치명타가 높다. 큰 동작은 빈틈이 되니 짧고 간결하게 벤다." },
     spear: { name: "창", type: "melee",  range: [1, 1], ap: 4, fatigue: 9,  acc: 15, dmg: [7, 11], crit: 6,
-             desc: "찌르기가 정확하다. 명중 +15." },
+             desc: "간격의 무기. 솜씨가 모자라도 거리가 메워 준다(명중 +15)." },
     bow:   { name: "활", type: "ranged", range: [1, 6], ap: 5, fatigue: 8,  acc: 0,  dmg: [7, 11], crit: 10,
-             desc: "사거리 6. 2칸 넘으면 칸당 명중 -4, 붙은 적에게는 -20." }
+             desc: "사거리 6. 2칸 넘으면 칸당 명중 -4, 붙은 적에게 쏘면 -20." }
   },
 
   traits: {
     ironWill:  { name: "강철 의지", desc: "사기 하락 40% 감소. 붕괴 시 광란 확률 50%, 재집결 확률 +25%p.",
                  moraleLossMult: 0.6, frenzyChance: 0.5, rallyBonus: 0.25 },
     bloodlust: { name: "피의 갈증", desc: "적을 처치하면 사기 +15, 행동력 +2. 붕괴 시 광란 확률 80%.",
-                 killMorale: 15, killAP: 2, frenzyChance: 0.8 }
+                 killMorale: 15, killAP: 2, frenzyChance: 0.8 },
+    // ↓ 적 전용 특성 (enemyOnly: 용병에게는 붙지 않는다)
+    regen:       { name: "엉기는 살", enemyOnly: true, desc: "변이의 축복. 턴 시작마다 체력 +4.", regen: 4 },
+    fearHarvest: { name: "공포 수확", enemyOnly: true, desc: "4칸 안의 용병이 사기 붕괴하면 그 공포를 거둬 체력 +8, 주변(3칸) 신도 사기 +8.",
+                   range: 4, heal: 8, allyMorale: 8, allyRange: 3 },
+    emptied:     { name: "비워진 마음", enemyOnly: true, desc: "감정을 모두 바쳤다. 사기 하락 60% 감소, 하지만 처치해도 사기가 오르지 않는다.",
+                   moraleLossMult: 0.4, noKillMorale: true }
   },
 
   // 아군 용병 6명 구성. 능력치는 [최소, 최대] 범위에서 시드로 굴린다.
@@ -364,17 +371,26 @@ var GAME_DATA = {
   allyNames: ["브란", "오스릭", "세라", "무겐", "할베", "이로", "카스", "델로", "니아", "토르벤", "에다", "고윈", "레아", "바실", "온드", "피르"],
   allyEpithets: ["외눈", "잿손", "늙은", "침묵의", "떠돌이", "흉터", "맨발", "검은 이빨", "셋째", "굶주린"],
 
+  // 적 세력: 붉은 성가 교단 — 바다 밑 '침묵하는 별'에게 인간의 감정(특히 공포)을 바치는 교단.
+  // 신앙의 대가는 정신이다. 높이 오를수록 몸이 변하고 마음이 비워진다. (docs/WORLD_SKETCH.md)
   enemyTypes: {
-    priest:  { name: "붉은 성가의 사제", short: "사제", weapon: "sword", leader: true, traits: ["ironWill"],
+    priest:  { name: "붉은 성가대장", short: "성가대장", weapon: "sword", leader: true, traits: ["ironWill", "fearHarvest"],
+               lore: "공포를 노래로 거둬 별에게 바치는 자. 그가 쓰러지면 성가가 끊기고 무리는 길을 잃는다.",
                stats: { hp: [72, 80], meleeAcc: [58, 62], rangedAcc: [20, 20], evasion: [10, 12], initiative: [92, 100], maxFatigue: [110, 110], morale: [85, 90] } },
     cultist: { name: "잿빛 신도", short: "신도", weapon: "spear",
+               lore: "재를 먹고 성가를 외는 하급 신도. 신앙이 깊을수록 정신은 얕다.",
                stats: { hp: [46, 56], meleeAcc: [54, 60], rangedAcc: [20, 25], evasion: [5, 10], initiative: [85, 100], maxFatigue: [90, 100], morale: [50, 65] } },
-    hollow:  { name: "빈 껍데기", short: "껍데기", weapon: "sword", traitChance: { bloodlust: 0.5 },
+    hollow:  { name: "빈 껍데기", short: "껍데기", weapon: "sword", traits: ["emptied"],
+               lore: "감정을 전부 바치고 남은 몸. 두려움도 기쁨도 없이 걸어온다.",
                stats: { hp: [56, 66], meleeAcc: [56, 62], rangedAcc: [10, 10], evasion: [3, 8], initiative: [70, 85], maxFatigue: [120, 130], morale: [70, 80] } },
     bonebow: { name: "뼈활 사수", short: "사수", weapon: "bow",
-               stats: { hp: [38, 46], meleeAcc: [35, 40], rangedAcc: [55, 61], evasion: [5, 10], initiative: [90, 105], maxFatigue: [90, 100], morale: [45, 60] } }
+               lore: "제물의 뼈로 활대를 깎는다. 시위를 당길 때마다 이를 간다.",
+               stats: { hp: [38, 46], meleeAcc: [35, 40], rangedAcc: [55, 61], evasion: [5, 10], initiative: [90, 105], maxFatigue: [90, 100], morale: [45, 60] } },
+    mutant:  { name: "축복받은 변이체", short: "변이체", weapon: "sword", traits: ["regen"],
+               lore: "의식에서 '선택받은' 신도. 갈라진 살이 스스로 엉기지만, 그 안에 사람은 거의 남지 않았다.",
+               stats: { hp: [62, 72], meleeAcc: [48, 54], rangedAcc: [0, 0], evasion: [0, 3], initiative: [65, 80], maxFatigue: [130, 140], morale: [55, 65] } }
   },
-  enemyGroup: { leader: "priest", count: [6, 8], pool: [["cultist", 3], ["hollow", 3], ["bonebow", 2]] },
+  enemyGroup: { leader: "priest", count: [6, 8], pool: [["cultist", 3], ["hollow", 2], ["bonebow", 2], ["mutant", 1]] },
 
   ai: {
     retreatMorale: 30,        // 사기가 이보다 낮으면 후퇴를 시도
@@ -485,7 +501,7 @@ var GAME_DATA = {
 
     // 아군
     var names = shuffle(state, D.allyNames.slice()), epis = shuffle(state, D.allyEpithets.slice());
-    var traitKeys = Object.keys(D.traits);
+    var traitKeys = Object.keys(D.traits).filter(function (k) { return !D.traits[k].enemyOnly; });
     var roster = D.allyRoster;
     var traitOrder = shuffle(state, roster.map(function (_, i) { return i; }));
     for (var i = 0; i < roster.length; i++) {
@@ -507,7 +523,7 @@ var GAME_DATA = {
       for (var p = 0; p < g.pool.length; p++) { roll -= g.pool[p][1]; if (roll < 0) { pick = g.pool[p][0]; break; } }
       var et = D.enemyTypes[pick];
       tally[pick] = (tally[pick] || 0) + 1;
-      var etr = [];
+      var etr = (et.traits || []).slice();
       if (et.traitChance) for (var tk in et.traitChance) if (rand(state) < et.traitChance[tk]) etr.push(tk);
       makeUnit(state, "enemy", et, { name: et.name + " " + tally[pick], role: et.short, typeKey: pick, traits: etr });
     }
@@ -661,7 +677,7 @@ var GAME_DATA = {
     if (!onField(u) || !delta) return;
     if (delta < 0) {
       if (u.status !== "normal") return; // 이미 붕괴한 유닛은 더 떨어지지 않는다
-      if (hasTrait(u, "ironWill")) delta = delta * D.traits.ironWill.moraleLossMult;
+      u.traits.forEach(function (k) { if (D.traits[k].moraleLossMult) delta = delta * D.traits[k].moraleLossMult; });
       delta = Math.round(delta);
       if (!delta) return;
     }
@@ -678,6 +694,14 @@ var GAME_DATA = {
     else { u.status = "fleeing"; u.statusTurns = 0; }
     u.defending = false;
     emit(state, { t: "break", u: u.id, status: u.status });
+    var fh = D.traits.fearHarvest;
+    foesOf(state, u).forEach(function (h) {
+      if (!hasTrait(h, "fearHarvest") || hexDist(h, u) > fh.range) return;
+      var healed = Math.min(fh.heal, h.maxHp - h.hp);
+      h.hp += healed;
+      emit(state, { t: "harvest", u: h.id, from: u.id, heal: healed });
+      friendsOf(state, h).forEach(function (f) { if (hexDist(f, h) <= fh.allyRange) changeMorale(state, f, fh.allyMorale, "harvest"); });
+    });
     friendsOf(state, u).forEach(function (f) {
       if (hexDist(f, u) <= M.breakPanicRange) changeMorale(state, f, -M.breakPanicLoss, "panic");
     });
@@ -711,6 +735,10 @@ var GAME_DATA = {
     u.defending = false; u.fumbled = false;
     u.turn = { moved: false, retreated: false, actions: 0 };
     emit(state, { t: "turn", u: u.id });
+    if (hasTrait(u, "regen") && u.hp < u.maxHp) {
+      var rg = Math.min(D.traits.regen.regen, u.maxHp - u.hp);
+      u.hp += rg; emit(state, { t: "regen", u: u.id, heal: rg });
+    }
     if (u.status === "fleeing") {
       var rc = M.rallyChance + (hasTrait(u, "ironWill") ? D.traits.ironWill.rallyBonus : 0);
       if (rand(state) < rc) { u.status = "normal"; u.morale = M.rallyMorale; emit(state, { t: "rally", u: u.id }); }
@@ -806,7 +834,7 @@ var GAME_DATA = {
     emit(state, { t: "death", u: d.id, by: killer ? killer.id : null, leader: d.leader });
     if (killer) {
       killer.kills++;
-      changeMorale(state, killer, M.killGain, "kill");
+      if (!killer.traits.some(function (k) { return D.traits[k].noKillMorale; })) changeMorale(state, killer, M.killGain, "kill");
       if (hasTrait(killer, "bloodlust")) {
         changeMorale(state, killer, D.traits.bloodlust.killMorale, "bloodlust");
         killer.ap = Math.min(killer.maxAP, killer.ap + D.traits.bloodlust.killAP);
@@ -1155,7 +1183,7 @@ var GAME_DATA = {
     h += '<div class="bars">' + bar("체력", u.hp, u.maxHp, "var(--hp)") + bar("사기", u.morale, 100, "var(--morale)", u.morale + " · " + band.name) +
       bar("행동력", u.ap, u.maxAP, "var(--ap)") + bar("피로", u.fatigue, u.maxFatigue, "var(--fatigue)") + "</div>";
     h += '<div class="stats"><div class="stat"><span>근접</span><b>' + u.meleeAcc + '</b></div><div class="stat"><span>원거리</span><b>' + u.rangedAcc + '</b></div><div class="stat"><span>회피</span><b>' + u.evasion + '</b></div><div class="stat"><span>주도권</span><b>' + E.effInitiative(u) + "</b></div></div>";
-    h += '<div class="weapon">무기 <b>' + w.name + "</b> · 피해 " + w.dmg[0] + "–" + w.dmg[1] + " · 행동력 " + w.ap + " · 피로 " + w.fatigue + " · 사거리 " + (w.range[1] > 1 ? w.range[0] + "–" + w.range[1] : "1") + "<br>" + esc(w.desc) + "</div>";
+    h += '<div class="weapon">무기 <b>' + w.name + "</b> · 피해 " + w.dmg[0] + "–" + w.dmg[1] + " · 행동력 " + w.ap + " · 피로 " + w.fatigue + " · 사거리 " + (w.range[1] > 1 ? w.range[0] + "–" + w.range[1] : "1") + "<br>" + esc(w.desc) + "</div>" + (u.typeKey && D.enemyTypes[u.typeKey].lore ? '<p class="lore">' + esc(D.enemyTypes[u.typeKey].lore) + "</p>" : "");
     return h;
   }
 
@@ -1231,14 +1259,16 @@ var GAME_DATA = {
 
   // ---------- 전투 기록 문장 ----------
   var VERB = { sword: "벤다", spear: "찌른다", bow: "쏜다" };
-  var REASON = { hit: "피격", crit: "치명타", critNearby: "동료의 치명상", death: "동료의 죽음", leaderDeath: "지휘자의 죽음", panic: "공황 전염", kill: "처치", bloodlust: "피의 갈증", allyKill: "동료의 처치", fumble: "대실패", hopeless: "절망" };
+  var REASON = { hit: "피격", crit: "치명타", critNearby: "동료의 치명상", death: "동료의 죽음", leaderDeath: "지휘자의 죽음", panic: "공황 전염", kill: "처치", bloodlust: "피의 갈증", allyKill: "동료의 처치", fumble: "대실패", hopeless: "절망", harvest: "공포 수확" };
   var CRIT_LINES = ["뼈가 부서지는 소리가 울린다.", "피가 진흙 위로 검게 번진다.", "비명이 안개 속에 길게 남는다."];
   var DEATH_LINES = ["쓰러져 다시 일어나지 않는다.", "마지막 숨을 내쉬며 무릎을 꿇는다.", "진창 속으로 가라앉는다."];
   function nm(id) { var u = E.unitById(S, id); return u ? u.name : id; }
   function line(arr, n) { return arr[n % arr.length]; }
   function eventText(ev) {
     switch (ev.t) {
-      case "start": return { cls: "sys", html: "안개 낀 황야. 붉은 성가가 들려온다. (시드 " + ev.seed + ")" };
+      case "start": return { cls: "sys", html: "재가 내리는 해안 습지. 바다 밑에서 끌어올린 듯한 붉은 성가가 들려온다. (시드 " + ev.seed + ")" };
+      case "regen": return { cls: "sys", html: nm(ev.u) + "의 갈라진 살이 꿈틀거리며 엉긴다. <small>(체력 +" + ev.heal + ")</small>" };
+      case "harvest": return { cls: "break", html: j(nm(ev.u), "이가") + " " + nm(ev.from) + "의 공포를 들이마신다. 성가가 한층 높아진다. <small>(체력 +" + ev.heal + ")</small>" };
       case "round": return { cls: "round", html: "— 제 " + ev.round + " 라운드 —" };
       case "move": return null;
       case "attack": {
@@ -1251,12 +1281,12 @@ var GAME_DATA = {
         return { html: base + " — 빗나감." + tail };
       }
       case "death": return { cls: "death", html: j(nm(ev.u), "이가") + " " + line(DEATH_LINES, ev.n) };
-      case "leaderDown": return { cls: "break", html: "<b>성가가 끊겼다.</b> 지휘자를 잃은 무리가 술렁인다." };
+      case "leaderDown": return { cls: "break", html: "<b>성가가 끊겼다.</b> 노래를 잃은 신도들이 서로를 쳐다본다." };
       case "morale":
         if (Math.abs(ev.delta) < 6 && ev.reason !== "leaderDeath") return null;
         return { cls: "morale", html: nm(ev.u) + " 사기 " + (ev.delta > 0 ? "+" : "") + ev.delta + " <small>(" + (REASON[ev.reason] || ev.reason) + ")</small>" };
       case "break": return ev.status === "frenzy"
-        ? { cls: "break", html: nm(ev.u) + "의 눈이 뒤집힌다. 웃음인지 비명인지 모를 소리. <b>[광란]</b>" }
+        ? { cls: "break", html: nm(ev.u) + "의 머릿속이 성가로 가득 찬다. 웃음인지 비명인지 모를 소리. <b>[광란]</b>" }
         : { cls: "break", html: j(nm(ev.u), "이가") + " 공포에 질려 등을 보인다. <b>[도주]</b>" };
       case "rally": return { cls: "sys", html: j(nm(ev.u), "이가") + " 이를 악물고 대열로 돌아온다." };
       case "calm": return { cls: "sys", html: j(nm(ev.u), "이가") + " 광기에서 깨어나 숨을 고른다." };
@@ -1430,7 +1460,7 @@ var GAME_DATA = {
   function closeModal() { $("overlay").classList.remove("show"); }
   function helpHTML(first) {
     return '<h2 class="win">' + (first ? "재의 맹약" : "조작법") + "</h2>" +
-      (first ? "<p>붉은 성가를 부르는 무리가 안개 속에서 다가온다. 용병 여섯이 막아서야 한다.</p>" : "") +
+      (first ? "<p>무너진 성벽 도시의 바깥 고리, 재가 내리는 해안 습지. 붉은 성가 교단이 바다 밑 <b>침묵하는 별</b>에게 바칠 공포를 거두러 왔다. 계약서 한 장에 목숨을 건 용병 여섯이 막아선다.</p><p>교단은 두려움을 먹는다. 용병이 무너질수록 성가대장(♛)은 강해진다.</p>" : "") +
       "<p>주도권이 높은 순서로 한 명씩 움직입니다. 행동력으로 이동·공격하고, 피로가 쌓이면 지칩니다. 사기가 0이 되면 <b>도주</b>하거나 <b>광란</b>에 빠져 통제할 수 없습니다. 적의 사제(♛)를 쓰러뜨리면 적 전체의 사기가 크게 꺾입니다.</p>" +
       '<div class="keys">' +
       "<kbd>마우스</kbd><span>칸에 올리면 미리보기, 클릭하면 이동/공격</span>" +

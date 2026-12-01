@@ -103,6 +103,48 @@ test("사기 연쇄: 리더가 죽으면 적 전원 사기가 크게 떨어진�
   });
 });
 
+test("적 전용 특성: 변이체는 재생, 성가대장은 용병의 공포를 거둔다", () => {
+  // 용병에게는 적 전용 특성이 붙지 않는다
+  for (let seed = 1; seed <= 30; seed++) {
+    const s = Engine.createBattle({ seed, control: { ally: "ai", enemy: "ai" } });
+    for (const u of s.units.filter((x) => x.side === "ally")) for (const t of u.traits) assert.ok(!DATA.traits[t].enemyOnly, `${u.id}에 ${t}`);
+  }
+  // 재생: 변이체가 있는 전투를 찾아 체력을 깎고 그 턴이 오면 회복되는지
+  let checked = false;
+  for (let seed = 1; seed <= 200 && !checked; seed++) {
+    const s = Engine.createBattle({ seed, control: { ally: "ai", enemy: "ai" } });
+    const m = s.units.find((u) => u.traits.includes("regen"));
+    if (!m) continue;
+    m.hp = m.maxHp - 10;
+    let guard = 0;
+    while (!s.over && Engine.active(s) !== m && guard++ < 500) Engine.applyAction(s, { type: "end", unitId: Engine.active(s).id });
+    if (Engine.active(s) !== m) continue;
+    assert.equal(m.hp, m.maxHp - 10 + DATA.traits.regen.regen);
+    checked = true;
+  }
+  assert.ok(checked, "변이체가 나오는 시드를 찾지 못함");
+  // 공포 수확: 성가대장 근처 용병이 붕괴하면 성가대장 체력 회복
+  const s = Engine.createBattle({ seed: 5, control: { ally: "ai", enemy: "ai" } });
+  const leader = s.units.find((u) => u.leader);
+  const merc = s.units.find((u) => u.side === "ally");
+  const a = s.units.find((u) => u.side === "enemy" && u !== leader && u.weapon !== "bow");
+  for (const u of s.units) if (![leader, merc, a].includes(u)) { u.alive = false; u.hp = 0; }
+  s.map.tiles = s.map.tiles.map(() => "plain");
+  leader.col = 6; leader.row = 4; merc.col = 5; merc.row = 4; a.col = 5; a.row = 3; // 셋 다 서로 맞닿음
+  merc.morale = 1; merc.traits = [];
+  leader.hp = leader.maxHp - 20;
+  a.meleeAcc = 500; s.activeId = a.id; a.ap = 9; a.fatigue = 0;
+  merc.hp = 999; merc.maxHp = 999; // 죽지 않고 사기만 무너지도록
+  let ev = [];
+  for (let i = 0; i < 10 && !ev.some((e) => e.t === "harvest"); i++) {
+    a.ap = 9; a.fatigue = 0; s.activeId = a.id;
+    ev = Engine.applyAction(s, { type: "attack", unitId: a.id, targetId: merc.id });
+  }
+  const h = ev.find((e) => e.t === "harvest");
+  assert.ok(h, "공포 수확이 일어나지 않음");
+  assert.equal(leader.hp, leader.maxHp - 20 + DATA.traits.fearHarvest.heal);
+});
+
 test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력`, () => {
   const res = { ally: 0, enemy: 0, draw: 0 };
   const reasons = {};
