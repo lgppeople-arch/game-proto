@@ -81,6 +81,7 @@ tests/
 docs/
   03_GAME_DESIGN.md        게임 설계 요약 v1 (사용자 제공)
   WORLD_SKETCH.md          세계관 초안 v0 (참고 자료를 재해석)
+  COMBAT_CHARACTER_DESIGN.md  전투·캐릭터 구성 설계 v0 (배틀브라더스+슬레이 더 스파이어+다키스트 던전 방향)
   reference/world-analysis-notes.md   세계관 참고 자료에서 가져온 발상 목록
 ```
 
