@@ -15,7 +15,7 @@ function checkInvariants(state) {
     }
     assert.ok(u.hp >= 0 && u.hp <= u.maxHp, `${u.id} 체력 범위 벗어남: ${u.hp}`);
     assert.ok(u.morale >= 0 && u.morale <= 100, `${u.id} 사기 범위 벗어남: ${u.morale}`);
-    assert.ok(u.ap >= 0 && u.ap <= u.maxAP, `${u.id} 행동력 범위 벗어남: ${u.ap}`);
+    assert.ok(u.ap >= 0 && u.ap <= u.maxAP + DATA.rules.maxCarryAP, `${u.id} 행동력 범위 벗어남: ${u.ap}`);
     assert.ok(u.fatigue >= 0 && u.fatigue <= u.maxFatigue, `${u.id} 피로 범위 벗어남: ${u.fatigue}/${u.maxFatigue}`);
     assert.ok(u.armor.head >= 0 && u.armor.head <= u.maxArmor.head, `${u.id} 투구 방어력 범위 벗어남: ${u.armor.head}/${u.maxArmor.head}`);
     assert.ok(u.armor.body >= 0 && u.armor.body <= u.maxArmor.body, `${u.id} 갑옷 방어력 범위 벗어남: ${u.armor.body}/${u.maxArmor.body}`);
@@ -71,7 +71,7 @@ test("지형 보정: 숲은 회피, 언덕은 명중", () => {
   // 맵을 비우고 두 유닛을 나란히 세운다
   s.map.tiles = s.map.tiles.map(() => "plain");
   for (const u of s.units) if (u !== a && u !== d) { u.alive = false; u.hp = 0; }
-  a.col = 5; a.row = 4; d.col = 6; d.row = 4;
+  a.col = 5; a.row = 4; d.col = 6; d.row = 4; d.evasion = 5; d.gear.offhand = null;
   const base = Engine.attackInfo(s, a, d).raw;
   s.map.tiles[4 * s.map.cols + 6] = "forest";
   assert.equal(Engine.attackInfo(s, a, d).raw, base - DATA.terrain.forest.evasion);
@@ -95,7 +95,7 @@ test("사기 연쇄: 리더가 죽으면 적 전원 사기가 크게 떨어진�
   }
   const spot = Engine.neighbors(s.map, leader.col, leader.row).find((n) => !Engine.unitAt(s, n.col, n.row));
   a.col = spot.col; a.row = spot.row;
-  leader.hp = 1; a.meleeAcc = 500;
+  leader.hp = 1; a.accuracy = 500;
   let killed = false;
   for (let tries = 0; tries < 20 && !killed; tries++) {
     a.ap = 9; a.fatigue = 0; s.activeId = a.id; s.over = false;
@@ -141,7 +141,7 @@ test("적 전용 특성: 역병체는 재생, 방울잡이는 용병 붕괴 시 
   leader.col = 6; leader.row = 4; merc.col = 5; merc.row = 4; a.col = 5; a.row = 3; // 셋 다 서로 맞닿음
   merc.morale = 1; merc.traits = [];
   leader.hp = leader.maxHp - 20;
-  a.meleeAcc = 500; s.activeId = a.id; a.ap = 9; a.fatigue = 0;
+  a.accuracy = 500; s.activeId = a.id; a.ap = 9; a.fatigue = 0;
   merc.hp = 999; merc.maxHp = 999; // 죽지 않고 사기만 무너지도록
   let ev = [];
   for (let i = 0; i < 10 && !ev.some((e) => e.t === "harvest"); i++) {
@@ -181,7 +181,8 @@ test("카드 덱: 구성·뽑기·공격 카드 비용·방어 카드·저주", 
   assert.deepEqual(sw.deck.hand, ["parry"]);
   // 손에 없는 카드는 못 쓴다
   assert.throws(() => Engine.applyAction(s, { type: "card", unitId: sw.id, card: "overhead", targetId: foe.id }));
-  // 방어 카드: 회피 보너스가 명중 계산에 반영
+  // 방어 카드: 회피 보너스가 명중 계산에 반영 (회피 점감 이하 구간에서 정확히 반영 확인)
+  sw.evasion = 5; sw.gear.offhand = null;
   const raw0 = Engine.attackInfo(s, foe, sw).raw;
   Engine.applyAction(s, { type: "card", unitId: sw.id, card: "parry" });
   assert.equal(Engine.attackInfo(s, foe, sw).raw, raw0 - DATA.cards.parry.self.evasion);
@@ -223,7 +224,7 @@ test("장비와 방어력: 갑옷이 체력보다 먼저 깎이고, 방패는 �
   for (const u of s.units) if (u !== a && u !== d) { u.alive = false; u.hp = 0; }
   s.map.tiles = s.map.tiles.map(() => "plain");
   a.col = 5; a.row = 4; d.col = 6; d.row = 4;
-  a.meleeAcc = 500; d.hp = 200; d.maxHp = 200;
+  a.accuracy = 500; d.hp = 200; d.maxHp = 200;
   d.gear.body = "gambeson"; d.gear.head = "hood";
   d.armor.body = 30; d.maxArmor.body = 30;
   d.armor.head = 30; d.maxArmor.head = 30;
@@ -285,7 +286,7 @@ test("C단계 육성과 원정: 재능 상승폭·퍽·카드 강화/제거·야
     assert.equal(lu.perkOptions.length, P.perkChoices);
     for (const k of P.statKeys) {
       const stars = m.talents[k] || 0;
-      const [lo, hi] = (k === "maxHp" || k === "maxFatigue") ? P.statRolls.large[stars] : P.statRolls.small[stars];
+      const [lo, hi] = P.statRolls[k][stars];
       assert.ok(lu.rolls[k] >= lo && lu.rolls[k] <= hi, `${m.name} ${k} 상승폭 ${lu.rolls[k]} 범위 [${lo},${hi}] 벗어남`);
     }
     m.pendingLevelUp = null;
@@ -295,15 +296,15 @@ test("C단계 육성과 원정: 재능 상승폭·퍽·카드 강화/제거·야
   const m0 = camp.roster[0];
   m0.xp = P.xpPerLevel;
   const lu0 = Engine.rollLevelUp(camp, m0);
-  const hpBefore = m0.maxHp, accBefore = m0.meleeAcc, evaBefore = m0.evasion;
+  const hpBefore = m0.maxHp, accBefore = m0.accuracy, evaBefore = m0.evasion;
   const firstCard = m0.deckList[0];
   Engine.applyLevelUp(camp, m0.id, {
-    stats: ["maxHp", "meleeAcc", "evasion"],
+    stats: ["maxHp", "accuracy", "evasion"],
     perk: lu0.perkOptions[0],
     cardAction: { type: "upgrade", index: 0 },
   });
   assert.equal(m0.level, 2);
-  assert.equal(m0.meleeAcc, accBefore + lu0.rolls.meleeAcc);
+  assert.equal(m0.accuracy, accBefore + lu0.rolls.accuracy);
   assert.equal(m0.evasion, evaBefore + lu0.rolls.evasion);
   assert.ok(m0.maxHp >= hpBefore + lu0.rolls.maxHp);
   assert.ok(m0.perks.includes(lu0.perkOptions[0]));
@@ -349,6 +350,42 @@ test("C단계 육성과 원정: 재능 상승폭·퍽·카드 강화/제거·야
     assert.ok(st2.over);
   }
   assert.ok(campWonStage, "원정 1전 승리 후 야영지·2전 연동 시드를 찾지 못함");
+});
+
+test("스탯 개편 검증: 비투자 방어력·명중 초과 치명·회피 점감·피로/3·AP 이월", () => {
+  // 1) 비투자 방어력 피해 경감 (갑옷 내구도 0이어도 방어력으로 피해 경감)
+  const noDef = Engine.splitDamage(20, 0.2, 1.0, 0, 0);
+  const withDef = Engine.splitDamage(20, 0.2, 1.0, 0, 10); // 10/(10+25)=28.6% 경감 → 14
+  assert.equal(noDef.hp, 20);
+  assert.equal(withDef.hp, 14);
+  assert.ok(!DATA.progression.statKeys.includes("defense"), "방어력은 레벨업 투자 불가 스탯이어야 함");
+
+  // 2) 회피 점감 (<=25 100%, 25~45 50%, >45 25%)
+  assert.equal(Engine.effectiveEvasion(20), 20);
+  assert.equal(Engine.effectiveEvasion(35), 30);
+  assert.equal(Engine.effectiveEvasion(55), 37.5);
+
+  // 3) 명중 95% 초과분 → 치명타 전환
+  const s = Engine.createBattle({ seed: 33, control: { ally: "ai", enemy: "ai" } });
+  const a = s.units.find((u) => u.side === "ally" && u.weapon === "sword");
+  const d = s.units.find((u) => u.side === "enemy" && !u.leader);
+  s.map.tiles = s.map.tiles.map(() => "plain");
+  a.col = 5; a.row = 4; d.col = 6; d.row = 4; d.evasion = 0; d.gear.offhand = null;
+  a.accuracy = 115; // raw ~ 120 → 초과 25 → 치명 +12
+  const info = Engine.attackInfo(s, a, d);
+  assert.equal(info.chance, 95);
+  assert.ok(info.overflowCrit >= 10, `초과 치명 전환 ${info.overflowCrit}`);
+
+  // 4) 주도권 피로 연동 완화 (/3)
+  a.initiative = 100; a.fatigue = 30; a.traits = [];
+  assert.equal(Engine.effInitiative(a), 90);
+
+  // 5) 잔여 AP 최대 2 이월
+  const s2 = Engine.createBattle({ seed: 34, control: { ally: "ai", enemy: "ai" } });
+  const u = Engine.active(s2);
+  u.ap = 4;
+  Engine.applyAction(s2, { type: "end", unitId: u.id });
+  assert.equal(u.carryAP, DATA.rules.maxCarryAP);
 });
 
 test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력`, () => {
