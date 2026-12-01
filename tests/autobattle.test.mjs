@@ -86,6 +86,11 @@ test("사기 연쇄: 리더가 죽으면 적 전원 사기가 크게 떨어진�
   // 리더를 빈사로 만들고 인접한 아군이 확정 명중하도록 세팅
   const a = s.units.find((u) => u.side === "ally" && u.weapon === "sword");
   s.activeId = a.id; a.ap = 9; a.fatigue = 0;
+  // 리더를 옆 칸이 비어 있는 자리로 옮긴다
+  outer: for (let r = 0; r < s.map.rows; r++) for (let c = 0; c < s.map.cols; c++) {
+    if (Engine.unitAt(s, c, r)) continue;
+    if (Engine.neighbors(s.map, c, r).some((n) => !Engine.unitAt(s, n.col, n.row))) { leader.col = c; leader.row = r; break outer; }
+  }
   const spot = Engine.neighbors(s.map, leader.col, leader.row).find((n) => !Engine.unitAt(s, n.col, n.row));
   a.col = spot.col; a.row = spot.row;
   leader.hp = 1; a.meleeAcc = 500;
@@ -99,7 +104,7 @@ test("사기 연쇄: 리더가 죽으면 적 전원 사기가 크게 떨어진�
   assert.ok(killed, "리더 처치 실패");
   others.forEach((u, i) => {
     const drop = before[i] - u.morale;
-    assert.ok(drop >= 15 || u.status !== "normal", `${u.id} 사기 하락 ${drop}`);
+    assert.ok(drop >= 10 || u.status !== "normal", `${u.id} 사기 하락 ${drop}`); // 비워진 마음(60% 감소)도 10 이상
   });
 });
 
@@ -145,10 +150,65 @@ test("적 전용 특성: 변이체는 재생, 성가대장은 용병의 공포�
   assert.equal(leader.hp, leader.maxHp - 20 + DATA.traits.fearHarvest.heal);
 });
 
+test("카드 덱: 구성·뽑기·공격 카드 비용·방어 카드·저주", () => {
+  const s = Engine.createBattle({ seed: 9, control: { ally: "ai", enemy: "ai" } });
+  const R = DATA.cardRules;
+  for (const u of s.units) {
+    const all = [...u.deck.draw, ...u.deck.hand, ...u.deck.discard];
+    const weaponCards = Object.keys(DATA.cards).filter((k) => DATA.cards[k].weapon === u.weapon);
+    for (const k of weaponCards) assert.equal(all.filter((x) => x === k).length, R.weaponCopies, `${u.id} ${k}`);
+    for (const t of u.traits) { const tc = Object.keys(DATA.cards).find((k) => DATA.cards[k].trait === t); if (tc) assert.ok(all.includes(tc)); }
+  }
+  // 차례가 온 유닛은 drawPerTurn장을 들고 시작
+  const a = Engine.active(s);
+  assert.equal(a.deck.hand.length, R.drawPerTurn);
+
+  // 공격 카드: 비용이 카드 값대로 빠지고 손에서 버린 더미로
+  const sw = s.units.find((u) => u.side === "ally" && u.weapon === "sword");
+  const foe = s.units.find((u) => u.side === "enemy" && !u.leader);
+  for (const u of s.units) if (u !== sw && u !== foe) { u.alive = false; u.hp = 0; }
+  s.map.tiles = s.map.tiles.map(() => "plain");
+  sw.col = 5; sw.row = 4; foe.col = 6; foe.row = 4; foe.hp = 999; foe.maxHp = 999;
+  s.activeId = sw.id; sw.ap = 9; sw.fatigue = 0; sw.deck.hand = ["quickCut", "parry"];
+  const before = sw.deck.discard.length;
+  const ev = Engine.applyAction(s, { type: "card", unitId: sw.id, card: "quickCut", targetId: foe.id });
+  assert.equal(sw.ap, 9 - DATA.cards.quickCut.ap);
+  assert.ok(ev.some((e) => e.t === "attack" && e.card === "quickCut"));
+  assert.equal(sw.deck.discard.length, before + 1);
+  assert.deepEqual(sw.deck.hand, ["parry"]);
+  // 손에 없는 카드는 못 쓴다
+  assert.throws(() => Engine.applyAction(s, { type: "card", unitId: sw.id, card: "overhead", targetId: foe.id }));
+  // 방어 카드: 회피 보너스가 명중 계산에 반영
+  const raw0 = Engine.attackInfo(s, foe, sw).raw;
+  Engine.applyAction(s, { type: "card", unitId: sw.id, card: "parry" });
+  assert.equal(Engine.attackInfo(s, foe, sw).raw, raw0 - DATA.cards.parry.self.evasion);
+
+  // 저주: 사기 붕괴하면 덱에 저주 카드가 들어간다
+  const s2 = Engine.createBattle({ seed: 10, control: { ally: "ai", enemy: "ai" } });
+  let found = false;
+  for (let seed = 1; seed <= 40 && !found; seed++) {
+    const st = Engine.runAutoBattle(seed);
+    const brk = st.log.find((e) => e.t === "break");
+    if (!brk) continue;
+    const u = st.units.find((x) => x.id === brk.u);
+    const curse = DATA.curseOnBreak[brk.status];
+    assert.ok(st.log.some((e) => e.t === "curse" && e.u === u.id && e.card === curse));
+    assert.ok([...u.deck.draw, ...u.deck.hand, ...u.deck.discard].includes(curse));
+    found = true;
+  }
+  assert.ok(found);
+  // 성가가 들린다: 손에 든 채 턴을 마치면 사기 -5
+  const u2 = Engine.active(s2);
+  u2.traits = []; u2.morale = 50; u2.deck.hand = ["hymnEcho"];
+  Engine.applyAction(s2, { type: "end", unitId: u2.id });
+  assert.equal(u2.morale, 50 + DATA.cards.hymnEcho.endTurnMorale);
+});
+
 test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력`, () => {
   const res = { ally: 0, enemy: 0, draw: 0 };
   const reasons = {};
   let rounds = 0, actions = 0, breaks = 0, frenzy = 0, flee = 0, crits = 0, fumbles = 0, leaderKills = 0;
+  let cardPlays = 0, basicAttacks = 0, cardAttacks = 0, curses = 0;
   const t0 = Date.now();
   for (let seed = 1; seed <= N; seed++) {
     let steps = 0;
@@ -163,6 +223,9 @@ test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력
       if (e.t === "attack" && e.outcome === "crit") crits++;
       if (e.t === "attack" && e.outcome === "fumble") fumbles++;
       if (e.t === "leaderDown") leaderKills++;
+      if (e.t === "card") cardPlays++;
+      if (e.t === "attack") e.card ? cardAttacks++ : basicAttacks++;
+      if (e.t === "curse") curses++;
     }
   }
   const pct = (x) => ((100 * x) / N).toFixed(1) + "%";
@@ -172,6 +235,7 @@ test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력
     `  종료 사유: ${Object.entries(reasons).map(([k, v]) => `${k} ${v}`).join(", ")}`,
     `  평균 라운드 ${(rounds / N).toFixed(1)}, 평균 행동 수 ${(actions / N).toFixed(0)}`,
     `  사기 붕괴 ${breaks}회 (도주 ${flee}, 광란 ${frenzy}), 치명타 ${crits}회, 대실패 ${fumbles}회, 적 리더 처치 ${leaderKills}판`,
+    `  카드 사용 ${cardPlays}회 (공격 카드 ${cardAttacks} / 기본 공격 ${basicAttacks}), 저주 카드 유입 ${curses}회`,
   ].join("\n");
   console.log("\n" + summary + "\n");
   assert.equal(res.ally + res.enemy + res.draw, N);

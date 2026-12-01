@@ -189,6 +189,19 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
 .mods li b.p { color: var(--good); }
 .mods li b.n { color: var(--bad); }
 .empty { color: var(--faint); font-size: 12px; }
+.hand .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pcard { text-align: left; border: 1px solid var(--line2); border-radius: 9px; padding: 7px 8px; background: linear-gradient(#1f1a24, #151219); cursor: pointer; min-height: 74px; display: flex; flex-direction: column; gap: 3px; touch-action: manipulation; }
+.pcard:hover:not(:disabled) { border-color: var(--gold); }
+.pcard:disabled { opacity: .45; cursor: default; }
+.pcard.sel { border-color: var(--gold2); box-shadow: 0 0 0 1px var(--gold2), 0 0 14px rgba(230,201,138,.25); }
+.pcard .nm { font: 700 13px var(--font-title); color: var(--text); display: flex; justify-content: space-between; gap: 6px; }
+.pcard .nm kbd { font: 10px var(--font-ui); color: var(--faint); border: 1px solid var(--line2); border-radius: 4px; padding: 0 4px; }
+.pcard .cost { font-size: 11px; color: var(--ap); }
+.pcard .ds { font-size: 11px; color: var(--muted); line-height: 1.35; }
+.pcard.attack { border-left: 3px solid #a8443e; }
+.pcard.buff { border-left: 3px solid var(--fatigue); }
+.pcard.curse { border-left: 3px solid var(--morale); background: linear-gradient(#211a2e, #16121f); }
+.deckinfo { font-size: 11px; color: var(--faint); margin-top: 6px; }
 
 .log { max-height: 300px; overflow-y: auto; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; scrollbar-width: thin; }
 .log p { margin: 0; padding: 3px 0 3px 8px; border-left: 2px solid transparent; color: #cfc6ba; }
@@ -256,6 +269,7 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
     </div>
     <aside class="side">
       <div class="card" id="unitCard"></div>
+      <div class="card hand" id="handCard"></div>
       <div class="card preview" id="previewCard"></div>
       <div class="card"><h2>전투 기록</h2><div class="log" id="log" aria-live="polite"></div></div>
     </aside>
@@ -358,6 +372,45 @@ var GAME_DATA = {
                    moraleLossMult: 0.4, noKillMorale: true }
   },
 
+  // ---------- 카드 (용병별 덱) — docs/COMBAT_CHARACTER_DESIGN.md A단계 ----------
+  // 덱 = 무기 카드(종류별 weaponCopies장) + 특성 카드 + 전투 중 붙은 저주 카드.
+  // 기본 행동(이동·무기 공격·방어 태세)은 카드 없이 항상 가능하고, 카드는 그 위에 얹는 특수 행동이다.
+  cardRules: { drawPerTurn: 2, handMax: 4, weaponCopies: 2 },
+  cards: {
+    // 검
+    quickCut:   { name: "짧게 끊어 베기", weapon: "sword", kind: "attack", ap: 3, fatigue: 8,  dmgMult: 0.7,
+                  desc: "피해 70%. 행동력 3이라 한 턴에 두 번 휘두를 수 있다." },
+    overhead:   { name: "내리찍기",       weapon: "sword", kind: "attack", ap: 6, fatigue: 18, acc: -10, crit: 5, dmgMult: 1.5,
+                  desc: "명중 -10, 치명 +5, 피해 150%." },
+    parry:      { name: "흘려 막기",      weapon: "sword", kind: "buff",   ap: 2, fatigue: 6,  self: { evasion: 15 },
+                  desc: "다음 차례까지 회피 +15." },
+    // 창
+    deepThrust: { name: "깊게 찌르기",    weapon: "spear", kind: "attack", ap: 5, fatigue: 12, crit: 15,
+                  desc: "치명 +15." },
+    shove:      { name: "밀어 찌르기",    weapon: "spear", kind: "attack", ap: 4, fatigue: 12, acc: 5, dmgMult: 0.6, push: 1, aiBonus: 4,
+                  desc: "명중 +5, 피해 60%. 맞으면 대상을 1칸 밀어낸다." },
+    bracing:    { name: "창대 세우기",    weapon: "spear", kind: "buff",   ap: 3, fatigue: 8,  self: { evasion: 8 }, allies: { evasion: 8, range: 1 },
+                  desc: "자신과 맞닿은 아군 회피 +8 (각자 다음 차례까지)." },
+    // 활
+    aimed:      { name: "숨 참고 조준",   weapon: "bow",   kind: "attack", ap: 6, fatigue: 12, acc: 20, crit: 10,
+                  desc: "명중 +20, 치명 +10." },
+    snapShot:   { name: "속사",           weapon: "bow",   kind: "attack", ap: 3, fatigue: 10, acc: -10, dmgMult: 0.7,
+                  desc: "명중 -10, 피해 70%. 행동력 3." },
+    hobble:     { name: "발목 쏘기",      weapon: "bow",   kind: "attack", ap: 5, fatigue: 10, dmgMult: 0.5, slow: 3, aiBonus: 5,
+                  desc: "피해 50%. 맞으면 대상의 다음 차례 행동력 -3." },
+    // 특성
+    holdFast:   { name: "버텨라",         trait: "ironWill",  kind: "buff", ap: 2, fatigue: 5, self: { morale: 12 }, allies: { morale: 6, range: 2 },
+                  desc: "자신 사기 +12, 2칸 안 아군 사기 +6." },
+    bloodScent: { name: "피 냄새",        trait: "bloodlust", kind: "buff", ap: 0, fatigue: 5, self: { nextDmg: 1.3 },
+                  desc: "이번 턴 다음 공격 피해 +30%." },
+    // 저주 — 사기가 무너지면 덱에 스며든다
+    shakingHands: { name: "떨리는 손",    kind: "curse", unplayable: true, handAcc: -5,
+                  desc: "쓸 수 없다. 손에 있는 동안 명중 -5." },
+    hymnEcho:   { name: "성가가 들린다",  kind: "curse", discardAP: 2, endTurnMorale: -5,
+                  desc: "행동력 2를 내고 버릴 수 있다. 손에 든 채 턴을 마치면 사기 -5." }
+  },
+  curseOnBreak: { fleeing: "shakingHands", frenzy: "hymnEcho" },
+
   // 아군 용병 6명 구성. 능력치는 [최소, 최대] 범위에서 시드로 굴린다.
   allyRoster: [
     { role: "검사", weapon: "sword", stats: { hp: [56, 66], meleeAcc: [58, 66], rangedAcc: [30, 40], evasion: [10, 16], initiative: [95, 110], maxFatigue: [95, 110], morale: [60, 75] } },
@@ -379,7 +432,7 @@ var GAME_DATA = {
                stats: { hp: [72, 80], meleeAcc: [58, 62], rangedAcc: [20, 20], evasion: [10, 12], initiative: [92, 100], maxFatigue: [110, 110], morale: [85, 90] } },
     cultist: { name: "잿빛 신도", short: "신도", weapon: "spear",
                lore: "재를 먹고 성가를 외는 하급 신도. 신앙이 깊을수록 정신은 얕다.",
-               stats: { hp: [46, 56], meleeAcc: [54, 60], rangedAcc: [20, 25], evasion: [5, 10], initiative: [85, 100], maxFatigue: [90, 100], morale: [50, 65] } },
+               stats: { hp: [48, 58], meleeAcc: [56, 62], rangedAcc: [20, 25], evasion: [5, 10], initiative: [85, 100], maxFatigue: [90, 100], morale: [50, 65] } },
     hollow:  { name: "빈 껍데기", short: "껍데기", weapon: "sword", traits: ["emptied"],
                lore: "감정을 전부 바치고 남은 몸. 두려움도 기쁨도 없이 걸어온다.",
                stats: { hp: [56, 66], meleeAcc: [56, 62], rangedAcc: [10, 10], evasion: [3, 8], initiative: [70, 85], maxFatigue: [120, 130], morale: [70, 80] } },
@@ -396,7 +449,9 @@ var GAME_DATA = {
     retreatMorale: 30,        // 사기가 이보다 낮으면 후퇴를 시도
     threatRange: 3,           // 이 거리 안에 적이 있을 때만 후퇴(쫓아오지 않으면 멈춰서 회복)
     killBonus: 15, weakBonus: 10, leaderBonus: 8, fleeingTargetPenalty: 5,
-    terrainBonus: { forest: 4, hill: 4, plain: 0 }, moveCostWeight: 0.3, archerSafety: 4
+    terrainBonus: { forest: 4, hill: 4, plain: 0 }, moveCostWeight: 0.3, archerSafety: 4,
+    cardApWeight: 0.8,        // 카드 공격 비교 시 행동력 1당 감점
+    holdFastMorale: 45        // 사기가 이보다 낮으면 '버텨라' 사용
   }
 };
 </script>
@@ -483,8 +538,16 @@ var GAME_DATA = {
       meleeAcc: s.meleeAcc, rangedAcc: s.rangedAcc, evasion: s.evasion, initiative: s.initiative,
       status: "normal", statusTurns: 0, alive: true, escaped: false,
       defending: false, fumbled: false, kills: 0, dmgDealt: 0,
+      buffEva: 0, nextDmg: 1, slowed: 0, cardsPlayed: 0,
       turn: { moved: false, retreated: false, actions: 0 }
     };
+    var deck = [];
+    Object.keys(D.cards).forEach(function (k) {
+      var c = D.cards[k];
+      if (c.weapon === u.weapon) for (var i = 0; i < D.cardRules.weaponCopies; i++) deck.push(k);
+      else if (c.trait && u.traits.indexOf(c.trait) >= 0) deck.push(k);
+    });
+    u.deck = { draw: shuffle(state, deck), hand: [], discard: [] };
     state.units.push(u);
     return u;
   }
@@ -612,13 +675,20 @@ var GAME_DATA = {
   }
 
   // ---------- 명중 계산 (미리보기와 실제 판정이 같은 함수를 쓴다) ----------
-  function attackInfo(state, a, d, from) {
+  function handAcc(u) {
+    var t = 0;
+    (u.deck ? u.deck.hand : []).forEach(function (k) { t += D.cards[k].handAcc || 0; });
+    return t;
+  }
+  function attackInfo(state, a, d, from, cardKey) {
     from = from || a;
-    var w = D.weapons[a.weapon], dist = hexDist(from, d);
+    var w = D.weapons[a.weapon], dist = hexDist(from, d), card = cardKey ? D.cards[cardKey] : null;
     var base = w.type === "ranged" ? a.rangedAcc : a.meleeAcc;
     var mods = [];
     function add(label, v) { if (v) mods.push({ label: label, value: v }); }
     add("무기(" + w.name + ")", w.acc);
+    if (card) add("카드: " + card.name, card.acc || 0);
+    add("저주: 떨리는 손", handAcc(a));
     add("고지대", T(state, from.col, from.row).accuracy);
     var band = moraleBand(a);
     if (a.status === "normal") add("사기: " + band.name, band.acc);
@@ -637,6 +707,7 @@ var GAME_DATA = {
     sub("대상 회피", d.evasion);
     sub(T(state, d.col, d.row).name + " 엄폐", T(state, d.col, d.row).evasion);
     if (d.defending) sub("방어 태세", R.defendEvasion);
+    if (d.buffEva) sub("카드 방어 효과", d.buffEva);
     if (d.fumbled) sub("균형 잃음", R.fumbleEvasion);
     if (d.status === "frenzy") sub("광란(무방비)", M.frenzyEvasion);
     else if (d.status === "fleeing") sub("도주 중(등을 보임)", M.fleeEvasion);
@@ -644,30 +715,79 @@ var GAME_DATA = {
     var all = mods.concat(def);
     var raw = base + all.reduce(function (s, m) { return s + m.value; }, 0);
     var chance = Math.max(R.hitMin, Math.min(R.hitMax, Math.round(raw)));
-    var crit = Math.min(chance, w.crit);
+    var crit = Math.min(chance, w.crit + (card && card.crit || 0));
     var graze = Math.min(R.grazeBand, chance - crit);
     var fumble = 101 - R.fumbleFrom;
-    var dmgMult = a.status === "frenzy" ? M.frenzyDamage : 1;
+    var dmgMult = (a.status === "frenzy" ? M.frenzyDamage : 1) * (card && card.dmgMult || 1) * (a.nextDmg || 1);
     return {
       base: base, baseLabel: w.type === "ranged" ? "원거리 명중" : "근접 명중", mods: all, raw: raw,
       chance: chance, crit: crit, graze: graze, hit: chance - crit - graze, fumble: fumble,
-      miss: 100 - chance - fumble, dist: dist,
+      miss: 100 - chance - fumble, dist: dist, dmgMult: dmgMult, card: cardKey || null,
       dmg: [Math.round(w.dmg[0] * dmgMult), Math.round(w.dmg[1] * dmgMult)],
       critDmg: [Math.round(w.dmg[0] * dmgMult * R.critMultiplier), Math.round(w.dmg[1] * dmgMult * R.critMultiplier)]
     };
   }
 
-  function canAttack(state, a, d, from, apLeft) {
+  function canAttack(state, a, d, from, apLeft, cardKey) {
     from = from || a;
-    var w = D.weapons[a.weapon];
+    var w = D.weapons[a.weapon], card = cardKey ? D.cards[cardKey] : null;
+    if (card && (card.kind !== "attack" || a.deck.hand.indexOf(cardKey) < 0)) return false;
+    var cost = card ? card.ap : w.ap, fat = card ? card.fatigue : w.fatigue;
     if (!d || !onField(d) || d.side === a.side || a.status === "fleeing") return false;
     var dist = hexDist(from, d);
     if (dist < w.range[0] || dist > w.range[1]) return false;
-    if ((apLeft == null ? a.ap : apLeft) < w.ap) return false;
-    if (a.fatigue + w.fatigue > a.maxFatigue) return false;
+    if ((apLeft == null ? a.ap : apLeft) < cost) return false;
+    if (a.fatigue + fat > a.maxFatigue) return false;
     return true;
   }
-  function targetsInRange(state, a) { return foesOf(state, a).filter(function (d) { return canAttack(state, a, d); }); }
+  function targetsInRange(state, a, cardKey) { return foesOf(state, a).filter(function (d) { return canAttack(state, a, d, null, null, cardKey); }); }
+
+  // ---------- 카드 ----------
+  function drawCards(state, u, n) {
+    for (var i = 0; i < n; i++) {
+      if (!u.deck.draw.length) {
+        if (!u.deck.discard.length) break;
+        u.deck.draw = shuffle(state, u.deck.discard); u.deck.discard = [];
+      }
+      u.deck.hand.push(u.deck.draw.pop());
+    }
+    while (u.deck.hand.length > D.cardRules.handMax) u.deck.discard.push(u.deck.hand.shift());
+  }
+  function discardFromHand(u, k) {
+    var i = u.deck.hand.indexOf(k);
+    if (i < 0) return false;
+    u.deck.hand.splice(i, 1); u.deck.discard.push(k);
+    return true;
+  }
+  function canPlayBuff(u, k) {
+    var c = D.cards[k];
+    return c && c.kind === "buff" && u.deck.hand.indexOf(k) >= 0 && u.status === "normal" && u.ap >= c.ap && u.fatigue + c.fatigue <= u.maxFatigue;
+  }
+  function canDiscardCurse(u, k) {
+    var c = D.cards[k];
+    return c && c.kind === "curse" && c.discardAP && u.deck.hand.indexOf(k) >= 0 && u.ap >= c.discardAP;
+  }
+  function applyBuff(state, u, eff, src) {
+    if (eff.evasion) u.buffEva += eff.evasion;
+    if (eff.nextDmg) u.nextDmg = Math.max(u.nextDmg, eff.nextDmg);
+    if (eff.morale) changeMorale(state, u, eff.morale, "card");
+  }
+  function playBuff(state, u, k) {
+    if (!canPlayBuff(u, k)) throw new Error("카드 사용 불가: " + u.id + " " + k);
+    var c = D.cards[k];
+    u.ap -= c.ap; u.fatigue += c.fatigue; u.cardsPlayed++;
+    discardFromHand(u, k);
+    emit(state, { t: "card", u: u.id, card: k });
+    if (c.self) applyBuff(state, u, c.self);
+    if (c.allies) friendsOf(state, u).forEach(function (f) {
+      if (f.status === "normal" && hexDist(f, u) <= c.allies.range) applyBuff(state, f, c.allies);
+    });
+  }
+  function addCurse(state, u, k) {
+    var pos = Math.floor(rand(state) * (u.deck.draw.length + 1));
+    u.deck.draw.splice(pos, 0, k);
+    emit(state, { t: "curse", u: u.id, card: k });
+  }
 
   // ---------- 이벤트 ----------
   function emit(state, ev) { ev.n = ++state.seq; ev.round = state.round; state.log.push(ev); return ev; }
@@ -694,6 +814,7 @@ var GAME_DATA = {
     else { u.status = "fleeing"; u.statusTurns = 0; }
     u.defending = false;
     emit(state, { t: "break", u: u.id, status: u.status });
+    if (u.deck && D.curseOnBreak[u.status]) addCurse(state, u, D.curseOnBreak[u.status]);
     var fh = D.traits.fearHarvest;
     foesOf(state, u).forEach(function (h) {
       if (!hasTrait(h, "fearHarvest") || hexDist(h, u) > fh.range) return;
@@ -730,9 +851,12 @@ var GAME_DATA = {
   }
   function startUnitTurn(state, u) {
     state.activeId = u.id;
-    u.ap = u.maxAP;
+    u.ap = Math.max(0, u.maxAP - u.slowed);
+    if (u.slowed) emit(state, { t: "slowed", u: u.id, ap: u.slowed });
+    u.slowed = 0;
     u.fatigue = Math.max(0, u.fatigue - R.fatigueRecovery);
-    u.defending = false; u.fumbled = false;
+    u.defending = false; u.fumbled = false; u.buffEva = 0; u.nextDmg = 1;
+    drawCards(state, u, D.cardRules.drawPerTurn);
     u.turn = { moved: false, retreated: false, actions: 0 };
     emit(state, { t: "turn", u: u.id });
     if (hasTrait(u, "regen") && u.hp < u.maxHp) {
@@ -756,6 +880,8 @@ var GAME_DATA = {
     }
   }
   function endTurn(state, u) {
+    u.deck.hand.forEach(function (k) { if (D.cards[k].endTurnMorale) changeMorale(state, u, D.cards[k].endTurnMorale, "curse"); });
+    u.nextDmg = 1;
     u.fatigue = Math.max(0, u.fatigue - u.ap * R.restRecoveryPerAP);
     emit(state, { t: "end", u: u.id, ap: u.ap });
     u.ap = 0;
@@ -791,10 +917,15 @@ var GAME_DATA = {
     }
   }
 
-  function doAttack(state, a, d) {
-    if (!canAttack(state, a, d)) throw new Error("공격 불가: " + a.id + " → " + (d && d.id));
-    var w = D.weapons[a.weapon], info = attackInfo(state, a, d);
-    a.ap -= w.ap; a.fatigue += w.fatigue;
+  function doAttack(state, a, d, cardKey) {
+    if (!canAttack(state, a, d, null, null, cardKey)) throw new Error("공격 불가: " + a.id + " → " + (d && d.id) + (cardKey ? " (" + cardKey + ")" : ""));
+    var w = D.weapons[a.weapon], info = attackInfo(state, a, d, null, cardKey), card = cardKey ? D.cards[cardKey] : null;
+    if (card) {
+      a.ap -= card.ap; a.fatigue += card.fatigue; a.cardsPlayed++;
+      discardFromHand(a, cardKey);
+      emit(state, { t: "card", u: a.id, card: cardKey, target: d.id });
+    } else { a.ap -= w.ap; a.fatigue += w.fatigue; }
+    a.nextDmg = 1;
     var roll = rInt(state, 1, 100), outcome;
     if (roll >= R.fumbleFrom) outcome = "fumble";
     else if (roll <= info.crit) outcome = "crit";
@@ -803,12 +934,12 @@ var GAME_DATA = {
     else outcome = "miss";
     var dmg = 0;
     if (outcome === "crit" || outcome === "hit" || outcome === "graze") {
-      dmg = rRange(state, w.dmg) * (a.status === "frenzy" ? M.frenzyDamage : 1);
+      dmg = rRange(state, w.dmg) * info.dmgMult;
       if (outcome === "crit") dmg *= R.critMultiplier;
       if (outcome === "graze") dmg *= R.grazeMultiplier;
       dmg = Math.max(1, Math.round(dmg));
     }
-    var ev = emit(state, { t: "attack", a: a.id, d: d.id, weapon: a.weapon, chance: info.chance, crit: info.crit, roll: roll, outcome: outcome, dmg: dmg, killed: false });
+    var ev = emit(state, { t: "attack", a: a.id, d: d.id, weapon: a.weapon, card: cardKey || null, chance: info.chance, crit: info.crit, roll: roll, outcome: outcome, dmg: dmg, killed: false });
     if (outcome === "fumble") {
       a.fumbled = true; a.fatigue = Math.min(a.maxFatigue, a.fatigue + R.fumbleFatigue);
       changeMorale(state, a, R.fumbleMorale, "fumble");
@@ -819,6 +950,8 @@ var GAME_DATA = {
         ev.killed = true; killUnit(state, d, a);
       } else {
         changeMorale(state, d, -Math.round(dmg * M.hitLossPerDamage * (outcome === "graze" ? 0.5 : 1)), "hit");
+        if (card && card.slow) { d.slowed = Math.max(d.slowed, card.slow); emit(state, { t: "hobble", u: d.id, ap: card.slow }); }
+        if (card && card.push) pushUnit(state, a, d);
         if (outcome === "crit") {
           changeMorale(state, d, -M.critVictimLoss, "crit");
           friendsOf(state, d).forEach(function (f) { if (hexDist(f, d) <= M.critNearbyRange) changeMorale(state, f, -M.critNearbyLoss, "critNearby"); });
@@ -827,6 +960,19 @@ var GAME_DATA = {
     }
     checkEnd(state);
     return ev;
+  }
+
+  // 밀어내기: 공격자에게서 한 칸 더 먼 빈 칸으로. 갈 곳이 없으면 그대로.
+  function pushUnit(state, a, d) {
+    if (!onField(d)) return;
+    var cur = hexDist(a, d), spot = null;
+    neighbors(state.map, d.col, d.row).forEach(function (n) {
+      if (!spot && hexDist(a, n) > cur && !unitAt(state, n.col, n.row)) spot = n;
+    });
+    if (!spot) return;
+    var from = { col: d.col, row: d.row };
+    d.col = spot.col; d.row = spot.row;
+    emit(state, { t: "push", u: d.id, from: from, to: spot });
   }
 
   function killUnit(state, d, killer) {
@@ -858,6 +1004,17 @@ var GAME_DATA = {
     u.turn.actions++;
     if (action.type === "move") doMove(state, u, action.col, action.row);
     else if (action.type === "attack") doAttack(state, u, unitById(state, action.targetId));
+    else if (action.type === "card") {
+      var c = D.cards[action.card];
+      if (!c) throw new Error("없는 카드: " + action.card);
+      if (c.kind === "attack") doAttack(state, u, unitById(state, action.targetId), action.card);
+      else playBuff(state, u, action.card);
+    }
+    else if (action.type === "discard") {
+      if (!canDiscardCurse(u, action.card)) throw new Error("버릴 수 없음: " + action.card);
+      u.ap -= D.cards[action.card].discardAP; discardFromHand(u, action.card);
+      emit(state, { t: "discard", u: u.id, card: action.card });
+    }
     else if (action.type === "defend") {
       if (u.ap >= 3 && u.status === "normal") { u.defending = true; emit(state, { t: "defend", u: u.id }); }
       endTurn(state, u);
@@ -871,9 +1028,10 @@ var GAME_DATA = {
   // ---------- AI: 가까운 약한 대상을 노리고, 사기가 낮으면 후퇴 ----------
   var A = D.ai;
   function avg(r) { return (r[0] + r[1]) / 2; }
-  function targetScore(state, u, t, from) {
-    var info = attackInfo(state, u, t, from), p = info.chance / 100;
-    var exp = p * avg(info.dmg);
+  function targetScore(state, u, t, from, cardKey) {
+    var info = attackInfo(state, u, t, from, cardKey), p = info.chance / 100;
+    var exp = p * avg(info.dmg) + (info.crit / 100) * avg(info.dmg) * (R.critMultiplier - 1);
+    if (cardKey && D.cards[cardKey].aiBonus) exp += p * D.cards[cardKey].aiBonus;
     var s = exp + (1 - t.hp / t.maxHp) * A.weakBonus;
     if (t.hp <= avg(info.dmg)) s += A.killBonus * p;
     if (t.leader) s += A.leaderBonus;
@@ -936,8 +1094,29 @@ var GAME_DATA = {
       if (bestR) return { type: "move", unitId: u.id, col: bestR.n.col, row: bestR.n.row };
     }
 
-    // 지금 자리에서 공격 vs 움직여서 공격
+    // 카드: 저주 버리기, 사기 보강, 피 냄새
+    var hand = u.deck.hand;
+    for (var hi = 0; hi < hand.length; hi++) {
+      var hk = hand[hi], hc = D.cards[hk];
+      if (canDiscardCurse(u, hk) && u.ap - hc.discardAP >= w.ap) return { type: "discard", unitId: u.id, card: hk };
+      if (hk === "holdFast" && canPlayBuff(u, hk) && (u.morale < A.holdFastMorale || friendsOf(state, u).some(function (f) { return f.status === "normal" && hexDist(f, u) <= 2 && f.morale < 35; })))
+        return { type: "card", unitId: u.id, card: hk };
+      if (hc.self && hc.self.nextDmg && canPlayBuff(u, hk) && u.nextDmg === 1 && bestTargetFrom(state, u, u, u.ap - hc.ap))
+        return { type: "card", unitId: u.id, card: hk };
+    }
+
+    // 지금 자리에서 공격 vs 움직여서 공격 (기본 공격과 손에 든 공격 카드 비교)
     var now = bestTargetFrom(state, u, u, u.ap);
+    if (now) now.score -= w.ap * A.cardApWeight;
+    hand.forEach(function (k) {
+      if (D.cards[k].kind !== "attack") return;
+      foesOf(state, u).forEach(function (t) {
+        if (!canAttack(state, u, t, null, null, k)) return;
+        var sc = targetScore(state, u, t, u, k) - D.cards[k].ap * A.cardApWeight;
+        if (!now || sc > now.score) now = { t: t, score: sc, card: k };
+      });
+    });
+    if (now) now.score += w.ap * A.cardApWeight; // 이동 후 공격 점수와 같은 기준으로 되돌림
     var safety = function (p) { return w.type === "ranged" ? (minFoeDist(state, u, p) >= 2 ? A.archerSafety : -A.archerSafety) : 0; };
     var nowScore = now ? now.score + safety(u) : -Infinity;
     var moveBest = null;
@@ -951,9 +1130,10 @@ var GAME_DATA = {
         if (!moveBest || s > moveBest.s) moveBest = { n: n, s: s };
       });
     }
-    if (now && (!moveBest || nowScore >= moveBest.s - 1)) return { type: "attack", unitId: u.id, targetId: now.t.id };
+    var attackNow = now ? (now.card ? { type: "card", unitId: u.id, card: now.card, targetId: now.t.id } : { type: "attack", unitId: u.id, targetId: now.t.id }) : null;
+    if (now && (!moveBest || nowScore >= moveBest.s - 1)) return attackNow;
     if (moveBest) return { type: "move", unitId: u.id, col: moveBest.n.col, row: moveBest.n.row };
-    if (now) return { type: "attack", unitId: u.id, targetId: now.t.id };
+    if (now) return attackNow;
 
     // 닿는 대상이 없으면: 가깝고 약한 대상 쪽으로 접근
     if (!u.turn.moved && !low) {
@@ -969,7 +1149,13 @@ var GAME_DATA = {
       });
       if (bestA) return { type: "move", unitId: u.id, col: bestA.n.col, row: bestA.n.row };
     }
-    if (u.ap >= 3 && u.status === "normal" && minFoeDist(state, u, u) <= 3) return { type: "defend", unitId: u.id };
+    if (u.status === "normal" && minFoeDist(state, u, u) <= 3) {
+      for (var bi = 0; bi < hand.length; bi++) {
+        var bc = D.cards[hand[bi]];
+        if (bc.kind === "buff" && bc.self && bc.self.evasion && canPlayBuff(u, hand[bi])) return { type: "card", unitId: u.id, card: hand[bi] };
+      }
+      if (u.ap >= 3) return { type: "defend", unitId: u.id };
+    }
     return end;
   }
 
@@ -993,7 +1179,7 @@ var GAME_DATA = {
     reachable: reachable, pathTo: pathTo, attackInfo: attackInfo, canAttack: canAttack, targetsInRange: targetsInRange,
     unitById: unitById, unitAt: unitAt, active: active, onField: onField, moraleBand: moraleBand, isTired: isTired,
     isAIControlled: isAIControlled, effInitiative: effInitiative, hexDist: hexDist, neighbors: neighbors,
-    terrainAt: terrainAt, inZoC: inZoC, key: key, _rand: rand
+    terrainAt: terrainAt, inZoC: inZoC, key: key, canPlayBuff: canPlayBuff, canDiscardCurse: canDiscardCurse, _rand: rand
   };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
@@ -1016,6 +1202,7 @@ var GAME_DATA = {
   var auto = false;         // 아군 자동
   var speeds = [1, 2, 4], speedIdx = 0;
   var lastTouchKey = null;
+  var selCard = null;       // 선택한 공격 카드 키
   var unitEls = {};
   var layers = {};
   var logCount = 0;
@@ -1151,7 +1338,7 @@ var GAME_DATA = {
         var n = reachCache[k], p = px(n.col, n.row);
         el("polygon", { points: hexPoints(p.x, p.y, HEX - 3), "class": E.inZoC(S, u, n.col, n.row) ? "hl-zoc" : "hl-move" }, layers.hl);
       });
-      E.targetsInRange(S, u).forEach(function (t) {
+      E.targetsInRange(S, u, selCard).forEach(function (t) {
         var p = px(t.col, t.row);
         el("polygon", { points: hexPoints(p.x, p.y, HEX - 3), "class": "hl-target" }, layers.hl);
       });
@@ -1198,9 +1385,9 @@ var GAME_DATA = {
       var t = E.unitAt(S, cursor.col, cursor.row);
       var k = E.key(cursor.col, cursor.row);
       if (t && t.side !== u.side) {
-        var info = E.attackInfo(S, u, t);
-        var ok = E.canAttack(S, u, t);
-        h += "<h2>명중 미리보기 — " + esc(t.name) + "</h2>";
+        var info = E.attackInfo(S, u, t, null, selCard);
+        var ok = E.canAttack(S, u, t, null, null, selCard);
+        h += "<h2>" + (selCard ? "「" + esc(D.cards[selCard].name) + "」 " : "") + "명중 미리보기 — " + esc(t.name) + "</h2>";
         h += '<div class="big"><span class="pct">' + info.chance + '%</span><span class="sub">치명 ' + info.crit + "% · 피해 " + info.dmg[0] + "–" + info.dmg[1] + " (치명 " + info.critDmg[0] + "–" + info.critDmg[1] + ")<br>대상 체력 " + t.hp + "/" + t.maxHp + "</span></div>";
         h += '<div class="seg"><i style="width:' + info.crit + '%;background:var(--gold2)"></i><i style="width:' + info.hit + '%;background:#c2413c"></i><i style="width:' + info.graze + '%;background:#7a3f3c"></i><i style="width:' + info.miss + '%;background:#2a2530"></i><i style="width:' + info.fumble + '%;background:var(--morale)"></i></div>';
         h += '<div class="legend"><span><i style="background:var(--gold2)"></i>치명 ' + info.crit + '%</span><span><i style="background:#c2413c"></i>명중 ' + info.hit + '%</span><span><i style="background:#7a3f3c"></i>스침 ' + info.graze + '%</span><span><i style="background:#2a2530"></i>빗나감 ' + info.miss + '%</span><span><i style="background:var(--morale)"></i>대실패 ' + info.fumble + "%</span></div>";
@@ -1209,8 +1396,8 @@ var GAME_DATA = {
         if (info.raw !== info.chance) h += "<li><span>상·하한 적용 (" + D.rules.hitMin + "–" + D.rules.hitMax + "%)</span><b>" + Math.round(info.raw) + " → " + info.chance + "</b></li>";
         h += "</ul>";
         if (!ok) {
-          var w = D.weapons[u.weapon];
-          var why = info.dist > w.range[1] ? "사거리 밖 (" + info.dist + "칸) — 먼저 이동하세요" : u.ap < w.ap ? "행동력 부족 (필요 " + w.ap + ")" : "피로가 너무 높습니다";
+          var w = D.weapons[u.weapon], need = selCard ? D.cards[selCard].ap : w.ap;
+          var why = info.dist > w.range[1] ? "사거리 밖 (" + info.dist + "칸) — 먼저 이동하세요" : u.ap < need ? "행동력 부족 (필요 " + need + ")" : "피로가 너무 높습니다";
           h += '<p class="empty" style="margin-top:8px">' + why + "</p>";
         } else h += '<p class="empty" style="margin-top:8px">클릭(터치는 한 번 더 탭) 또는 Enter로 공격</p>';
       } else if (reachCache && reachCache[k]) {
@@ -1227,6 +1414,7 @@ var GAME_DATA = {
       h = '<h2>명중 미리보기</h2><p class="empty">' + (S.over ? "전투가 끝났습니다." : "적의 차례입니다…") + "</p>";
     }
     pc.innerHTML = h;
+    renderHand(u || a);
 
     // 버튼
     $("btnEnd").disabled = !u; $("btnDefend").disabled = !u || u.ap < 3;
@@ -1241,6 +1429,49 @@ var GAME_DATA = {
     else if (a) hint = esc(a.name) + (a.status !== "normal" ? " — 통제 불능(" + (a.status === "fleeing" ? "도주" : "광란") + ")" : "") + " 행동 중…";
     $("hint").innerHTML = hint;
   }
+
+  // ---------- 손패 ----------
+  function cardUsable(u, k) {
+    var c = D.cards[k];
+    if (c.kind === "attack") return u.ap >= c.ap && u.fatigue + c.fatigue <= u.maxFatigue && E.targetsInRange(S, u, k).length > 0;
+    if (c.kind === "buff") return E.canPlayBuff(u, k);
+    return E.canDiscardCurse(u, k);
+  }
+  function renderHand(u) {
+    var box = $("handCard");
+    if (!u || !u.deck) { box.innerHTML = ""; return; }
+    var mine = humanTurn() === u;
+    var h = "<h2>" + (mine ? "손패 — 숫자키 1~4" : esc(u.name) + "의 손패") + "</h2>";
+    if (!u.deck.hand.length) h += '<p class="empty">손에 카드가 없습니다. 기본 행동(이동·공격·방어)은 언제나 할 수 있습니다.</p>';
+    else {
+      h += '<div class="cards">';
+      u.deck.hand.forEach(function (k, i) {
+        var c = D.cards[k], use = mine && cardUsable(u, k);
+        var cost = c.kind === "curse" ? (c.discardAP ? "버리기: 행동력 " + c.discardAP : "쓸 수 없음") : "행동력 " + c.ap + " · 피로 " + c.fatigue;
+        h += '<button class="pcard ' + c.kind + (selCard === k && mine ? " sel" : "") + '" data-i="' + i + '"' + (use ? "" : " disabled") + ' title="' + esc(c.desc) + '">' +
+          '<span class="nm">' + esc(c.name) + (mine ? "<kbd>" + (i + 1) + "</kbd>" : "") + '</span><span class="cost">' + cost + '</span><span class="ds">' + esc(c.desc) + "</span></button>";
+      });
+      h += "</div>";
+    }
+    h += '<div class="deckinfo">덱 ' + u.deck.draw.length + "장 · 버린 더미 " + u.deck.discard.length + "장 · 매 턴 " + D.cardRules.drawPerTurn + "장 뽑기, 최대 " + D.cardRules.handMax + "장</div>";
+    box.innerHTML = h;
+  }
+  function useCard(i) {
+    var u = humanTurn(); if (!u) return;
+    var k = u.deck.hand[i]; if (!k || !cardUsable(u, k)) return;
+    var c = D.cards[k];
+    if (c.kind === "attack") {
+      selCard = selCard === k ? null : k;
+      var ts = E.targetsInRange(S, u, selCard);
+      if (selCard && ts.length && !(cursor && ts.some(function (t) { return t.col === cursor.col && t.row === cursor.row; }))) cursor = { col: ts[0].col, row: ts[0].row };
+      renderHighlights(); renderPanel();
+    } else if (c.kind === "buff") act({ type: "card", unitId: u.id, card: k });
+    else act({ type: "discard", unitId: u.id, card: k });
+  }
+  $("handCard").addEventListener("click", function (e) {
+    var b = e.target.closest(".pcard"); if (!b || b.disabled) return;
+    useCard(+b.getAttribute("data-i"));
+  });
 
   function renderOrder() {
     var box = $("order"), h = "";
@@ -1259,7 +1490,7 @@ var GAME_DATA = {
 
   // ---------- 전투 기록 문장 ----------
   var VERB = { sword: "벤다", spear: "찌른다", bow: "쏜다" };
-  var REASON = { hit: "피격", crit: "치명타", critNearby: "동료의 치명상", death: "동료의 죽음", leaderDeath: "지휘자의 죽음", panic: "공황 전염", kill: "처치", bloodlust: "피의 갈증", allyKill: "동료의 처치", fumble: "대실패", hopeless: "절망", harvest: "공포 수확" };
+  var REASON = { hit: "피격", crit: "치명타", critNearby: "동료의 치명상", death: "동료의 죽음", leaderDeath: "지휘자의 죽음", panic: "공황 전염", kill: "처치", bloodlust: "피의 갈증", allyKill: "동료의 처치", fumble: "대실패", hopeless: "절망", harvest: "공포 수확", card: "카드", curse: "저주" };
   var CRIT_LINES = ["뼈가 부서지는 소리가 울린다.", "피가 진흙 위로 검게 번진다.", "비명이 안개 속에 길게 남는다."];
   var DEATH_LINES = ["쓰러져 다시 일어나지 않는다.", "마지막 숨을 내쉬며 무릎을 꿇는다.", "진창 속으로 가라앉는다."];
   function nm(id) { var u = E.unitById(S, id); return u ? u.name : id; }
@@ -1272,7 +1503,7 @@ var GAME_DATA = {
       case "round": return { cls: "round", html: "— 제 " + ev.round + " 라운드 —" };
       case "move": return null;
       case "attack": {
-        var a = nm(ev.a), d = nm(ev.d), base = j(a, "이가") + " " + j(d, "을를") + " " + VERB[ev.weapon];
+        var a = nm(ev.a), d = nm(ev.d), base = j(a, "이가") + " " + (ev.card ? "「" + D.cards[ev.card].name + "」로 " : "") + j(d, "을를") + " " + VERB[ev.weapon];
         var tail = " <small>(" + ev.chance + "% · 굴림 " + ev.roll + ")</small>";
         if (ev.outcome === "crit") return { cls: "crit", html: base + " — <b>치명타</b> " + ev.dmg + " 피해. " + line(CRIT_LINES, ev.n) + tail };
         if (ev.outcome === "hit") return { html: base + " — 명중 " + ev.dmg + " 피해." + tail };
@@ -1291,6 +1522,11 @@ var GAME_DATA = {
       case "rally": return { cls: "sys", html: j(nm(ev.u), "이가") + " 이를 악물고 대열로 돌아온다." };
       case "calm": return { cls: "sys", html: j(nm(ev.u), "이가") + " 광기에서 깨어나 숨을 고른다." };
       case "escape": return { cls: "death", html: j(nm(ev.u), "이가") + " 전장을 벗어나 어둠 속으로 사라졌다." };
+      case "card": return ev.target ? null : { cls: "sys", html: j(nm(ev.u), "이가") + " 「" + D.cards[ev.card].name + "」 — " + D.cards[ev.card].desc };
+      case "curse": return { cls: "break", html: nm(ev.u) + "의 덱에 저주 「" + D.cards[ev.card].name + "」가 스며든다." };
+      case "discard": return { cls: "sys", html: j(nm(ev.u), "이가") + " 「" + D.cards[ev.card].name + "」를 떨쳐 낸다." };
+      case "push": return { cls: "sys", html: j(nm(ev.u), "이가") + " 뒤로 밀려난다." };
+      case "hobble": return { cls: "sys", html: nm(ev.u) + "의 발목에 화살이 박힌다. <small>(다음 차례 행동력 -" + ev.ap + ")</small>" };
       case "defend": return { cls: "sys", html: j(nm(ev.u), "이가") + " 방어 태세를 취한다." };
       case "over": return { cls: "round", html: ev.winner === "ally" ? "— 승리 —" : ev.winner === "enemy" ? "— 패배 —" : "— 양측 퇴각 —" };
       default: return null;
@@ -1339,6 +1575,7 @@ var GAME_DATA = {
   function act(action) {
     if (!S || S.over) return;
     var events;
+    selCard = null;
     try { events = E.applyAction(S, action); }
     catch (err) { console.error(err); appendLog([{ t: "start", seed: S.seed }]); return; }
     appendLog(events);
@@ -1397,12 +1634,16 @@ var GAME_DATA = {
   function execAtCursor() {
     var u = humanTurn(); if (!u || !cursor) return;
     var t = E.unitAt(S, cursor.col, cursor.row);
-    if (t && t.side !== u.side) { if (E.canAttack(S, u, t)) act({ type: "attack", unitId: u.id, targetId: t.id }); return; }
+    if (t && t.side !== u.side) {
+      if (selCard) { if (E.canAttack(S, u, t, null, null, selCard)) act({ type: "card", unitId: u.id, card: selCard, targetId: t.id }); }
+      else if (E.canAttack(S, u, t)) act({ type: "attack", unitId: u.id, targetId: t.id });
+      return;
+    }
     if (reachCache && reachCache[E.key(cursor.col, cursor.row)]) act({ type: "move", unitId: u.id, col: cursor.col, row: cursor.row });
   }
   function cycleTarget(dir) {
     var u = humanTurn(); if (!u) return;
-    var ts = E.targetsInRange(S, u);
+    var ts = E.targetsInRange(S, u, selCard);
     if (!ts.length) ts = S.units.filter(function (o) { return E.onField(o) && o.side !== u.side; }).sort(function (a, b) { return E.hexDist(u, a) - E.hexDist(u, b); });
     if (!ts.length) return;
     var i = cursor ? ts.findIndex(function (t) { return t.col === cursor.col && t.row === cursor.row; }) : -1;
@@ -1441,7 +1682,8 @@ var GAME_DATA = {
     else if (k === "g" || k === "G") defend();
     else if (k === "a" || k === "A") toggleAuto();
     else if (k === "h" || k === "H" || k === "?") showHelp();
-    else if (k === "Escape") { cursor = null; renderHighlights(); renderPanel(); }
+    else if (k >= "1" && k <= "4") useCard(+k - 1);
+    else if (k === "Escape") { if (selCard) selCard = null; else cursor = null; renderHighlights(); renderPanel(); }
     else if (k === "c" || k === "C") { var u = E.active(S); if (u) setCursor({ col: u.col, row: u.row }); }
   });
   $("btnEnd").addEventListener("click", endTurn);
@@ -1461,6 +1703,7 @@ var GAME_DATA = {
   function helpHTML(first) {
     return '<h2 class="win">' + (first ? "재의 맹약" : "조작법") + "</h2>" +
       (first ? "<p>무너진 성벽 도시의 바깥 고리, 재가 내리는 해안 습지. 붉은 성가 교단이 바다 밑 <b>침묵하는 별</b>에게 바칠 공포를 거두러 왔다. 계약서 한 장에 목숨을 건 용병 여섯이 막아선다.</p><p>교단은 두려움을 먹는다. 용병이 무너질수록 성가대장(♛)은 강해진다.</p>" : "") +
+      "<p><b>카드:</b> 용병마다 자기 덱이 있어 매 턴 2장을 뽑습니다(손 최대 4장). 무기·특성에서 카드가 오고, 사기가 무너지면 저주 카드가 덱에 스며듭니다. 이동·공격·방어 같은 기본 행동은 카드 없이도 언제나 할 수 있습니다.</p>" +
       "<p>주도권이 높은 순서로 한 명씩 움직입니다. 행동력으로 이동·공격하고, 피로가 쌓이면 지칩니다. 사기가 0이 되면 <b>도주</b>하거나 <b>광란</b>에 빠져 통제할 수 없습니다. 적의 사제(♛)를 쓰러뜨리면 적 전체의 사기가 크게 꺾입니다.</p>" +
       '<div class="keys">' +
       "<kbd>마우스</kbd><span>칸에 올리면 미리보기, 클릭하면 이동/공격</span>" +
@@ -1468,6 +1711,7 @@ var GAME_DATA = {
       "<kbd>← → ↑ ↓</kbd><span>커서 이동</span>" +
       "<kbd>Enter</kbd><span>커서 위치에서 이동 또는 공격</span>" +
       "<kbd>Tab</kbd><span>공격 대상 순환 (Shift+Tab 역순)</span>" +
+      "<kbd>1 ~ 4</kbd><span>손패 카드 사용. 공격 카드는 선택 후 대상 클릭/Enter, 다시 누르면 선택 취소</span>" +
       "<kbd>E</kbd><span>턴 종료 (남은 행동력만큼 피로 회복)</span>" +
       "<kbd>G</kbd><span>방어 태세 (회피 +10, 턴 종료)</span>" +
       "<kbd>A</kbd><span>자동 전투 켜기/끄기</span>" +
