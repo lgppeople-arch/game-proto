@@ -110,7 +110,7 @@ test("사기 연쇄: 리더가 죽으면 적 전원 사기가 크게 떨어진�
   });
 });
 
-test("적 전용 특성: 변이체는 재생, 성가대장은 용병의 공포를 거둔다", () => {
+test("적 전용 특성: 역병체는 재생, 방울잡이는 용병 붕괴 시 장단 강화", () => {
   // 용병에게는 적 전용 특성이 붙지 않는다
   for (let seed = 1; seed <= 30; seed++) {
     const s = Engine.createBattle({ seed, control: { ally: "ai", enemy: "ai" } });

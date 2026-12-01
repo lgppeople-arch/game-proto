@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>재의 맹약 — 전투 프로토타입</title>
+<title>심장을 벤 자 — 전투 프로토타입</title>
 <style>
 :root {
   --bg: #09080b;
@@ -257,7 +257,7 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><h1>재의 맹약</h1><small>전투 프로토타입</small></div>
+    <div class="brand"><h1>심장을 벤 자</h1><small>북부 변경 · 회색 다리 전투 프로토타입</small></div>
     <div class="meta">
       <span class="pill">라운드 <b id="round">1</b></span>
       <span class="pill">시드 <b id="seed">-</b></span>
@@ -386,12 +386,12 @@ var GAME_DATA = {
     rags:      { slot: "body", name: "누더기",       armor: 6,  weight: 0,  desc: "옷이라기보다 걸레." },
     gambeson:  { slot: "body", name: "누빔 갑의",     armor: 16, weight: 4,  desc: "천을 여러 겹 누빈 옷. 가볍고 흔하다." },
     mail:      { slot: "body", name: "사슬 갑옷",     armor: 28, weight: 9,  desc: "쇠고리를 엮은 갑옷. 무겁지만 칼날을 막는다." },
-    bonePlate: { slot: "body", name: "뼈 덧댄 법의",  armor: 24, weight: 5,  desc: "제물의 갈비뼈를 엮어 덧댄 붉은 법의." },
-    hide:      { slot: "body", name: "굳은 살가죽",   armor: 22, weight: 0,  desc: "변이로 두꺼워진 살. 무게가 없다." },
+    bonePlate: { slot: "body", name: "녹슨 옛 갑주",  armor: 24, weight: 5,  desc: "40년 전쟁의 낡은 문장이 남은 갑주." },
+    hide:      { slot: "body", name: "검은 핏줄 가죽", armor: 22, weight: 0, desc: "심연의 숨에 물들어 굳어진 살가죽. 무게가 없다." },
     // 머리
     hood:      { slot: "head", name: "가죽 두건",     armor: 8,  weight: 1,  desc: "머리를 겨우 가린다." },
     kettle:    { slot: "head", name: "챙 투구",       armor: 18, weight: 4,  desc: "넓은 챙이 내려치는 칼을 흘린다." },
-    boneMask:  { slot: "head", name: "뼈 가면",       armor: 12, weight: 1,  desc: "얼굴 대신 쓴 누군가의 두개골." },
+    boneMask:  { slot: "head", name: "400년 묵은 투구", armor: 12, weight: 1, desc: "얼어붙은 전장에서 일어난 옛 투구. 속에서 뼈가 달그락거린다." },
     // 보조 손 (방패) — 방패는 회피를 올려 주고, 덱에 방패 카드를 넣는다
     buckler:   { slot: "offhand", name: "손방패", meleeDef: 6,  rangedDef: 4,  weight: 2, cards: { shieldWall: 1 }, desc: "주먹만 한 원형 방패." },
     heater:    { slot: "offhand", name: "연 방패", meleeDef: 10, rangedDef: 15, weight: 6, cards: { shieldWall: 2 }, desc: "몸통을 가리는 커다란 방패. 화살에 특히 강하다." }
@@ -403,10 +403,10 @@ var GAME_DATA = {
     bloodlust: { name: "피의 갈증", desc: "적을 처치하면 사기 +15, 행동력 +2. 붕괴 시 광란 확률 80%.",
                  killMorale: 15, killAP: 2, frenzyChance: 0.8 },
     // ↓ 적 전용 특성 (enemyOnly: 용병에게는 붙지 않는다)
-    regen:       { name: "엉기는 살", enemyOnly: true, desc: "변이의 축복. 턴 시작마다 체력 +4.", regen: 4 },
-    fearHarvest: { name: "공포 수확", enemyOnly: true, desc: "4칸 안의 용병이 사기 붕괴하면 그 공포를 거둬 체력 +8, 주변(3칸) 신도 사기 +8.",
+    regen:       { name: "검은 핏줄", enemyOnly: true, desc: "심연의 숨과 나흐마의 역병. 턴 시작마다 체력 +4.", regen: 4 },
+    fearHarvest: { name: "몰이 장단", enemyOnly: true, desc: "4칸 안의 용병이 사기 붕괴하면 뼈 방울 장단이 빨라져 체력 +8, 주변(3칸) 망자 사기 +8.",
                    range: 4, heal: 8, allyMorale: 8, allyRange: 3 },
-    emptied:     { name: "비워진 마음", enemyOnly: true, desc: "감정을 모두 바쳤다. 사기 하락 60% 감소, 하지만 처치해도 사기가 오르지 않는다.",
+    emptied:     { name: "옛 싸움의 버릇", enemyOnly: true, desc: "400년 전 싸움의 버릇만 남았다. 사기 하락 60% 감소, 처치해도 사기가 오르지 않는다.",
                    moraleLossMult: 0.4, noKillMorale: true }
   },
 
@@ -444,11 +444,11 @@ var GAME_DATA = {
                   desc: "자신 사기 +12, 2칸 안 아군 사기 +6." },
     bloodScent: { name: "피 냄새",        trait: "bloodlust", kind: "buff", ap: 0, fatigue: 5, self: { nextDmg: 1.3 },
                   desc: "이번 턴 다음 공격 피해 +30%." },
-    // 저주 — 사기가 무너지면 덱에 스며든다
-    shakingHands: { name: "떨리는 손",    kind: "curse", unplayable: true, handAcc: -5,
-                  desc: "쓸 수 없다. 손에 있는 동안 명중 -5." },
-    hymnEcho:   { name: "성가가 들린다",  kind: "curse", discardAP: 2, endTurnMorale: -5,
-                  desc: "행동력 2를 내고 버릴 수 있다. 손에 든 채 턴을 마치면 사기 -5." }
+    // 저주 — 사기가 무너지면 심장의 속삭임이 덱에 스며든다
+    shakingHands: { name: "떨리는 왼손",  kind: "curse", unplayable: true, handAcc: -5,
+                  desc: "쓸 수 없다. 조각이 박힌 손이 떨려 손에 있는 동안 명중 -5." },
+    hymnEcho:   { name: "왕들의 합창",    kind: "curse", discardAP: 2, endTurnMorale: -5,
+                  desc: "거꾸로 도는 죽은 왕들의 속삭임. 행동력 2로 떨쳐 낼 수 있다. 들고 턴을 마치면 사기 -5." }
   },
   curseOnBreak: { fleeing: "shakingHands", frenzy: "hymnEcho" },
 
@@ -466,27 +466,27 @@ var GAME_DATA = {
   allyNames: ["브란", "오스릭", "세라", "무겐", "할베", "이로", "카스", "델로", "니아", "토르벤", "에다", "고윈", "레아", "바실", "온드", "피르"],
   allyEpithets: ["외눈", "잿손", "늙은", "침묵의", "떠돌이", "흉터", "맨발", "검은 이빨", "셋째", "굶주린"],
 
-  // 적 세력: 붉은 성가 교단 — 바다 밑 '침묵하는 별'에게 인간의 감정(특히 공포)을 바치는 교단.
-  // 신앙의 대가는 정신이다. 높이 오를수록 몸이 변하고 마음이 비워진다. (docs/WORLD_SKETCH.md)
+  // 적 세력: 고르두의 망자 행렬 (신마족 선봉) — 거울호 균열이 열린 뒤 뼈 방울 장단을 따라 남하하는 망자와 뼈족.
+  // 자세한 설정은 docs/NARRATIVE_BIBLE_SUMMARY.md 참고.
   enemyTypes: {
-    priest:  { name: "붉은 성가대장", short: "성가대장", weapon: "sword", leader: true, traits: ["ironWill", "fearHarvest"],
-               lore: "공포를 노래로 거둬 별에게 바치는 자. 그가 쓰러지면 성가가 끊기고 무리는 길을 잃는다.",
+    priest:  { name: "방울잡이", short: "방울잡이", weapon: "sword", leader: true, traits: ["ironWill", "fearHarvest"],
+               lore: "목에 뼈 방울을 달아 몰이 장단을 나르는 망자. 떼를 상대할 땐 제일 높은 소리부터 끊어야 한다.",
                gear: { body: ["bonePlate"], head: ["boneMask"] },
                stats: { hp: [72, 80], meleeAcc: [58, 62], rangedAcc: [20, 20], evasion: [10, 12], initiative: [92, 100], maxFatigue: [110, 110], morale: [85, 90] } },
-    cultist: { name: "잿빛 신도", short: "신도", weapon: "spear",
-               lore: "재를 먹고 성가를 외는 하급 신도. 신앙이 깊을수록 정신은 얕다.",
+    cultist: { name: "몰이 망자", short: "망자", weapon: "spear",
+               lore: "고르두의 빠른 세 박 장단에 묶여 걷는 망자 떼. 누구는 갑옷, 누구는 신발 한 짝만 신었다.",
                gear: { body: ["rags", "gambeson"], head: ["hood"], offhand: [null, null, "buckler"] },
                stats: { hp: [48, 58], meleeAcc: [56, 62], rangedAcc: [20, 25], evasion: [5, 10], initiative: [85, 100], maxFatigue: [90, 100], morale: [50, 65] } },
-    hollow:  { name: "빈 껍데기", short: "껍데기", weapon: "sword", traits: ["emptied"],
-               lore: "감정을 전부 바치고 남은 몸. 두려움도 기쁨도 없이 걸어온다.",
+    hollow:  { name: "녹슨 무사", short: "무사", weapon: "sword", traits: ["emptied"],
+               lore: "깨움 장단이 40년 전쟁의 옛 무덤에서 일으킨 400년 묵은 뼈. 두려움도 기쁨도 없이 옛 버릇대로 벤다.",
                gear: { body: ["rags", "gambeson"], head: ["boneMask"] },
                stats: { hp: [56, 66], meleeAcc: [56, 62], rangedAcc: [10, 10], evasion: [3, 8], initiative: [70, 85], maxFatigue: [120, 130], morale: [70, 80] } },
-    bonebow: { name: "뼈활 사수", short: "사수", weapon: "bow",
-               lore: "제물의 뼈로 활대를 깎는다. 시위를 당길 때마다 이를 간다.",
+    bonebow: { name: "뼈족 궁수", short: "뼈족", weapon: "bow",
+               lore: "심연의 뼈족 목동이 부리는 사수. 마족 뼈로 깎은 활을 메고 행렬 뒤에서 박자를 맞춘다.",
                gear: { body: ["rags"], head: ["hood"] },
                stats: { hp: [38, 46], meleeAcc: [35, 40], rangedAcc: [55, 61], evasion: [5, 10], initiative: [90, 105], maxFatigue: [90, 100], morale: [45, 60] } },
-    mutant:  { name: "축복받은 변이체", short: "변이체", weapon: "sword", traits: ["regen"],
-               lore: "의식에서 '선택받은' 신도. 갈라진 살이 스스로 엉기지만, 그 안에 사람은 거의 남지 않았다.",
+    mutant:  { name: "나흐마의 역병체", short: "역병체", weapon: "sword", traits: ["regen"],
+               lore: "나흐마의 역병과 심연의 숨이 스민 몸. 보랏빛 검은 핏줄이 갈라진 살을 스스로 엉기게 한다.",
                gear: { body: ["hide"] },
                stats: { hp: [62, 72], meleeAcc: [48, 54], rangedAcc: [0, 0], evasion: [0, 3], initiative: [65, 80], maxFatigue: [130, 140], morale: [55, 65] } }
   },
@@ -765,7 +765,7 @@ var GAME_DATA = {
     function add(label, v) { if (v) mods.push({ label: label, value: v }); }
     add("무기(" + w.name + ")", w.acc);
     if (card) add("카드: " + card.name, card.acc || 0);
-    add("저주: 떨리는 손", handAcc(a));
+    add("저주: 떨리는 왼손", handAcc(a));
     add("고지대", T(state, from.col, from.row).accuracy);
     var band = moraleBand(a);
     if (a.status === "normal") add("사기: " + band.name, band.acc);
@@ -1619,16 +1619,16 @@ var GAME_DATA = {
 
   // ---------- 전투 기록 문장 ----------
   var VERB = { sword: "벤다", spear: "찌른다", bow: "쏜다" };
-  var REASON = { hit: "피격", crit: "치명타", critNearby: "동료의 치명상", death: "동료의 죽음", leaderDeath: "지휘자의 죽음", panic: "공황 전염", kill: "처치", bloodlust: "피의 갈증", allyKill: "동료의 처치", fumble: "대실패", hopeless: "절망", harvest: "공포 수확", card: "카드", curse: "저주" };
+  var REASON = { hit: "피격", crit: "치명타", critNearby: "동료의 치명상", death: "동료의 죽음", leaderDeath: "장단 끊김", panic: "공황 전염", kill: "처치", bloodlust: "피의 갈증", allyKill: "동료의 처치", fumble: "대실패", hopeless: "절망", harvest: "몰이 장단", card: "카드", curse: "심장의 속삭임" };
   var CRIT_LINES = ["뼈가 부서지는 소리가 울린다.", "피가 진흙 위로 검게 번진다.", "비명이 안개 속에 길게 남는다."];
   var DEATH_LINES = ["쓰러져 다시 일어나지 않는다.", "마지막 숨을 내쉬며 무릎을 꿇는다.", "진창 속으로 가라앉는다."];
   function nm(id) { var u = E.unitById(S, id); return u ? u.name : id; }
   function line(arr, n) { return arr[n % arr.length]; }
   function eventText(ev) {
     switch (ev.t) {
-      case "start": return { cls: "sys", html: "재가 내리는 해안 습지. 바다 밑에서 끌어올린 듯한 붉은 성가가 들려온다. (시드 " + ev.seed + ")" };
-      case "regen": return { cls: "sys", html: nm(ev.u) + "의 갈라진 살이 꿈틀거리며 엉긴다. <small>(체력 +" + ev.heal + ")</small>" };
-      case "harvest": return { cls: "break", html: j(nm(ev.u), "이가") + " " + nm(ev.from) + "의 공포를 들이마신다. 성가가 한층 높아진다. <small>(체력 +" + ev.heal + ")</small>" };
+      case "start": return { cls: "sys", html: "여명력 360년 겨울, 북부 변경 회색 다리 앞. 거울호 위의 하늘이 찢어진 뒤, 고르두의 몰이 장단이 눈밭을 넘어 다가온다. (시드 " + ev.seed + ")" };
+      case "regen": return { cls: "sys", html: nm(ev.u) + "의 보랏빛 검은 핏줄이 꿈틀거리며 갈라진 살을 엉기게 한다. <small>(체력 +" + ev.heal + ")</small>" };
+      case "harvest": return { cls: "break", html: nm(ev.from) + "의 공포에 맞춰 " + nm(ev.u) + "의 뼈 방울이 빠르게 울린다. 몰이 장단이 짙어진다. <small>(체력 +" + ev.heal + ")</small>" };
       case "round": return { cls: "round", html: "— 제 " + ev.round + " 라운드 —" };
       case "move": return null;
       case "attack": {
@@ -1644,13 +1644,13 @@ var GAME_DATA = {
       }
       case "armorBreak": return { cls: "armor", html: nm(ev.u) + "의 " + j(ev.item ? D.items[ev.item].name : (ev.loc === "head" ? "투구" : "갑옷"), "이가") + " 갈라져 부서진다." };
       case "death": return { cls: "death", html: j(nm(ev.u), "이가") + " " + line(DEATH_LINES, ev.n) };
-      case "leaderDown": return { cls: "break", html: "<b>성가가 끊겼다.</b> 노래를 잃은 신도들이 서로를 쳐다본다." };
+      case "leaderDown": return { cls: "break", html: "<b>뼈 방울이 깨지며 장단이 끊겼다.</b> 박자를 잃은 망자들이 서로 엉켜 흔들린다." };
       case "morale":
         if (Math.abs(ev.delta) < 6 && ev.reason !== "leaderDeath") return null;
         return { cls: "morale", html: nm(ev.u) + " 사기 " + (ev.delta > 0 ? "+" : "") + ev.delta + " <small>(" + (REASON[ev.reason] || ev.reason) + ")</small>" };
       case "break": return ev.status === "frenzy"
-        ? { cls: "break", html: nm(ev.u) + "의 머릿속이 성가로 가득 찬다. 웃음인지 비명인지 모를 소리. <b>[광란]</b>" }
-        : { cls: "break", html: j(nm(ev.u), "이가") + " 공포에 질려 등을 보인다. <b>[도주]</b>" };
+        ? { cls: "break", html: nm(ev.u) + "의 귓속이 거꾸로 도는 왕들의 합창으로 가득 찬다. 붉은 불꽃이 시야를 삼킨다. <b>[광란]</b>" }
+        : { cls: "break", html: j(nm(ev.u), "이가") + " 몰이 장단 속에서 아는 얼굴을 보고 말았다. 공포에 질려 등을 보인다. <b>[도주]</b>" };
       case "rally": return { cls: "sys", html: j(nm(ev.u), "이가") + " 이를 악물고 대열로 돌아온다." };
       case "calm": return { cls: "sys", html: j(nm(ev.u), "이가") + " 광기에서 깨어나 숨을 고른다." };
       case "escape": return { cls: "death", html: j(nm(ev.u), "이가") + " 전장을 벗어나 어둠 속으로 사라졌다." };
@@ -1836,11 +1836,11 @@ var GAME_DATA = {
   function openModal(html) { $("modal").innerHTML = html; $("overlay").classList.add("show"); }
   function closeModal() { $("overlay").classList.remove("show"); }
   function helpHTML(first) {
-    return '<h2 class="win">' + (first ? "재의 맹약" : "조작법") + "</h2>" +
-      (first ? "<p>무너진 성벽 도시의 바깥 고리, 재가 내리는 해안 습지. 붉은 성가 교단이 바다 밑 <b>침묵하는 별</b>에게 바칠 공포를 거두러 왔다. 계약서 한 장에 목숨을 건 용병 여섯이 막아선다.</p><p>교단은 두려움을 먹는다. 용병이 무너질수록 성가대장(♛)은 강해진다.</p>" : "") +
+    return '<h2 class="win">' + (first ? "심장을 벤 자" : "조작법") + "</h2>" +
+      (first ? "<p>여명력 360년 겨울, 북부 변경 <b>회색 다리</b> 앞. 얼어붙은 거울호 위의 하늘이 다시 찢어지고, 뼈족 목자 <b>고르두의 망자 행렬</b>이 빠른 세 박의 몰이 장단을 울리며 남쪽으로 내려온다. 「작은 깃발」 용병 여섯이 피난민의 등 뒤를 막아선다.</p><p>떼를 상대할 땐 제일 높은 소리부터 끊어야 한다. 용병이 무너질수록 <b>방울잡이(♛)</b>의 장단은 빨라진다.</p>" : "") +
       "<p><b>장비·갑옷:</b> 투구와 갑옷은 체력보다 먼저 깎이며 전투 중 회복되지 않습니다(일부 관통 피해만 체력으로). 방패는 회피를 올리고 덱에 「방패벽」 카드를 넣습니다. 무거운 장비일수록 최대 피로와 주도권이 줄어듭니다.</p>" +
-      "<p><b>카드:</b> 용병마다 자기 덱이 있어 매 턴 2장을 뽑습니다(손 최대 4장). 무기·특성에서 카드가 오고, 사기가 무너지면 저주 카드가 덱에 스며듭니다. 이동·공격·방어 같은 기본 행동은 카드 없이도 언제나 할 수 있습니다.</p>" +
-      "<p>주도권이 높은 순서로 한 명씩 움직입니다. 행동력으로 이동·공격하고, 피로가 쌓이면 지칩니다. 사기가 0이 되면 <b>도주</b>하거나 <b>광란</b>에 빠져 통제할 수 없습니다. 적의 사제(♛)를 쓰러뜨리면 적 전체의 사기가 크게 꺾입니다.</p>" +
+      "<p><b>카드와 심장의 속삭임:</b> 용병마다 자기 덱이 있어 매 턴 2장을 뽑습니다(손 최대 4장). 사기가 무너지면 <b>「떨리는 왼손」</b>이나 <b>「왕들의 합창」</b> 같은 저주 카드가 덱에 스며듭니다. 기본 행동(이동·공격·방어)은 카드 없이도 언제나 가능합니다.</p>" +
+      "<p>주도권이 높은 순서로 한 명씩 움직입니다. 행동력으로 이동·공격하고, 피로가 쌓이면 지칩니다. 사기가 0이 되면 <b>도주</b>하거나 <b>광란</b>에 빠져 통제할 수 없습니다. <b>방울잡이(♛)</b>를 쓰러뜨리면 장단이 끊겨 적 전체의 사기가 크게 꺾입니다.</p>" +
       '<div class="keys">' +
       "<kbd>마우스</kbd><span>칸에 올리면 미리보기, 클릭하면 이동/공격</span>" +
       "<kbd>터치</kbd><span>한 번 탭하면 미리보기, 같은 칸을 한 번 더 탭하면 실행</span>" +
