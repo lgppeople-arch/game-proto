@@ -38,9 +38,9 @@ test("전투 생성: 아군 6명, 적 6~8명(리더 1명 포함), 지형 3종", 
     assert.ok(foes.length >= 6 && foes.length <= 8, `적 수 ${foes.length}`);
     assert.equal(foes.filter((u) => u.leader).length, 1);
     const weapons = new Set(allies.map((u) => u.weapon));
-    assert.deepEqual([...weapons].sort(), ["bow", "spear", "sword"]);
+    assert.deepEqual([...weapons].sort(), ["axe", "bow", "mace", "spear", "staff", "sword"]);
     const traits = new Set(allies.flatMap((u) => u.traits));
-    assert.equal(traits.size, 2, "두 특성이 모두 등장해야 함");
+    assert.ok(traits.size >= 6, `정석 영웅 파티는 최소 6종 이상의 특성을 가져야 함 (실제 ${traits.size})`);
     for (const t of s.map.tiles) assert.ok(t in DATA.terrain);
   }
 });
@@ -116,10 +116,11 @@ test("적 전용 특성: 역병체는 재생, 방울잡이는 용병 붕괴 시 
     const s = Engine.createBattle({ seed, control: { ally: "ai", enemy: "ai" } });
     for (const u of s.units.filter((x) => x.side === "ally")) for (const t of u.traits) assert.ok(!DATA.traits[t].enemyOnly, `${u.id}에 ${t}`);
   }
-  // 재생: 변이체가 있는 전투를 찾아 체력을 깎고 그 턴이 오면 회복되는지
+  // 재생: 변이체(역병체)가 있는 망자 행렬 전투를 찾아 체력을 깎고 그 턴이 오면 회복되는지
+  const undeadGroup = DATA.expedition.stages[1].enemyGroup;
   let checked = false;
   for (let seed = 1; seed <= 200 && !checked; seed++) {
-    const s = Engine.createBattle({ seed, control: { ally: "ai", enemy: "ai" } });
+    const s = Engine.createBattle({ seed, enemyGroup: undeadGroup, control: { ally: "ai", enemy: "ai" } });
     const m = s.units.find((u) => u.traits.includes("regen"));
     if (!m) continue;
     m.hp = m.maxHp - 10;
@@ -129,9 +130,9 @@ test("적 전용 특성: 역병체는 재생, 방울잡이는 용병 붕괴 시 
     assert.equal(m.hp, m.maxHp - 10 + DATA.traits.regen.regen);
     checked = true;
   }
-  assert.ok(checked, "변이체가 나오는 시드를 찾지 못함");
-  // 공포 수확: 성가대장 근처 용병이 붕괴하면 성가대장 체력 회복
-  const s = Engine.createBattle({ seed: 5, control: { ally: "ai", enemy: "ai" } });
+  assert.ok(checked, "역병체가 나오는 시드를 찾지 못함");
+  // 몰이 장단: 방울잡이 근처 용병이 붕괴하면 방울잡이 체력 회복
+  const s = Engine.createBattle({ seed: 5, enemyGroup: undeadGroup, control: { ally: "ai", enemy: "ai" } });
   const leader = s.units.find((u) => u.leader);
   const merc = s.units.find((u) => u.side === "ally");
   const a = s.units.find((u) => u.side === "enemy" && u !== leader && u.weapon !== "bow");
@@ -247,10 +248,10 @@ test("장비와 방어력: 갑옷이 체력보다 먼저 깎이고, 방패는 �
   }
   assert.ok(broke, "갑옷이 0이 되면 armorBreak 이벤트가 발생해야 함");
 
-  // 3) 방패 회피 보너스·방패벽 카드·활은 방패 불가·무게 합산 검증
+  // 3) 방패 회피 보너스·방패벽 카드·양손 무기(활·도끼·지팡이)는 방패 불가·무게 합산 검증
   const s2 = Engine.createBattle({ seed: 21, control: { ally: "ai", enemy: "ai" } });
   for (const u of s2.units) {
-    if (u.weapon === "bow") assert.equal(u.gear.offhand, null, "활 유닛은 방패를 들 수 없음");
+    if (!DATA.weapons[u.weapon].shield) assert.equal(u.gear.offhand, null, `${u.weapon} 유닛은 방패를 들 수 없음`);
     const expectedW = ["body", "head", "offhand"].reduce((acc, sl) => acc + (u.gear[sl] ? DATA.items[u.gear[sl]].weight : 0), 0);
     assert.equal(u.weight, expectedW, `${u.id} 장비 무게 불일치`);
     if (u.gear.offhand) {

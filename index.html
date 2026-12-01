@@ -149,6 +149,7 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
 .fx-text.miss { fill: #bbb; font-size: 13px; }
 .fx-text.morale { fill: var(--morale); font-size: 12px; }
 .fx-text.armor { fill: var(--armor); font-size: 12px; }
+.fx-text.heal { fill: var(--good); font-size: 13px; }
 @keyframes rise { from { transform: translateY(0); opacity: 1; } 80% { opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
 .fx-line { stroke-width: 2; stroke-linecap: round; pointer-events: none; animation: fade .45s ease-out forwards; }
 @keyframes fade { from { opacity: 1; } to { opacity: 0; } }
@@ -391,12 +392,18 @@ var GAME_DATA = {
   // pierce:    피해 중 갑옷을 무시하고 바로 체력으로 가는 비율
   // shield:    보조 손에 방패를 들 수 있나
   weapons: {
-    sword: { name: "검", type: "melee",  range: [1, 1], ap: 4, fatigue: 10, acc: 5,  dmg: [9, 14], crit: 12, armorMult: 0.8, pierce: 0.2,  shield: true,
-             desc: "피해와 치명타가 높다. 큰 동작은 빈틈이 되니 짧고 간결하게 벤다. 갑옷에는 약하다." },
-    spear: { name: "창", type: "melee",  range: [1, 1], ap: 4, fatigue: 9,  acc: 15, dmg: [7, 11], crit: 6,  armorMult: 1.0, pierce: 0.3,  shield: true,
-             desc: "간격의 무기. 솜씨가 모자라도 거리가 메워 준다(명중 +15). 갑옷 틈을 잘 찾는다." },
-    bow:   { name: "활", type: "ranged", range: [1, 6], ap: 5, fatigue: 8,  acc: 0,  dmg: [7, 11], crit: 10, armorMult: 0.5, pierce: 0.35, shield: false,
-             desc: "사거리 6. 2칸 넘으면 칸당 명중 -4, 붙은 적에게 쏘면 -20. 갑옷은 거의 못 부수지만 틈으로 파고든다." }
+    sword: { name: "검",        type: "melee",  range: [1, 1], ap: 4, fatigue: 10, acc: 5,  dmg: [10, 15], crit: 12, armorMult: 0.85, pierce: 0.25, shield: true,
+             desc: "균형 잡힌 검. 피해와 치명타가 높다." },
+    spear: { name: "창",        type: "melee",  range: [1, 1], ap: 4, fatigue: 9,  acc: 15, dmg: [8, 12],  crit: 8,  armorMult: 1.0,  pierce: 0.3,  shield: true,
+             desc: "간격의 무기(명중 +15). 갑옷 틈을 잘 찾는다." },
+    axe:   { name: "전투도끼",  type: "melee",  range: [1, 1], ap: 5, fatigue: 13, acc: 0,  dmg: [12, 18], crit: 10, armorMult: 1.6,  pierce: 0.2,  shield: false,
+             desc: "무겁고 파괴적이다. 갑옷을 부수는 데 특화(갑옷 손상 ×1.6)." },
+    mace:  { name: "성휘 철퇴", type: "melee",  range: [1, 1], ap: 4, fatigue: 10, acc: 5,  dmg: [8, 12],  crit: 6,  armorMult: 1.25, pierce: 0.35, shield: true,
+             desc: "여명 성직자의 철퇴. 갑옷 너머로 충격을 주고 치유·축복 카드를 부른다." },
+    bow:   { name: "활",        type: "ranged", range: [1, 6], ap: 5, fatigue: 8,  acc: 2,  dmg: [8, 13],  crit: 12, armorMult: 0.5,  pierce: 0.35, shield: false,
+             desc: "사거리 6. 2칸 넘으면 칸당 명중 -4, 붙은 적에게 쏘면 -20." },
+    staff: { name: "수정 지팡이", type: "ranged", range: [1, 5], ap: 5, fatigue: 11, acc: 8, dmg: [9, 14],  crit: 10, armorMult: 0.7,  pierce: 0.65, shield: false,
+             desc: "유리탑 수정술. 사거리 5, 갑옷을 크게 관통(65%)한다." }
   },
 
   // ---------- 장비 (docs/COMBAT_CHARACTER_DESIGN.md B단계) ----------
@@ -424,16 +431,30 @@ var GAME_DATA = {
   },
 
   traits: {
-    ironWill:  { name: "강철 의지", desc: "사기 하락 40% 감소. 붕괴 시 광란 확률 50%, 재집결 확률 +25%p.",
+    ironWill:  { name: "강철 의지",   desc: "사기 하락 40% 감소. 붕괴 시 광란 확률 50%, 재집결 +25%p.",
                  moraleLossMult: 0.6, frenzyChance: 0.5, rallyBonus: 0.25 },
-    bloodlust: { name: "피의 갈증", desc: "적을 처치하면 사기 +15, 행동력 +2. 붕괴 시 광란 확률 80%.",
+    bloodlust: { name: "피의 갈증",   desc: "적을 처치하면 사기 +15, 행동력 +2. 붕괴 시 광란 확률 80%.",
                  killMorale: 15, killAP: 2, frenzyChance: 0.8 },
+    stalwart:  { name: "불굴의 방패", desc: "받는 갑옷 손상 20% 감소, 방어 태세 시 회피 +5 추가.",
+                 armorTakenMult: 0.8, defendBonus: 5 },
+    keenEye:   { name: "매의 눈",     desc: "원거리·수정술 공격 시 명중 +8, 치명 +5.",
+                 rangedAccBonus: 8, rangedCritBonus: 5 },
+    swiftFoot: { name: "재빠른 발",   desc: "주도권 +10, 숲·언덕 이동 시 피로 -1.",
+                 initBonus: 10, terrainFatSave: 1 },
+    dawnGrace: { name: "여명의 은총", desc: "턴 시작마다 2칸 안 부상 아군 중 가장 위급한 1명 체력 +4 회복.",
+                 auraHeal: 4, auraRange: 2 },
+    heavyHand: { name: "무거운 일격", desc: "근접 피해 +15%, 갑옷 손상 ×1.2.",
+                 meleeDmgMult: 1.15, meleeArmorMult: 1.2 },
+    coldNerve: { name: "냉정한 신경", desc: "피로 '지침' 명중 페널티 무시, 저주 카드 명중 페널티 무효.",
+                 ignoreTired: true, ignoreCurseAcc: true },
     // ↓ 적 전용 특성 (enemyOnly: 용병에게는 붙지 않는다)
     regen:       { name: "검은 핏줄", enemyOnly: true, desc: "심연의 숨과 나흐마의 역병. 턴 시작마다 체력 +4.", regen: 4 },
     fearHarvest: { name: "몰이 장단", enemyOnly: true, desc: "4칸 안의 용병이 사기 붕괴하면 뼈 방울 장단이 빨라져 체력 +8, 주변(3칸) 망자 사기 +8.",
                    range: 4, heal: 8, allyMorale: 8, allyRange: 3 },
     emptied:     { name: "옛 싸움의 버릇", enemyOnly: true, desc: "400년 전 싸움의 버릇만 남았다. 사기 하락 60% 감소, 처치해도 사기가 오르지 않는다.",
-                   moraleLossMult: 0.4, noKillMorale: true }
+                   moraleLossMult: 0.4, noKillMorale: true },
+    trapper:     { name: "올가미 솜씨", enemyOnly: true, desc: "공격이 명중하면 대상의 다음 차례 행동력 -2.",
+                   onHitSlow: 2 }
   },
 
   // ---------- 카드 (용병별 덱) — docs/COMBAT_CHARACTER_DESIGN.md A단계 ----------
@@ -462,6 +483,25 @@ var GAME_DATA = {
                   desc: "명중 -10, 피해 70%. 행동력 3." },
     hobble:     { name: "발목 쏘기",      weapon: "bow",   kind: "attack", ap: 5, fatigue: 10, dmgMult: 0.5, slow: 3, aiBonus: 5,
                   desc: "피해 50%. 맞으면 대상의 다음 차례 행동력 -3." },
+    // 전투도끼
+    splitShield:{ name: "갑옷 부수기",    weapon: "axe",   kind: "attack", ap: 5, fatigue: 14, acc: 5, dmgMult: 1.0, armorMult: 1.5, aiBonus: 5,
+                  desc: "명중 +5, 갑옷 손상 ×1.5. 중갑 적을 깨부순다." },
+    cleave:     { name: "힘껏 찍기",      weapon: "axe",   kind: "attack", ap: 6, fatigue: 16, acc: -5, crit: 10, dmgMult: 1.45,
+                  desc: "명중 -5, 치명 +10, 피해 145%." },
+    // 성휘 철퇴 (여명 성직자)
+    dawnHeal:   { name: "여명의 치유",    weapon: "mace",  kind: "buff",   ap: 4, fatigue: 10, self: { heal: 10 }, allies: { heal: 12, range: 2 },
+                  desc: "자신 체력 +10, 2칸 안 아군 체력 +12 회복." },
+    dawnBless:  { name: "축복의 빛",      weapon: "mace",  kind: "buff",   ap: 3, fatigue: 8,  self: { evasion: 8, morale: 8 }, allies: { evasion: 8, morale: 8, range: 2 },
+                  desc: "자신과 2칸 안 아군 회피 +8, 사기 +8." },
+    smite:      { name: "심판의 타격",    weapon: "mace",  kind: "attack", ap: 4, fatigue: 10, acc: 10, dmgMult: 1.15, pierce: 0.15,
+                  desc: "명중 +10, 피해 115%, 관통 +15%p." },
+    // 수정 지팡이 (유리탑 술사)
+    crystalBolt:{ name: "수정 화살",      weapon: "staff", kind: "attack", ap: 4, fatigue: 10, acc: 15, crit: 10, pierce: 0.15,
+                  desc: "명중 +15, 치명 +10, 관통 +15%p. 안정적인 마법 타격." },
+    frostWave:  { name: "서리 파동",      weapon: "staff", kind: "attack", ap: 5, fatigue: 12, acc: 10, dmgMult: 0.85, slow: 4, aiBonus: 6,
+                  desc: "명중 +10, 피해 85%. 맞으면 대상 다음 차례 행동력 -4." },
+    emberFlare: { name: "잉걸 불꽃",      weapon: "staff", kind: "attack", ap: 6, fatigue: 16, acc: 0, crit: 12, dmgMult: 1.4,
+                  desc: "치명 +12, 피해 140%의 강렬한 화염." },
     // 방패 (장비에서 온 카드 — items의 cards 참고)
     shieldWall: { name: "방패벽",         item: true, kind: "buff", ap: 4, fatigue: 15, self: { evasion: 10 }, allies: { evasion: 10, range: 1 },
                   desc: "자신과 맞닿은 아군 회피 +10 (각자 다음 차례까지)." },
@@ -483,45 +523,77 @@ var GAME_DATA = {
   },
   curseOnBreak: { fleeing: "shakingHands", frenzy: "hymnEcho" },
 
-  // 아군 용병 6명 구성. 능력치는 [최소, 최대] 범위에서 시드로 굴린다.
-  // gear: 부위별 후보 목록에서 시드로 하나 고른다(null = 맨몸/빈손). 방패는 무기가 허락할 때만.
+  // 정석 영웅 파티 6인 구성 (탱커·도끼전사·창병·명사수·여명 성직자·유리탑 술사).
+  // baseTrait: 역할에 맞는 고유 특성 1개 보장 + 추가 특성 1개 무작위 부여.
   allyRoster: [
-    { role: "검사", weapon: "sword", gear: { body: ["gambeson", "mail"], head: ["hood", "kettle"], offhand: ["buckler", "buckler", "heater"] }, stats: { hp: [56, 66], meleeAcc: [58, 66], rangedAcc: [30, 40], evasion: [10, 16], initiative: [95, 110], maxFatigue: [95, 110], morale: [60, 75] } },
-    { role: "검사", weapon: "sword", gear: { body: ["gambeson", "mail"], head: ["hood", "kettle"], offhand: ["buckler", "buckler", "heater"] }, stats: { hp: [56, 66], meleeAcc: [58, 66], rangedAcc: [30, 40], evasion: [10, 16], initiative: [95, 110], maxFatigue: [95, 110], morale: [60, 75] } },
-    { role: "창병", weapon: "spear", gear: { body: ["gambeson", "gambeson", "mail"], head: ["hood", "kettle"], offhand: [null, "buckler"] }, stats: { hp: [60, 70], meleeAcc: [55, 62], rangedAcc: [30, 40], evasion: [6, 12],  initiative: [85, 100], maxFatigue: [100, 115], morale: [60, 75] } },
-    { role: "창병", weapon: "spear", gear: { body: ["gambeson", "gambeson", "mail"], head: ["hood", "kettle"], offhand: [null, "buckler"] }, stats: { hp: [60, 70], meleeAcc: [55, 62], rangedAcc: [30, 40], evasion: [6, 12],  initiative: [85, 100], maxFatigue: [100, 115], morale: [60, 75] } },
-    { role: "궁수", weapon: "bow",   gear: { body: ["gambeson"], head: [null, "hood"] }, stats: { hp: [45, 55], meleeAcc: [40, 48], rangedAcc: [58, 66], evasion: [10, 15], initiative: [100, 115], maxFatigue: [90, 105], morale: [55, 70] } },
-    { role: "궁수", weapon: "bow",   gear: { body: ["gambeson"], head: [null, "hood"] }, stats: { hp: [45, 55], meleeAcc: [40, 48], rangedAcc: [58, 66], evasion: [10, 15], initiative: [100, 115], maxFatigue: [90, 105], morale: [55, 70] } }
+    { role: "선봉 기사",  weapon: "sword", baseTrait: "stalwart",  gear: { body: ["mail"], head: ["kettle"], offhand: ["heater"] },
+      stats: { hp: [72, 82], meleeAcc: [64, 72], rangedAcc: [30, 40], evasion: [12, 18], initiative: [92, 106], maxFatigue: [105, 118], morale: [72, 84] } },
+    { role: "도끼전사",   weapon: "axe",   baseTrait: "heavyHand", gear: { body: ["mail"], head: ["kettle"] },
+      stats: { hp: [70, 80], meleeAcc: [62, 70], rangedAcc: [25, 35], evasion: [8, 14],  initiative: [88, 102], maxFatigue: [110, 122], morale: [68, 80] } },
+    { role: "창병",       weapon: "spear", baseTrait: "ironWill",  gear: { body: ["gambeson", "mail"], head: ["kettle"], offhand: ["buckler"] },
+      stats: { hp: [66, 76], meleeAcc: [62, 70], rangedAcc: [30, 40], evasion: [10, 16], initiative: [94, 108], maxFatigue: [105, 118], morale: [68, 80] } },
+    { role: "명사수",     weapon: "bow",   baseTrait: "keenEye",   gear: { body: ["gambeson"], head: ["hood"] },
+      stats: { hp: [54, 64], meleeAcc: [45, 52], rangedAcc: [66, 74], evasion: [14, 20], initiative: [106, 118], maxFatigue: [95, 108], morale: [64, 76] } },
+    { role: "여명 성직자", weapon: "mace", baseTrait: "dawnGrace", gear: { body: ["gambeson"], head: ["hood"], offhand: ["buckler"] },
+      stats: { hp: [62, 72], meleeAcc: [58, 66], rangedAcc: [35, 45], evasion: [10, 16], initiative: [96, 108], maxFatigue: [102, 115], morale: [75, 88] } },
+    { role: "유리탑 술사", weapon: "staff", baseTrait: "coldNerve", gear: { body: ["gambeson"], head: ["hood"] },
+      stats: { hp: [52, 62], meleeAcc: [42, 50], rangedAcc: [66, 74], evasion: [12, 18], initiative: [102, 114], maxFatigue: [100, 112], morale: [68, 80] } }
   ],
-  allyTraitChance: 0.4,       // 첫 두 명은 각각 특성 하나를 보장, 나머지는 40% 확률로 하나
+  allyTraitChance: 0.75,      // 역할 고유 특성 외에 75% 확률로 보조 특성 1개 추가
   allyNames: ["브란", "오스릭", "세라", "무겐", "할베", "이로", "카스", "델로", "니아", "토르벤", "에다", "고윈", "레아", "바실", "온드", "피르"],
   allyEpithets: ["외눈", "잿손", "늙은", "침묵의", "떠돌이", "흉터", "맨발", "검은 이빨", "셋째", "굶주린"],
 
-  // 적 세력: 고르두의 망자 행렬 (신마족 선봉) — 거울호 균열이 열린 뒤 뼈 방울 장단을 따라 남하하는 망자와 뼈족.
-  // 자세한 설정은 docs/NARRATIVE_BIBLE_SUMMARY.md 참고.
+  // 적 세력 (시나리오/장소별 3개 세력): 산적단 · 고르두의 망자 행렬 · 신마족 선봉대
   enemyTypes: {
-    priest:  { name: "방울잡이", short: "방울잡이", weapon: "sword", leader: true, traits: ["ironWill", "fearHarvest"],
-               lore: "목에 뼈 방울을 달아 몰이 장단을 나르는 망자. 떼를 상대할 땐 제일 높은 소리부터 끊어야 한다.",
-               gear: { body: ["bonePlate"], head: ["boneMask"] },
-               stats: { hp: [72, 80], meleeAcc: [58, 62], rangedAcc: [20, 20], evasion: [10, 12], initiative: [92, 100], maxFatigue: [110, 110], morale: [85, 90] } },
-    cultist: { name: "몰이 망자", short: "망자", weapon: "spear",
-               lore: "고르두의 빠른 세 박 장단에 묶여 걷는 망자 떼. 누구는 갑옷, 누구는 신발 한 짝만 신었다.",
-               gear: { body: ["rags", "gambeson"], head: ["hood"], offhand: [null, null, "buckler"] },
-               stats: { hp: [48, 58], meleeAcc: [56, 62], rangedAcc: [20, 25], evasion: [5, 10], initiative: [85, 100], maxFatigue: [90, 100], morale: [50, 65] } },
-    hollow:  { name: "녹슨 무사", short: "무사", weapon: "sword", traits: ["emptied"],
-               lore: "깨움 장단이 40년 전쟁의 옛 무덤에서 일으킨 400년 묵은 뼈. 두려움도 기쁨도 없이 옛 버릇대로 벤다.",
-               gear: { body: ["rags", "gambeson"], head: ["boneMask"] },
-               stats: { hp: [56, 66], meleeAcc: [56, 62], rangedAcc: [10, 10], evasion: [3, 8], initiative: [70, 85], maxFatigue: [120, 130], morale: [70, 80] } },
-    bonebow: { name: "뼈족 궁수", short: "뼈족", weapon: "bow",
-               lore: "심연의 뼈족 목동이 부리는 사수. 마족 뼈로 깎은 활을 메고 행렬 뒤에서 박자를 맞춘다.",
-               gear: { body: ["rags"], head: ["hood"] },
-               stats: { hp: [38, 46], meleeAcc: [35, 40], rangedAcc: [55, 61], evasion: [5, 10], initiative: [90, 105], maxFatigue: [90, 100], morale: [45, 60] } },
-    mutant:  { name: "나흐마의 역병체", short: "역병체", weapon: "sword", traits: ["regen"],
-               lore: "나흐마의 역병과 심연의 숨이 스민 몸. 보랏빛 검은 핏줄이 갈라진 살을 스스로 엉기게 한다.",
-               gear: { body: ["hide"] },
-               stats: { hp: [62, 72], meleeAcc: [48, 54], rangedAcc: [0, 0], evasion: [0, 3], initiative: [65, 80], maxFatigue: [130, 140], morale: [55, 65] } }
+    // 1) 산적단 (늑대목 고개 매복)
+    banditBoss: { name: "도적대장", short: "대장", weapon: "axe", leader: true, traits: ["ironWill", "heavyHand"],
+                  lore: "피난민 수레를 노리는 늑대목 고개의 두목. 거친 전투도끼로 갑옷을 쪼갠다.",
+                  gear: { body: ["mail"], head: ["kettle"] },
+                  stats: { hp: [68, 76], meleeAcc: [56, 62], rangedAcc: [20, 20], evasion: [8, 12], initiative: [88, 98], maxFatigue: [108, 115], morale: [75, 82] } },
+    pickpocket: { name: "좀도둑", short: "좀도둑", weapon: "sword", traits: ["swiftFoot"],
+                  lore: "날렵하지만 겁이 많은 잔당. 불리하면 금세 등을 보이고 달아난다.",
+                  gear: { body: ["rags"], head: [null, "hood"] },
+                  stats: { hp: [36, 44], meleeAcc: [52, 58], rangedAcc: [20, 25], evasion: [14, 18], initiative: [100, 112], maxFatigue: [85, 95], morale: [42, 54] } },
+    brigand:    { name: "산적", short: "산적", weapon: "spear",
+                  lore: "탈영병과 굶주린 농민이 섞인 패거리. 창과 손방패로 길목을 막는다.",
+                  gear: { body: ["rags", "gambeson"], head: ["hood"], offhand: [null, "buckler"] },
+                  stats: { hp: [46, 54], meleeAcc: [52, 58], rangedAcc: [20, 25], evasion: [6, 10], initiative: [84, 96], maxFatigue: [92, 102], morale: [48, 60] } },
+    trapper:    { name: "함정술사", short: "함정술사", weapon: "bow", traits: ["trapper"],
+                  lore: "짐승 덫과 올가미 화살로 발목을 묶는 사냥꾼 출신 도적.",
+                  gear: { body: ["gambeson"], head: ["hood"] },
+                  stats: { hp: [40, 48], meleeAcc: [38, 44], rangedAcc: [54, 60], evasion: [10, 14], initiative: [96, 106], maxFatigue: [90, 100], morale: [48, 58] } },
+    // 2) 고르두의 망자 행렬 (회색 다리 앞)
+    priest:     { name: "방울잡이", short: "방울잡이", weapon: "sword", leader: true, traits: ["ironWill", "fearHarvest"],
+                  lore: "목에 뼈 방울을 달아 몰이 장단을 나르는 망자. 떼를 상대할 땐 제일 높은 소리부터 끊어야 한다.",
+                  gear: { body: ["bonePlate"], head: ["boneMask"] },
+                  stats: { hp: [70, 78], meleeAcc: [56, 60], rangedAcc: [20, 20], evasion: [8, 12], initiative: [90, 98], maxFatigue: [110, 110], morale: [82, 88] } },
+    cultist:    { name: "몰이 망자", short: "망자", weapon: "spear",
+                  lore: "고르두의 빠른 세 박 장단에 묶여 걷는 망자 떼. 누구는 갑옷, 누구는 신발 한 짝만 신었다.",
+                  gear: { body: ["rags", "gambeson"], head: ["hood"], offhand: [null, null, "buckler"] },
+                  stats: { hp: [46, 56], meleeAcc: [54, 60], rangedAcc: [20, 25], evasion: [5, 9], initiative: [82, 96], maxFatigue: [90, 100], morale: [50, 62] } },
+    hollow:     { name: "녹슨 무사", short: "무사", weapon: "sword", traits: ["emptied"],
+                  lore: "깨움 장단이 40년 전쟁의 옛 무덤에서 일으킨 400년 묵은 뼈. 두려움도 기쁨도 없이 옛 버릇대로 벤다.",
+                  gear: { body: ["rags", "gambeson"], head: ["boneMask"] },
+                  stats: { hp: [54, 64], meleeAcc: [54, 60], rangedAcc: [10, 10], evasion: [3, 8], initiative: [70, 84], maxFatigue: [120, 130], morale: [70, 80] } },
+    bonebow:    { name: "뼈족 궁수", short: "뼈족", weapon: "bow",
+                  lore: "심연의 뼈족 목동이 부리는 사수. 마족 뼈로 깎은 활을 메고 행렬 뒤에서 박자를 맞춘다.",
+                  gear: { body: ["rags"], head: ["hood"] },
+                  stats: { hp: [38, 46], meleeAcc: [35, 40], rangedAcc: [54, 60], evasion: [5, 10], initiative: [90, 104], maxFatigue: [90, 100], morale: [45, 58] } },
+    mutant:     { name: "나흐마의 역병체", short: "역병체", weapon: "sword", traits: ["regen"],
+                  lore: "나흐마의 역병과 심연의 숨이 스민 몸. 보랏빛 검은 핏줄이 갈라진 살을 스스로 엉기게 한다.",
+                  gear: { body: ["hide"] },
+                  stats: { hp: [60, 70], meleeAcc: [48, 54], rangedAcc: [0, 0], evasion: [0, 3], initiative: [65, 80], maxFatigue: [130, 140], morale: [55, 65] } },
+    // 3) 신마족 선봉대 정예 (하르텐 성문 앞)
+    hornedCenturion: { name: "뿔족 백부장", short: "백부장", weapon: "axe", leader: true, traits: ["ironWill", "heavyHand"],
+                  lore: "자하르의 빈 요람 친위대 출신 선봉장. 두꺼운 갑주와 전투도끼로 성문을 밀어붙인다.",
+                  gear: { body: ["mail"], head: ["kettle"] },
+                  stats: { hp: [80, 90], meleeAcc: [60, 66], rangedAcc: [20, 20], evasion: [8, 12], initiative: [88, 96], maxFatigue: [120, 130], morale: [86, 94] } },
+    shadowScout: { name: "그림자 척후", short: "척후", weapon: "sword", traits: ["swiftFoot", "bloodlust"],
+                  lore: "거울 늪의 그림자족 정찰병. 어둠 속에서 빠르게 파고들어 약한 자를 노린다.",
+                  gear: { body: ["gambeson"], head: ["hood"] },
+                  stats: { hp: [48, 56], meleeAcc: [58, 64], rangedAcc: [25, 30], evasion: [15, 20], initiative: [104, 114], maxFatigue: [95, 105], morale: [60, 72] } }
   },
-  enemyGroup: { leader: "priest", count: [6, 8], pool: [["cultist", 3], ["hollow", 2], ["bonebow", 2], ["mutant", 1]] },
+  enemyGroup: { leader: "banditBoss", count: [6, 7], pool: [["pickpocket", 3], ["brigand", 3], ["trapper", 2]] },
 
   ai: {
     retreatMorale: 30,        // 사기가 이보다 낮으면 후퇴를 시도
@@ -564,16 +636,16 @@ var GAME_DATA = {
     campHealRatio: 0.4,       // 전투 후 모닥불 휴식으로 체력 40% 자동 회복
     campCosts: { repair: 30, heal: 40, cleanse: 35, recruit: 60 },
     stages: [
-      { id: "grayBridge", name: "1전 · 회색 다리 앞", crowns: 120, xp: 100,
-        intro: "철하를 건너는 회색 다리. 피난 수레가 건너는 동안 고르두의 선봉 망자 떼를 막아야 한다.",
-        enemyGroup: { leader: "priest", count: [6, 6], pool: [["cultist", 4], ["hollow", 2], ["bonebow", 2], ["mutant", 1]] } },
-      { id: "wolfPass", name: "2전 · 늑대목 고개", crowns: 160, xp: 120,
-        intro: "눈보라가 몰아치는 늑대목 고개. 뼈 방울 소리가 안개 너머에서 다시 울린다.",
-        enemyGroup: { leader: "priest", count: [7, 7], pool: [["cultist", 3], ["hollow", 3], ["bonebow", 2], ["mutant", 2]] } },
-      { id: "hartenGate", name: "3전 · 하르텐 성문 앞", crowns: 240, xp: 150,
-        intro: "발크라 왕도 하르텐의 남문. 이 행렬만 꺾으면 피난민들이 성 안으로 들어간다.",
-        enemyGroup: { leader: "priest", count: [8, 8], pool: [["cultist", 2], ["hollow", 3], ["bonebow", 2], ["mutant", 2]] },
-        leaderBonusHp: 12 }
+      { id: "wolfPass", name: "1전 · 늑대목 고개 (산적단)", crowns: 120, xp: 100,
+        intro: "피난민 수레를 노리는 산적단이 고갯길을 막아섰다. 좀도둑·산적·함정술사와 도적대장을 꺾고 길을 열어라.",
+        enemyGroup: { leader: "banditBoss", count: [6, 6], pool: [["pickpocket", 3], ["brigand", 3], ["trapper", 2]] } },
+      { id: "grayBridge", name: "2전 · 회색 다리 (망자 행렬)", crowns: 160, xp: 120,
+        intro: "철하를 건너는 회색 다리 앞. 뼈 방울을 울리는 방울잡이와 고르두의 망자 행렬이 안개 너머로 몰려온다.",
+        enemyGroup: { leader: "priest", count: [6, 7], pool: [["cultist", 3], ["hollow", 2], ["bonebow", 2], ["mutant", 1]] } },
+      { id: "hartenGate", name: "3전 · 하르텐 성문 (신마족 선봉)", crowns: 240, xp: 150,
+        intro: "발크라 왕도 하르텐 남문. 뿔족 백부장과 그림자 척후가 이끄는 신마족 정예 선봉대를 막아내면 피난민이 성 안으로 들어선다.",
+        enemyGroup: { leader: "hornedCenturion", count: [7, 7], pool: [["shadowScout", 2], ["hollow", 2], ["bonebow", 2], ["mutant", 2]] },
+        leaderBonusHp: 10 }
     ]
   }
 };
@@ -688,12 +760,14 @@ var GAME_DATA = {
           up.self = Object.assign({}, base.self);
           if (up.self.evasion) up.self.evasion += 4;
           if (up.self.morale) up.self.morale += 4;
+          if (up.self.heal) up.self.heal += 4;
           if (up.self.nextDmg) up.self.nextDmg = Math.round((up.self.nextDmg + 0.15) * 100) / 100;
         }
         if (base.allies) {
           up.allies = Object.assign({}, base.allies);
           if (up.allies.evasion) up.allies.evasion += 3;
           if (up.allies.morale) up.allies.morale += 3;
+          if (up.allies.heal) up.allies.heal += 4;
         }
         up.desc = base.desc + " [강화]";
       }
@@ -783,12 +857,12 @@ var GAME_DATA = {
       var names = shuffle(state, D.allyNames.slice()), epis = shuffle(state, D.allyEpithets.slice());
       var traitKeys = Object.keys(D.traits).filter(function (k) { return !D.traits[k].enemyOnly; });
       var roster = D.allyRoster;
-      var traitOrder = shuffle(state, roster.map(function (_, i) { return i; }));
       for (var i = 0; i < roster.length; i++) {
-        var tr = [];
-        var pos = traitOrder.indexOf(i);
-        if (pos < traitKeys.length) tr.push(traitKeys[pos]);
-        else if (rand(state) < D.allyTraitChance) tr.push(traitKeys[Math.floor(rand(state) * traitKeys.length)]);
+        var tr = roster[i].baseTrait ? [roster[i].baseTrait] : [];
+        if (rand(state) < D.allyTraitChance) {
+          var extra = traitKeys.filter(function (k) { return tr.indexOf(k) < 0; });
+          if (extra.length) tr.push(extra[Math.floor(rand(state) * extra.length)]);
+        }
         makeUnit(state, "ally", roster[i], { name: epis[i % epis.length] + " " + names[i], role: roster[i].role, traits: tr });
       }
     }
@@ -851,7 +925,7 @@ var GAME_DATA = {
     return M.bands[M.bands.length - 1];
   }
   function hasTrait(u, k) { return u.traits.indexOf(k) >= 0; }
-  function effInitiative(u) { return u.initiative - Math.floor(u.fatigue / 2); }
+  function effInitiative(u) { return u.initiative + (hasTrait(u, "swiftFoot") ? D.traits.swiftFoot.initBonus : 0) - Math.floor(u.fatigue / 2); }
   function isTired(u) { return u.fatigue >= u.maxFatigue * R.tiredRatio; }
   function isAIControlled(state, u) { return state.control[u.side] === "ai" || u.status !== "normal"; }
 
@@ -876,7 +950,8 @@ var GAME_DATA = {
         var n = nb[i], k = key(n.col, n.row);
         if (unitAt(state, n.col, n.row)) continue;
         var t = T(state, n.col, n.row);
-        var cost = cur.cost + t.moveCost, fat = cur.fat + t.fatigue;
+        var stepFat = Math.max(0, t.fatigue - (hasTrait(u, "swiftFoot") && t.fatigue > 1 ? D.traits.swiftFoot.terrainFatSave : 0));
+        var cost = cur.cost + t.moveCost, fat = cur.fat + stepFat;
         if (cost > u.ap || u.fatigue + fat > u.maxFatigue) continue;
         if (res[k] && (res[k].cost < cost || (res[k].cost === cost && res[k].fat <= fat))) continue;
         res[k] = { col: n.col, row: n.row, cost: cost, fat: fat, prev: key(cur.col, cur.row) };
@@ -907,11 +982,12 @@ var GAME_DATA = {
     function add(label, v) { if (v) mods.push({ label: label, value: v }); }
     add("무기(" + w.name + ")", w.acc);
     if (card) add("카드: " + card.name, card.acc || 0);
-    add("저주: 떨리는 왼손", handAcc(a));
+    if (w.type === "ranged" && hasTrait(a, "keenEye")) add("매의 눈", D.traits.keenEye.rangedAccBonus);
+    if (!hasTrait(a, "coldNerve")) add("저주: 떨리는 왼손", handAcc(a));
     add("고지대", T(state, from.col, from.row).accuracy);
     var band = moraleBand(a);
     if (a.status === "normal") add("사기: " + band.name, band.acc);
-    if (isTired(a)) add("지침(피로)", R.tiredAccuracy);
+    if (isTired(a) && !hasTrait(a, "coldNerve")) add("지침(피로)", R.tiredAccuracy);
     if (w.type === "ranged") {
       if (dist === 1) add("근접 사격", R.pointBlankPenalty);
       else add("거리 " + dist + "칸", -Math.max(0, dist - R.rangedFreeDistance) * R.rangedPenaltyPerHex);
@@ -925,7 +1001,7 @@ var GAME_DATA = {
     function sub(label, v) { if (v) def.push({ label: label, value: -v }); }
     sub("대상 회피", d.evasion);
     sub(T(state, d.col, d.row).name + " 엄폐", T(state, d.col, d.row).evasion);
-    if (d.defending) sub("방어 태세", R.defendEvasion);
+    if (d.defending) sub("방어 태세", R.defendEvasion + (hasTrait(d, "stalwart") ? D.traits.stalwart.defendBonus : 0));
     if (d.buffEva) sub("카드 방어 효과", d.buffEva);
     if (d.fumbled) sub("균형 잃음", R.fumbleEvasion);
     var sh = d.gear && d.gear.offhand ? D.items[d.gear.offhand] : null;
@@ -936,13 +1012,17 @@ var GAME_DATA = {
     var all = mods.concat(def);
     var raw = base + all.reduce(function (s, m) { return s + m.value; }, 0);
     var chance = Math.max(R.hitMin, Math.min(R.hitMax, Math.round(raw)));
-    var crit = Math.min(chance, w.crit + (card && card.crit || 0));
+    var crit = Math.min(chance, w.crit + (card && card.crit || 0) + (w.type === "ranged" && hasTrait(a, "keenEye") ? D.traits.keenEye.rangedCritBonus : 0));
     var graze = Math.min(R.grazeBand, chance - crit);
     var fumble = 101 - R.fumbleFrom;
     var dmgMult = (a.status === "frenzy" ? M.frenzyDamage : 1) * (card && card.dmgMult || 1) * (a.nextDmg || 1);
+    if (w.type === "melee" && hasTrait(a, "heavyHand")) dmgMult *= D.traits.heavyHand.meleeDmgMult;
     if (hasPerk(a, "executioner") && d.hp < d.maxHp * 0.5) dmgMult *= 1.2;
     var pierce = Math.min(1, w.pierce + (card && card.pierce || 0));
-    var armorMult = w.armorMult * (card && card.armorMult || 1) * (hasPerk(d, "battleForged") ? 0.8 : 1);
+    var armorMult = w.armorMult * (card && card.armorMult || 1) *
+      (w.type === "melee" && hasTrait(a, "heavyHand") ? D.traits.heavyHand.meleeArmorMult : 1) *
+      (hasTrait(d, "stalwart") ? D.traits.stalwart.armorTakenMult : 1) *
+      (hasPerk(d, "battleForged") ? 0.8 : 1);
     // 평균 피해 기준, 맞은 부위별로 체력·갑옷이 얼마나 깎일지 (미리보기와 AI가 같이 쓴다)
     var avgDmg = (w.dmg[0] + w.dmg[1]) / 2 * dmgMult;
     var vs = {
@@ -1016,6 +1096,11 @@ var GAME_DATA = {
     if (eff.evasion) u.buffEva += eff.evasion;
     if (eff.nextDmg) u.nextDmg = Math.max(u.nextDmg, eff.nextDmg);
     if (eff.morale) changeMorale(state, u, eff.morale, "card");
+    if (eff.heal && u.hp < u.maxHp) {
+      var h = Math.min(eff.heal, u.maxHp - u.hp);
+      u.hp += h;
+      emit(state, { t: "heal", u: u.id, heal: h });
+    }
   }
   function playBuff(state, u, k) {
     if (!canPlayBuff(u, k)) throw new Error("카드 사용 불가: " + u.id + " " + k);
@@ -1107,6 +1192,15 @@ var GAME_DATA = {
     if (hasTrait(u, "regen") && u.hp < u.maxHp) {
       var rg = Math.min(D.traits.regen.regen, u.maxHp - u.hp);
       u.hp += rg; emit(state, { t: "regen", u: u.id, heal: rg });
+    }
+    if (hasTrait(u, "dawnGrace")) {
+      var dg = D.traits.dawnGrace;
+      var cand = friendsOf(state, u).concat([u]).filter(function (f) { return hexDist(f, u) <= dg.auraRange && f.hp < f.maxHp; });
+      if (cand.length) {
+        cand.sort(function (a, b) { return (a.hp / a.maxHp) - (b.hp / b.maxHp); });
+        var wnd = cand[0], hl = Math.min(dg.auraHeal, wnd.maxHp - wnd.hp);
+        wnd.hp += hl; emit(state, { t: "heal", u: wnd.id, by: u.id, heal: hl });
+      }
     }
     if (u.status === "fleeing") {
       var rc = M.rallyChance + (hasTrait(u, "ironWill") ? D.traits.ironWill.rallyBonus : 0);
@@ -1203,6 +1297,7 @@ var GAME_DATA = {
       } else {
         changeMorale(state, d, -Math.round((part.hp * M.hitLossPerDamage + part.armor * AR.hitLossFromArmor) * (outcome === "graze" ? 0.5 : 1)), "hit");
         if (card && card.slow) { d.slowed = Math.max(d.slowed, card.slow); emit(state, { t: "hobble", u: d.id, ap: card.slow }); }
+        else if (hasTrait(a, "trapper")) { d.slowed = Math.max(d.slowed, D.traits.trapper.onHitSlow); emit(state, { t: "hobble", u: d.id, ap: D.traits.trapper.onHitSlow }); }
         if (card && card.push) pushUnit(state, a, d);
         if (outcome === "crit") {
           changeMorale(state, d, -M.critVictimLoss, "crit");
@@ -1352,6 +1447,10 @@ var GAME_DATA = {
     for (var hi = 0; hi < hand.length; hi++) {
       var hk = hand[hi], hc = cardDef(hk);
       if (canDiscardCurse(u, hk) && u.ap - hc.discardAP >= w.ap) return { type: "discard", unitId: u.id, card: hk };
+      if (hc.kind === "buff" && ((hc.self && hc.self.heal) || (hc.allies && hc.allies.heal)) && canPlayBuff(u, hk)) {
+        var needH = (u.hp < u.maxHp * 0.75) || (hc.allies && friendsOf(state, u).some(function (f) { return hexDist(f, u) <= hc.allies.range && f.hp < f.maxHp * 0.75; }));
+        if (needH) return { type: "card", unitId: u.id, card: hk };
+      }
       if (hc.kind === "buff" && hc.self && hc.self.morale && canPlayBuff(u, hk) && (u.morale < A.holdFastMorale || friendsOf(state, u).some(function (f) { return f.status === "normal" && hexDist(f, u) <= 2 && f.morale < 35; })))
         return { type: "card", unitId: u.id, card: hk };
       if (hc.self && hc.self.nextDmg && canPlayBuff(u, hk) && u.nextDmg === 1 && bestTargetFrom(state, u, u, u.ap - hc.ap))
@@ -1461,11 +1560,12 @@ var GAME_DATA = {
     };
     var names = shuffle(camp, D.allyNames.slice()), epis = shuffle(camp, D.allyEpithets.slice());
     var traitKeys = Object.keys(D.traits).filter(function (k) { return !D.traits[k].enemyOnly; });
-    var traitOrder = shuffle(camp, D.allyRoster.map(function (_, i) { return i; }));
     for (var i = 0; i < D.allyRoster.length; i++) {
-      var tr = [], pos = traitOrder.indexOf(i);
-      if (pos < traitKeys.length) tr.push(traitKeys[pos]);
-      else if (rand(camp) < D.allyTraitChance) tr.push(traitKeys[Math.floor(rand(camp) * traitKeys.length)]);
+      var tr = D.allyRoster[i].baseTrait ? [D.allyRoster[i].baseTrait] : [];
+      if (rand(camp) < D.allyTraitChance) {
+        var extra = traitKeys.filter(function (k) { return tr.indexOf(k) < 0; });
+        if (extra.length) tr.push(extra[Math.floor(rand(camp) * extra.length)]);
+      }
       camp.roster.push(makeMerc(camp, D.allyRoster[i], epis[i % epis.length] + " " + names[i], tr));
     }
     return camp;
@@ -1671,6 +1771,16 @@ var GAME_DATA = {
     } else if (weapon === "spear") {
       el("path", { d: "M-9 9 L5 -5" }, ic); el("path", { d: "M9 -9 L2 -6.5 L6.5 -2 Z", "class": "fillp" }, ic);
       el("path", { d: "M-5 3 L-3 5" }, ic);
+    } else if (weapon === "axe") {
+      el("path", { d: "M-7 8 L6 -6" }, ic);
+      el("path", { d: "M2 -8 Q 11 -3 7 4 L1 -2 Z", "class": "fillp" }, ic);
+    } else if (weapon === "mace") {
+      el("path", { d: "M-7 8 L3 -2" }, ic);
+      el("circle", { cx: 6, cy: -5, r: 4, "class": "fillp" }, ic);
+      el("path", { d: "M6 -11 L6 1 M0 -5 L12 -5", "stroke-width": 1.4 }, ic);
+    } else if (weapon === "staff") {
+      el("path", { d: "M-8 9 L4 -3" }, ic);
+      el("polygon", { points: "6,-11 10,-5 6,1 2,-5", "class": "fillp" }, ic);
     } else {
       el("path", { d: "M-3 -10 Q 10 0 -3 10" }, ic); el("path", { d: "M-3 -10 L-3 10", "stroke-width": 1 }, ic);
       el("path", { d: "M-9 0 L7 0", "stroke-width": 1.6 }, ic); el("path", { d: "M7 0 L3 -3 M7 0 L3 3", "stroke-width": 1.6 }, ic);
@@ -1946,7 +2056,7 @@ var GAME_DATA = {
   function renderAll() { renderUnits(); renderHighlights(); renderPanel(); renderOrder(); }
 
   // ---------- 전투 기록 문장 ----------
-  var VERB = { sword: "벤다", spear: "찌른다", bow: "쏜다" };
+  var VERB = { sword: "벤다", spear: "찌른다", axe: "찍어 내린다", mace: "내리친다", bow: "쏜다", staff: "수정술을 쏜다" };
   var REASON = { hit: "피격", crit: "치명타", critNearby: "동료의 치명상", death: "동료의 죽음", leaderDeath: "장단 끊김", panic: "공황 전염", kill: "처치", bloodlust: "피의 갈증", allyKill: "동료의 처치", fumble: "대실패", hopeless: "절망", harvest: "몰이 장단", card: "카드", curse: "심장의 속삭임" };
   var CRIT_LINES = ["뼈가 부서지는 소리가 울린다.", "피가 진흙 위로 검게 번진다.", "비명이 안개 속에 길게 남는다."];
   var DEATH_LINES = ["쓰러져 다시 일어나지 않는다.", "마지막 숨을 내쉬며 무릎을 꿇는다.", "진창 속으로 가라앉는다."];
@@ -1954,8 +2064,9 @@ var GAME_DATA = {
   function line(arr, n) { return arr[n % arr.length]; }
   function eventText(ev) {
     switch (ev.t) {
-      case "start": return { cls: "sys", html: "여명력 360년 겨울, 북부 변경 회색 다리 앞. 거울호 위의 하늘이 찢어진 뒤, 고르두의 몰이 장단이 눈밭을 넘어 다가온다. (시드 " + ev.seed + ")" };
+      case "start": return { cls: "sys", html: (S.stageName ? "<b>" + esc(S.stageName) + "</b> — " : "") + "전투가 시작된다. (시드 " + ev.seed + ")" };
       case "regen": return { cls: "sys", html: nm(ev.u) + "의 보랏빛 검은 핏줄이 꿈틀거리며 갈라진 살을 엉기게 한다. <small>(체력 +" + ev.heal + ")</small>" };
+      case "heal": return { cls: "sys", html: (ev.by ? nm(ev.by) + "의 여명의 은총이 " : "") + nm(ev.u) + "의 상처를 아물게 한다. <small>(체력 +" + ev.heal + ")</small>" };
       case "harvest": return { cls: "break", html: nm(ev.from) + "의 공포에 맞춰 " + nm(ev.u) + "의 뼈 방울이 빠르게 울린다. 몰이 장단이 짙어진다. <small>(체력 +" + ev.heal + ")</small>" };
       case "round": return { cls: "round", html: "— 제 " + ev.round + " 라운드 —" };
       case "move": return null;
@@ -1972,7 +2083,7 @@ var GAME_DATA = {
       }
       case "armorBreak": return { cls: "armor", html: nm(ev.u) + "의 " + j(ev.item ? D.items[ev.item].name : (ev.loc === "head" ? "투구" : "갑옷"), "이가") + " 갈라져 부서진다." };
       case "death": return { cls: "death", html: j(nm(ev.u), "이가") + " " + line(DEATH_LINES, ev.n) };
-      case "leaderDown": return { cls: "break", html: "<b>뼈 방울이 깨지며 장단이 끊겼다.</b> 박자를 잃은 망자들이 서로 엉켜 흔들린다." };
+      case "leaderDown": return { cls: "break", html: "<b>적 지휘관이 쓰러졌다!</b> 적 진영이 크게 동요한다." };
       case "morale":
         if (Math.abs(ev.delta) < 6 && ev.reason !== "leaderDeath") return null;
         return { cls: "morale", html: nm(ev.u) + " 사기 " + (ev.delta > 0 ? "+" : "") + ev.delta + " <small>(" + (REASON[ev.reason] || ev.reason) + ")</small>" };
@@ -2026,6 +2137,8 @@ var GAME_DATA = {
         if (ev.outcome === "crit" || ev.killed) { var b = $("board"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
       } else if (ev.t === "armorBreak") {
         floatText(E.unitById(S, ev.u), "갑옷 파괴!", "armor", -26);
+      } else if (ev.t === "heal") {
+        floatText(E.unitById(S, ev.u), "+" + ev.heal, "heal", -16);
       } else if (ev.t === "morale" && Math.abs(ev.delta) >= 5) {
         var u = E.unitById(S, ev.u); moraleOffset[ev.u] = (moraleOffset[ev.u] || 0) + 1;
         floatText(u, "사기 " + (ev.delta > 0 ? "+" : "") + ev.delta, "morale", 14 + moraleOffset[ev.u] * 12);
@@ -2171,7 +2284,7 @@ var GAME_DATA = {
   function helpHTML(first) {
     var st = CAMP ? D.expedition.stages[CAMP.stageIndex] : D.expedition.stages[0];
     return '<h2 class="win">' + (first ? "심장을 벤 자" : "조작법") + "</h2>" +
-      (first ? "<p>여명력 360년 겨울, <b>북부 변경 3연전 피난길</b> (회색 다리 → 늑대목 고개 → 하르텐 성문). 「작은 깃발」 용병 여섯이 고르두의 망자 행렬을 막아선다.</p><p><b>" + esc(st.name) + ":</b> " + esc(st.intro) + " 전투에서 살아남은 용병은 야영지에서 <b>레벨업(재능·퍽·카드 강화)</b>하고, 전사한 용병은 돌아오지 않는다.</p>" : "") +
+      (first ? "<p>여명력 360년 겨울, <b>북부 변경 3연전 피난길</b> (1전 산적단 → 2전 망자 행렬 → 3전 신마족 선봉). 정석 6인 영웅 파티(기사·도끼전사·창병·명사수·여명 성직자·유리탑 술사)로 피난민의 길을 열어라.</p><p><b>" + esc(st.name) + ":</b> " + esc(st.intro) + " 살아남은 영웅은 야영지에서 <b>레벨업(재능·퍽·카드 강화)</b>하며 강해진다.</p>" : "") +
       "<p><b>장비·갑옷:</b> 투구와 갑옷은 체력보다 먼저 깎이며 전투 중 회복되지 않습니다(야영지에서 수리). 방패는 회피를 올리고 덱에 「방패벽」 카드를 넣습니다.</p>" +
       "<p><b>카드와 심장의 속삭임:</b> 용병마다 자기 덱이 있어 매 턴 2장을 뽑습니다(손 최대 4장). 사기가 무너지면 <b>「떨리는 왼손」</b>이나 <b>「왕들의 합창」</b> 같은 저주 카드가 덱에 스며듭니다. 기본 행동(이동·공격·방어)은 카드 없이도 가능합니다.</p>" +
       "<p>주도권 순서로 한 명씩 행동합니다. <b>방울잡이(♛)</b>를 쓰러뜨리면 장단이 끊겨 적 전체의 사기가 크게 꺾입니다.</p>" +
