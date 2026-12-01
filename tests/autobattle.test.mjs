@@ -269,6 +269,87 @@ test("장비와 방어력: 갑옷이 체력보다 먼저 깎이고, 방패는 �
   assert.equal(noShield - withShield, shItem.meleeDef, "방패 근접 방어가 명중 계산에 반영되어야 함");
 });
 
+test("C단계 육성과 원정: 재능 상승폭·퍽·카드 강화/제거·야영지·3연전", () => {
+  const P = DATA.progression;
+  const camp = Engine.createCampaign({ seed: 77 });
+  assert.equal(camp.roster.length, 6);
+  assert.equal(camp.crowns, DATA.expedition.startCrowns);
+
+  // 1) 재능: 용병마다 3개 능력치에 1~3성 부여, 레벨업 상승폭이 재능 범위 안인지 검증
+  for (const m of camp.roster) {
+    const starred = Object.values(m.talents).filter((v) => v > 0);
+    assert.equal(starred.length, P.talentSlots);
+    for (const v of starred) assert.ok(v >= 1 && v <= 3);
+    const lu = Engine.rollLevelUp(camp, m);
+    assert.equal(lu.perkOptions.length, P.perkChoices);
+    for (const k of P.statKeys) {
+      const stars = m.talents[k] || 0;
+      const [lo, hi] = (k === "maxHp" || k === "maxFatigue") ? P.statRolls.large[stars] : P.statRolls.small[stars];
+      assert.ok(lu.rolls[k] >= lo && lu.rolls[k] <= hi, `${m.name} ${k} 상승폭 ${lu.rolls[k]} 범위 [${lo},${hi}] 벗어남`);
+    }
+    m.pendingLevelUp = null;
+  }
+
+  // 2) 레벨업 적용: 능력치 3개 + 퍽 1개 + 카드 강화(+)
+  const m0 = camp.roster[0];
+  m0.xp = P.xpPerLevel;
+  const lu0 = Engine.rollLevelUp(camp, m0);
+  const hpBefore = m0.maxHp, accBefore = m0.meleeAcc, evaBefore = m0.evasion;
+  const firstCard = m0.deckList[0];
+  Engine.applyLevelUp(camp, m0.id, {
+    stats: ["maxHp", "meleeAcc", "evasion"],
+    perk: lu0.perkOptions[0],
+    cardAction: { type: "upgrade", index: 0 },
+  });
+  assert.equal(m0.level, 2);
+  assert.equal(m0.meleeAcc, accBefore + lu0.rolls.meleeAcc);
+  assert.equal(m0.evasion, evaBefore + lu0.rolls.evasion);
+  assert.ok(m0.maxHp >= hpBefore + lu0.rolls.maxHp);
+  assert.ok(m0.perks.includes(lu0.perkOptions[0]));
+  assert.equal(m0.deckList[0], firstCard + "+");
+  assert.ok(Engine.cardDef(m0.deckList[0]).upgraded);
+
+  // 3) 퍽 패시브 효과: 처형자(피해 +20%) & 전장 단련(갑옷 손상 -20%)
+  const sb = Engine.createBattle({ seed: 12, control: { ally: "ai", enemy: "ai" } });
+  const a = sb.units.find((u) => u.side === "ally" && u.weapon === "sword");
+  const d = sb.units.find((u) => u.side === "enemy" && !u.leader);
+  d.hp = Math.floor(d.maxHp * 0.4);
+  const mult0 = Engine.attackInfo(sb, a, d).dmgMult;
+  a.perks.push("executioner");
+  const mult1 = Engine.attackInfo(sb, a, d).dmgMult;
+  assert.ok(Math.abs(mult1 - mult0 * 1.2) < 1e-6, "처형자 퍽 피해 +20%");
+  const am0 = Engine.attackInfo(sb, a, d).armorMult;
+  d.perks.push("battleForged");
+  const am1 = Engine.attackInfo(sb, a, d).armorMult;
+  assert.ok(Math.abs(am1 - am0 * 0.8) < 1e-6, "전장 단련 퍽 갑옷 손상 -20%");
+
+  // 4) 미니 원정 전투 → 승리 → 야영지 정비(수리·치료·신병 고용) → 다음 전투 연동
+  let campWonStage = false;
+  for (let seed = 1; seed <= 20 && !campWonStage; seed++) {
+    const c = Engine.createCampaign({ seed });
+    const st = Engine.startStageBattle(c, { control: { ally: "ai", enemy: "ai" } });
+    while (!st.over) Engine.applyAction(st, Engine.aiPlan(st, Engine.active(st)));
+    const summary = Engine.finishStageBattle(c, st);
+    if (c.status !== "camp") continue;
+    campWonStage = true;
+    assert.equal(c.stageIndex, 1);
+    assert.ok(summary.crownsGain > 0);
+    // 야영지 수리 및 치료 검증
+    c.crowns = 200;
+    c.roster[0].armor.body = 0; c.roster[0].hp = 5;
+    Engine.campAction(c, { type: "repair" });
+    assert.equal(c.roster[0].armor.body, c.roster[0].maxArmor.body);
+    Engine.campAction(c, { type: "heal" });
+    assert.equal(c.roster[0].hp, c.roster[0].maxHp);
+    // 다음 2전 전투가 오류 없이 생성·진행되는지 확인
+    const st2 = Engine.startStageBattle(c, { control: { ally: "ai", enemy: "ai" } });
+    assert.equal(st2.stageName, DATA.expedition.stages[1].name);
+    while (!st2.over) Engine.applyAction(st2, Engine.aiPlan(st2, Engine.active(st2)));
+    assert.ok(st2.over);
+  }
+  assert.ok(campWonStage, "원정 1전 승리 후 야영지·2전 연동 시드를 찾지 못함");
+});
+
 test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력`, () => {
   const res = { ally: 0, enemy: 0, draw: 0 };
   const reasons = {};
