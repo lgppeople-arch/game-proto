@@ -17,6 +17,8 @@ function checkInvariants(state) {
     assert.ok(u.morale >= 0 && u.morale <= 100, `${u.id} 사기 범위 벗어남: ${u.morale}`);
     assert.ok(u.ap >= 0 && u.ap <= u.maxAP, `${u.id} 행동력 범위 벗어남: ${u.ap}`);
     assert.ok(u.fatigue >= 0 && u.fatigue <= u.maxFatigue, `${u.id} 피로 범위 벗어남: ${u.fatigue}/${u.maxFatigue}`);
+    assert.ok(u.armor.head >= 0 && u.armor.head <= u.maxArmor.head, `${u.id} 투구 방어력 범위 벗어남: ${u.armor.head}/${u.maxArmor.head}`);
+    assert.ok(u.armor.body >= 0 && u.armor.body <= u.maxArmor.body, `${u.id} 갑옷 방어력 범위 벗어남: ${u.armor.body}/${u.maxArmor.body}`);
     if (!u.alive) assert.equal(u.hp, 0, `${u.id} 사망했는데 체력이 남음`);
     if (Engine.onField(u)) {
       const k = `${u.col},${u.row}`;
@@ -204,11 +206,74 @@ test("카드 덱: 구성·뽑기·공격 카드 비용·방어 카드·저주", 
   assert.equal(u2.morale, 50 + DATA.cards.hymnEcho.endTurnMorale);
 });
 
+test("장비와 방어력: 갑옷이 체력보다 먼저 깎이고, 방패는 회피·카드를 준다", () => {
+  // 1) splitDamage 분배 검증
+  const full = Engine.splitDamage(10, 0.2, 1.0, 20);
+  assert.deepEqual({ ...full }, { hp: 2, armor: 8 });
+  const spill = Engine.splitDamage(10, 0.2, 1.0, 4);
+  assert.deepEqual({ ...spill }, { hp: 6, armor: 4 });
+  const bare = Engine.splitDamage(10, 0.2, 1.0, 0);
+  assert.deepEqual({ ...bare }, { hp: 10, armor: 0 });
+
+  // 2) 실제 공격에서 갑옷이 체력보다 먼저 깎이고, 0이 되면 armorBreak 이벤트 발생
+  const s = Engine.createBattle({ seed: 13, control: { ally: "ai", enemy: "ai" } });
+  const a = s.units.find((u) => u.side === "ally" && u.weapon === "spear");
+  const d = s.units.find((u) => u.side === "enemy" && !u.leader);
+  for (const u of s.units) if (u !== a && u !== d) { u.alive = false; u.hp = 0; }
+  s.map.tiles = s.map.tiles.map(() => "plain");
+  a.col = 5; a.row = 4; d.col = 6; d.row = 4;
+  a.meleeAcc = 500; d.hp = 200; d.maxHp = 200;
+  d.gear.body = "gambeson"; d.gear.head = "hood";
+  d.armor.body = 30; d.maxArmor.body = 30;
+  d.armor.head = 30; d.maxArmor.head = 30;
+  let hitEv = null;
+  for (let i = 0; i < 10 && !hitEv; i++) {
+    s.activeId = a.id; a.ap = 9; a.fatigue = 0;
+    const evs = Engine.applyAction(s, { type: "attack", unitId: a.id, targetId: d.id });
+    hitEv = evs.find((e) => e.t === "attack" && e.dmg > 0);
+  }
+  assert.ok(hitEv, "명중 공격이 발생해야 함");
+  assert.ok(hitEv.armorDmg > 0, "갑옷이 먼저 깎여야 함");
+  assert.ok(hitEv.armorDmg > hitEv.hpDmg, `갑옷 손상(${hitEv.armorDmg})이 관통 체력 피해(${hitEv.hpDmg})보다 커야 함`);
+  assert.equal(d.armor[hitEv.loc], 30 - hitEv.armorDmg);
+
+  // 갑옷을 1만 남기고 다시 때리면 armorBreak 발생
+  d.armor.body = 1; d.armor.head = 1;
+  let broke = false;
+  for (let i = 0; i < 10 && !broke; i++) {
+    s.activeId = a.id; a.ap = 9; a.fatigue = 0;
+    const evs = Engine.applyAction(s, { type: "attack", unitId: a.id, targetId: d.id });
+    if (evs.some((e) => e.t === "armorBreak" && e.u === d.id)) broke = true;
+  }
+  assert.ok(broke, "갑옷이 0이 되면 armorBreak 이벤트가 발생해야 함");
+
+  // 3) 방패 회피 보너스·방패벽 카드·활은 방패 불가·무게 합산 검증
+  const s2 = Engine.createBattle({ seed: 21, control: { ally: "ai", enemy: "ai" } });
+  for (const u of s2.units) {
+    if (u.weapon === "bow") assert.equal(u.gear.offhand, null, "활 유닛은 방패를 들 수 없음");
+    const expectedW = ["body", "head", "offhand"].reduce((acc, sl) => acc + (u.gear[sl] ? DATA.items[u.gear[sl]].weight : 0), 0);
+    assert.equal(u.weight, expectedW, `${u.id} 장비 무게 불일치`);
+    if (u.gear.offhand) {
+      const sh = DATA.items[u.gear.offhand];
+      const allCards = [...u.deck.draw, ...u.deck.hand, ...u.deck.discard];
+      assert.equal(allCards.filter((c) => c === "shieldWall").length, sh.cards.shieldWall, `${u.id} 방패벽 카드 수`);
+    }
+  }
+  const shielded = s2.units.find((u) => u.side === "ally" && u.gear.offhand);
+  const attacker = s2.units.find((u) => u.side === "enemy" && u.weapon !== "bow");
+  assert.ok(shielded && attacker);
+  const shItem = DATA.items[shielded.gear.offhand];
+  const withShield = Engine.attackInfo(s2, attacker, shielded).raw;
+  shielded.gear.offhand = null;
+  const noShield = Engine.attackInfo(s2, attacker, shielded).raw;
+  assert.equal(noShield - withShield, shItem.meleeDef, "방패 근접 방어가 명중 계산에 반영되어야 함");
+});
+
 test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력`, () => {
   const res = { ally: 0, enemy: 0, draw: 0 };
   const reasons = {};
   let rounds = 0, actions = 0, breaks = 0, frenzy = 0, flee = 0, crits = 0, fumbles = 0, leaderKills = 0;
-  let cardPlays = 0, basicAttacks = 0, cardAttacks = 0, curses = 0;
+  let cardPlays = 0, basicAttacks = 0, cardAttacks = 0, curses = 0, armorBreaks = 0, shieldWalls = 0;
   const t0 = Date.now();
   for (let seed = 1; seed <= N; seed++) {
     let steps = 0;
@@ -223,9 +288,10 @@ test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력
       if (e.t === "attack" && e.outcome === "crit") crits++;
       if (e.t === "attack" && e.outcome === "fumble") fumbles++;
       if (e.t === "leaderDown") leaderKills++;
-      if (e.t === "card") cardPlays++;
+      if (e.t === "card") { cardPlays++; if (e.card === "shieldWall") shieldWalls++; }
       if (e.t === "attack") e.card ? cardAttacks++ : basicAttacks++;
       if (e.t === "curse") curses++;
+      if (e.t === "armorBreak") armorBreaks++;
     }
   }
   const pct = (x) => ((100 * x) / N).toFixed(1) + "%";
@@ -235,7 +301,7 @@ test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력
     `  종료 사유: ${Object.entries(reasons).map(([k, v]) => `${k} ${v}`).join(", ")}`,
     `  평균 라운드 ${(rounds / N).toFixed(1)}, 평균 행동 수 ${(actions / N).toFixed(0)}`,
     `  사기 붕괴 ${breaks}회 (도주 ${flee}, 광란 ${frenzy}), 치명타 ${crits}회, 대실패 ${fumbles}회, 적 리더 처치 ${leaderKills}판`,
-    `  카드 사용 ${cardPlays}회 (공격 카드 ${cardAttacks} / 기본 공격 ${basicAttacks}), 저주 카드 유입 ${curses}회`,
+    `  카드 사용 ${cardPlays}회 (공격 카드 ${cardAttacks} / 기본 공격 ${basicAttacks}, 방패벽 ${shieldWalls}), 저주 카드 유입 ${curses}회, 갑옷 파괴 ${armorBreaks}회`,
   ].join("\n");
   console.log("\n" + summary + "\n");
   assert.equal(res.ally + res.enemy + res.draw, N);

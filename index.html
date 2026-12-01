@@ -25,6 +25,7 @@
   --morale: #8f7dff;
   --ap: #d8b46a;
   --fatigue: #5fa39d;
+  --armor: #8d9aab;
   --good: #8fbf7a;
   --bad: #e0675f;
   --radius: 10px;
@@ -131,6 +132,7 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
 .unit .ring-morale { fill: none; stroke: var(--morale); stroke-width: 3; stroke-linecap: round; transform: rotate(-90deg); transition: stroke-dashoffset .3s; }
 .unit .hpbg { fill: #000; opacity: .7; }
 .unit .hp { fill: var(--hp); transition: width .3s; }
+.unit .ar { fill: var(--armor); transition: width .3s; }
 .unit .crown { fill: var(--gold); stroke: #000; stroke-width: .8; }
 .unit .tag { font: 700 9px var(--font-ui); fill: #fff; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 3px; }
 .unit.active .body { filter: drop-shadow(0 0 6px rgba(230,201,138,.85)); }
@@ -146,6 +148,7 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
 .fx-text.graze { fill: #d9a19c; font-size: 13px; }
 .fx-text.miss { fill: #bbb; font-size: 13px; }
 .fx-text.morale { fill: var(--morale); font-size: 12px; }
+.fx-text.armor { fill: var(--armor); font-size: 12px; }
 @keyframes rise { from { transform: translateY(0); opacity: 1; } 80% { opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
 .fx-line { stroke-width: 2; stroke-linecap: round; pointer-events: none; animation: fade .45s ease-out forwards; }
 @keyframes fade { from { opacity: 1; } to { opacity: 0; } }
@@ -174,6 +177,14 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
 .stat b { font-size: 14px; font-variant-numeric: tabular-nums; }
 .weapon { margin-top: 8px; font-size: 12px; color: var(--muted); }
 .weapon b { color: var(--text); }
+.gear { margin-top: 8px; display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.gear div { display: flex; justify-content: space-between; gap: 8px; }
+.gear b { color: var(--text); font-weight: 600; }
+.gear span.none { color: var(--faint); }
+.vsarmor { margin-top: 8px; display: grid; grid-template-columns: auto 1fr 1fr; gap: 2px 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vsarmor b { color: var(--text); font-weight: 600; }
+.vsarmor .h { color: var(--faint); font-size: 11px; }
+.log p.armor { color: #b9c2cf; font-size: 11.5px; }
 .lore { margin: 8px 0 0; font: italic 12.5px/1.5 var(--font-title); color: #a99fb8; border-left: 2px solid #4a3d5e; padding-left: 8px; }
 
 .preview .big { display: flex; align-items: baseline; gap: 10px; }
@@ -350,13 +361,40 @@ var GAME_DATA = {
 
   map: { cols: 13, rows: 9, forestClusters: [3, 4], hillClusters: [2, 3], clusterSize: [3, 6] },
 
+  // armorMult: 갑옷에 들어가는 피해 배율(갑옷을 얼마나 잘 부수나)
+  // pierce:    피해 중 갑옷을 무시하고 바로 체력으로 가는 비율
+  // shield:    보조 손에 방패를 들 수 있나
   weapons: {
-    sword: { name: "검", type: "melee",  range: [1, 1], ap: 4, fatigue: 10, acc: 5,  dmg: [9, 14], crit: 12,
-             desc: "피해와 치명타가 높다. 큰 동작은 빈틈이 되니 짧고 간결하게 벤다." },
-    spear: { name: "창", type: "melee",  range: [1, 1], ap: 4, fatigue: 9,  acc: 15, dmg: [7, 11], crit: 6,
-             desc: "간격의 무기. 솜씨가 모자라도 거리가 메워 준다(명중 +15)." },
-    bow:   { name: "활", type: "ranged", range: [1, 6], ap: 5, fatigue: 8,  acc: 0,  dmg: [7, 11], crit: 10,
-             desc: "사거리 6. 2칸 넘으면 칸당 명중 -4, 붙은 적에게 쏘면 -20." }
+    sword: { name: "검", type: "melee",  range: [1, 1], ap: 4, fatigue: 10, acc: 5,  dmg: [9, 14], crit: 12, armorMult: 0.8, pierce: 0.2,  shield: true,
+             desc: "피해와 치명타가 높다. 큰 동작은 빈틈이 되니 짧고 간결하게 벤다. 갑옷에는 약하다." },
+    spear: { name: "창", type: "melee",  range: [1, 1], ap: 4, fatigue: 9,  acc: 15, dmg: [7, 11], crit: 6,  armorMult: 1.0, pierce: 0.3,  shield: true,
+             desc: "간격의 무기. 솜씨가 모자라도 거리가 메워 준다(명중 +15). 갑옷 틈을 잘 찾는다." },
+    bow:   { name: "활", type: "ranged", range: [1, 6], ap: 5, fatigue: 8,  acc: 0,  dmg: [7, 11], crit: 10, armorMult: 0.5, pierce: 0.35, shield: false,
+             desc: "사거리 6. 2칸 넘으면 칸당 명중 -4, 붙은 적에게 쏘면 -20. 갑옷은 거의 못 부수지만 틈으로 파고든다." }
+  },
+
+  // ---------- 장비 (docs/COMBAT_CHARACTER_DESIGN.md B단계) ----------
+  // 맞으면 머리 또는 몸 중 한 곳에 맞고, 그 부위 갑옷이 체력보다 먼저 깎인다(배틀 브라더스 방식).
+  // 갑옷은 전투 중 회복되지 않는다. 무게(weight)만큼 최대 피로와 주도권이 줄어든다.
+  armorRules: {
+    headChance: 25,           // 맞았을 때 머리에 맞을 확률(%)
+    critHeadChance: 50,       // 치명타일 때 머리에 맞을 확률(%)
+    hitLossFromArmor: 0.2     // 갑옷이 막아 낸 피해 × 0.2 만큼도 사기 하락(맞은 충격)
+  },
+  items: {
+    // 몸
+    rags:      { slot: "body", name: "누더기",       armor: 6,  weight: 0,  desc: "옷이라기보다 걸레." },
+    gambeson:  { slot: "body", name: "누빔 갑의",     armor: 16, weight: 4,  desc: "천을 여러 겹 누빈 옷. 가볍고 흔하다." },
+    mail:      { slot: "body", name: "사슬 갑옷",     armor: 28, weight: 9,  desc: "쇠고리를 엮은 갑옷. 무겁지만 칼날을 막는다." },
+    bonePlate: { slot: "body", name: "뼈 덧댄 법의",  armor: 24, weight: 5,  desc: "제물의 갈비뼈를 엮어 덧댄 붉은 법의." },
+    hide:      { slot: "body", name: "굳은 살가죽",   armor: 22, weight: 0,  desc: "변이로 두꺼워진 살. 무게가 없다." },
+    // 머리
+    hood:      { slot: "head", name: "가죽 두건",     armor: 8,  weight: 1,  desc: "머리를 겨우 가린다." },
+    kettle:    { slot: "head", name: "챙 투구",       armor: 18, weight: 4,  desc: "넓은 챙이 내려치는 칼을 흘린다." },
+    boneMask:  { slot: "head", name: "뼈 가면",       armor: 12, weight: 1,  desc: "얼굴 대신 쓴 누군가의 두개골." },
+    // 보조 손 (방패) — 방패는 회피를 올려 주고, 덱에 방패 카드를 넣는다
+    buckler:   { slot: "offhand", name: "손방패", meleeDef: 6,  rangedDef: 4,  weight: 2, cards: { shieldWall: 1 }, desc: "주먹만 한 원형 방패." },
+    heater:    { slot: "offhand", name: "연 방패", meleeDef: 10, rangedDef: 15, weight: 6, cards: { shieldWall: 2 }, desc: "몸통을 가리는 커다란 방패. 화살에 특히 강하다." }
   },
 
   traits: {
@@ -380,13 +418,13 @@ var GAME_DATA = {
     // 검
     quickCut:   { name: "짧게 끊어 베기", weapon: "sword", kind: "attack", ap: 3, fatigue: 8,  dmgMult: 0.7,
                   desc: "피해 70%. 행동력 3이라 한 턴에 두 번 휘두를 수 있다." },
-    overhead:   { name: "내리찍기",       weapon: "sword", kind: "attack", ap: 6, fatigue: 18, acc: -10, crit: 5, dmgMult: 1.5,
-                  desc: "명중 -10, 치명 +5, 피해 150%." },
+    overhead:   { name: "내리찍기",       weapon: "sword", kind: "attack", ap: 6, fatigue: 18, acc: -10, crit: 5, dmgMult: 1.5, armorMult: 1.3,
+                  desc: "명중 -10, 치명 +5, 피해 150%. 갑옷 손상 ×1.3." },
     parry:      { name: "흘려 막기",      weapon: "sword", kind: "buff",   ap: 2, fatigue: 6,  self: { evasion: 15 },
                   desc: "다음 차례까지 회피 +15." },
     // 창
-    deepThrust: { name: "깊게 찌르기",    weapon: "spear", kind: "attack", ap: 5, fatigue: 12, crit: 15,
-                  desc: "치명 +15." },
+    deepThrust: { name: "깊게 찌르기",    weapon: "spear", kind: "attack", ap: 5, fatigue: 12, crit: 15, pierce: 0.2,
+                  desc: "치명 +15. 갑옷 틈으로 찔러 관통 +20%p." },
     shove:      { name: "밀어 찌르기",    weapon: "spear", kind: "attack", ap: 4, fatigue: 12, acc: 5, dmgMult: 0.6, push: 1, aiBonus: 4,
                   desc: "명중 +5, 피해 60%. 맞으면 대상을 1칸 밀어낸다." },
     bracing:    { name: "창대 세우기",    weapon: "spear", kind: "buff",   ap: 3, fatigue: 8,  self: { evasion: 8 }, allies: { evasion: 8, range: 1 },
@@ -398,6 +436,9 @@ var GAME_DATA = {
                   desc: "명중 -10, 피해 70%. 행동력 3." },
     hobble:     { name: "발목 쏘기",      weapon: "bow",   kind: "attack", ap: 5, fatigue: 10, dmgMult: 0.5, slow: 3, aiBonus: 5,
                   desc: "피해 50%. 맞으면 대상의 다음 차례 행동력 -3." },
+    // 방패 (장비에서 온 카드 — items의 cards 참고)
+    shieldWall: { name: "방패벽",         item: true, kind: "buff", ap: 4, fatigue: 15, self: { evasion: 10 }, allies: { evasion: 10, range: 1 },
+                  desc: "자신과 맞닿은 아군 회피 +10 (각자 다음 차례까지)." },
     // 특성
     holdFast:   { name: "버텨라",         trait: "ironWill",  kind: "buff", ap: 2, fatigue: 5, self: { morale: 12 }, allies: { morale: 6, range: 2 },
                   desc: "자신 사기 +12, 2칸 안 아군 사기 +6." },
@@ -412,13 +453,14 @@ var GAME_DATA = {
   curseOnBreak: { fleeing: "shakingHands", frenzy: "hymnEcho" },
 
   // 아군 용병 6명 구성. 능력치는 [최소, 최대] 범위에서 시드로 굴린다.
+  // gear: 부위별 후보 목록에서 시드로 하나 고른다(null = 맨몸/빈손). 방패는 무기가 허락할 때만.
   allyRoster: [
-    { role: "검사", weapon: "sword", stats: { hp: [56, 66], meleeAcc: [58, 66], rangedAcc: [30, 40], evasion: [10, 16], initiative: [95, 110], maxFatigue: [95, 110], morale: [60, 75] } },
-    { role: "검사", weapon: "sword", stats: { hp: [56, 66], meleeAcc: [58, 66], rangedAcc: [30, 40], evasion: [10, 16], initiative: [95, 110], maxFatigue: [95, 110], morale: [60, 75] } },
-    { role: "창병", weapon: "spear", stats: { hp: [60, 70], meleeAcc: [55, 62], rangedAcc: [30, 40], evasion: [6, 12],  initiative: [85, 100], maxFatigue: [100, 115], morale: [60, 75] } },
-    { role: "창병", weapon: "spear", stats: { hp: [60, 70], meleeAcc: [55, 62], rangedAcc: [30, 40], evasion: [6, 12],  initiative: [85, 100], maxFatigue: [100, 115], morale: [60, 75] } },
-    { role: "궁수", weapon: "bow",   stats: { hp: [45, 55], meleeAcc: [40, 48], rangedAcc: [58, 66], evasion: [10, 15], initiative: [100, 115], maxFatigue: [90, 105], morale: [55, 70] } },
-    { role: "궁수", weapon: "bow",   stats: { hp: [45, 55], meleeAcc: [40, 48], rangedAcc: [58, 66], evasion: [10, 15], initiative: [100, 115], maxFatigue: [90, 105], morale: [55, 70] } }
+    { role: "검사", weapon: "sword", gear: { body: ["gambeson", "mail"], head: ["hood", "kettle"], offhand: ["buckler", "buckler", "heater"] }, stats: { hp: [56, 66], meleeAcc: [58, 66], rangedAcc: [30, 40], evasion: [10, 16], initiative: [95, 110], maxFatigue: [95, 110], morale: [60, 75] } },
+    { role: "검사", weapon: "sword", gear: { body: ["gambeson", "mail"], head: ["hood", "kettle"], offhand: ["buckler", "buckler", "heater"] }, stats: { hp: [56, 66], meleeAcc: [58, 66], rangedAcc: [30, 40], evasion: [10, 16], initiative: [95, 110], maxFatigue: [95, 110], morale: [60, 75] } },
+    { role: "창병", weapon: "spear", gear: { body: ["gambeson", "gambeson", "mail"], head: ["hood", "kettle"], offhand: [null, "buckler"] }, stats: { hp: [60, 70], meleeAcc: [55, 62], rangedAcc: [30, 40], evasion: [6, 12],  initiative: [85, 100], maxFatigue: [100, 115], morale: [60, 75] } },
+    { role: "창병", weapon: "spear", gear: { body: ["gambeson", "gambeson", "mail"], head: ["hood", "kettle"], offhand: [null, "buckler"] }, stats: { hp: [60, 70], meleeAcc: [55, 62], rangedAcc: [30, 40], evasion: [6, 12],  initiative: [85, 100], maxFatigue: [100, 115], morale: [60, 75] } },
+    { role: "궁수", weapon: "bow",   gear: { body: ["gambeson"], head: [null, "hood"] }, stats: { hp: [45, 55], meleeAcc: [40, 48], rangedAcc: [58, 66], evasion: [10, 15], initiative: [100, 115], maxFatigue: [90, 105], morale: [55, 70] } },
+    { role: "궁수", weapon: "bow",   gear: { body: ["gambeson"], head: [null, "hood"] }, stats: { hp: [45, 55], meleeAcc: [40, 48], rangedAcc: [58, 66], evasion: [10, 15], initiative: [100, 115], maxFatigue: [90, 105], morale: [55, 70] } }
   ],
   allyTraitChance: 0.4,       // 첫 두 명은 각각 특성 하나를 보장, 나머지는 40% 확률로 하나
   allyNames: ["브란", "오스릭", "세라", "무겐", "할베", "이로", "카스", "델로", "니아", "토르벤", "에다", "고윈", "레아", "바실", "온드", "피르"],
@@ -429,18 +471,23 @@ var GAME_DATA = {
   enemyTypes: {
     priest:  { name: "붉은 성가대장", short: "성가대장", weapon: "sword", leader: true, traits: ["ironWill", "fearHarvest"],
                lore: "공포를 노래로 거둬 별에게 바치는 자. 그가 쓰러지면 성가가 끊기고 무리는 길을 잃는다.",
+               gear: { body: ["bonePlate"], head: ["boneMask"] },
                stats: { hp: [72, 80], meleeAcc: [58, 62], rangedAcc: [20, 20], evasion: [10, 12], initiative: [92, 100], maxFatigue: [110, 110], morale: [85, 90] } },
     cultist: { name: "잿빛 신도", short: "신도", weapon: "spear",
                lore: "재를 먹고 성가를 외는 하급 신도. 신앙이 깊을수록 정신은 얕다.",
+               gear: { body: ["rags", "gambeson"], head: ["hood"], offhand: [null, null, "buckler"] },
                stats: { hp: [48, 58], meleeAcc: [56, 62], rangedAcc: [20, 25], evasion: [5, 10], initiative: [85, 100], maxFatigue: [90, 100], morale: [50, 65] } },
     hollow:  { name: "빈 껍데기", short: "껍데기", weapon: "sword", traits: ["emptied"],
                lore: "감정을 전부 바치고 남은 몸. 두려움도 기쁨도 없이 걸어온다.",
+               gear: { body: ["rags", "gambeson"], head: ["boneMask"] },
                stats: { hp: [56, 66], meleeAcc: [56, 62], rangedAcc: [10, 10], evasion: [3, 8], initiative: [70, 85], maxFatigue: [120, 130], morale: [70, 80] } },
     bonebow: { name: "뼈활 사수", short: "사수", weapon: "bow",
                lore: "제물의 뼈로 활대를 깎는다. 시위를 당길 때마다 이를 간다.",
+               gear: { body: ["rags"], head: ["hood"] },
                stats: { hp: [38, 46], meleeAcc: [35, 40], rangedAcc: [55, 61], evasion: [5, 10], initiative: [90, 105], maxFatigue: [90, 100], morale: [45, 60] } },
     mutant:  { name: "축복받은 변이체", short: "변이체", weapon: "sword", traits: ["regen"],
                lore: "의식에서 '선택받은' 신도. 갈라진 살이 스스로 엉기지만, 그 안에 사람은 거의 남지 않았다.",
+               gear: { body: ["hide"] },
                stats: { hp: [62, 72], meleeAcc: [48, 54], rangedAcc: [0, 0], evasion: [0, 3], initiative: [65, 80], maxFatigue: [130, 140], morale: [55, 65] } }
   },
   enemyGroup: { leader: "priest", count: [6, 8], pool: [["cultist", 3], ["hollow", 2], ["bonebow", 2], ["mutant", 1]] },
@@ -451,6 +498,7 @@ var GAME_DATA = {
     killBonus: 15, weakBonus: 10, leaderBonus: 8, fleeingTargetPenalty: 5,
     terrainBonus: { forest: 4, hill: 4, plain: 0 }, moveCostWeight: 0.3, archerSafety: 4,
     cardApWeight: 0.8,        // 카드 공격 비교 시 행동력 1당 감점
+    armorDmgWeight: 0.35,     // 갑옷 1을 깎는 것을 체력 피해 0.35만큼의 가치로 본다
     holdFastMorale: 45        // 사기가 이보다 낮으면 '버텨라' 사용
   }
 };
@@ -464,7 +512,7 @@ var GAME_DATA = {
 (function (root) {
   "use strict";
   var D = root.GAME_DATA;
-  var R = D.rules, M = D.morale;
+  var R = D.rules, M = D.morale, AR = D.armorRules;
 
   // ---------- 시드 난수 (mulberry32). 상태는 state.rng에 저장 → 같은 시드 = 같은 전투 ----------
   function rand(state) {
@@ -526,16 +574,40 @@ var GAME_DATA = {
     return o;
   }
 
+  // 장비 굴리기: 부위별 후보에서 하나. 방패는 무기가 허락할 때만.
+  function rollGear(state, base) {
+    var gear = { body: null, head: null, offhand: null }, g = base.gear || {};
+    ["body", "head", "offhand"].forEach(function (slot) {
+      var opts = g[slot];
+      if (!opts || !opts.length) return;
+      var pick = opts[Math.floor(rand(state) * opts.length)];
+      if (!pick) return;
+      if (!D.items[pick] || D.items[pick].slot !== slot) throw new Error("장비 데이터 오류: " + slot + " ← " + pick);
+      if (slot === "offhand" && !D.weapons[base.weapon].shield) return;
+      gear[slot] = pick;
+    });
+    return gear;
+  }
+  function gearWeight(gear) {
+    var w = 0;
+    for (var s in gear) if (gear[s]) w += D.items[gear[s]].weight || 0;
+    return w;
+  }
+
   function makeUnit(state, side, base, extra) {
     var s = rollStats(state, base.stats);
+    var gear = rollGear(state, base), weight = gearWeight(gear);
+    var headMax = gear.head ? D.items[gear.head].armor : 0, bodyMax = gear.body ? D.items[gear.body].armor : 0;
     var u = {
       id: side[0] + (state.units.length + 1), side: side,
       name: extra.name, role: extra.role, typeKey: extra.typeKey || null,
       weapon: base.weapon, traits: extra.traits || [], leader: !!base.leader,
+      gear: gear, weight: weight,
+      armor: { head: headMax, body: bodyMax }, maxArmor: { head: headMax, body: bodyMax },
       col: 0, row: 0,
       hp: s.hp, maxHp: s.hp, morale: s.morale, startMorale: s.morale,
-      ap: 0, maxAP: R.maxAP, fatigue: 0, maxFatigue: s.maxFatigue,
-      meleeAcc: s.meleeAcc, rangedAcc: s.rangedAcc, evasion: s.evasion, initiative: s.initiative,
+      ap: 0, maxAP: R.maxAP, fatigue: 0, maxFatigue: s.maxFatigue - weight,
+      meleeAcc: s.meleeAcc, rangedAcc: s.rangedAcc, evasion: s.evasion, initiative: s.initiative - weight,
       status: "normal", statusTurns: 0, alive: true, escaped: false,
       defending: false, fumbled: false, kills: 0, dmgDealt: 0,
       buffEva: 0, nextDmg: 1, slowed: 0, cardsPlayed: 0,
@@ -547,6 +619,11 @@ var GAME_DATA = {
       if (c.weapon === u.weapon) for (var i = 0; i < D.cardRules.weaponCopies; i++) deck.push(k);
       else if (c.trait && u.traits.indexOf(c.trait) >= 0) deck.push(k);
     });
+    // 장비가 넣어 주는 카드 (예: 방패 → 방패벽)
+    for (var slot in gear) {
+      var it = gear[slot] && D.items[gear[slot]];
+      if (it && it.cards) for (var ck in it.cards) for (var n = 0; n < it.cards[ck]; n++) deck.push(ck);
+    }
     u.deck = { draw: shuffle(state, deck), hand: [], discard: [] };
     state.units.push(u);
     return u;
@@ -709,6 +786,8 @@ var GAME_DATA = {
     if (d.defending) sub("방어 태세", R.defendEvasion);
     if (d.buffEva) sub("카드 방어 효과", d.buffEva);
     if (d.fumbled) sub("균형 잃음", R.fumbleEvasion);
+    var sh = d.gear && d.gear.offhand ? D.items[d.gear.offhand] : null;
+    if (sh && d.status !== "fleeing") sub("방패(" + sh.name + ")", w.type === "ranged" ? sh.rangedDef : sh.meleeDef);
     if (d.status === "frenzy") sub("광란(무방비)", M.frenzyEvasion);
     else if (d.status === "fleeing") sub("도주 중(등을 보임)", M.fleeEvasion);
     else { var db = moraleBand(d); if (db.eva) sub("대상 사기: " + db.name, db.eva); }
@@ -719,13 +798,35 @@ var GAME_DATA = {
     var graze = Math.min(R.grazeBand, chance - crit);
     var fumble = 101 - R.fumbleFrom;
     var dmgMult = (a.status === "frenzy" ? M.frenzyDamage : 1) * (card && card.dmgMult || 1) * (a.nextDmg || 1);
+    var pierce = Math.min(1, w.pierce + (card && card.pierce || 0)), armorMult = w.armorMult * (card && card.armorMult || 1);
+    // 평균 피해 기준, 맞은 부위별로 체력·갑옷이 얼마나 깎일지 (미리보기와 AI가 같이 쓴다)
+    var avgDmg = (w.dmg[0] + w.dmg[1]) / 2 * dmgMult;
+    var vs = {
+      head: splitDamage(Math.round(avgDmg), pierce, armorMult, d.armor ? d.armor.head : 0),
+      body: splitDamage(Math.round(avgDmg), pierce, armorMult, d.armor ? d.armor.body : 0)
+    };
+    var hc = AR.headChance / 100;
     return {
       base: base, baseLabel: w.type === "ranged" ? "원거리 명중" : "근접 명중", mods: all, raw: raw,
       chance: chance, crit: crit, graze: graze, hit: chance - crit - graze, fumble: fumble,
       miss: 100 - chance - fumble, dist: dist, dmgMult: dmgMult, card: cardKey || null,
+      pierce: pierce, armorMult: armorMult, vs: vs,
+      expHp: hc * vs.head.hp + (1 - hc) * vs.body.hp, expArmor: hc * vs.head.armor + (1 - hc) * vs.body.armor,
       dmg: [Math.round(w.dmg[0] * dmgMult), Math.round(w.dmg[1] * dmgMult)],
       critDmg: [Math.round(w.dmg[0] * dmgMult * R.critMultiplier), Math.round(w.dmg[1] * dmgMult * R.critMultiplier)]
     };
+  }
+
+  // ---------- 갑옷: 피해를 체력과 갑옷으로 나눈다 ----------
+  // 1) 피해 × 관통(pierce)은 갑옷을 무시하고 체력으로.
+  // 2) 나머지 × 갑옷 배율(armorMult)만큼 갑옷이 깎인다.
+  // 3) 갑옷이 모자라면, 막지 못한 비율만큼 나머지 피해가 체력으로 넘어간다.
+  function splitDamage(dmg, pierce, armorMult, armorCur) {
+    var direct = Math.round(dmg * pierce), rest = dmg - direct;
+    if (armorCur <= 0 || rest <= 0) return { hp: dmg, armor: 0 };
+    var toArmor = rest * armorMult;
+    if (armorCur >= toArmor) return { hp: direct, armor: Math.round(toArmor) };
+    return { hp: direct + Math.round(rest * (1 - armorCur / toArmor)), armor: armorCur };
   }
 
   function canAttack(state, a, d, from, apLeft, cardKey) {
@@ -932,24 +1033,31 @@ var GAME_DATA = {
     else if (roll <= info.chance - info.graze) outcome = "hit";
     else if (roll <= info.chance) outcome = "graze";
     else outcome = "miss";
-    var dmg = 0;
+    var dmg = 0, loc = null, part = { hp: 0, armor: 0 };
     if (outcome === "crit" || outcome === "hit" || outcome === "graze") {
       dmg = rRange(state, w.dmg) * info.dmgMult;
       if (outcome === "crit") dmg *= R.critMultiplier;
       if (outcome === "graze") dmg *= R.grazeMultiplier;
       dmg = Math.max(1, Math.round(dmg));
+      loc = rInt(state, 1, 100) <= (outcome === "crit" ? AR.critHeadChance : AR.headChance) ? "head" : "body";
+      part = splitDamage(dmg, info.pierce, info.armorMult, d.armor[loc]);
     }
-    var ev = emit(state, { t: "attack", a: a.id, d: d.id, weapon: a.weapon, card: cardKey || null, chance: info.chance, crit: info.crit, roll: roll, outcome: outcome, dmg: dmg, killed: false });
+    var ev = emit(state, { t: "attack", a: a.id, d: d.id, weapon: a.weapon, card: cardKey || null, chance: info.chance, crit: info.crit, roll: roll, outcome: outcome,
+                           dmg: dmg, loc: loc, hpDmg: part.hp, armorDmg: part.armor, killed: false });
     if (outcome === "fumble") {
       a.fumbled = true; a.fatigue = Math.min(a.maxFatigue, a.fatigue + R.fumbleFatigue);
       changeMorale(state, a, R.fumbleMorale, "fumble");
     }
+    if (part.armor > 0) {
+      d.armor[loc] -= part.armor; a.dmgDealt += part.armor;
+      if (d.armor[loc] === 0) emit(state, { t: "armorBreak", u: d.id, loc: loc, item: d.gear[loc] });
+    }
     if (dmg > 0) {
-      d.hp = Math.max(0, d.hp - dmg); a.dmgDealt += dmg;
+      d.hp = Math.max(0, d.hp - part.hp); a.dmgDealt += part.hp;
       if (d.hp === 0) {
         ev.killed = true; killUnit(state, d, a);
       } else {
-        changeMorale(state, d, -Math.round(dmg * M.hitLossPerDamage * (outcome === "graze" ? 0.5 : 1)), "hit");
+        changeMorale(state, d, -Math.round((part.hp * M.hitLossPerDamage + part.armor * AR.hitLossFromArmor) * (outcome === "graze" ? 0.5 : 1)), "hit");
         if (card && card.slow) { d.slowed = Math.max(d.slowed, card.slow); emit(state, { t: "hobble", u: d.id, ap: card.slow }); }
         if (card && card.push) pushUnit(state, a, d);
         if (outcome === "crit") {
@@ -1030,10 +1138,11 @@ var GAME_DATA = {
   function avg(r) { return (r[0] + r[1]) / 2; }
   function targetScore(state, u, t, from, cardKey) {
     var info = attackInfo(state, u, t, from, cardKey), p = info.chance / 100;
-    var exp = p * avg(info.dmg) + (info.crit / 100) * avg(info.dmg) * (R.critMultiplier - 1);
+    // 갑옷을 고려한 기대 체력 피해 + 갑옷을 깎는 것도 일부 가치로 친다
+    var exp = p * info.expHp + (info.crit / 100) * info.expHp * (R.critMultiplier - 1) + p * info.expArmor * A.armorDmgWeight;
     if (cardKey && D.cards[cardKey].aiBonus) exp += p * D.cards[cardKey].aiBonus;
     var s = exp + (1 - t.hp / t.maxHp) * A.weakBonus;
-    if (t.hp <= avg(info.dmg)) s += A.killBonus * p;
+    if (t.hp <= info.expHp) s += A.killBonus * p;
     if (t.leader) s += A.leaderBonus;
     if (t.status === "fleeing") s -= A.fleeingTargetPenalty;
     return s;
@@ -1179,7 +1288,7 @@ var GAME_DATA = {
     reachable: reachable, pathTo: pathTo, attackInfo: attackInfo, canAttack: canAttack, targetsInRange: targetsInRange,
     unitById: unitById, unitAt: unitAt, active: active, onField: onField, moraleBand: moraleBand, isTired: isTired,
     isAIControlled: isAIControlled, effInitiative: effInitiative, hexDist: hexDist, neighbors: neighbors,
-    terrainAt: terrainAt, inZoC: inZoC, key: key, canPlayBuff: canPlayBuff, canDiscardCurse: canDiscardCurse, _rand: rand
+    terrainAt: terrainAt, inZoC: inZoC, key: key, canPlayBuff: canPlayBuff, canDiscardCurse: canDiscardCurse, splitDamage: splitDamage, _rand: rand
   };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
@@ -1292,6 +1401,10 @@ var GAME_DATA = {
       if (u.leader) el("path", { d: "M-8 -22 L-8 -30 L-4 -26 L0 -32 L4 -26 L8 -30 L8 -22 Z", "class": "crown" }, g);
       el("rect", { x: -16, y: 27, width: 32, height: 4, rx: 2, "class": "hpbg" }, g);
       el("rect", { x: -16, y: 27, width: 32, height: 4, rx: 2, "class": "hp" }, g);
+      if (u.maxArmor.head + u.maxArmor.body > 0) {
+        el("rect", { x: -16, y: 32.5, width: 32, height: 2.5, rx: 1.2, "class": "hpbg" }, g);
+        el("rect", { x: -16, y: 32.5, width: 32, height: 2.5, rx: 1.2, "class": "ar" }, g);
+      }
       el("text", { y: -27, "class": "tag" }, g);
       g.addEventListener("pointerenter", function () { setCursor({ col: u.col, row: u.row }, true); });
       g.addEventListener("pointerup", function (ev) { handleTap({ col: u.col, row: u.row }, ev); });
@@ -1316,6 +1429,8 @@ var GAME_DATA = {
       var circ = 2 * Math.PI * 24;
       g.querySelector(".ring-morale").setAttribute("stroke-dashoffset", (circ * (1 - u.morale / 100)).toFixed(1));
       g.querySelector(".hp").setAttribute("width", Math.max(0, 32 * u.hp / u.maxHp).toFixed(1));
+      var arEl = g.querySelector(".ar"), arMax = u.maxArmor.head + u.maxArmor.body;
+      if (arEl) arEl.setAttribute("width", (32 * (u.armor.head + u.armor.body) / arMax).toFixed(1));
       g.querySelector(".tag").textContent = u.status === "fleeing" ? "도주" : u.status === "frenzy" ? "광란" : "";
     });
   }
@@ -1367,10 +1482,21 @@ var GAME_DATA = {
     if (u.defending) h += '<span class="trait" title="회피 +' + D.rules.defendEvasion + '">방어 태세</span>';
     u.traits.forEach(function (k) { h += '<span class="trait" title="' + esc(D.traits[k].desc) + '">' + D.traits[k].name + "</span>"; });
     h += "</div>";
-    h += '<div class="bars">' + bar("체력", u.hp, u.maxHp, "var(--hp)") + bar("사기", u.morale, 100, "var(--morale)", u.morale + " · " + band.name) +
+    h += '<div class="bars">' + bar("체력", u.hp, u.maxHp, "var(--hp)") +
+      (u.maxArmor.body ? bar("갑옷", u.armor.body, u.maxArmor.body, "var(--armor)") : "") +
+      (u.maxArmor.head ? bar("투구", u.armor.head, u.maxArmor.head, "var(--armor)") : "") +
+      bar("사기", u.morale, 100, "var(--morale)", u.morale + " · " + band.name) +
       bar("행동력", u.ap, u.maxAP, "var(--ap)") + bar("피로", u.fatigue, u.maxFatigue, "var(--fatigue)") + "</div>";
     h += '<div class="stats"><div class="stat"><span>근접</span><b>' + u.meleeAcc + '</b></div><div class="stat"><span>원거리</span><b>' + u.rangedAcc + '</b></div><div class="stat"><span>회피</span><b>' + u.evasion + '</b></div><div class="stat"><span>주도권</span><b>' + E.effInitiative(u) + "</b></div></div>";
-    h += '<div class="weapon">무기 <b>' + w.name + "</b> · 피해 " + w.dmg[0] + "–" + w.dmg[1] + " · 행동력 " + w.ap + " · 피로 " + w.fatigue + " · 사거리 " + (w.range[1] > 1 ? w.range[0] + "–" + w.range[1] : "1") + "<br>" + esc(w.desc) + "</div>" + (u.typeKey && D.enemyTypes[u.typeKey].lore ? '<p class="lore">' + esc(D.enemyTypes[u.typeKey].lore) + "</p>" : "");
+    var sh = u.gear && u.gear.offhand ? D.items[u.gear.offhand] : null;
+    var bd = u.gear && u.gear.body ? D.items[u.gear.body] : null;
+    var hd = u.gear && u.gear.head ? D.items[u.gear.head] : null;
+    h += '<div class="gear">' +
+      '<div><span>방어구</span>' + (bd || hd ? '<b>' + esc((bd ? bd.name : "맨몸") + " · " + (hd ? hd.name : "맨머리")) + '</b>' : '<span class="none">없음</span>') + '</div>' +
+      '<div><span>보조</span>' + (sh ? '<b title="' + esc(sh.desc) + '">' + esc(sh.name) + ' (근 +' + sh.meleeDef + ' / 원 +' + sh.rangedDef + ')</b>' : '<span class="none">없음</span>') + '</div>' +
+      (u.weight ? '<div><span>장비 무게</span><span>-' + u.weight + ' (최대 피로·주도권)</span></div>' : "") +
+      '</div>';
+    h += '<div class="weapon">무기 <b>' + w.name + "</b> · 피해 " + w.dmg[0] + "–" + w.dmg[1] + " · 관통 " + Math.round(w.pierce * 100) + "% · 행동력 " + w.ap + " · 피로 " + w.fatigue + " · 사거리 " + (w.range[1] > 1 ? w.range[0] + "–" + w.range[1] : "1") + "<br>" + esc(w.desc) + "</div>" + (u.typeKey && D.enemyTypes[u.typeKey].lore ? '<p class="lore">' + esc(D.enemyTypes[u.typeKey].lore) + "</p>" : "");
     return h;
   }
 
@@ -1388,7 +1514,10 @@ var GAME_DATA = {
         var info = E.attackInfo(S, u, t, null, selCard);
         var ok = E.canAttack(S, u, t, null, null, selCard);
         h += "<h2>" + (selCard ? "「" + esc(D.cards[selCard].name) + "」 " : "") + "명중 미리보기 — " + esc(t.name) + "</h2>";
-        h += '<div class="big"><span class="pct">' + info.chance + '%</span><span class="sub">치명 ' + info.crit + "% · 피해 " + info.dmg[0] + "–" + info.dmg[1] + " (치명 " + info.critDmg[0] + "–" + info.critDmg[1] + ")<br>대상 체력 " + t.hp + "/" + t.maxHp + "</span></div>";
+        h += '<div class="big"><span class="pct">' + info.chance + '%</span><span class="sub">치명 ' + info.crit + "% · 피해 " + info.dmg[0] + "–" + info.dmg[1] + " (치명 " + info.critDmg[0] + "–" + info.critDmg[1] + ")<br>대상 체력 " + t.hp + "/" + t.maxHp + " · 몸갑옷 " + t.armor.body + " · 투구 " + t.armor.head + "</span></div>";
+        h += '<div class="vsarmor"><span class="h">부위(확률)</span><span class="h">예상 체력 피해</span><span class="h">예상 갑옷 손상</span>' +
+          '<span>몸 (' + (100 - D.armorRules.headChance) + '%)</span><b>-' + info.vs.body.hp + '</b><b>-' + info.vs.body.armor + '</b>' +
+          '<span>머리 (' + D.armorRules.headChance + '%)</span><b>-' + info.vs.head.hp + '</b><b>-' + info.vs.head.armor + '</b></div>';
         h += '<div class="seg"><i style="width:' + info.crit + '%;background:var(--gold2)"></i><i style="width:' + info.hit + '%;background:#c2413c"></i><i style="width:' + info.graze + '%;background:#7a3f3c"></i><i style="width:' + info.miss + '%;background:#2a2530"></i><i style="width:' + info.fumble + '%;background:var(--morale)"></i></div>';
         h += '<div class="legend"><span><i style="background:var(--gold2)"></i>치명 ' + info.crit + '%</span><span><i style="background:#c2413c"></i>명중 ' + info.hit + '%</span><span><i style="background:#7a3f3c"></i>스침 ' + info.graze + '%</span><span><i style="background:#2a2530"></i>빗나감 ' + info.miss + '%</span><span><i style="background:var(--morale)"></i>대실패 ' + info.fumble + "%</span></div>";
         h += '<ul class="mods"><li><span>' + info.baseLabel + "</span><b>" + info.base + "</b></li>";
@@ -1505,12 +1634,15 @@ var GAME_DATA = {
       case "attack": {
         var a = nm(ev.a), d = nm(ev.d), base = j(a, "이가") + " " + (ev.card ? "「" + D.cards[ev.card].name + "」로 " : "") + j(d, "을를") + " " + VERB[ev.weapon];
         var tail = " <small>(" + ev.chance + "% · 굴림 " + ev.roll + ")</small>";
-        if (ev.outcome === "crit") return { cls: "crit", html: base + " — <b>치명타</b> " + ev.dmg + " 피해. " + line(CRIT_LINES, ev.n) + tail };
-        if (ev.outcome === "hit") return { html: base + " — 명중 " + ev.dmg + " 피해." + tail };
-        if (ev.outcome === "graze") return { html: base + " — 스침 " + ev.dmg + " 피해." + tail };
+        var loc = ev.loc === "head" ? "머리" : "몸";
+        var hitDetail = ev.armorDmg > 0 ? (loc + " — 갑옷 -" + ev.armorDmg + ", 체력 -" + ev.hpDmg) : (loc + " — 체력 -" + ev.hpDmg);
+        if (ev.outcome === "crit") return { cls: "crit", html: base + " — <b>치명타</b> " + hitDetail + ". " + line(CRIT_LINES, ev.n) + tail };
+        if (ev.outcome === "hit") return { html: base + " — 명중 " + hitDetail + "." + tail };
+        if (ev.outcome === "graze") return { html: base + " — 스침 " + hitDetail + "." + tail };
         if (ev.outcome === "fumble") return { cls: "break", html: j(a, "이가") + " 발을 헛디뎌 균형을 잃는다. <b>대실패</b>." + tail };
         return { html: base + " — 빗나감." + tail };
       }
+      case "armorBreak": return { cls: "armor", html: nm(ev.u) + "의 " + j(ev.item ? D.items[ev.item].name : (ev.loc === "head" ? "투구" : "갑옷"), "이가") + " 갈라져 부서진다." };
       case "death": return { cls: "death", html: j(nm(ev.u), "이가") + " " + line(DEATH_LINES, ev.n) };
       case "leaderDown": return { cls: "break", html: "<b>성가가 끊겼다.</b> 노래를 잃은 신도들이 서로를 쳐다본다." };
       case "morale":
@@ -1560,9 +1692,12 @@ var GAME_DATA = {
       if (ev.t === "attack") {
         var a = E.unitById(S, ev.a), d = E.unitById(S, ev.d);
         attackLine(a, d, ev.outcome === "crit" ? "#e6c98a" : ev.outcome === "miss" || ev.outcome === "fumble" ? "#777" : "#d0463f");
-        var lbl = { crit: "치명! " + ev.dmg, hit: "-" + ev.dmg, graze: "스침 " + ev.dmg, miss: "빗나감", fumble: "대실패" }[ev.outcome];
+        var lbl = { crit: "치명! -" + ev.hpDmg, hit: "-" + ev.hpDmg, graze: "스침 -" + ev.hpDmg, miss: "빗나감", fumble: "대실패" }[ev.outcome];
         floatText(ev.outcome === "fumble" ? a : d, lbl, ev.outcome === "fumble" ? "miss" : ev.outcome);
+        if (ev.armorDmg > 0) floatText(d, "갑옷 -" + ev.armorDmg, "armor", -14);
         if (ev.outcome === "crit" || ev.killed) { var b = $("board"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
+      } else if (ev.t === "armorBreak") {
+        floatText(E.unitById(S, ev.u), "갑옷 파괴!", "armor", -26);
       } else if (ev.t === "morale" && Math.abs(ev.delta) >= 5) {
         var u = E.unitById(S, ev.u); moraleOffset[ev.u] = (moraleOffset[ev.u] || 0) + 1;
         floatText(u, "사기 " + (ev.delta > 0 ? "+" : "") + ev.delta, "morale", 14 + moraleOffset[ev.u] * 12);
@@ -1703,6 +1838,7 @@ var GAME_DATA = {
   function helpHTML(first) {
     return '<h2 class="win">' + (first ? "재의 맹약" : "조작법") + "</h2>" +
       (first ? "<p>무너진 성벽 도시의 바깥 고리, 재가 내리는 해안 습지. 붉은 성가 교단이 바다 밑 <b>침묵하는 별</b>에게 바칠 공포를 거두러 왔다. 계약서 한 장에 목숨을 건 용병 여섯이 막아선다.</p><p>교단은 두려움을 먹는다. 용병이 무너질수록 성가대장(♛)은 강해진다.</p>" : "") +
+      "<p><b>장비·갑옷:</b> 투구와 갑옷은 체력보다 먼저 깎이며 전투 중 회복되지 않습니다(일부 관통 피해만 체력으로). 방패는 회피를 올리고 덱에 「방패벽」 카드를 넣습니다. 무거운 장비일수록 최대 피로와 주도권이 줄어듭니다.</p>" +
       "<p><b>카드:</b> 용병마다 자기 덱이 있어 매 턴 2장을 뽑습니다(손 최대 4장). 무기·특성에서 카드가 오고, 사기가 무너지면 저주 카드가 덱에 스며듭니다. 이동·공격·방어 같은 기본 행동은 카드 없이도 언제나 할 수 있습니다.</p>" +
       "<p>주도권이 높은 순서로 한 명씩 움직입니다. 행동력으로 이동·공격하고, 피로가 쌓이면 지칩니다. 사기가 0이 되면 <b>도주</b>하거나 <b>광란</b>에 빠져 통제할 수 없습니다. 적의 사제(♛)를 쓰러뜨리면 적 전체의 사기가 크게 꺾입니다.</p>" +
       '<div class="keys">' +
