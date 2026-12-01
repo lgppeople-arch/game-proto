@@ -324,11 +324,17 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
 var GAME_DATA = {
   rules: {
     maxAP: 9,                 // 턴마다 회복되는 행동력
+    maxCarryAP: 2,            // 턴 종료 시 남은 행동력 중 다음 턴으로 이월되는 최대치 (근접 AP 경직 완화)
     fatigueRecovery: 15,      // 턴 시작 시 피로 회복량
     restRecoveryPerAP: 1,     // 턴 종료 시 남은 행동력 1당 추가 피로 회복
+    fatigueInitDiv: 3,        // 피로에 따른 주도권 차감 계수 (피로 / 3)
     tiredRatio: 0.8,          // 피로가 최대치의 80% 이상이면 '지침'
     tiredAccuracy: -10,
     hitMin: 5, hitMax: 95,    // 명중률 하한·상한 (%)
+    hitOverflowToCrit: 0.5,   // 명중 95% 초과분의 50%를 치명타 확률로 전환
+    evasionSoftCap1: 25,      // 회피 점감 1구간 (25 초과분 50% 효율)
+    evasionSoftCap2: 45,      // 회피 점감 2구간 (45 초과분 25% 효율)
+    defenseScale: 25,         // 비투자 방어력 피해 경감 공식: def / (def + 25)
     grazeBand: 10,            // 명중 구간 끝 10%p는 '스침'(피해 절반)
     fumbleFrom: 99,           // d100 굴림 99~100은 '대실패'
     critMultiplier: 1.5,
@@ -347,11 +353,12 @@ var GAME_DATA = {
   // 사기: 광기를 사기에 통합. 0이 되면 도주 또는 광란.
   morale: {
     bands: [  // 위에서부터 검사
-      { min: 70, key: "steady",   name: "확고",   acc: 5,   eva: 0 },
-      { min: 40, key: "normal",   name: "안정",   acc: 0,   eva: 0 },
-      { min: 20, key: "shaken",   name: "동요",   acc: -5,  eva: 0 },
-      { min: 1,  key: "breaking", name: "붕괴 직전", acc: -10, eva: -5 },
-      { min: 0,  key: "broken",   name: "붕괴",   acc: -10, eva: -5 }
+      { min: 85, key: "inspired", name: "고양",     acc: 8,   eva: 0,  crit: 5, curseResist: 0.5 },
+      { min: 70, key: "steady",   name: "확고",     acc: 5,   eva: 0,  crit: 0, curseResist: 0 },
+      { min: 40, key: "normal",   name: "안정",     acc: 0,   eva: 0,  crit: 0, curseResist: 0 },
+      { min: 20, key: "shaken",   name: "동요",     acc: -5,  eva: 0,  crit: 0, curseResist: 0 },
+      { min: 1,  key: "breaking", name: "붕괴 직전", acc: -10, eva: -5, crit: 0, curseResist: 0 },
+      { min: 0,  key: "broken",   name: "붕괴",     acc: -10, eva: -5, crit: 0, curseResist: 0 }
     ],
     hitLossPerDamage: 0.6,    // 맞은 피해 × 0.6 만큼 사기 하락
     critVictimLoss: 10,       // 치명타를 맞은 대상 추가 하락
@@ -415,19 +422,19 @@ var GAME_DATA = {
     hitLossFromArmor: 0.2     // 갑옷이 막아 낸 피해 × 0.2 만큼도 사기 하락(맞은 충격)
   },
   items: {
-    // 몸
-    rags:      { slot: "body", name: "누더기",       armor: 6,  weight: 0,  desc: "옷이라기보다 걸레." },
-    gambeson:  { slot: "body", name: "누빔 갑의",     armor: 16, weight: 4,  desc: "천을 여러 겹 누빈 옷. 가볍고 흔하다." },
-    mail:      { slot: "body", name: "사슬 갑옷",     armor: 28, weight: 9,  desc: "쇠고리를 엮은 갑옷. 무겁지만 칼날을 막는다." },
-    bonePlate: { slot: "body", name: "녹슨 옛 갑주",  armor: 24, weight: 5,  desc: "40년 전쟁의 낡은 문장이 남은 갑주." },
-    hide:      { slot: "body", name: "검은 핏줄 가죽", armor: 22, weight: 0, desc: "심연의 숨에 물들어 굳어진 살가죽. 무게가 없다." },
+    // 몸 (armor: 갑옷 내구도, def: 비투자 방어력 — 체력 피해 경감)
+    rags:      { slot: "body", name: "누더기",       armor: 6,  def: 0, weight: 0,  desc: "옷이라기보다 걸레." },
+    gambeson:  { slot: "body", name: "누빔 갑의",     armor: 16, def: 2, weight: 4,  desc: "천을 여러 겹 누빈 옷. 가볍고 흔하다." },
+    mail:      { slot: "body", name: "사슬 갑옷",     armor: 28, def: 5, weight: 9,  desc: "쇠고리를 엮은 갑옷. 무겁지만 칼날을 막는다." },
+    bonePlate: { slot: "body", name: "녹슨 옛 갑주",  armor: 24, def: 4, weight: 5,  desc: "40년 전쟁의 낡은 문장이 남은 갑주." },
+    hide:      { slot: "body", name: "검은 핏줄 가죽", armor: 22, def: 3, weight: 0, desc: "심연의 숨에 물들어 굳어진 살가죽. 무게가 없다." },
     // 머리
-    hood:      { slot: "head", name: "가죽 두건",     armor: 8,  weight: 1,  desc: "머리를 겨우 가린다." },
-    kettle:    { slot: "head", name: "챙 투구",       armor: 18, weight: 4,  desc: "넓은 챙이 내려치는 칼을 흘린다." },
-    boneMask:  { slot: "head", name: "400년 묵은 투구", armor: 12, weight: 1, desc: "얼어붙은 전장에서 일어난 옛 투구. 속에서 뼈가 달그락거린다." },
-    // 보조 손 (방패) — 방패는 회피를 올려 주고, 덱에 방패 카드를 넣는다
-    buckler:   { slot: "offhand", name: "손방패", meleeDef: 6,  rangedDef: 4,  weight: 2, cards: { shieldWall: 1 }, desc: "주먹만 한 원형 방패." },
-    heater:    { slot: "offhand", name: "연 방패", meleeDef: 10, rangedDef: 15, weight: 6, cards: { shieldWall: 2 }, desc: "몸통을 가리는 커다란 방패. 화살에 특히 강하다." }
+    hood:      { slot: "head", name: "가죽 두건",     armor: 8,  def: 1, weight: 1,  desc: "머리를 겨우 가린다." },
+    kettle:    { slot: "head", name: "챙 투구",       armor: 18, def: 2, weight: 4,  desc: "넓은 챙이 내려치는 칼을 흘린다." },
+    boneMask:  { slot: "head", name: "400년 묵은 투구", armor: 12, def: 1, weight: 1, desc: "얼어붙은 전장에서 일어난 옛 투구. 속에서 뼈가 달그락거린다." },
+    // 보조 손 (방패) — 방패는 회피·방어력을 올려 주고, 덱에 방패 카드를 넣는다
+    buckler:   { slot: "offhand", name: "손방패", meleeDef: 6,  rangedDef: 4,  def: 1, weight: 2, cards: { shieldWall: 1 }, desc: "주먹만 한 원형 방패." },
+    heater:    { slot: "offhand", name: "연 방패", meleeDef: 10, rangedDef: 15, def: 3, weight: 6, cards: { shieldWall: 2 }, desc: "몸통을 가리는 커다란 방패. 화살에 특히 강하다." }
   },
 
   traits: {
@@ -435,8 +442,8 @@ var GAME_DATA = {
                  moraleLossMult: 0.6, frenzyChance: 0.5, rallyBonus: 0.25 },
     bloodlust: { name: "피의 갈증",   desc: "적을 처치하면 사기 +15, 행동력 +2. 붕괴 시 광란 확률 80%.",
                  killMorale: 15, killAP: 2, frenzyChance: 0.8 },
-    stalwart:  { name: "불굴의 방패", desc: "받는 갑옷 손상 20% 감소, 방어 태세 시 회피 +5 추가.",
-                 armorTakenMult: 0.8, defendBonus: 5 },
+    stalwart:  { name: "불굴의 방패", desc: "방어력 +2, 받는 갑옷 손상 20% 감소, 방어 태세 시 회피 +5 추가.",
+                 defBonus: 2, armorTakenMult: 0.8, defendBonus: 5 },
     keenEye:   { name: "매의 눈",     desc: "원거리·수정술 공격 시 명중 +8, 치명 +5.",
                  rangedAccBonus: 8, rangedCritBonus: 5 },
     swiftFoot: { name: "재빠른 발",   desc: "주도권 +10, 숲·언덕 이동 시 피로 -1.",
@@ -523,21 +530,20 @@ var GAME_DATA = {
   },
   curseOnBreak: { fleeing: "shakingHands", frenzy: "hymnEcho" },
 
-  // 정석 영웅 파티 6인 구성 (탱커·도끼전사·창병·명사수·여명 성직자·유리탑 술사).
-  // baseTrait: 역할에 맞는 고유 특성 1개 보장 + 추가 특성 1개 무작위 부여.
+  // 정석 영웅 파티 6인 구성 (단일 적중력 accuracy 통합 · 초기 스탯 밸류 248~250pt 평준화 · 초기 사기 55~65).
   allyRoster: [
-    { role: "선봉 기사",  weapon: "sword", baseTrait: "stalwart",  gear: { body: ["mail"], head: ["kettle"], offhand: ["heater"] },
-      stats: { hp: [72, 82], meleeAcc: [64, 72], rangedAcc: [30, 40], evasion: [12, 18], initiative: [92, 106], maxFatigue: [105, 118], morale: [72, 84] } },
-    { role: "도끼전사",   weapon: "axe",   baseTrait: "heavyHand", gear: { body: ["mail"], head: ["kettle"] },
-      stats: { hp: [70, 80], meleeAcc: [62, 70], rangedAcc: [25, 35], evasion: [8, 14],  initiative: [88, 102], maxFatigue: [110, 122], morale: [68, 80] } },
-    { role: "창병",       weapon: "spear", baseTrait: "ironWill",  gear: { body: ["gambeson", "mail"], head: ["kettle"], offhand: ["buckler"] },
-      stats: { hp: [66, 76], meleeAcc: [62, 70], rangedAcc: [30, 40], evasion: [10, 16], initiative: [94, 108], maxFatigue: [105, 118], morale: [68, 80] } },
-    { role: "명사수",     weapon: "bow",   baseTrait: "keenEye",   gear: { body: ["gambeson"], head: ["hood"] },
-      stats: { hp: [54, 64], meleeAcc: [45, 52], rangedAcc: [66, 74], evasion: [14, 20], initiative: [106, 118], maxFatigue: [95, 108], morale: [64, 76] } },
-    { role: "여명 성직자", weapon: "mace", baseTrait: "dawnGrace", gear: { body: ["gambeson"], head: ["hood"], offhand: ["buckler"] },
-      stats: { hp: [62, 72], meleeAcc: [58, 66], rangedAcc: [35, 45], evasion: [10, 16], initiative: [96, 108], maxFatigue: [102, 115], morale: [75, 88] } },
+    { role: "선봉 기사",   weapon: "sword", baseTrait: "stalwart",  gear: { body: ["mail"], head: ["kettle"], offhand: ["heater"] },
+      stats: { hp: [74, 78], accuracy: [64, 68], evasion: [14, 18], initiative: [102, 106], maxFatigue: [116, 120], morale: [60, 64] } },
+    { role: "도끼전사",    weapon: "axe",   baseTrait: "heavyHand", gear: { body: ["mail"], head: ["kettle"] },
+      stats: { hp: [74, 78], accuracy: [66, 70], evasion: [10, 14], initiative: [102, 106], maxFatigue: [124, 128], morale: [58, 62] } },
+    { role: "창병",        weapon: "spear", baseTrait: "ironWill",  gear: { body: ["gambeson", "mail"], head: ["kettle"], offhand: ["buckler"] },
+      stats: { hp: [70, 74], accuracy: [66, 70], evasion: [12, 16], initiative: [110, 114], maxFatigue: [116, 120], morale: [58, 62] } },
+    { role: "명사수",      weapon: "bow",   baseTrait: "keenEye",   gear: { body: ["gambeson"], head: ["hood"] },
+      stats: { hp: [60, 64], accuracy: [70, 74], evasion: [16, 20], initiative: [116, 120], maxFatigue: [102, 106], morale: [56, 60] } },
+    { role: "여명 성직자", weapon: "mace",  baseTrait: "dawnGrace", gear: { body: ["gambeson"], head: ["hood"], offhand: ["buckler"] },
+      stats: { hp: [68, 72], accuracy: [63, 67], evasion: [12, 16], initiative: [116, 120], maxFatigue: [112, 116], morale: [63, 67] } },
     { role: "유리탑 술사", weapon: "staff", baseTrait: "coldNerve", gear: { body: ["gambeson"], head: ["hood"] },
-      stats: { hp: [52, 62], meleeAcc: [42, 50], rangedAcc: [66, 74], evasion: [12, 18], initiative: [102, 114], maxFatigue: [100, 112], morale: [68, 80] } }
+      stats: { hp: [58, 62], accuracy: [70, 74], evasion: [14, 18], initiative: [114, 118], maxFatigue: [110, 114], morale: [59, 63] } }
   ],
   allyTraitChance: 0.75,      // 역할 고유 특성 외에 75% 확률로 보조 특성 1개 추가
   allyNames: ["브란", "오스릭", "세라", "무겐", "할베", "이로", "카스", "델로", "니아", "토르벤", "에다", "고윈", "레아", "바실", "온드", "피르"],
@@ -549,49 +555,49 @@ var GAME_DATA = {
     banditBoss: { name: "도적대장", short: "대장", weapon: "axe", leader: true, traits: ["ironWill", "heavyHand"],
                   lore: "피난민 수레를 노리는 늑대목 고개의 두목. 거친 전투도끼로 갑옷을 쪼갠다.",
                   gear: { body: ["mail"], head: ["kettle"] },
-                  stats: { hp: [68, 76], meleeAcc: [56, 62], rangedAcc: [20, 20], evasion: [8, 12], initiative: [88, 98], maxFatigue: [108, 115], morale: [75, 82] } },
+                  stats: { hp: [68, 76], accuracy: [56, 62], evasion: [8, 12], initiative: [88, 98], maxFatigue: [108, 115], morale: [68, 75] } },
     pickpocket: { name: "좀도둑", short: "좀도둑", weapon: "sword", traits: ["swiftFoot"],
                   lore: "날렵하지만 겁이 많은 잔당. 불리하면 금세 등을 보이고 달아난다.",
                   gear: { body: ["rags"], head: [null, "hood"] },
-                  stats: { hp: [36, 44], meleeAcc: [52, 58], rangedAcc: [20, 25], evasion: [14, 18], initiative: [100, 112], maxFatigue: [85, 95], morale: [42, 54] } },
+                  stats: { hp: [36, 44], accuracy: [52, 58], evasion: [14, 18], initiative: [100, 112], maxFatigue: [85, 95], morale: [42, 54] } },
     brigand:    { name: "산적", short: "산적", weapon: "spear",
                   lore: "탈영병과 굶주린 농민이 섞인 패거리. 창과 손방패로 길목을 막는다.",
                   gear: { body: ["rags", "gambeson"], head: ["hood"], offhand: [null, "buckler"] },
-                  stats: { hp: [46, 54], meleeAcc: [52, 58], rangedAcc: [20, 25], evasion: [6, 10], initiative: [84, 96], maxFatigue: [92, 102], morale: [48, 60] } },
+                  stats: { hp: [46, 54], accuracy: [52, 58], evasion: [6, 10], initiative: [84, 96], maxFatigue: [92, 102], morale: [48, 60] } },
     trapper:    { name: "함정술사", short: "함정술사", weapon: "bow", traits: ["trapper"],
                   lore: "짐승 덫과 올가미 화살로 발목을 묶는 사냥꾼 출신 도적.",
                   gear: { body: ["gambeson"], head: ["hood"] },
-                  stats: { hp: [40, 48], meleeAcc: [38, 44], rangedAcc: [54, 60], evasion: [10, 14], initiative: [96, 106], maxFatigue: [90, 100], morale: [48, 58] } },
+                  stats: { hp: [40, 48], accuracy: [54, 60], evasion: [10, 14], initiative: [96, 106], maxFatigue: [90, 100], morale: [48, 58] } },
     // 2) 고르두의 망자 행렬 (회색 다리 앞)
     priest:     { name: "방울잡이", short: "방울잡이", weapon: "sword", leader: true, traits: ["ironWill", "fearHarvest"],
                   lore: "목에 뼈 방울을 달아 몰이 장단을 나르는 망자. 떼를 상대할 땐 제일 높은 소리부터 끊어야 한다.",
                   gear: { body: ["bonePlate"], head: ["boneMask"] },
-                  stats: { hp: [70, 78], meleeAcc: [56, 60], rangedAcc: [20, 20], evasion: [8, 12], initiative: [90, 98], maxFatigue: [110, 110], morale: [82, 88] } },
+                  stats: { hp: [70, 78], accuracy: [56, 60], evasion: [8, 12], initiative: [90, 98], maxFatigue: [110, 110], morale: [75, 82] } },
     cultist:    { name: "몰이 망자", short: "망자", weapon: "spear",
                   lore: "고르두의 빠른 세 박 장단에 묶여 걷는 망자 떼. 누구는 갑옷, 누구는 신발 한 짝만 신었다.",
                   gear: { body: ["rags", "gambeson"], head: ["hood"], offhand: [null, null, "buckler"] },
-                  stats: { hp: [46, 56], meleeAcc: [54, 60], rangedAcc: [20, 25], evasion: [5, 9], initiative: [82, 96], maxFatigue: [90, 100], morale: [50, 62] } },
+                  stats: { hp: [46, 56], accuracy: [54, 60], evasion: [5, 9], initiative: [82, 96], maxFatigue: [90, 100], morale: [50, 62] } },
     hollow:     { name: "녹슨 무사", short: "무사", weapon: "sword", traits: ["emptied"],
                   lore: "깨움 장단이 40년 전쟁의 옛 무덤에서 일으킨 400년 묵은 뼈. 두려움도 기쁨도 없이 옛 버릇대로 벤다.",
                   gear: { body: ["rags", "gambeson"], head: ["boneMask"] },
-                  stats: { hp: [54, 64], meleeAcc: [54, 60], rangedAcc: [10, 10], evasion: [3, 8], initiative: [70, 84], maxFatigue: [120, 130], morale: [70, 80] } },
+                  stats: { hp: [54, 64], accuracy: [54, 60], evasion: [3, 8], initiative: [70, 84], maxFatigue: [120, 130], morale: [68, 76] } },
     bonebow:    { name: "뼈족 궁수", short: "뼈족", weapon: "bow",
                   lore: "심연의 뼈족 목동이 부리는 사수. 마족 뼈로 깎은 활을 메고 행렬 뒤에서 박자를 맞춘다.",
                   gear: { body: ["rags"], head: ["hood"] },
-                  stats: { hp: [38, 46], meleeAcc: [35, 40], rangedAcc: [54, 60], evasion: [5, 10], initiative: [90, 104], maxFatigue: [90, 100], morale: [45, 58] } },
+                  stats: { hp: [38, 46], accuracy: [54, 60], evasion: [5, 10], initiative: [90, 104], maxFatigue: [90, 100], morale: [45, 58] } },
     mutant:     { name: "나흐마의 역병체", short: "역병체", weapon: "sword", traits: ["regen"],
                   lore: "나흐마의 역병과 심연의 숨이 스민 몸. 보랏빛 검은 핏줄이 갈라진 살을 스스로 엉기게 한다.",
                   gear: { body: ["hide"] },
-                  stats: { hp: [60, 70], meleeAcc: [48, 54], rangedAcc: [0, 0], evasion: [0, 3], initiative: [65, 80], maxFatigue: [130, 140], morale: [55, 65] } },
+                  stats: { hp: [60, 70], accuracy: [48, 54], evasion: [0, 3], initiative: [65, 80], maxFatigue: [130, 140], morale: [55, 65] } },
     // 3) 신마족 선봉대 정예 (하르텐 성문 앞)
     hornedCenturion: { name: "뿔족 백부장", short: "백부장", weapon: "axe", leader: true, traits: ["ironWill", "heavyHand"],
                   lore: "자하르의 빈 요람 친위대 출신 선봉장. 두꺼운 갑주와 전투도끼로 성문을 밀어붙인다.",
                   gear: { body: ["mail"], head: ["kettle"] },
-                  stats: { hp: [80, 90], meleeAcc: [60, 66], rangedAcc: [20, 20], evasion: [8, 12], initiative: [88, 96], maxFatigue: [120, 130], morale: [86, 94] } },
+                  stats: { hp: [80, 90], accuracy: [60, 66], evasion: [8, 12], initiative: [88, 96], maxFatigue: [120, 130], morale: [78, 86] } },
     shadowScout: { name: "그림자 척후", short: "척후", weapon: "sword", traits: ["swiftFoot", "bloodlust"],
                   lore: "거울 늪의 그림자족 정찰병. 어둠 속에서 빠르게 파고들어 약한 자를 노린다.",
                   gear: { body: ["gambeson"], head: ["hood"] },
-                  stats: { hp: [48, 56], meleeAcc: [58, 64], rangedAcc: [25, 30], evasion: [15, 20], initiative: [104, 114], maxFatigue: [95, 105], morale: [60, 72] } }
+                  stats: { hp: [48, 56], accuracy: [58, 64], evasion: [15, 20], initiative: [104, 114], maxFatigue: [95, 105], morale: [58, 68] } }
   },
   enemyGroup: { leader: "banditBoss", count: [6, 7], pool: [["pickpocket", 3], ["brigand", 3], ["trapper", 2]] },
 
@@ -613,18 +619,23 @@ var GAME_DATA = {
     statChoices: 3,           // 레벨업마다 능력치 3개 선택
     perkChoices: 3,           // 레벨업마다 퍽 후보 3개 중 1개 선택
     talentSlots: 3,           // 용병마다 6개 능력치 중 3개에 재능(★ 1~3) 부여
-    statKeys: ["maxHp", "meleeAcc", "rangedAcc", "evasion", "initiative", "maxFatigue"],
-    statLabels: { maxHp: "최대 체력", meleeAcc: "근접 명중", rangedAcc: "원거리 명중", evasion: "회피", initiative: "주도권", maxFatigue: "최대 피로" },
-    // 재능 별(0~3)에 따른 레벨업 상승폭 [최소, 최대]
+    statKeys: ["maxHp", "accuracy", "evasion", "maxFatigue", "initiative", "morale"],
+    statLabels: { maxHp: "최대 체력", accuracy: "적중력", evasion: "회피", maxFatigue: "최대 피로", initiative: "주도권", morale: "사기" },
+    statWeights: { maxHp: 0.5, accuracy: 1.0, evasion: 1.2, maxFatigue: 0.4, initiative: 0.4, morale: 0.6 },
+    // 1pt 가치에 맞춰 동기화한 재능별(0~3★) 레벨업 상승폭 (0★ 기대 밸류 ~1.8~2.0pt 균일)
     statRolls: {
-      small: [[1, 3], [2, 4], [3, 5], [4, 6]],  // 명중·회피·주도권
-      large: [[2, 4], [3, 5], [4, 6], [5, 7]]   // 최대 체력·최대 피로
+      maxHp:      [[3, 5], [4, 6], [5, 7], [6, 8]],
+      accuracy:   [[1, 3], [2, 3], [3, 4], [3, 5]],
+      evasion:    [[1, 2], [2, 2], [2, 3], [3, 4]],
+      maxFatigue: [[3, 6], [5, 7], [6, 8], [8, 10]],
+      initiative: [[3, 6], [5, 7], [6, 8], [8, 10]],
+      morale:     [[2, 4], [3, 5], [4, 6], [5, 7]]
     },
     perks: {
       executioner:  { name: "처형자",    desc: "체력 50% 미만인 적을 공격할 때 피해 +20%." },
       colossus:     { name: "거인",      desc: "최대 체력 +12, 즉시 체력 +12." },
       brawny:       { name: "억센 어깨", desc: "장비 무게 부담 40% 감소 (최대 피로·주도권 회복)." },
-      battleForged: { name: "전장 단련", desc: "받는 갑옷 손상 20% 감소." },
+      battleForged: { name: "전장 단련", desc: "비투자 방어력 +3, 받는 갑옷 손상 20% 감소." },
       rallyCry:     { name: "함성",      card: "rallyCryCard", desc: "덱에 「독전」 카드 1장 추가 (주변 사기 +10)." },
       feint:        { name: "속임수",    card: "feintStrike",  desc: "덱에 「빈틈 찌르기」 카드 1장 추가 (행동력 3, 명중·관통 보너스)." }
     }
@@ -740,6 +751,28 @@ var GAME_DATA = {
     for (var s in gear) if (gear[s]) w += D.items[gear[s]].weight || 0;
     return w;
   }
+  // 비투자 스탯 방어력(defense): 방어구·방패·특성·퍽으로만 상승 (레벨업 투자 불가)
+  function effectiveDefense(u) {
+    var def = 0, g = u && u.gear;
+    if (g) for (var s in g) if (g[s] && D.items[g[s]]) def += D.items[g[s]].def || 0;
+    if (u && u.traits) u.traits.forEach(function (k) { if (D.traits[k] && D.traits[k].defBonus) def += D.traits[k].defBonus; });
+    if (hasPerk(u, "battleForged")) def += 3;
+    return def;
+  }
+  // 회피 점감 공식(Diminishing Returns): 25 초과분 50%, 45 초과분 25% 효율
+  function effectiveEvasion(rawEva) {
+    if (rawEva <= 0) return rawEva;
+    var c1 = R.evasionSoftCap1, c2 = R.evasionSoftCap2;
+    if (rawEva <= c1) return rawEva;
+    if (rawEva <= c2) return c1 + (rawEva - c1) * 0.5;
+    return c1 + (c2 - c1) * 0.5 + (rawEva - c2) * 0.25;
+  }
+  // 스탯 밸류 환산점수(pt) 계산
+  function statValue(u) {
+    var W = D.progression.statWeights;
+    return +(u.maxHp * W.maxHp + u.accuracy * W.accuracy + u.evasion * W.evasion +
+             u.maxFatigue * W.maxFatigue + u.initiative * W.initiative + (u.startMorale || u.morale) * W.morale).toFixed(1);
+  }
 
   // ---------- 카드 정의 (강화 카드 "key+" 자동 생성) ----------
   var cardCache = {};
@@ -805,8 +838,8 @@ var GAME_DATA = {
       armor: { head: headMax, body: bodyMax }, maxArmor: { head: headMax, body: bodyMax },
       col: 0, row: 0,
       hp: s.hp, maxHp: s.hp, morale: s.morale, startMorale: s.morale,
-      ap: 0, maxAP: R.maxAP, fatigue: 0, maxFatigue: s.maxFatigue - weight,
-      meleeAcc: s.meleeAcc, rangedAcc: s.rangedAcc, evasion: s.evasion, initiative: s.initiative - weight,
+      ap: 0, maxAP: R.maxAP, carryAP: 0, fatigue: 0, maxFatigue: s.maxFatigue - weight,
+      accuracy: s.accuracy, evasion: s.evasion, initiative: s.initiative - weight,
       status: "normal", statusTurns: 0, alive: true, escaped: false,
       defending: false, fumbled: false, kills: 0, dmgDealt: 0,
       buffEva: 0, nextDmg: 1, slowed: 0, cardsPlayed: 0,
@@ -828,8 +861,8 @@ var GAME_DATA = {
       armor: { head: m.armor.head, body: m.armor.body }, maxArmor: { head: m.maxArmor.head, body: m.maxArmor.body },
       col: 0, row: 0,
       hp: m.hp, maxHp: m.maxHp, morale: m.morale, startMorale: m.startMorale,
-      ap: 0, maxAP: R.maxAP, fatigue: 0, maxFatigue: m.maxFatigue,
-      meleeAcc: m.meleeAcc, rangedAcc: m.rangedAcc, evasion: m.evasion, initiative: m.initiative,
+      ap: 0, maxAP: R.maxAP, carryAP: 0, fatigue: 0, maxFatigue: m.maxFatigue,
+      accuracy: m.accuracy, evasion: m.evasion, initiative: m.initiative,
       status: "normal", statusTurns: 0, alive: true, escaped: false,
       defending: false, fumbled: false, kills: 0, dmgDealt: 0,
       buffEva: 0, nextDmg: 1, slowed: 0, cardsPlayed: 0,
@@ -925,7 +958,7 @@ var GAME_DATA = {
     return M.bands[M.bands.length - 1];
   }
   function hasTrait(u, k) { return u.traits.indexOf(k) >= 0; }
-  function effInitiative(u) { return u.initiative + (hasTrait(u, "swiftFoot") ? D.traits.swiftFoot.initBonus : 0) - Math.floor(u.fatigue / 2); }
+  function effInitiative(u) { return u.initiative + (hasTrait(u, "swiftFoot") ? D.traits.swiftFoot.initBonus : 0) - Math.floor(u.fatigue / R.fatigueInitDiv); }
   function isTired(u) { return u.fatigue >= u.maxFatigue * R.tiredRatio; }
   function isAIControlled(state, u) { return state.control[u.side] === "ai" || u.status !== "normal"; }
 
@@ -977,7 +1010,7 @@ var GAME_DATA = {
   function attackInfo(state, a, d, from, cardKey) {
     from = from || a;
     var w = D.weapons[a.weapon], dist = hexDist(from, d), card = cardKey ? cardDef(cardKey) : null;
-    var base = w.type === "ranged" ? a.rangedAcc : a.meleeAcc;
+    var base = a.accuracy;
     var mods = [];
     function add(label, v) { if (v) mods.push({ label: label, value: v }); }
     add("무기(" + w.name + ")", w.acc);
@@ -996,9 +1029,9 @@ var GAME_DATA = {
       friendsOf(state, a).forEach(function (f) { if (f.status !== "fleeing" && hexDist(f, d) === 1) flank++; });
       add("포위(" + flank + "명)", Math.min(R.flankBonusMax, flank * R.flankBonusPerAlly));
     }
-    // 방어 측
-    var def = [];
-    function sub(label, v) { if (v) def.push({ label: label, value: -v }); }
+    // 방어 측 회피 합산 후 점감 공식(Diminishing Returns) 적용
+    var def = [], rawEvaSum = 0;
+    function sub(label, v) { if (v) { def.push({ label: label, value: -v }); rawEvaSum += v; } }
     sub("대상 회피", d.evasion);
     sub(T(state, d.col, d.row).name + " 엄폐", T(state, d.col, d.row).evasion);
     if (d.defending) sub("방어 태세", R.defendEvasion + (hasTrait(d, "stalwart") ? D.traits.stalwart.defendBonus : 0));
@@ -1009,10 +1042,16 @@ var GAME_DATA = {
     if (d.status === "frenzy") sub("광란(무방비)", M.frenzyEvasion);
     else if (d.status === "fleeing") sub("도주 중(등을 보임)", M.fleeEvasion);
     else { var db = moraleBand(d); if (db.eva) sub("대상 사기: " + db.name, db.eva); }
+    var effEva = Math.round(effectiveEvasion(rawEvaSum));
+    if (effEva < rawEvaSum) def.push({ label: "회피 점감 (" + rawEvaSum + "→" + effEva + ")", value: rawEvaSum - effEva });
     var all = mods.concat(def);
     var raw = base + all.reduce(function (s, m) { return s + m.value; }, 0);
     var chance = Math.max(R.hitMin, Math.min(R.hitMax, Math.round(raw)));
-    var crit = Math.min(chance, w.crit + (card && card.crit || 0) + (w.type === "ranged" && hasTrait(a, "keenEye") ? D.traits.keenEye.rangedCritBonus : 0));
+    // 명중 상한(95%) 초과분 → 치명타 확률로 전환
+    var overflowCrit = raw > R.hitMax ? Math.floor((raw - R.hitMax) * R.hitOverflowToCrit) : 0;
+    if (overflowCrit > 0) all.push({ label: "명중 초과→치명 (+" + overflowCrit + "%)", value: 0 });
+    var moraleCrit = (a.status === "normal" && band.crit) ? band.crit : 0;
+    var crit = Math.min(chance, w.crit + (card && card.crit || 0) + moraleCrit + overflowCrit + (w.type === "ranged" && hasTrait(a, "keenEye") ? D.traits.keenEye.rangedCritBonus : 0));
     var graze = Math.min(R.grazeBand, chance - crit);
     var fumble = 101 - R.fumbleFrom;
     var dmgMult = (a.status === "frenzy" ? M.frenzyDamage : 1) * (card && card.dmgMult || 1) * (a.nextDmg || 1);
@@ -1023,34 +1062,40 @@ var GAME_DATA = {
       (w.type === "melee" && hasTrait(a, "heavyHand") ? D.traits.heavyHand.meleeArmorMult : 1) *
       (hasTrait(d, "stalwart") ? D.traits.stalwart.armorTakenMult : 1) *
       (hasPerk(d, "battleForged") ? 0.8 : 1);
+    var defVal = effectiveDefense(d);
     // 평균 피해 기준, 맞은 부위별로 체력·갑옷이 얼마나 깎일지 (미리보기와 AI가 같이 쓴다)
     var avgDmg = (w.dmg[0] + w.dmg[1]) / 2 * dmgMult;
     var vs = {
-      head: splitDamage(Math.round(avgDmg), pierce, armorMult, d.armor ? d.armor.head : 0),
-      body: splitDamage(Math.round(avgDmg), pierce, armorMult, d.armor ? d.armor.body : 0)
+      head: splitDamage(Math.round(avgDmg), pierce, armorMult, d.armor ? d.armor.head : 0, defVal),
+      body: splitDamage(Math.round(avgDmg), pierce, armorMult, d.armor ? d.armor.body : 0, defVal)
     };
     var hc = AR.headChance / 100;
     return {
-      base: base, baseLabel: w.type === "ranged" ? "원거리 명중" : "근접 명중", mods: all, raw: raw,
-      chance: chance, crit: crit, graze: graze, hit: chance - crit - graze, fumble: fumble,
+      base: base, baseLabel: "적중력", mods: all, raw: raw,
+      chance: chance, crit: crit, overflowCrit: overflowCrit, graze: graze, hit: chance - crit - graze, fumble: fumble,
       miss: 100 - chance - fumble, dist: dist, dmgMult: dmgMult, card: cardKey || null,
-      pierce: pierce, armorMult: armorMult, vs: vs,
+      pierce: pierce, armorMult: armorMult, defense: defVal, vs: vs,
       expHp: hc * vs.head.hp + (1 - hc) * vs.body.hp, expArmor: hc * vs.head.armor + (1 - hc) * vs.body.armor,
       dmg: [Math.round(w.dmg[0] * dmgMult), Math.round(w.dmg[1] * dmgMult)],
       critDmg: [Math.round(w.dmg[0] * dmgMult * R.critMultiplier), Math.round(w.dmg[1] * dmgMult * R.critMultiplier)]
     };
   }
 
-  // ---------- 갑옷: 피해를 체력과 갑옷으로 나눈다 ----------
-  // 1) 피해 × 관통(pierce)은 갑옷을 무시하고 체력으로.
-  // 2) 나머지 × 갑옷 배율(armorMult)만큼 갑옷이 깎인다.
-  // 3) 갑옷이 모자라면, 막지 못한 비율만큼 나머지 피해가 체력으로 넘어간다.
-  function splitDamage(dmg, pierce, armorMult, armorCur) {
+  // ---------- 갑옷 + 비투자 방어력: 피해를 체력과 갑옷으로 나눈 뒤 방어력으로 경감 ----------
+  function splitDamage(dmg, pierce, armorMult, armorCur, defense) {
     var direct = Math.round(dmg * pierce), rest = dmg - direct;
-    if (armorCur <= 0 || rest <= 0) return { hp: dmg, armor: 0 };
-    var toArmor = rest * armorMult;
-    if (armorCur >= toArmor) return { hp: direct, armor: Math.round(toArmor) };
-    return { hp: direct + Math.round(rest * (1 - armorCur / toArmor)), armor: armorCur };
+    var hpRaw, armDmg;
+    if (armorCur <= 0 || rest <= 0) { hpRaw = dmg; armDmg = 0; }
+    else {
+      var toArmor = rest * armorMult;
+      if (armorCur >= toArmor) { hpRaw = direct; armDmg = Math.round(toArmor); }
+      else { hpRaw = direct + Math.round(rest * (1 - armorCur / toArmor)); armDmg = armorCur; }
+    }
+    var hpFinal = hpRaw;
+    if (defense && defense > 0 && hpRaw > 0) {
+      hpFinal = Math.max(1, Math.round(hpRaw * (1 - defense / (defense + R.defenseScale))));
+    }
+    return { hp: hpFinal, armor: armDmg };
   }
 
   function canAttack(state, a, d, from, apLeft, cardKey) {
@@ -1114,6 +1159,8 @@ var GAME_DATA = {
     });
   }
   function addCurse(state, u, k) {
+    var resist = moraleBand(u).curseResist || 0;
+    if (resist > 0 && rand(state) < resist) return;
     var pos = Math.floor(rand(state) * (u.deck.draw.length + 1));
     u.deck.draw.splice(pos, 0, k);
     emit(state, { t: "curse", u: u.id, card: k });
@@ -1181,7 +1228,8 @@ var GAME_DATA = {
   }
   function startUnitTurn(state, u) {
     state.activeId = u.id;
-    u.ap = Math.max(0, u.maxAP - u.slowed);
+    u.ap = Math.max(0, Math.min(u.maxAP + R.maxCarryAP, u.maxAP + (u.carryAP || 0) - u.slowed));
+    u.carryAP = 0;
     if (u.slowed) emit(state, { t: "slowed", u: u.id, ap: u.slowed });
     u.slowed = 0;
     u.fatigue = Math.max(0, u.fatigue - R.fatigueRecovery);
@@ -1221,6 +1269,7 @@ var GAME_DATA = {
   function endTurn(state, u) {
     u.deck.hand.forEach(function (k) { var c = cardDef(k); if (c && c.endTurnMorale) changeMorale(state, u, c.endTurnMorale, "curse"); });
     u.nextDmg = 1;
+    u.carryAP = u.status === "normal" ? Math.min(R.maxCarryAP, u.ap) : 0;
     u.fatigue = Math.max(0, u.fatigue - u.ap * R.restRecoveryPerAP);
     emit(state, { t: "end", u: u.id, ap: u.ap });
     u.ap = 0;
@@ -1278,7 +1327,7 @@ var GAME_DATA = {
       if (outcome === "graze") dmg *= R.grazeMultiplier;
       dmg = Math.max(1, Math.round(dmg));
       loc = rInt(state, 1, 100) <= (outcome === "crit" ? AR.critHeadChance : AR.headChance) ? "head" : "body";
-      part = splitDamage(dmg, info.pierce, info.armorMult, d.armor[loc]);
+      part = splitDamage(dmg, info.pierce, info.armorMult, d.armor[loc], info.defense);
     }
     var ev = emit(state, { t: "attack", a: a.id, d: d.id, weapon: a.weapon, card: cardKey || null, chance: info.chance, crit: info.crit, roll: roll, outcome: outcome,
                            dmg: dmg, loc: loc, hpDmg: part.hp, armorDmg: part.armor, killed: false });
@@ -1546,7 +1595,7 @@ var GAME_DATA = {
       gear: gear, weight: weight,
       armor: { head: headMax, body: bodyMax }, maxArmor: { head: headMax, body: bodyMax },
       hp: s.hp, maxHp: s.hp, morale: s.morale, startMorale: s.morale,
-      maxFatigue: s.maxFatigue - weight, meleeAcc: s.meleeAcc, rangedAcc: s.rangedAcc,
+      maxFatigue: s.maxFatigue - weight, accuracy: s.accuracy,
       evasion: s.evasion, initiative: s.initiative - weight,
       deckList: buildBaseDeck(base.weapon, traits, gear)
     };
@@ -1585,8 +1634,7 @@ var GAME_DATA = {
     var rolls = {};
     P.statKeys.forEach(function (k) {
       var stars = m.talents[k] || 0;
-      var table = (k === "maxHp" || k === "maxFatigue") ? P.statRolls.large : P.statRolls.small;
-      rolls[k] = rRange(camp, table[stars]);
+      rolls[k] = rRange(camp, P.statRolls[k][stars]);
     });
     var avail = Object.keys(P.perks).filter(function (pk) { return m.perks.indexOf(pk) < 0; });
     shuffle(camp, avail);
@@ -1643,6 +1691,7 @@ var GAME_DATA = {
       var inc = pend.rolls[k];
       m[k] += inc;
       if (k === "maxHp") m.hp = Math.min(m.maxHp, m.hp + inc);
+      if (k === "morale") m.startMorale = Math.min(100, m.startMorale + inc);
     });
     if (pend.perkOptions.length) {
       if (pend.perkOptions.indexOf(choice.perk) < 0) throw new Error("잘못된 퍽 선택: " + choice.perk);
@@ -1704,7 +1753,7 @@ var GAME_DATA = {
     createBattle: createBattle, applyAction: applyAction, aiPlan: aiPlan, runAutoBattle: runAutoBattle,
     createCampaign: createCampaign, startStageBattle: startStageBattle, finishStageBattle: finishStageBattle,
     rollLevelUp: rollLevelUp, applyLevelUp: applyLevelUp, campAction: campAction,
-    cardDef: cardDef, hasPerk: hasPerk,
+    cardDef: cardDef, hasPerk: hasPerk, effectiveDefense: effectiveDefense, effectiveEvasion: effectiveEvasion, statValue: statValue,
     reachable: reachable, pathTo: pathTo, attackInfo: attackInfo, canAttack: canAttack, targetsInRange: targetsInRange,
     unitById: unitById, unitAt: unitAt, active: active, onField: onField, moraleBand: moraleBand, isTired: isTired,
     isAIControlled: isAIControlled, effInitiative: effInitiative, hexDist: hexDist, neighbors: neighbors,
@@ -1920,7 +1969,7 @@ var GAME_DATA = {
       (u.maxArmor.head ? bar("투구", u.armor.head, u.maxArmor.head, "var(--armor)") : "") +
       bar("사기", u.morale, 100, "var(--morale)", u.morale + " · " + band.name) +
       bar("행동력", u.ap, u.maxAP, "var(--ap)") + bar("피로", u.fatigue, u.maxFatigue, "var(--fatigue)") + "</div>";
-    h += '<div class="stats"><div class="stat"><span>근접</span><b>' + u.meleeAcc + '</b></div><div class="stat"><span>원거리</span><b>' + u.rangedAcc + '</b></div><div class="stat"><span>회피</span><b>' + u.evasion + '</b></div><div class="stat"><span>주도권</span><b>' + E.effInitiative(u) + "</b></div></div>";
+    h += '<div class="stats"><div class="stat"><span>적중력</span><b>' + u.accuracy + '</b></div><div class="stat"><span>회피</span><b>' + u.evasion + '</b></div><div class="stat" title="비투자 스탯 (장비·특성·퍽으로만 상승)"><span>방어력</span><b>' + E.effectiveDefense(u) + '</b></div><div class="stat"><span>주도권</span><b>' + E.effInitiative(u) + "</b></div></div>";
     var sh = u.gear && u.gear.offhand ? D.items[u.gear.offhand] : null;
     var bd = u.gear && u.gear.body ? D.items[u.gear.body] : null;
     var hd = u.gear && u.gear.head ? D.items[u.gear.head] : null;
@@ -2361,7 +2410,7 @@ var GAME_DATA = {
       var upCnt = m.deckList.filter(function (k) { return E.cardDef(k).upgraded; }).length;
       h += '<div class="mcard"><div class="mh"><b>' + esc(m.name) + '</b><span class="lv">Lv.' + m.level + ' · ' + esc(m.role) + '</span></div>' +
         '<div class="mstat">체력 ' + m.hp + '/' + m.maxHp + ' · 갑옷 ' + m.armor.body + '/' + m.maxArmor.body + ' · 투구 ' + m.armor.head + '/' + m.maxArmor.head + '</div>' +
-        '<div class="mstat">근 ' + m.meleeAcc + ' · 원 ' + m.rangedAcc + ' · 회 ' + m.evasion + ' · 덱 ' + m.deckList.length + '장' + (upCnt ? ' (강화 ' + upCnt + ')' : '') + '</div>' +
+        '<div class="mstat">적중 ' + m.accuracy + ' · 회피 ' + m.evasion + ' · 방어 ' + E.effectiveDefense(m) + ' · 덱 ' + m.deckList.length + '장' + (upCnt ? ' (강화 ' + upCnt + ')' : '') + '</div>' +
         '<div class="mperks">' +
         m.perks.map(function (pk) { return '<span title="' + esc(D.progression.perks[pk].desc) + '">★ ' + D.progression.perks[pk].name + '</span>'; }).join("") +
         (curses ? '<span class="curse">저주 ' + curses + '장</span>' : '') + '</div>' +
