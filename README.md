@@ -89,6 +89,21 @@ npm test
 
 추가 패키지 설치는 필요 없습니다(Node 기본 테스트 도구 사용). 판 수를 바꾸려면 `BATTLES=500 npm test`.
 
+## 로컬 콘텐츠 대량 생성기 (DeepSeek + OpenAI API)
+
+전투 판정에는 AI를 개입시키지 않고, 개발·빌드 시점에 「심장을 벤 자」 바이블 기반 사건·속삭임·용병 대사를 JSON으로 대량 생성하는 도구입니다.
+
+1. `.env.example`을 `.env`로 복사해 `DEEPSEEK_API_KEY`, `OPENAI_API_KEY`를 입력합니다(`.env`는 `.gitignore`에 포함되어 GitHub에 올라가지 않습니다).
+2. 생성 실행 (DeepSeek 초안 → OpenAI 문체 검수 연계):
+
+```bash
+npm run gen:events     # 야영지 모닥불 사건 15건 → content/generated/camp-events.json
+npm run gen:whispers   # 심장의 속삭임 15건 → content/generated/whispers.json
+npm run gen:bios       # 용병 배경·전투 대사 18건 → content/generated/merc-bios.json
+```
+
+API 키 없이 형식만 시험하려면 `npm run gen:dry`.
+
 ## 파일 구조
 
 ```
