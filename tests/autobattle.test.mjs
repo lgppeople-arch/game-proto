@@ -264,6 +264,7 @@ test("장비와 방어력: 갑옷이 체력보다 먼저 깎이고, 방패는 �
   const shielded = s2.units.find((u) => u.side === "ally" && u.gear.offhand);
   const attacker = s2.units.find((u) => u.side === "enemy" && u.weapon !== "bow");
   assert.ok(shielded && attacker);
+  shielded.evasion = 5; shielded.synergy = { list: [], eva: 0 };
   const shItem = DATA.items[shielded.gear.offhand];
   const withShield = Engine.attackInfo(s2, attacker, shielded).raw;
   shielded.gear.offhand = null;

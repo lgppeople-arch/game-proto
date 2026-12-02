@@ -1,5 +1,6 @@
 {
-  "total": 100,
+  "category": "6축 조합 시너지 매트릭스",
+  "total": 392,
   "items": [
     {
       "id": "rr_01",
@@ -1861,6 +1862,7056 @@
       },
       "desc": "사기 -7, 관통 +12%, 치명타 +8%",
       "flavor": "심연의 피가 심연의 성향을 만나면, 그들은 어둠 속에서 진정한 힘을 깨운다."
+    },
+    {
+      "id": "syn_0101",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 선봉의 결의",
+      "when": {
+        "race": "인간",
+        "role": "선봉 기사",
+        "personality": "헌신"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 3,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "인간 선봉 기사가 헌신적일 때, 방어력 +5, 명중 +5, 치명타 +3%, 시작 사기 +5.",
+      "flavor": "그의 방패는 녹슬었지만, 그 뒤에 선 이들을 향한 믿음은 아직 단단하다."
+    },
+    {
+      "id": "syn_0102",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 도끼전사의 분노",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "도끼전사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티에 드워프 도끼전사가 있으면 모든 아군의 치명타 +5%, 피해량 +10%.",
+      "flavor": "산맥의 맹세는 도끼날에 새겨지고, 그 울림은 전장을 가른다."
+    },
+    {
+      "id": "syn_0103",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 창병의 인내",
+      "when": {
+        "race": "인간",
+        "role": "창병",
+        "personality": "비관"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 3,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "인간 창병이 비관적일 때, 방어력 +10, 회피 +3, 방어구 +10%.",
+      "flavor": "최악을 예상하는 자가 가장 오래 버틴다."
+    },
+    {
+      "id": "syn_0104",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 명사수의 명중",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 10,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "파티에 드워프 명사수가 있으면 모든 아군의 명중 +10, 관통 +5%.",
+      "flavor": "돌의 눈은 흔들리지 않는다."
+    },
+    {
+      "id": "syn_0105",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 여명 성직자의 빛",
+      "when": {
+        "race": "인간",
+        "role": "여명 성직자",
+        "personality": "헌신"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "인간 여명 성직자가 헌신적일 때, 시작 사기 +10.",
+      "flavor": "그의 기도는 메아리처럼 전장에 퍼진다."
+    },
+    {
+      "id": "syn_0106",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 유리탑 술사의 수호",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "유리탑 술사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "파티에 드워프 유리탑 술사가 있으면 모든 아군의 방어력 +5, 방어구 +10%.",
+      "flavor": "유리탑의 비전은 돌의 인내를 배웠다."
+    },
+    {
+      "id": "syn_0107",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 도끼전사의 충동",
+      "when": {
+        "race": "인간",
+        "role": "도끼전사",
+        "personality": "충동"
+      },
+      "effect": {
+        "acc": 3,
+        "crit": 8,
+        "dmgPct": 5,
+        "def": -5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "인간 도끼전사가 충동적일 때, 치명타 +8%, 피해량 +5%, 방어력 -5.",
+      "flavor": "생각보다 도끼가 빠르다."
+    },
+    {
+      "id": "syn_0108",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 선봉 기사의 방패",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "선봉 기사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티에 드워프 선봉 기사가 있으면 모든 아군의 방어력 +10, 시작 사기 +5.",
+      "flavor": "그의 방패는 산처럼 굳건하다."
+    },
+    {
+      "id": "syn_0109",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 명사수의 냉정",
+      "when": {
+        "race": "인간",
+        "role": "명사수",
+        "personality": "냉정"
+      },
+      "effect": {
+        "acc": 8,
+        "crit": 2,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "인간 명사수가 냉정할 때, 명중 +8, 치명타 +2%, 선제 +5.",
+      "flavor": "숨을 고르고, 심장을 멈추고, 쏜다."
+    },
+    {
+      "id": "syn_0110",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 창병의 방진",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "창병"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "파티에 드워프 창병이 있으면 모든 아군의 명중 +5, 방어력 +5, 방어구 +5%.",
+      "flavor": "창의 숲은 적을 멈추게 한다."
+    },
+    {
+      "id": "syn_0111",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 유리탑 술사의 탐욕",
+      "when": {
+        "race": "인간",
+        "role": "유리탑 술사",
+        "personality": "탐욕"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "인간 유리탑 술사가 탐욕스러울 때, 피해량 +10%, 관통 +5%.",
+      "flavor": "지식의 대가는 언제나 치명적이다."
+    },
+    {
+      "id": "syn_0112",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 여명 성직자의 축복",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 3,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티에 드워프 여명 성직자가 있으면 모든 아군의 회피 +3, 시작 사기 +10.",
+      "flavor": "여명의 빛은 돌 위에도 내린다."
+    },
+    {
+      "id": "syn_0113",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 선봉 기사의 오만",
+      "when": {
+        "race": "인간",
+        "role": "선봉 기사",
+        "personality": "오만"
+      },
+      "effect": {
+        "acc": 10,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "인간 선봉 기사가 오만할 때, 명중 +10.",
+      "flavor": "나는 쓰러지지 않는다."
+    },
+    {
+      "id": "syn_0114",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 도끼전사의 유쾌",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "personality": "유쾌"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티에 유쾌한 드워프가 있으면 모든 아군의 명중 +5, 피해량 +5%, 시작 사기 +5.",
+      "flavor": "웃음소리는 전장의 공포를 잊게 한다."
+    },
+    {
+      "id": "syn_0115",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 창병의 의심",
+      "when": {
+        "race": "인간",
+        "role": "창병",
+        "personality": "의심"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "인간 창병이 의심스러울 때, 명중 +5, 방어력 +5.",
+      "flavor": "적의 움직임을 의심하면 대비하게 된다."
+    },
+    {
+      "id": "syn_0116",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 명사수의 냉정",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "personality": "냉정"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 8,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티에 냉정한 드워프가 있으면 모든 아군의 명중 +8.",
+      "flavor": "차가운 머리가 뜨거운 심장을 이끈다."
+    },
+    {
+      "id": "syn_0117",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 도끼전사의 유쾌",
+      "when": {
+        "race": "인간",
+        "role": "도끼전사",
+        "personality": "유쾌"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "인간 도끼전사가 유쾌할 때, 명중 +5, 치명타 +5%, 시작 사기 +5.",
+      "flavor": "웃으면서 베는 것이 가장 무섭다."
+    },
+    {
+      "id": "syn_0118",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 여명 성직자의 헌신",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "personality": "헌신"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티에 헌신적인 드워프가 있으면 모든 아군의 방어력 +5, 시작 사기 +10.",
+      "flavor": "그의 기도는 방패가 된다."
+    },
+    {
+      "id": "syn_0119",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 명사수의 충동",
+      "when": {
+        "race": "인간",
+        "role": "명사수",
+        "personality": "충동"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "인간 명사수가 충동적일 때, 치명타 +10%, 선제 +5.",
+      "flavor": "먼저 쏘고 나중에 생각한다."
+    },
+    {
+      "id": "syn_0120",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 창병의 비관",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "personality": "비관"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "파티에 비관적인 드워프가 있으면 모든 아군의 방어력 +10, 방어구 +10%.",
+      "flavor": "최악을 대비하면 최악은 오지 않는다."
+    },
+    {
+      "id": "syn_0121",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 여명 성직자의 탐욕",
+      "when": {
+        "race": "인간",
+        "role": "여명 성직자",
+        "personality": "탐욕"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "인간 여명 성직자가 탐욕스러울 때, 피해량 +5%, 관통 +5%.",
+      "flavor": "빛조차 값을 매긴다."
+    },
+    {
+      "id": "syn_0122",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 유리탑 술사의 오만",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "personality": "오만"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 10,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티에 오만한 드워프가 있으면 모든 아군의 명중 +10, 피해량 +5%.",
+      "flavor": "우리는 신도 부러워하는 지식을 가졌다."
+    },
+    {
+      "id": "syn_0123",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 유리탑 술사의 의심",
+      "when": {
+        "race": "인간",
+        "role": "유리탑 술사",
+        "personality": "의심"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "인간 유리탑 술사가 의심스러울 때, 방어력 +5, 방어구 +5%.",
+      "flavor": "모든 마법에는 속임수가 있다."
+    },
+    {
+      "id": "syn_0124",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 선봉 기사의 충동",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "personality": "충동"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티에 충동적인 드워프가 있으면 모든 아군의 치명타 +5%, 피해량 +5%, 선제 +5.",
+      "flavor": "돌처럼 단단한 자가 돌처럼 돌진한다."
+    },
+    {
+      "id": "syn_0125",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 선봉 기사의 유쾌",
+      "when": {
+        "race": "인간",
+        "role": "선봉 기사",
+        "personality": "유쾌"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "인간 선봉 기사가 유쾌할 때, 명중 +5, 방어력 +5, 시작 사기 +5.",
+      "flavor": "웃음은 최고의 갑옷이다."
+    },
+    {
+      "id": "syn_0126",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 도끼전사의 탐욕",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "personality": "탐욕"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티에 탐욕스러운 드워프가 있으면 모든 아군의 치명타 +5%, 피해량 +10%.",
+      "flavor": "황금을 향한 도끼는 더 날카롭다."
+    },
+    {
+      "id": "syn_0127",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 창병의 헌신",
+      "when": {
+        "race": "인간",
+        "role": "창병",
+        "personality": "헌신"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "인간 창병이 헌신적일 때, 방어력 +5, 시작 사기 +5.",
+      "flavor": "그의 창은 동료를 지키기 위해 존재한다."
+    },
+    {
+      "id": "syn_0128",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 명사수의 의심",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "personality": "의심"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 3,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티에 의심스러운 드워프가 있으면 모든 아군의 명중 +5, 회피 +3.",
+      "flavor": "의심은 생존의 첫걸음이다."
+    },
+    {
+      "id": "syn_0129",
+      "scope": "self",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "인간 여명 성직자의 비관",
+      "when": {
+        "race": "인간",
+        "role": "여명 성직자",
+        "personality": "비관"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": -5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "인간 여명 성직자가 비관적일 때, 시작 사기 -5.",
+      "flavor": "빛이 있어도 어둠은 사라지지 않는다."
+    },
+    {
+      "id": "syn_0130",
+      "scope": "party",
+      "category": "인간·드워프 종족×직업 조합",
+      "name": "드워프 유리탑 술사의 유쾌",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "personality": "유쾌"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "파티에 유쾌한 드워프가 있으면 모든 아군의 선제 +5, 시작 사기 +5, 관통 +5%.",
+      "flavor": "웃음은 마법의 주문을 더 강하게 한다."
+    },
+    {
+      "id": "syn_0131",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "재앙의 연대",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크",
+            "role": "도끼전사"
+          },
+          {
+            "race": "엘프",
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 10,
+        "crit": 5,
+        "moraleStart": 10
+      },
+      "desc": "파괴적 힘으로 적을 압도한다.",
+      "flavor": "전투의 징후가 느껴진다."
+    },
+    {
+      "id": "syn_0132",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "마법의 수호",
+      "when": {},
+      "effect": {
+        "def": 15,
+        "maxHp": 5
+      },
+      "desc": "주위의 마법 공격에 강해진다.",
+      "flavor": "마법이 내 몸을 감싼다."
+    },
+    {
+      "id": "syn_0133",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "사냥꾼의 지혜",
+      "when": {
+        "partyAll": [
+          {
+            "race": "구마족",
+            "role": "여명 성직자"
+          },
+          {
+            "race": "엘프",
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 15,
+        "moraleStart": 5
+      },
+      "desc": "적의 약점을 쉽게 찾아낸다.",
+      "flavor": "자연이 나를 인도한다."
+    },
+    {
+      "id": "syn_0134",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "혼돈의 춤",
+      "when": {},
+      "effect": {
+        "eva": 10
+      },
+      "desc": "적의 공격을 피하는 능력이 향상된다.",
+      "flavor": "혼돈 속에서도 유연하게 움직인다."
+    },
+    {
+      "id": "syn_0135",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "혈맹의 힘",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크",
+            "role": "선봉 기사"
+          },
+          {
+            "race": "구마족",
+            "role": "창병"
+          }
+        ]
+      },
+      "effect": {
+        "maxHp": 20,
+        "moraleStart": 10
+      },
+      "desc": "전투에서 서로의 힘을 공유한다.",
+      "flavor": "같은 운명을 공유하는 전사들."
+    },
+    {
+      "id": "syn_0136",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "탐욕의 흉터",
+      "when": {},
+      "effect": {
+        "maxFatigue": 10
+      },
+      "desc": "피해를 입고도 더 많은 것을 갈망한다.",
+      "flavor": "상처는 나의 힘이 된다."
+    },
+    {
+      "id": "syn_0137",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "전투의 화합",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크",
+            "role": "도끼전사"
+          },
+          {
+            "race": "구마족",
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "def": 5,
+        "moraleStart": 5
+      },
+      "desc": "공동 전투에서 수비력이 향상된다.",
+      "flavor": "서로의 방패가 되어준다."
+    },
+    {
+      "id": "syn_0138",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "강인한 의지",
+      "when": {},
+      "effect": {
+        "morale": 5
+      },
+      "desc": "어떠한 고난도 견딜 수 있다.",
+      "flavor": "포기할 수 없다는 의지."
+    },
+    {
+      "id": "syn_0139",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "자유의 연대",
+      "when": {
+        "partyAll": [
+          {
+            "race": "엘프",
+            "role": "명사수"
+          },
+          {
+            "race": "구마족",
+            "role": "창병"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 10,
+        "dmgPct": 5
+      },
+      "desc": "자유를 위해 싸운다.",
+      "flavor": "자유의 이름으로 전사한다."
+    },
+    {
+      "id": "syn_0140",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "내면의 힘",
+      "when": {},
+      "effect": {
+        "initiative": 5
+      },
+      "desc": "전투에서 빠른 행동을 취할 수 있다.",
+      "flavor": "내가 원하는 대로 나아간다."
+    },
+    {
+      "id": "syn_0141",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "전투의 의식",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크",
+            "role": "선봉 기사"
+          },
+          {
+            "race": "엘프",
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "maxHp": 10,
+        "moraleStart": 15
+      },
+      "desc": "전투의 기운이 극대화된다.",
+      "flavor": "싸움이라는 의식에서 태어난다."
+    },
+    {
+      "id": "syn_0142",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "사냥감의 후광",
+      "when": {},
+      "effect": {
+        "dmgPct": 10
+      },
+      "desc": "적에게 적중할 확률이 올라간다.",
+      "flavor": "사냥의 기운이 감돈다."
+    },
+    {
+      "id": "syn_0143",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "원주율의 동맹",
+      "when": {
+        "partyAll": [
+          {
+            "race": "구마족",
+            "role": "유리탑 술사"
+          },
+          {
+            "race": "오크",
+            "role": "도끼전사"
+          }
+        ]
+      },
+      "effect": {
+        "maxFatigue": 10,
+        "moraleStart": 5
+      },
+      "desc": "동맹 관계가 더욱 깊어진다.",
+      "flavor": "우리는 더 이상 혼자가 아니다."
+    },
+    {
+      "id": "syn_0144",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "강철 같은 심장",
+      "when": {},
+      "effect": {
+        "maxHp": 15
+      },
+      "desc": "내구성이 증가하여 생존력이 높아진다.",
+      "flavor": "나는 쉽게 쓰러지지 않는다."
+    },
+    {
+      "id": "syn_0145",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "유대의 전투",
+      "when": {
+        "partyAll": [
+          {
+            "race": "엘프",
+            "role": "명사수"
+          },
+          {
+            "race": "구마족",
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "def": 5,
+        "moraleStart": 10
+      },
+      "desc": "함께 싸울 때 더욱 강해진다.",
+      "flavor": "연대감이 전투로 이어진다."
+    },
+    {
+      "id": "syn_0146",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "흑마법의 지혜",
+      "when": {},
+      "effect": {
+        "initiative": 10
+      },
+      "desc": "빠르게 적을 제압할 수 있다.",
+      "flavor": "어둠이 나를 감싸는 순간."
+    },
+    {
+      "id": "syn_0147",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "서로를 아끼는 방패",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크",
+            "role": "선봉 기사"
+          },
+          {
+            "race": "엘프",
+            "role": "창병"
+          }
+        ]
+      },
+      "effect": {
+        "def": 10,
+        "moraleStart": 5
+      },
+      "desc": "서로의 방패가 되어준다.",
+      "flavor": "같은 운명을 공유하는 전사들."
+    },
+    {
+      "id": "syn_0148",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "피의 기억",
+      "when": {},
+      "effect": {
+        "maxFatigue": 15
+      },
+      "desc": "전투의 고통을 견딜 수 있다.",
+      "flavor": "과거의 상처가 나를 강하게 만든다."
+    },
+    {
+      "id": "syn_0149",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "마지막 저항",
+      "when": {
+        "partyAll": [
+          {
+            "race": "구마족",
+            "role": "여명 성직자"
+          },
+          {
+            "race": "엘프",
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 15
+      },
+      "desc": "마지막 순간에 더욱 강해진다.",
+      "flavor": "위기에 처한 자는 더욱 빛난다."
+    },
+    {
+      "id": "syn_0150",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "정신의 날카로움",
+      "when": {},
+      "effect": {
+        "acc": 5,
+        "crit": 5
+      },
+      "desc": "정신이 맑아져 전투에서 유리하다.",
+      "flavor": "이 순간만큼은 온전히 집중한다."
+    },
+    {
+      "id": "syn_0151",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "우정의 약속",
+      "when": {
+        "partyAll": [
+          {
+            "race": "엘프",
+            "role": "명사수"
+          },
+          {
+            "race": "구마족",
+            "role": "유리탑 술사"
+          }
+        ]
+      },
+      "effect": {
+        "maxHp": 5,
+        "moraleStart": 10
+      },
+      "desc": "서로를 지키겠다는 약속이 강화된다.",
+      "flavor": "우리는 언제나 함께 있다."
+    },
+    {
+      "id": "syn_0152",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "베어낸 상처",
+      "when": {},
+      "effect": {
+        "maxHp": 10
+      },
+      "desc": "과거의 상처가 나를 더욱 강하게 만든다.",
+      "flavor": "상처 속에 담긴 힘."
+    },
+    {
+      "id": "syn_0153",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "조화의 부름",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크",
+            "role": "도끼전사"
+          },
+          {
+            "race": "엘프",
+            "role": "창병"
+          }
+        ]
+      },
+      "effect": {
+        "def": 10,
+        "moraleStart": 5
+      },
+      "desc": "조화로운 전투에서 공동의 힘이 발휘된다.",
+      "flavor": "우리는 함께 싸운다."
+    },
+    {
+      "id": "syn_0154",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "위험한 선택",
+      "when": {},
+      "effect": {
+        "morale": 10
+      },
+      "desc": "위험한 선택이 나를 더욱 단단하게 만든다.",
+      "flavor": "나는 결코 피하지 않는다."
+    },
+    {
+      "id": "syn_0155",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "망자의 저주",
+      "when": {
+        "partyAll": [
+          {
+            "race": "구마족",
+            "role": "여명 성직자"
+          },
+          {
+            "race": "오크",
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "maxFatigue": 5,
+        "moraleStart": 10
+      },
+      "desc": "망자의 고통을 나누며 더욱 강해진다.",
+      "flavor": "우리의 고통은 우리의 힘."
+    },
+    {
+      "id": "syn_0156",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "심연의 비명",
+      "when": {},
+      "effect": {
+        "morale": 5
+      },
+      "desc": "내부의 불안과 싸우며 힘을 얻는다.",
+      "flavor": "나는 결코 포기하지 않는다."
+    },
+    {
+      "id": "syn_0157",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "영원의 약속",
+      "when": {
+        "partyAll": [
+          {
+            "race": "엘프",
+            "role": "명사수"
+          },
+          {
+            "race": "구마족",
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "def": 5,
+        "moraleStart": 10
+      },
+      "desc": "서로의 존재가 더욱 강해진다.",
+      "flavor": "우리는 결코 잊지 않는다."
+    },
+    {
+      "id": "syn_0158",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "잊혀진 혈통",
+      "when": {},
+      "effect": {
+        "maxHp": 10
+      },
+      "desc": "내가 존재하는 이유를 찾는다.",
+      "flavor": "내가 존재하는 것은 우연이 아니다."
+    },
+    {
+      "id": "syn_0159",
+      "scope": "party",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "결속의 힘",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크",
+            "role": "도끼전사"
+          },
+          {
+            "race": "엘프",
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 20
+      },
+      "desc": "결속이 강해져 전투에서 더 큰 힘을 발휘한다.",
+      "flavor": "우리는 함께 불사신이 된다."
+    },
+    {
+      "id": "syn_0160",
+      "scope": "self",
+      "category": "오크·엘프·구마족 종족×직업 조합",
+      "name": "불사의 전투",
+      "when": {},
+      "effect": {
+        "morale": 10
+      },
+      "desc": "전투에서 결코 굴하지 않는다.",
+      "flavor": "모든 전투의 끝에 승리가 기다린다."
+    },
+    {
+      "id": "syn_0161",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "얼음 심장의 온기",
+      "when": {
+        "race": "인간",
+        "role": "선봉 기사",
+        "personality": "냉정",
+        "ethos": "여명"
+      },
+      "effect": {
+        "acc": 3,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "여명의 냉정한 기사는 방어 시 아군 사기 +5, 자신 방어 +5, 방어구 +10%",
+      "flavor": "서리 내린 갑옷 속에서도 심장은 여명을 향해 뛴다."
+    },
+    {
+      "id": "syn_0162",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "피로 물든 맹세",
+      "when": {
+        "race": "드워프",
+        "role": "도끼전사",
+        "personality": "헌신",
+        "ethos": "혈맹"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 8,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "혈맹의 헌신적인 도끼전사는 아군 사기 +8, 치명타 +5%, 피해 +10%",
+      "flavor": "맹세는 피로 새기고, 도끼는 그 맹세를 지킨다."
+    },
+    {
+      "id": "syn_0163",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "웃음소리와 창끝",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "유쾌",
+            "ethos": "자유"
+          },
+          {
+            "role": "창병"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "유쾌한 자유인과 창병이 함께하면 파티 전체 명중 +5, 선제 +5",
+      "flavor": "자유로운 웃음이 창끝을 가볍게 만든다."
+    },
+    {
+      "id": "syn_0164",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "심연의 냉소",
+      "when": {
+        "race": "구마족",
+        "role": "유리탑 술사",
+        "personality": "냉정",
+        "ethos": "심연"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 5,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "심연의 냉정한 술사는 명중 +5, 치명타 +5%, 관통 +5%",
+      "flavor": "심연의 속삭임도 냉소 앞에서는 한낱 바람."
+    },
+    {
+      "id": "syn_0165",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "진흙 속의 웃음",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "유쾌",
+            "ethos": "진흙"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "유쾌한 진흙 성향과 성직자가 함께하면 파티 사기 +10, 방어구 +5%",
+      "flavor": "진흙탕에서도 웃음이 꽃피면 성직자의 기도가 닿는다."
+    },
+    {
+      "id": "syn_0166",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "장부의 냉정한 칼날",
+      "when": {
+        "race": "인간",
+        "role": "명사수",
+        "personality": "냉정",
+        "ethos": "장부"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 10
+      },
+      "desc": "장부의 냉정한 명사수는 명중 +5, 관통 +10%",
+      "flavor": "장부에 적힌 숫자만큼 화살은 정확히 꽂힌다."
+    },
+    {
+      "id": "syn_0167",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "충동과 헌신의 이중주",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "충동"
+          },
+          {
+            "personality": "헌신"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "충동과 헌신이 함께하면 파티 피해 +5%, 방어 +5, 사기 +5",
+      "flavor": "충동이 칼을 뽑고, 헌신이 방패를 세운다."
+    },
+    {
+      "id": "syn_0168",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "오크의 유쾌한 광기",
+      "when": {
+        "race": "오크",
+        "role": "도끼전사",
+        "personality": "유쾌",
+        "ethos": "자유"
+      },
+      "effect": {
+        "acc": 3,
+        "crit": 8,
+        "dmgPct": 8,
+        "def": 0,
+        "eva": 3,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유로운 유쾌한 오크 도끼전사는 치명타 +8%, 피해 +8%, 회피 +3",
+      "flavor": "오크의 웃음소리는 전장의 북소리."
+    },
+    {
+      "id": "syn_0169",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "냉정한 성직자의 온기",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "냉정"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 8,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "냉정한 성격과 여명 성직자가 함께하면 파티 방어 +5, 사기 +8, 방어구 +5%",
+      "flavor": "차가운 손길로도 기도는 따뜻하다."
+    },
+    {
+      "id": "syn_0170",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "엘프의 헌신적인 명사수",
+      "when": {
+        "race": "엘프",
+        "role": "명사수",
+        "personality": "헌신",
+        "ethos": "여명"
+      },
+      "effect": {
+        "acc": 8,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "여명의 헌신적인 엘프 명사수는 명중 +8, 선제 +5",
+      "flavor": "여명을 향한 화살은 어둠을 꿰뚫는다."
+    },
+    {
+      "id": "syn_0171",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "유쾌한 혈맹의 노래",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "유쾌"
+          },
+          {
+            "ethos": "혈맹"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "유쾌한 자와 혈맹이 함께하면 파티 선제 +5, 사기 +10",
+      "flavor": "피로 맺은 맹세도 노래가 되면 즐겁다."
+    },
+    {
+      "id": "syn_0172",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "드워프의 냉정한 방패",
+      "when": {
+        "race": "드워프",
+        "role": "선봉 기사",
+        "personality": "냉정",
+        "ethos": "진흙"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 8,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 15,
+        "piercePct": 0
+      },
+      "desc": "진흙의 냉정한 드워프 선봉 기사는 방어 +8, 방어구 +15%",
+      "flavor": "진흙 속에서 단련된 방패는 산처럼 굳건하다."
+    },
+    {
+      "id": "syn_0173",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "심연의 헌신",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "헌신"
+          },
+          {
+            "ethos": "심연"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "헌신적인 자와 심연 성향이 함께하면 파티 피해 +5%, 관통 +5%",
+      "flavor": "심연에 헌신하는 자, 그를 따르는 어둠."
+    },
+    {
+      "id": "syn_0174",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "구마족의 유쾌한 속임수",
+      "when": {
+        "race": "구마족",
+        "role": "창병",
+        "personality": "유쾌",
+        "ethos": "자유"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 8,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유로운 유쾌한 구마족 창병은 회피 +8, 선제 +5",
+      "flavor": "구마족의 웃음은 적의 허를 찌른다."
+    },
+    {
+      "id": "syn_0175",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "장부의 냉정한 계산",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "냉정"
+          },
+          {
+            "ethos": "장부"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "냉정한 자와 장부 성향이 함께하면 파티 명중 +5, 관통 +5%",
+      "flavor": "장부의 숫자는 감정 없이 정확하다."
+    },
+    {
+      "id": "syn_0176",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "인간의 헌신적인 성직자",
+      "when": {
+        "race": "인간",
+        "role": "여명 성직자",
+        "personality": "헌신",
+        "ethos": "여명"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "여명의 헌신적인 인간 성직자는 방어 +5, 사기 +10, 방어구 +5%",
+      "flavor": "여명의 빛은 헌신하는 자의 손끝에서 피어난다."
+    },
+    {
+      "id": "syn_0177",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "유쾌한 자유의 깃발",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "유쾌"
+          },
+          {
+            "ethos": "자유"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 8,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "유쾌한 자와 자유 성향이 함께하면 파티 회피 +5, 선제 +8",
+      "flavor": "자유의 깃발 아래 웃음이 전염된다."
+    },
+    {
+      "id": "syn_0178",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "오크의 냉정한 도끼",
+      "when": {
+        "race": "오크",
+        "role": "도끼전사",
+        "personality": "냉정",
+        "ethos": "혈맹"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "혈맹의 냉정한 오크 도끼전사는 명중 +5, 피해 +10%",
+      "flavor": "냉정한 오크의 도끼는 맹세를 저버리지 않는다."
+    },
+    {
+      "id": "syn_0179",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "진흙의 헌신",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "헌신"
+          },
+          {
+            "ethos": "진흙"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 8,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 8,
+        "piercePct": 0
+      },
+      "desc": "헌신적인 자와 진흙 성향이 함께하면 파티 방어 +8, 사기 +5, 방어구 +8%",
+      "flavor": "진흙에서 함께 뒹구는 것이 진정한 헌신."
+    },
+    {
+      "id": "syn_0180",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "엘프의 유쾌한 술사",
+      "when": {
+        "race": "엘프",
+        "role": "유리탑 술사",
+        "personality": "유쾌",
+        "ethos": "여명"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "여명의 유쾌한 엘프 술사는 치명타 +5%, 피해 +5%, 관통 +5%",
+      "flavor": "여명의 마법도 유쾌하게 터뜨리면 두 배."
+    },
+    {
+      "id": "syn_0181",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "냉정한 심연의 눈",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "냉정"
+          },
+          {
+            "ethos": "심연"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "냉정한 자와 심연 성향이 함께하면 파티 명중 +5, 치명타 +5%",
+      "flavor": "심연을 냉정하게 응시하는 자만이 길을 본다."
+    },
+    {
+      "id": "syn_0182",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "드워프의 유쾌한 창병",
+      "when": {
+        "race": "드워프",
+        "role": "창병",
+        "personality": "유쾌",
+        "ethos": "장부"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 3,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "장부의 유쾌한 드워프 창병은 명중 +5, 방어 +3, 관통 +5%",
+      "flavor": "장부는 정확하지만, 창은 유쾌하게 휘둘러야 제맛."
+    },
+    {
+      "id": "syn_0183",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "헌신과 자유의 균형",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "헌신"
+          },
+          {
+            "ethos": "자유"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "헌신적인 자와 자유 성향이 함께하면 파티 방어 +5, 회피 +5",
+      "flavor": "헌신은 닻, 자유는 돛. 함께할 때 항해는 완성된다."
+    },
+    {
+      "id": "syn_0184",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "구마족의 냉정한 명사수",
+      "when": {
+        "race": "구마족",
+        "role": "명사수",
+        "personality": "냉정",
+        "ethos": "장부"
+      },
+      "effect": {
+        "acc": 8,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 8
+      },
+      "desc": "장부의 냉정한 구마족 명사수는 명중 +8, 관통 +8%",
+      "flavor": "구마족의 눈은 장부보다 정확하다."
+    },
+    {
+      "id": "syn_0185",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "여명의 유쾌한 의식",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "유쾌"
+          },
+          {
+            "ethos": "여명"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 12,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "유쾌한 자와 여명 성향이 함께하면 파티 사기 +12",
+      "flavor": "여명의 예배는 웃음소리와 함께할 때 더욱 빛난다."
+    },
+    {
+      "id": "syn_0186",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "인간의 냉정한 창병",
+      "when": {
+        "race": "인간",
+        "role": "창병",
+        "personality": "냉정",
+        "ethos": "혈맹"
+      },
+      "effect": {
+        "acc": 3,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "혈맹의 냉정한 인간 창병은 명중 +3, 피해 +5%, 방어 +5, 방어구 +5%",
+      "flavor": "혈맹의 창은 냉정하게, 그러나 뜨겁게 겨눈다."
+    },
+    {
+      "id": "syn_0187",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "유쾌한 도끼와 방패",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "유쾌"
+          },
+          {
+            "role": "도끼전사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 8,
+        "def": 3,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "유쾌한 자와 도끼전사가 함께하면 파티 치명타 +5%, 피해 +8%, 방어 +3",
+      "flavor": "유쾌한 도끼전사의 함성은 방패가 된다."
+    },
+    {
+      "id": "syn_0188",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "오크의 헌신적인 유리탑 술사",
+      "when": {
+        "race": "오크",
+        "role": "유리탑 술사",
+        "personality": "헌신",
+        "ethos": "심연"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 8,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 8
+      },
+      "desc": "심연의 헌신적인 오크 술사는 피해 +8%, 관통 +8%, 사기 +5",
+      "flavor": "오크의 헌신은 심연의 마법도 길들인다."
+    },
+    {
+      "id": "syn_0189",
+      "scope": "party",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "냉정한 혈맹의 결속",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "냉정"
+          },
+          {
+            "ethos": "혈맹"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 3,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "냉정한 자와 혈맹 성향이 함께하면 파티 명중 +3, 방어 +5, 사기 +5, 방어구 +5%",
+      "flavor": "냉정한 피가 혈맹의 맹세를 더 단단하게 엮는다."
+    },
+    {
+      "id": "syn_0190",
+      "scope": "self",
+      "category": "냉정·헌신·유쾌 성격×성향 조합",
+      "name": "엘프의 냉정한 선봉 기사",
+      "when": {
+        "race": "엘프",
+        "role": "선봉 기사",
+        "personality": "냉정",
+        "ethos": "자유"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유의 냉정한 엘프 선봉 기사는 명중 +5, 방어 +5, 회피 +5",
+      "flavor": "자유로운 엘프의 검은 냉정하게, 그러나 우아하게 춤춘다."
+    },
+    {
+      "id": "syn_0191",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "심연의 유혹",
+      "when": {},
+      "effect": {
+        "acc": 5,
+        "crit": 10,
+        "dmgPct": 15,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "공격 시 확률적으로 치명타 증가",
+      "flavor": "심연의 힘에 이끌린 이들은 쉽게 유혹에 넘어간다."
+    },
+    {
+      "id": "syn_0192",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "배신의 공포",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "의심"
+          },
+          {
+            "ethos": "혈맹"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": -10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "동료의 배신에 대한 두려움이 방어력을 증가시킨다.",
+      "flavor": "서로를 의심하는 이들 사이에선 결속이 강해진다."
+    },
+    {
+      "id": "syn_0193",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "탐욕의 추구",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 3,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "금전과 보상을 추구할수록 공격력이 증가한다.",
+      "flavor": "탐욕이 부르는 전투에서 승리는 언제나 나의 것이다."
+    },
+    {
+      "id": "syn_0194",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "보복의 남자",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 20,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "적에게 공격받을 때 추가 피해를 준다.",
+      "flavor": "내가 받는 상처는 언제나 나의 분노를 불러일으킨다."
+    },
+    {
+      "id": "syn_0195",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "조화의 부재",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "비관"
+          },
+          {
+            "ethos": "자유"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": -5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": -5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유로운 혼란 속에서 방어력이 감소한다.",
+      "flavor": "혼돈 속에선 동료조차도 서로를 의심하게 된다."
+    },
+    {
+      "id": "syn_0196",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "오만한 자의 길",
+      "when": {},
+      "effect": {
+        "acc": 10,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자신의 강함을 믿는 만큼 정확도가 증가한다.",
+      "flavor": "오만함은 나를 보호할 수 있는 방패가 된다."
+    },
+    {
+      "id": "syn_0197",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "의심의 연대",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "충동"
+          },
+          {
+            "ethos": "진흙"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "서로를 의심하는 사이에서 방어력이 증가하고 사기가 상승한다.",
+      "flavor": "의심은 때로는 강력한 연대감을 만들어낸다."
+    },
+    {
+      "id": "syn_0198",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "비관의 무기",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": -10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "비관적인 전투 태도가 공격력을 증가시킨다.",
+      "flavor": "불행한 미래를 예감하며 내 공격은 더욱 강력해진다."
+    },
+    {
+      "id": "syn_0199",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "충동의 단검",
+      "when": {},
+      "effect": {
+        "acc": 15,
+        "crit": 0,
+        "dmgPct": -5,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "충동적인 행동은 상대에게 이득을 줄 수 있다.",
+      "flavor": "나의 단검은 예측할 수 없는 예리함을 지닌다."
+    },
+    {
+      "id": "syn_0200",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "탐욕의 연합",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "탐욕"
+          },
+          {
+            "ethos": "여명"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "탐욕이 동료의 힘을 끌어올린다.",
+      "flavor": "탐욕은 우리를 더욱 강하게 만들고, 서로를 의지하게 한다."
+    },
+    {
+      "id": "syn_0201",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "오만한 전사",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 15,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": -5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "오만한 전사로서 공격력이 높아진다.",
+      "flavor": "나의 오만함은 나를 더욱 강력한 전사로 만들어준다."
+    },
+    {
+      "id": "syn_0202",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "비관의 동반자",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "비관"
+          },
+          {
+            "ethos": "장부"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "비관적인 동반자들 속에서 전투 능력이 향상된다.",
+      "flavor": "절망 속에서 우리는 서로를 더욱 의지하게 된다."
+    },
+    {
+      "id": "syn_0203",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "냉정한 계산",
+      "when": {},
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 10,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "냉정한 계산이 내 공격력을 높인다.",
+      "flavor": "모든 상황을 분석하며 저는 최적의 선택을 한다."
+    },
+    {
+      "id": "syn_0204",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "어둠의 사냥꾼",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "충동"
+          },
+          {
+            "ethos": "심연"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 5,
+        "dmgPct": 10,
+        "def": -5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "충동적인 자들이 어둠 속에서 더 강해진다.",
+      "flavor": "어둠의 속삭임 속에서 우리는 사냥꾼이 된다."
+    },
+    {
+      "id": "syn_0205",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "의심의 비극",
+      "when": {},
+      "effect": {
+        "acc": -10,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": -15,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "의심이 깊어질수록 전투에서 불리해진다.",
+      "flavor": "의심은 나를 병들게 하고, 결국 나를 무너뜨린다."
+    },
+    {
+      "id": "syn_0206",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "비관의 힘",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "비관"
+          },
+          {
+            "ethos": "여명"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "비관적인 태도가 오히려 힘이 된다.",
+      "flavor": "절망 속에서 우리는 희망을 발견한다."
+    },
+    {
+      "id": "syn_0207",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "탐욕의 저주",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": -10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 15,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "탐욕은 나에게 저주를 내리지만 사기를 높인다.",
+      "flavor": "탐욕이 나를 무너뜨리려 할 때, 나는 더 강해진다."
+    },
+    {
+      "id": "syn_0208",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "오만과 겸손",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "오만"
+          },
+          {
+            "ethos": "진흙"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "오만함과 겸손함이 서로의 힘을 끌어올린다.",
+      "flavor": "나의 오만함은 동료에게 영감을 준다."
+    },
+    {
+      "id": "syn_0209",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "폭풍의 전사",
+      "when": {},
+      "effect": {
+        "acc": 10,
+        "crit": 15,
+        "dmgPct": 10,
+        "def": -5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "폭풍처럼 몰아치는 공격이 적에게 큰 피해를 준다.",
+      "flavor": "나는 전투의 폭풍이 되어 적을 휩쓸 것이다."
+    },
+    {
+      "id": "syn_0210",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "연합의 비극",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "의심"
+          },
+          {
+            "ethos": "장부"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": -10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "상호 신뢰 부족이 방어력을 큰 폭으로 감소시킨다.",
+      "flavor": "신뢰가 없던 연합은 곧 무너질 것이다."
+    },
+    {
+      "id": "syn_0211",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "사냥꾼의 충동",
+      "when": {},
+      "effect": {
+        "acc": 5,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "사냥꾼의 본능이 공격과 스피드를 높인다.",
+      "flavor": "충동적이지만, 나의 타겟에 대한 집중력은 누구보다 강하다."
+    },
+    {
+      "id": "syn_0212",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "비관의 연대",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "비관"
+          },
+          {
+            "ethos": "심연"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "비관적인 동료들이 협력할 때 더 강해진다.",
+      "flavor": "공통된 절망 속에서 우리는 서로를 지킨다."
+    },
+    {
+      "id": "syn_0213",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "차가운 계산",
+      "when": {},
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": -5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "차가운 논리가 전투에서의 성과를 높인다.",
+      "flavor": "모든 변수는 예측 가능하다."
+    },
+    {
+      "id": "syn_0214",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "자유로운 모험",
+      "when": {},
+      "effect": {
+        "acc": 10,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유로운 마음으로 접근할 때 스피드가 상승한다.",
+      "flavor": "모험은 나에게 언제나 위대한 기회를 가져다 준다."
+    },
+    {
+      "id": "syn_0215",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "탐욕의 그림자",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "탐욕"
+          },
+          {
+            "ethos": "심연"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "탐욕이 동맹의 힘을 끌어내리지만 사기를 높인다.",
+      "flavor": "탐욕은 잔혹한 친구가 될 수 있다."
+    },
+    {
+      "id": "syn_0216",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "지혜의 비극",
+      "when": {},
+      "effect": {
+        "acc": -5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "지혜롭지 못한 판단이 나에게 이득을 준다.",
+      "flavor": "가끔은 우매함이 나를 구원할 때가 있다."
+    },
+    {
+      "id": "syn_0217",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "비극적인 진실",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "비관"
+          },
+          {
+            "ethos": "혈맹"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "비극적인 진실이 동료들을 강하게 만든다.",
+      "flavor": "우리는 이미 상처받았기에 더욱 강해질 수 있다."
+    },
+    {
+      "id": "syn_0218",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "자유의 단검",
+      "when": {},
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 15,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유로운 정신이 공격력을 강화한다.",
+      "flavor": "자유는 나의 가장 강력한 무기이다."
+    },
+    {
+      "id": "syn_0219",
+      "scope": "party",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "연합의 의심",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "의심"
+          },
+          {
+            "ethos": "자유"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": -5,
+        "def": 0,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "동료의 의심이 방어력을 감소시키지만 회피력을 높인다.",
+      "flavor": "신뢰 없는 연합은 더욱 영리해진다."
+    },
+    {
+      "id": "syn_0220",
+      "scope": "self",
+      "category": "충동·의심·탐욕·오만·비관 성격×성향 조합",
+      "name": "오만한 충동",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 15,
+        "dmgPct": 5,
+        "def": -5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "오만한 태도가 공격력을 높인다.",
+      "flavor": "나는 언제나 나의 힘을 믿는다."
+    },
+    {
+      "id": "syn_0221",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "피의 갈증",
+      "when": {
+        "talent": "maxHp",
+        "perk": "executioner"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 5,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "체력 재능 10당 적중 +2, 치명타 +2, 피해 +2%",
+      "flavor": "심장이 뛸수록 칼날은 더 깊이 파고든다."
+    },
+    {
+      "id": "syn_0222",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "거인의 그림자",
+      "when": {
+        "talent": "maxHp",
+        "perk": "colossus"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "체력 재능 10당 방어 +5, 방어구 +2%",
+      "flavor": "그림자마저 무거워, 적의 칼날이 미끄러진다."
+    },
+    {
+      "id": "syn_0223",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "강철의 폐부",
+      "when": {
+        "talent": "maxHp",
+        "perk": "battleForged"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "체력 재능 10당 방어 +2, 방어구 +5%, 사기 +2",
+      "flavor": "숨을 쉴 때마다 녹슨 갑옷이 강철로 돌아온다."
+    },
+    {
+      "id": "syn_0224",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "북부의 포효",
+      "when": {
+        "talent": "maxHp",
+        "perk": "rallyCry"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "체력 재능 10당 사기 +5, 아군 사기 +2",
+      "flavor": "거친 숨소리만으로도 동료들의 등이 펴진다."
+    },
+    {
+      "id": "syn_0225",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "교활한 체구",
+      "when": {
+        "talent": "maxHp",
+        "perk": "feint"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "체력 재능 10당 회피 +3, 적중 +1",
+      "flavor": "작은 몸이지만, 그만큼 속임수도 가볍다."
+    },
+    {
+      "id": "syn_0226",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "매의 눈",
+      "when": {
+        "talent": "accuracy",
+        "perk": "executioner"
+      },
+      "effect": {
+        "acc": 10,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "적중 재능 10당 적중 +5, 치명타 +3, 관통 +2%",
+      "flavor": "한 번 조준하면, 상대의 숨통이 보인다."
+    },
+    {
+      "id": "syn_0227",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "거인 사냥꾼",
+      "when": {
+        "talent": "accuracy",
+        "perk": "colossus"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "적중 재능 10당 적중 +3, 거대 적 피해 +5%",
+      "flavor": "큰 놈일수록 표적도 크다."
+    },
+    {
+      "id": "syn_0228",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "근육의 기억",
+      "when": {
+        "talent": "accuracy",
+        "perk": "brawny"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "적중 재능 10당 적중 +2, 피해 +3%, 방어 +2",
+      "flavor": "단련된 팔은 칼보다 먼저 적을 기억한다."
+    },
+    {
+      "id": "syn_0229",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "불굴의 의지",
+      "when": {
+        "talent": "accuracy",
+        "perk": "battleForged"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "적중 재능 10당 적중 +2, 방어 +3, 사기 +2",
+      "flavor": "단단한 갑옷은 단단한 마음에서 나온다."
+    },
+    {
+      "id": "syn_0230",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "결투의 달인",
+      "when": {
+        "talent": "accuracy",
+        "perk": "feint"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "적중 재능 10당 적중 +3, 회피 +2, 치명타 +2",
+      "flavor": "상대의 눈을 보면, 다음 수가 보인다."
+    },
+    {
+      "id": "syn_0231",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "그림자 춤",
+      "when": {
+        "talent": "evasion",
+        "perk": "feint"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 10,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "회피 재능 10당 회피 +5, 선제 +2",
+      "flavor": "칼날이 스치는 순간, 이미 그 자리에 없다."
+    },
+    {
+      "id": "syn_0232",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "가벼운 발놀림",
+      "when": {
+        "talent": "evasion",
+        "perk": "brawny"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "회피 재능 10당 회피 +3, 선제 +3",
+      "flavor": "무거운 갑옷도 가벼운 발끝에는 방해가 안 된다."
+    },
+    {
+      "id": "syn_0233",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "죽음의 무도",
+      "when": {
+        "talent": "evasion",
+        "perk": "executioner"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "회피 재능 10당 회피 +3, 치명타 +2, 적중 +2",
+      "flavor": "춤추듯 피하고, 춤추듯 베어낸다."
+    },
+    {
+      "id": "syn_0234",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "강철 피부",
+      "when": {
+        "talent": "evasion",
+        "perk": "battleForged"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "회피 재능 10당 회피 +2, 방어 +2, 방어구 +1%",
+      "flavor": "피부가 강철처럼 단단해지면, 회피도 여유로워진다."
+    },
+    {
+      "id": "syn_0235",
+      "scope": "self",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "고독한 생존자",
+      "when": {
+        "talent": "evasion",
+        "perk": "rallyCry"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "회피 재능 10당 회피 +3, 사기 +2",
+      "flavor": "혼자 살아남는 법을 아는 자는, 동료의 가치도 안다."
+    },
+    {
+      "id": "syn_0236",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "전장의 지휘",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "maxHp",
+            "perk": "rallyCry"
+          },
+          {
+            "talent": "morale",
+            "perk": "executioner"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 15,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 사기 +15, 적 처치 시 사기 +5",
+      "flavor": "지휘관의 외침에 심장이 함께 뛴다."
+    },
+    {
+      "id": "syn_0237",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "철벽 진형",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "maxHp",
+            "perk": "colossus"
+          },
+          {
+            "talent": "evasion",
+            "perk": "battleForged"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 방어 +10, 방어구 +10%",
+      "flavor": "방패가 벽이 되고, 벽이 요새가 된다."
+    },
+    {
+      "id": "syn_0238",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "사냥꾼의 축복",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "accuracy",
+            "perk": "executioner"
+          },
+          {
+            "talent": "initiative",
+            "perk": "feint"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 10,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "파티 전원 적중 +10, 치명타 +10, 관통 +5%",
+      "flavor": "한 명의 명사수가 전장의 흐름을 바꾼다."
+    },
+    {
+      "id": "syn_0239",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "그림자 전술",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "evasion",
+            "perk": "feint"
+          },
+          {
+            "talent": "initiative",
+            "perk": "brawny"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 15,
+        "init": 10,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 회피 +15, 선제 +10",
+      "flavor": "적의 눈에 우리는 그림자일 뿐이다."
+    },
+    {
+      "id": "syn_0240",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "불굴의 방패벽",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "maxHp",
+            "perk": "battleForged"
+          },
+          {
+            "talent": "morale",
+            "perk": "colossus"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 15,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 방어 +5, 방어구 +15%, 사기 +10",
+      "flavor": "두꺼운 갑옷과 두꺼운 심장, 그게 우리의 방패다."
+    },
+    {
+      "id": "syn_0241",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "피의 계약",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "maxHp",
+            "perk": "executioner"
+          },
+          {
+            "talent": "accuracy",
+            "perk": "brawny"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 피해 +10%, 적 처치 시 체력 +5 회복",
+      "flavor": "피로 맺은 계약은 피로 갚는다."
+    },
+    {
+      "id": "syn_0242",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "생존자의 맹세",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "evasion",
+            "perk": "rallyCry"
+          },
+          {
+            "talent": "maxHp",
+            "perk": "battleForged"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 20,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 회피 +5, 사기 +20",
+      "flavor": "살아남겠다는 맹세가 우리를 하나로 묶는다."
+    },
+    {
+      "id": "syn_0243",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "전술적 우위",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "accuracy",
+            "perk": "feint"
+          },
+          {
+            "talent": "evasion",
+            "perk": "executioner"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 적중 +5, 회피 +5, 선제 +5",
+      "flavor": "한 수 앞을 읽으면, 전장은 우리의 것이다."
+    },
+    {
+      "id": "syn_0244",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "북부의 분노",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "initiative",
+            "perk": "executioner"
+          },
+          {
+            "talent": "morale",
+            "perk": "rallyCry"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 치명타 +5, 피해 +5%, 사기 +10",
+      "flavor": "북부의 혹한도 우리의 분노를 식히지 못한다."
+    },
+    {
+      "id": "syn_0245",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "죽음의 그림자",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "evasion",
+            "perk": "executioner"
+          },
+          {
+            "talent": "maxHp",
+            "perk": "feint"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 10
+      },
+      "desc": "파티 전원 치명타 +10, 관통 +10%",
+      "flavor": "그림자처럼 다가가, 죽음처럼 사라진다."
+    },
+    {
+      "id": "syn_0246",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "강철의 결의",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "maxHp",
+            "perk": "colossus"
+          },
+          {
+            "talent": "morale",
+            "perk": "battleForged"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 방어 +10, 방어구 +10%, 사기 +5",
+      "flavor": "강철 같은 결의는 어떤 공격도 막아낸다."
+    },
+    {
+      "id": "syn_0247",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "치명적 일격",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "accuracy",
+            "perk": "brawny"
+          },
+          {
+            "talent": "initiative",
+            "perk": "colossus"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 5,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 적중 +5, 치명타 +5, 피해 +5%",
+      "flavor": "한 방의 무게가 전황을 뒤집는다."
+    },
+    {
+      "id": "syn_0248",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "회피의 대가",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "evasion",
+            "perk": "brawny"
+          },
+          {
+            "talent": "accuracy",
+            "perk": "battleForged"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 10,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 회피 +10, 방어 +5",
+      "flavor": "살아남는 것이 곧 승리다."
+    },
+    {
+      "id": "syn_0249",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "전장의 군주",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "maxHp",
+            "perk": "rallyCry"
+          },
+          {
+            "talent": "accuracy",
+            "perk": "colossus"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 적중 +5, 피해 +5%, 방어 +5, 사기 +10",
+      "flavor": "군주의 지휘 아래, 모두가 영웅이 된다."
+    },
+    {
+      "id": "syn_0250",
+      "scope": "party",
+      "category": "체력·적중·회피 재능×퍽 각성",
+      "name": "심연의 속삭임",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "morale",
+            "perk": "feint"
+          },
+          {
+            "talent": "evasion",
+            "perk": "rallyCry"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 10,
+        "moraleStart": 15,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 전원 회피 +5, 선제 +10, 사기 +15",
+      "flavor": "심연의 속삭임이 우리를 인도한다."
+    },
+    {
+      "id": "syn_0251",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "냉정한 전투의식",
+      "when": {},
+      "effect": {
+        "maxFatigue": 5,
+        "moraleStart": 10
+      },
+      "desc": "전투 중 지치지 않아 사기를 높인다.",
+      "flavor": "차가운 이성이 전장을 지배한다."
+    },
+    {
+      "id": "syn_0252",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "연합의 힘",
+      "when": {
+        "partyAll": [
+          {
+            "role": "여명 성직자"
+          },
+          {
+            "role": "도끼전사"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 15
+      },
+      "desc": "여명 성직자와 함께할 때 사기가 더욱 오름.",
+      "flavor": "신의 가호가 전우들의 결속을 강화한다."
+    },
+    {
+      "id": "syn_0253",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "냉정한 관찰자",
+      "when": {},
+      "effect": {
+        "accuracy": 10,
+        "evasion": 5
+      },
+      "desc": "적의 움직임을 예측해 정확하게 공격한다.",
+      "flavor": "냉정하게 상황을 바라보는 안목이 필요하다."
+    },
+    {
+      "id": "syn_0254",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "결사의 호흡",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크"
+          },
+          {
+            "race": "드워프"
+          }
+        ]
+      },
+      "effect": {
+        "maxFatigue": -5
+      },
+      "desc": "오크와 드워프의 연합이 피로를 덜어준다.",
+      "flavor": "대가를 치르더라도 함께라면 두렵지 않다."
+    },
+    {
+      "id": "syn_0255",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "탐욕의 전투가",
+      "when": {},
+      "effect": {
+        "moraleStart": 20,
+        "initiative": 5
+      },
+      "desc": "이득을 추구해 더욱 강하게 전투에 임한다.",
+      "flavor": "탐욕은 전투를 지배하는 원동력이 된다."
+    },
+    {
+      "id": "syn_0256",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "유쾌한 소리",
+      "when": {},
+      "effect": {
+        "moraleStart": 15
+      },
+      "desc": "유쾌한 기분이 사기를 높인다.",
+      "flavor": "웃음은 전장의 긴장을 풀어준다."
+    },
+    {
+      "id": "syn_0257",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "헌신의 방패",
+      "when": {
+        "partyAll": [
+          {
+            "role": "선봉 기사"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "def": 10
+      },
+      "desc": "헌신적인 자가 전투에서 방패가 되어준다.",
+      "flavor": "우리는 서로를 지키며 싸운다."
+    },
+    {
+      "id": "syn_0258",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "피로 저항",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "진흙"
+          },
+          {
+            "ethos": "자유"
+          }
+        ]
+      },
+      "effect": {
+        "maxFatigue": -10
+      },
+      "desc": "힘겨운 싸움 속에서도 피로를 덜 느끼게 해준다.",
+      "flavor": "자유는 언제나 힘을 준다."
+    },
+    {
+      "id": "syn_0259",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "전투 최적화",
+      "when": {},
+      "effect": {
+        "initiative": 10
+      },
+      "desc": "전투 준비가 완벽해 주도권을 가져온다.",
+      "flavor": "최적 상태에서만 가장 강력해질 수 있다."
+    },
+    {
+      "id": "syn_0260",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "비관의 전사",
+      "when": {},
+      "effect": {
+        "maxHp": 15,
+        "moraleStart": -10
+      },
+      "desc": "고통에 대비해 더 강해지지만 사기가 떨어진다.",
+      "flavor": "어둠이 더욱 강한 힘을 준다."
+    },
+    {
+      "id": "syn_0261",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "연대의 의지",
+      "when": {
+        "partyAll": [
+          {
+            "role": "명사수"
+          },
+          {
+            "role": "창병"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 15
+      },
+      "desc": "함께 싸우는 것이 사기를 북돋는다.",
+      "flavor": "사기가 연대의 힘을 불러온다."
+    },
+    {
+      "id": "syn_0262",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "의심 없는 전사",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "충동"
+          },
+          {
+            "personality": "오만"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 20
+      },
+      "desc": "자신감 넘치는 전투가 사기를 높인다.",
+      "flavor": "자만이 최전선에서 힘을 발휘하게 한다."
+    },
+    {
+      "id": "syn_0263",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "전투의 거장",
+      "when": {},
+      "effect": {
+        "accuracy": 15
+      },
+      "desc": "타고난 전투 본능이 적을 더욱 정확하게 맞춘다.",
+      "flavor": "전투는 타고난 재능이 중요하다."
+    },
+    {
+      "id": "syn_0264",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "인내의 연합",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "혈맹"
+          },
+          {
+            "ethos": "여명"
+          }
+        ]
+      },
+      "effect": {
+        "maxFatigue": -5,
+        "moraleStart": 10
+      },
+      "desc": "서로의 인내가 피로를 덜어준다.",
+      "flavor": "여명이 우리를 인도한다."
+    },
+    {
+      "id": "syn_0265",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "짐의 피로",
+      "when": {},
+      "effect": {
+        "maxFatigue": 20
+      },
+      "desc": "전투에서 생긴 피로를 더욱 잘 이겨낸다.",
+      "flavor": "짐을 지고 나아간다."
+    },
+    {
+      "id": "syn_0266",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "결단의 순간",
+      "when": {},
+      "effect": {
+        "initiative": 15
+      },
+      "desc": "결단력이 전투에서 유리한 주도권을 가져온다.",
+      "flavor": "결단이 사기를 높이는 법이다."
+    },
+    {
+      "id": "syn_0267",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "리더의 결의",
+      "when": {
+        "partyAll": [
+          {
+            "role": "선봉 기사"
+          },
+          {
+            "personality": "헌신"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 25
+      },
+      "desc": "리더의 결의가 팀 전체의 사기를 높인다.",
+      "flavor": "결의는 전투마다 함께한다."
+    },
+    {
+      "id": "syn_0268",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "탐욕의 반격",
+      "when": {},
+      "effect": {
+        "accuracy": 20
+      },
+      "desc": "적을 처치할 때 더욱 정확하게 반격할 수 있다.",
+      "flavor": "탐욕이 적을 더욱 부각하게 한다."
+    },
+    {
+      "id": "syn_0269",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "동료의 연대",
+      "when": {
+        "partyAll": [
+          {
+            "race": "엘프"
+          },
+          {
+            "race": "구마족"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 15
+      },
+      "desc": "서로의 힘이 되어주는 동료가 필수다.",
+      "flavor": "각기 다른 종족이 함께할 때 힘을 발휘한다."
+    },
+    {
+      "id": "syn_0270",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "비관의 전략",
+      "when": {},
+      "effect": {
+        "def": 5,
+        "moraleStart": -5
+      },
+      "desc": "비관적인 전략이 방어력을 강화해준다.",
+      "flavor": "어둠 속에서도 전략은 필요하다."
+    },
+    {
+      "id": "syn_0271",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "여명의 솜씨",
+      "when": {
+        "partyAll": [
+          {
+            "role": "여명 성직자"
+          },
+          {
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 20,
+        "accuracy": 10
+      },
+      "desc": "여명 성직자의 힘이 명사수의 정확성을 높인다.",
+      "flavor": "빛은 모두를 밝히는 법."
+    },
+    {
+      "id": "syn_0272",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "의심의 전투",
+      "when": {},
+      "effect": {
+        "def": 10,
+        "maxFatigue": -5
+      },
+      "desc": "의심을 품은 전투가 방어를 강화한다.",
+      "flavor": "의문은 항상 안전을 요구하게 한다."
+    },
+    {
+      "id": "syn_0273",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "자유의 사기",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "자유"
+          },
+          {
+            "role": "창병"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 25
+      },
+      "desc": "자유의 정신이 사기를 북돋아준다.",
+      "flavor": "자유는 가장 강한 전투력의 원천이다."
+    },
+    {
+      "id": "syn_0274",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "고통의 수호자",
+      "when": {},
+      "effect": {
+        "maxHp": 20,
+        "moraleStart": -15
+      },
+      "desc": "고통을 겪고도 더욱 강해진다.",
+      "flavor": "고통은 영혼을 더욱 단련한다."
+    },
+    {
+      "id": "syn_0275",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "비관의 결의",
+      "when": {},
+      "effect": {
+        "maxFatigue": 15
+      },
+      "desc": "고통을 이겨내고 결의를 다진다.",
+      "flavor": "비관 속에서 결의하는 것이 중요하다."
+    },
+    {
+      "id": "syn_0276",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "전투의 연합",
+      "when": {
+        "partyAll": [
+          {
+            "role": "선봉 기사"
+          },
+          {
+            "role": "도끼전사"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 30
+      },
+      "desc": "전사들의 연합이 사기를 극대화한다.",
+      "flavor": "전사는 결코 홀로 싸우지 않는다."
+    },
+    {
+      "id": "syn_0277",
+      "scope": "self",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "희망의 전사",
+      "when": {},
+      "effect": {
+        "moraleStart": 5,
+        "initiative": 5
+      },
+      "desc": "전투 속에서도 희망을 잃지 않는다.",
+      "flavor": "희망은 가장 강력한 무기이다."
+    },
+    {
+      "id": "syn_0278",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "결의의 구역",
+      "when": {
+        "partyAll": [
+          {
+            "race": "인간"
+          },
+          {
+            "race": "엘프"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 20,
+        "accuracy": 5
+      },
+      "desc": "인간과 엘프의 결의가 사기를 높인다.",
+      "flavor": "다양함이 힘이 된다."
+    },
+    {
+      "id": "syn_0279",
+      "scope": "party",
+      "category": "피로·주도권·사기 재능×퍽 각성",
+      "name": "형제의 결속",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "race": "구마족"
+          }
+        ]
+      },
+      "effect": {
+        "moraleStart": 25
+      },
+      "desc": "형제애가 팀의 사기를 높인다.",
+      "flavor": "형제는 언제나 서로를 지켜준다."
+    },
+    {
+      "id": "syn_0280",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "새벽의 방패벽",
+      "when": {
+        "partyAll": [
+          {
+            "role": "선봉 기사"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 8,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "파티 방어 +8, 방어구 +10%, 시작 사기 +5.",
+      "flavor": "성직자의 빛이 기사의 방패에 깃들어, 어둠의 칼날을 튕겨낸다."
+    },
+    {
+      "id": "syn_0281",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "피와 맹세",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "혈맹"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 8,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 치명타 +5%, 피해 +8%, 방어 +5.",
+      "flavor": "맹세의 피가 성직자의 치유와 만나, 쓰러져도 다시 일어나는 의지를 불태운다."
+    },
+    {
+      "id": "syn_0282",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "진흙의 성전",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "진흙"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 8,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 방어 +10, 시작 사기 +8.",
+      "flavor": "진흙 묻은 손으로 빵을 나누고, 성직자의 기도가 그 손을 씻어 준다."
+    },
+    {
+      "id": "syn_0283",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "수호자의 맹세",
+      "when": {
+        "partyAll": [
+          {
+            "role": "선봉 기사"
+          },
+          {
+            "talent": "maxHp"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 12,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 15,
+        "piercePct": 0
+      },
+      "desc": "파티 방어 +12, 방어구 +15%.",
+      "flavor": "가장 튼튼한 자가 앞에 서면, 모두가 안심하고 검을 휘두른다."
+    },
+    {
+      "id": "syn_0284",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "철벽과 성광",
+      "when": {
+        "partyAll": [
+          {
+            "perk": "battleForged"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 15,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "파티 방어 +15, 방어구 +10%, 시작 사기 +5.",
+      "flavor": "전장에서 벼려진 갑옷과 성광이 만나, 죽음의 그림자도 물러난다."
+    },
+    {
+      "id": "syn_0285",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "냉정한 치유",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "냉정"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 명중 +5, 시작 사기 +10.",
+      "flavor": "감정에 휘둘리지 않는 성직자의 손길은, 전장의 소음 속에서도 정확하다."
+    },
+    {
+      "id": "syn_0286",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "헌신의 벽",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "헌신"
+          },
+          {
+            "role": "선봉 기사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "파티 방어 +10, 방어구 +5%, 시작 사기 +5.",
+      "flavor": "자신을 내던지는 자의 등 뒤에는, 반드시 지켜야 할 이들이 있다."
+    },
+    {
+      "id": "syn_0287",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "유쾌한 수비",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "유쾌"
+          },
+          {
+            "role": "선봉 기사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 명중 +5, 방어 +5, 회피 +5, 시작 사기 +5.",
+      "flavor": "웃음소리가 방패 뒤에서 새어 나오면, 적의 칼날도 망설인다."
+    },
+    {
+      "id": "syn_0288",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "드워프의 성벽",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "선봉 기사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 15,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 20,
+        "piercePct": 0
+      },
+      "desc": "파티 방어 +15, 방어구 +20%.",
+      "flavor": "돌을 다루는 종족의 기사는, 산처럼 굳건한 방패가 된다."
+    },
+    {
+      "id": "syn_0289",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "오크의 투지",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크"
+          },
+          {
+            "role": "도끼전사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "파티 치명타 +5%, 피해 +10%, 관통 +5%, 시작 사기 +5.",
+      "flavor": "오크의 함성은 전열의 사기를 끌어올리고, 도끼는 더 깊이 파고든다."
+    },
+    {
+      "id": "syn_0290",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "여명의 수호",
+      "when": {
+        "role": "선봉 기사",
+        "ethos": "여명"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "방어 +10, 방어구 +10%.",
+      "flavor": "여명의 가호를 받은 기사는, 새벽이 올 때까지 버틴다."
+    },
+    {
+      "id": "syn_0291",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "심연의 방벽",
+      "when": {
+        "role": "선봉 기사",
+        "ethos": "심연"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "피해 +5%, 방어 +5, 관통 +5%.",
+      "flavor": "심연을 들여다보는 자는, 어둠 속에서도 길을 잃지 않는다."
+    },
+    {
+      "id": "syn_0292",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "유리탑의 가호",
+      "when": {
+        "role": "유리탑 술사",
+        "talent": "initiative"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 3,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "명중 +5, 선제 +3.",
+      "flavor": "유리탑의 술사는 전장의 흐름을 읽고, 가장 먼저 수를 둔다."
+    },
+    {
+      "id": "syn_0293",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "성직자의 인내",
+      "when": {
+        "role": "여명 성직자",
+        "talent": "maxFatigue"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "방어 +5, 시작 사기 +10.",
+      "flavor": "기도는 지치지 않는다. 성직자의 인내가 파티의 버팀목이 된다."
+    },
+    {
+      "id": "syn_0294",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "창병의 버팀",
+      "when": {
+        "role": "창병",
+        "talent": "maxHp"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "방어 +10, 회피 +5, 방어구 +5%.",
+      "flavor": "긴 창은 적을 멀리 두고, 튼튼한 몸은 전열을 지킨다."
+    },
+    {
+      "id": "syn_0295",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "도끼전사의 분노",
+      "when": {
+        "role": "도끼전사",
+        "personality": "충동"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "치명타 +10%, 피해 +5%.",
+      "flavor": "충동적인 도끼질은 빗나가기 쉽지만, 한 번 맞으면 치명적이다."
+    },
+    {
+      "id": "syn_0296",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "명사수의 집중",
+      "when": {
+        "role": "명사수",
+        "talent": "accuracy"
+      },
+      "effect": {
+        "acc": 10,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "명중 +10, 치명타 +5%.",
+      "flavor": "숨을 멈추고 조준하면, 화살은 바람도 거스르지 않는다."
+    },
+    {
+      "id": "syn_0297",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "구마족의 의심",
+      "when": {
+        "race": "구마족",
+        "personality": "의심"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 10,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "회피 +10, 시작 사기 +5.",
+      "flavor": "모든 것을 의심하는 자는, 적의 칼날도 의심하며 피한다."
+    },
+    {
+      "id": "syn_0298",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "엘프의 우아함",
+      "when": {
+        "race": "엘프",
+        "role": "명사수"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 2,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "명중 +5, 회피 +5, 선제 +2.",
+      "flavor": "엘프의 활은 바람처럼 빠르고, 그림자처럼 정확하다."
+    },
+    {
+      "id": "syn_0299",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "전열의 노래",
+      "when": {
+        "partyAll": [
+          {
+            "role": "창병"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 명중 +5, 방어 +5, 시작 사기 +10.",
+      "flavor": "창병의 규칙적인 발소리와 성직자의 노래가 어우러져, 전열이 하나가 된다."
+    },
+    {
+      "id": "syn_0300",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "유리탑의 지원",
+      "when": {
+        "partyAll": [
+          {
+            "role": "유리탑 술사"
+          },
+          {
+            "role": "선봉 기사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 5,
+        "eva": 0,
+        "init": 2,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 명중 +5, 피해 +5%, 방어 +5, 선제 +2.",
+      "flavor": "술사의 마법이 기사의 검을 빛나게 하고, 기사의 방패가 술사를 지킨다."
+    },
+    {
+      "id": "syn_0301",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "오크와 드워프의 동맹",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크"
+          },
+          {
+            "race": "드워프"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 5,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "파티 치명타 +5%, 피해 +5%, 방어 +10, 방어구 +10%.",
+      "flavor": "오크의 힘과 드워프의 단단함이 만나, 전열은 난공불락이 된다."
+    },
+    {
+      "id": "syn_0302",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "인간의 결의",
+      "when": {
+        "partyAll": [
+          {
+            "race": "인간"
+          },
+          {
+            "role": "선봉 기사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 명중 +5, 방어 +5, 시작 사기 +10.",
+      "flavor": "인간의 결의는 쉽게 꺾이지 않는다. 그것이 전열을 지탱한다."
+    },
+    {
+      "id": "syn_0303",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "자유의 방패",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "자유"
+          },
+          {
+            "role": "선봉 기사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 5,
+        "init": 2,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "파티 명중 +5, 방어 +5, 회피 +5, 선제 +2.",
+      "flavor": "자유를 위한 방패는 무겁지 않다. 오히려 가볍게 춤춘다."
+    },
+    {
+      "id": "syn_0304",
+      "scope": "party",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "장부의 수호",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "장부"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "파티 방어 +5, 방어구 +5%, 시작 사기 +5.",
+      "flavor": "빚을 갚는 자의 손은 깨끗하고, 그 손이 쥔 방패는 단단하다."
+    },
+    {
+      "id": "syn_0305",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "광란의 도끼",
+      "when": {
+        "role": "도끼전사",
+        "talent": "morale"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "치명타 +5%, 피해 +10%, 시작 사기 +5.",
+      "flavor": "사기가 높은 도끼전사는 광란의 춤을 추며 적을 베어 넘긴다."
+    },
+    {
+      "id": "syn_0306",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "성스러운 방벽",
+      "when": {
+        "role": "여명 성직자",
+        "perk": "rallyCry"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "방어 +10, 방어구 +5%, 시작 사기 +10.",
+      "flavor": "성직자의 외침은 방패가 되어, 동료들의 마음을 덮는다."
+    },
+    {
+      "id": "syn_0307",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "냉소의 철벽",
+      "when": {
+        "personality": "냉정",
+        "role": "선봉 기사"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 10,
+        "piercePct": 0
+      },
+      "desc": "방어 +10, 방어구 +10%, 시작 사기 +5.",
+      "flavor": "냉정한 기사는 감정에 휘둘리지 않고, 방패를 정확히 세운다."
+    },
+    {
+      "id": "syn_0308",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "비관의 인내",
+      "when": {
+        "personality": "비관",
+        "role": "여명 성직자"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "방어 +5, 시작 사기 +10.",
+      "flavor": "비관적인 성직자는 최악을 대비한다. 그 대비가 모두를 구한다."
+    },
+    {
+      "id": "syn_0309",
+      "scope": "self",
+      "category": "전열·탱커·힐러 파티 조합 시너지",
+      "name": "오만한 수호",
+      "when": {
+        "personality": "오만",
+        "role": "선봉 기사"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "명중 +5, 방어 +5, 방어구 +5%, 시작 사기 +5.",
+      "flavor": "오만한 기사는 물러서지 않는다. 그 자존심이 방패가 된다."
+    },
+    {
+      "id": "syn_0310",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "유리탑의 수호",
+      "when": {
+        "partyAll": [
+          {
+            "role": "명사수"
+          },
+          {
+            "race": "엘프"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 10,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "엘프 명사수의 명중률이 증가한다.",
+      "flavor": "유리탑의 마법이 엘프의 화살을 더욱 날카롭게 만든다."
+    },
+    {
+      "id": "syn_0311",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "헌신의 화살",
+      "when": {
+        "partyAll": [
+          {
+            "role": "여명 성직자"
+          },
+          {
+            "ethos": "여명"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 15,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "여명 성직자가 방어적 마법을 강화한다.",
+      "flavor": "헌신의 마음이 화살에 힘을 더한다."
+    },
+    {
+      "id": "syn_0312",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "기동의 예술",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 10,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "기동성이 향상되어 회피율이 높아진다.",
+      "flavor": "움직임이 마치 예술처럼 유려하다."
+    },
+    {
+      "id": "syn_0313",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "어둠 속의 기동",
+      "when": {
+        "partyAll": [
+          {
+            "race": "구마족"
+          },
+          {
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "구마족의 특별한 능력이 기동성을 높인다.",
+      "flavor": "어둠 속에서도 적을 노리는 감각이 날카롭다."
+    },
+    {
+      "id": "syn_0314",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "이중 창조",
+      "when": {},
+      "effect": {
+        "acc": 15,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "창병의 능력으로 명중력이 향상된다.",
+      "flavor": "두 개의 창으로 적을 찔러낸다."
+    },
+    {
+      "id": "syn_0315",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "탐욕의 화살",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "탐욕"
+          },
+          {
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 20,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "탐욕적인 마음이 저격의 위력을 증가시킨다.",
+      "flavor": "탐욕이 화살에 힘을 불어넣는다."
+    },
+    {
+      "id": "syn_0316",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "비관의 공격",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "비관적인 성격으로 방어력이 약간 상승한다.",
+      "flavor": "어둠을 바라보는 눈빛이 적을 두렵게 만든다."
+    },
+    {
+      "id": "syn_0317",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "모험의 불꽃",
+      "when": {
+        "partyAll": [
+          {
+            "race": "인간"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 3,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "모험을 향한 열망이 화력에 영향을 준다.",
+      "flavor": "불꽃이 부활한 듯한 기분을 느낀다."
+    },
+    {
+      "id": "syn_0318",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "맹렬한 주법",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "주술이 강화되어 마법 피해가 증가한다.",
+      "flavor": "주법이 맹렬하게 불타오른다."
+    },
+    {
+      "id": "syn_0319",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "전장의 무용",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "드워프의 전투 기술이 성직자의 능력을 보강한다.",
+      "flavor": "전장의 무용이 적을 파괴하는 신호가 된다."
+    },
+    {
+      "id": "syn_0320",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "자유의 사격",
+      "when": {},
+      "effect": {
+        "acc": 15,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유로운 영혼이 사격 정확도를 높인다.",
+      "flavor": "사격은 자유를 향한 길이다."
+    },
+    {
+      "id": "syn_0321",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "탐욕의 이점",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "탐욕"
+          },
+          {
+            "role": "유리탑 술사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 15,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "탐욕적인 마법이 적에게 큰 피해를 준다.",
+      "flavor": "탐욕은 마법의 힘을 두 배로 만든다."
+    },
+    {
+      "id": "syn_0322",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "위대한 전투",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "전투 능력이 향상되어 주술 공격력이 높아진다.",
+      "flavor": "위대한 전투에서 얻은 교훈이 나를 성장시킨다."
+    },
+    {
+      "id": "syn_0323",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "연합의 비상",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크"
+          },
+          {
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "연합의 힘이 명사수의 전투 능력을 높인다.",
+      "flavor": "연합의 비상이 적을 경악하게 한다."
+    },
+    {
+      "id": "syn_0324",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "혼란의 마법",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 10,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "혼란스러운 마법이 기동성을 높여준다.",
+      "flavor": "마법 속에서 자신을 잃지 않으려 한다."
+    },
+    {
+      "id": "syn_0325",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "심연의 일격",
+      "when": {
+        "partyAll": [
+          {
+            "race": "심연"
+          },
+          {
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 25,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "심연의 힘이 생명을 위협하는 일격이 된다.",
+      "flavor": "심연에서 태어난 저격수의 저주."
+    },
+    {
+      "id": "syn_0326",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "암살자의 기동",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "기동성이 높아져 적에게 더한 일격을 가할 수 있다.",
+      "flavor": "기동이 빠르다고 적들이 나를 무시하지 않도록 하라."
+    },
+    {
+      "id": "syn_0327",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "기습의 전사",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크"
+          },
+          {
+            "role": "유리탑 술사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 10,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 10,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "기습이 성공하여 적을 기습할 수 있다.",
+      "flavor": "전투에서의 생존은 기습이 전부다."
+    },
+    {
+      "id": "syn_0328",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "전투의 감각",
+      "when": {},
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 15,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "전투의 감각이 생겨 피해가 증가한다.",
+      "flavor": "전투의 감각이 없다면 살아남기 힘들다."
+    },
+    {
+      "id": "syn_0329",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "성직자의 고귀함",
+      "when": {
+        "partyAll": [
+          {
+            "race": "인간"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "고귀함이 방어력을 높인다.",
+      "flavor": "성직자의 고귀함이 팀을 지킨다."
+    },
+    {
+      "id": "syn_0330",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "고독한 전투",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 10,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "고독이 오히려 전투 능력을 높여준다.",
+      "flavor": "고독한 전투자만이 진정한 강자가 된다."
+    },
+    {
+      "id": "syn_0331",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "추격의 엘프",
+      "when": {
+        "partyAll": [
+          {
+            "race": "엘프"
+          },
+          {
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "추격의 엘프들이 적을 더 효과적으로 추적한다.",
+      "flavor": "엘프의 감각이 적들을 포획한다."
+    },
+    {
+      "id": "syn_0332",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "빛나는 전투",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "빛의 마법이 치유 효과를 높여준다.",
+      "flavor": "빛의 마법이 나를 인도한다."
+    },
+    {
+      "id": "syn_0333",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "임박한 죽음",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크"
+          },
+          {
+            "role": "여명 성직자"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 15,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "절망이 힘을 준다.",
+      "flavor": "죽음을 앞에 두고 더욱 강해진다."
+    },
+    {
+      "id": "syn_0334",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "의지의 발휘",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 5,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "의지가 발휘되어 전투 능력이 상승한다.",
+      "flavor": "의지가 나를 이끌고 있다."
+    },
+    {
+      "id": "syn_0335",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "어둠의 포옹",
+      "when": {
+        "partyAll": [
+          {
+            "race": "구마족"
+          },
+          {
+            "role": "유리탑 술사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 20,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "어둠의 힘이 마법의 위력을 높인다.",
+      "flavor": "어둠이 나를 감싸고 있는 느낌이다."
+    },
+    {
+      "id": "syn_0336",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "추적의 본능",
+      "when": {},
+      "effect": {
+        "acc": 10,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "추적 능력이 향상되어 명중률이 증가한다.",
+      "flavor": "본능이 저를 이끄는 느낌이다."
+    },
+    {
+      "id": "syn_0337",
+      "scope": "party",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "전투의 유산",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 15,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "전투의 유산이 화살에 힘을 더한다.",
+      "flavor": "전투의 유산이 나를 지키고 있다."
+    },
+    {
+      "id": "syn_0338",
+      "scope": "self",
+      "category": "원거리·마법·기동 파티 조합 시너지",
+      "name": "빛의 기운",
+      "when": {},
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "빛의 기운이 전투 능력을 약간 높여준다.",
+      "flavor": "빛이 나를 감싸고 있다."
+    },
+    {
+      "id": "syn_0339",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "잿더미의 노래",
+      "when": {
+        "partyAll": [
+          {
+            "role": "도끼전사"
+          },
+          {
+            "personality": "충동"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 8,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "도끼전사와 충동적인 동료가 함께할 때 치명타 +8%, 피해량 +10%.",
+      "flavor": "이성은 잿더미에 묻고, 도끼날만이 노래한다."
+    },
+    {
+      "id": "syn_0340",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "돌과 술의 우정",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "창병"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 8,
+        "eva": 0,
+        "init": -2,
+        "moraleStart": 10,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "드워프와 창병이 함께할 때 방어력 +8, 방어구 +5%, 시작 사기 +10, Initiative -2.",
+      "flavor": "단단한 방패와 독한 술, 그리고 끝없는 이야기."
+    },
+    {
+      "id": "syn_0341",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "그림자 속의 가르침",
+      "when": {
+        "partyAll": [
+          {
+            "race": "엘프"
+          },
+          {
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 6,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 3,
+        "init": 2,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "엘프와 명사수가 함께할 때 명중 +6, 치명타 +5%, 회피 +3, Initiative +2, 관통 +5%.",
+      "flavor": "숲의 그림자 속에서, 화살은 바람과 하나가 된다."
+    },
+    {
+      "id": "syn_0342",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "역병의 계약",
+      "when": {
+        "partyAll": [
+          {
+            "race": "구마족"
+          },
+          {
+            "ethos": "심연"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 2,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 3,
+        "moraleStart": -5,
+        "armorPct": 0,
+        "piercePct": 8
+      },
+      "desc": "구마족과 심연 신도가 함께할 때 피해량 +5%, 관통 +8%, Initiative +3, 시작 사기 -5.",
+      "flavor": "심연의 속삭임은 구마족의 피 속에서 더 선명해진다."
+    },
+    {
+      "id": "syn_0343",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "성전의 불꽃",
+      "when": {
+        "partyAll": [
+          {
+            "role": "여명 성직자"
+          },
+          {
+            "ethos": "여명"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 8,
+        "armorPct": 3,
+        "piercePct": 0
+      },
+      "desc": "여명 성직자와 여명 신도가 함께할 때 시작 사기 +8, 방어구 +3%.",
+      "flavor": "성화의 온기가 동료들의 심장을 데운다."
+    },
+    {
+      "id": "syn_0344",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "유리탑의 서약",
+      "when": {
+        "partyAll": [
+          {
+            "role": "유리탑 술사"
+          },
+          {
+            "personality": "냉정"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 4,
+        "crit": 3,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 4,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "유리탑 술사와 냉정한 동료가 함께할 때 명중 +4, 치명타 +3%, Initiative +4.",
+      "flavor": "차가운 이성만이 유리탑의 비밀을 꿰뚫는다."
+    },
+    {
+      "id": "syn_0345",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "오크의 함성",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크"
+          },
+          {
+            "personality": "유쾌"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 12,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "오크와 유쾌한 동료가 함께할 때 피해량 +5%, 시작 사기 +12.",
+      "flavor": "싸움터에 울리는 웃음소리는 오크의 함성보다 무섭다."
+    },
+    {
+      "id": "syn_0346",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "혈맹의 맹세",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "혈맹"
+          },
+          {
+            "personality": "헌신"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 4,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "혈맹 서약자와 헌신적인 동료가 함께할 때 방어력 +4, 시작 사기 +10.",
+      "flavor": "피로 맺은 맹세는 죽음조차 갈라놓지 못한다."
+    },
+    {
+      "id": "syn_0347",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "자유의 깃발",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "자유"
+          },
+          {
+            "personality": "의심"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 5,
+        "init": 3,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유를 따르는 자와 의심 많은 동료가 함께할 때 회피 +5, Initiative +3.",
+      "flavor": "의심은 자유의 그림자, 그늘 아래서 더 자유롭다."
+    },
+    {
+      "id": "syn_0348",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "장부의 칼날",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "장부"
+          },
+          {
+            "personality": "탐욕"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 8,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "장부를 따르는 자와 탐욕스러운 동료가 함께할 때 치명타 +5%, 피해량 +8%.",
+      "flavor": "모든 것은 값이 매겨져 있다, 심지어 칼날의 궤적까지도."
+    },
+    {
+      "id": "syn_0349",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "선봉의 맹세",
+      "when": {
+        "partyAll": [
+          {
+            "role": "선봉 기사"
+          },
+          {
+            "perk": "battleForged"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 10,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 8,
+        "armorPct": 5,
+        "piercePct": 0
+      },
+      "desc": "선봉 기사와 전투 단련된 동료가 함께할 때 방어력 +10, 방어구 +5%, 시작 사기 +8.",
+      "flavor": "전장에서 단련된 의지는 강철보다 단단하다."
+    },
+    {
+      "id": "syn_0350",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "유리탑의 그림자",
+      "when": {
+        "partyAll": [
+          {
+            "race": "구마족"
+          },
+          {
+            "role": "유리탑 술사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 5,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 10
+      },
+      "desc": "구마족과 유리탑 술사가 함께할 때 피해량 +5%, 관통 +10%, Initiative +5.",
+      "flavor": "심연의 마법과 구마족의 피가 만나 어둠을 빚어낸다."
+    },
+    {
+      "id": "syn_0351",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "오크와 도끼",
+      "when": {
+        "partyAll": [
+          {
+            "race": "오크"
+          },
+          {
+            "role": "도끼전사"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 6,
+        "dmgPct": 12,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 5
+      },
+      "desc": "오크와 도끼전사가 함께할 때 치명타 +6%, 피해량 +12%, 관통 +5%.",
+      "flavor": "오크의 손에 쥐어진 도끼는 전설이 된다."
+    },
+    {
+      "id": "syn_0352",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "드워프의 명사수",
+      "when": {
+        "partyAll": [
+          {
+            "race": "드워프"
+          },
+          {
+            "role": "명사수"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 8,
+        "crit": 4,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "드워프와 명사수가 함께할 때 명중 +8, 치명타 +4%.",
+      "flavor": "산속에서 단련된 눈은 어떤 표적도 놓치지 않는다."
+    },
+    {
+      "id": "syn_0353",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "비관의 지혜",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "비관"
+          },
+          {
+            "talent": "initiative"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 6,
+        "moraleStart": -3,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "비관적인 동료와 빠른 동료가 함께할 때 Initiative +6, 시작 사기 -3.",
+      "flavor": "최악을 예상하는 자만이 가장 빠르게 움직인다."
+    },
+    {
+      "id": "syn_0354",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "오만한 방패",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "오만"
+          },
+          {
+            "role": "창병"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 8,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "오만한 성격과 창병이 함께할 때 방어력 +8, 시작 사기 +5.",
+      "flavor": "오만함은 때로 방패가 되어 적의 의지를 꺾는다."
+    },
+    {
+      "id": "syn_0355",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "냉정한 처형인",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "냉정"
+          },
+          {
+            "perk": "executioner"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "냉정한 동료와 처형인이 함께할 때 치명타 +10%.",
+      "flavor": "감정 없는 칼날만이 정확히 목을 노린다."
+    },
+    {
+      "id": "syn_0356",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "헌신의 치유",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "헌신"
+          },
+          {
+            "talent": "morale"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 15,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "헌신적인 동료와 사기 높은 동료가 함께할 때 시작 사기 +15.",
+      "flavor": "헌신은 사기를 북돋우고, 그 사기는 다시 헌신을 부른다."
+    },
+    {
+      "id": "syn_0357",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "탐욕의 전리품",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "탐욕"
+          },
+          {
+            "perk": "brawny"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "탐욕스러운 동료와 힘센 동료가 함께할 때 피해량 +5%.",
+      "flavor": "전리품을 향한 탐욕은 근력의 한계를 넘어선다."
+    },
+    {
+      "id": "syn_0358",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "유쾌한 도발",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "유쾌"
+          },
+          {
+            "perk": "feint"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 4,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "유쾌한 동료와 페인트 기술이 있는 동료가 함께할 때 회피 +4, 시작 사기 +5.",
+      "flavor": "웃음소리와 속임수는 적의 칼날을 빗나가게 한다."
+    },
+    {
+      "id": "syn_0359",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "의심의 함정",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "의심"
+          },
+          {
+            "talent": "evasion"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 6,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "의심 많은 동료와 회피 능력이 뛰어난 동료가 함께할 때 회피 +6.",
+      "flavor": "의심은 함정을 만들고, 함정은 적을 삼킨다."
+    },
+    {
+      "id": "syn_0360",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "충동의 돌격",
+      "when": {
+        "partyAll": [
+          {
+            "personality": "충동"
+          },
+          {
+            "perk": "rallyCry"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 8,
+        "def": 0,
+        "eva": 0,
+        "init": 3,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "충동적인 동료와 함성 기술이 있는 동료가 함께할 때 피해량 +8%, Initiative +3, 시작 사기 +5.",
+      "flavor": "함성과 함께 돌격하면 적은 미처 반응할 틈이 없다."
+    },
+    {
+      "id": "syn_0361",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "거인의 힘",
+      "when": {
+        "partyAll": [
+          {
+            "perk": "colossus"
+          },
+          {
+            "talent": "maxFatigue"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "거인 같은 동료와 지구력이 강한 동료가 함께할 때 피해량 +10%.",
+      "flavor": "거인의 힘은 지구력에서 나온다."
+    },
+    {
+      "id": "syn_0362",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "정밀한 일격",
+      "when": {
+        "partyAll": [
+          {
+            "talent": "accuracy"
+          },
+          {
+            "perk": "executioner"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "명중률이 높은 동료와 처형인이 함께할 때 명중 +5, 치명타 +5%.",
+      "flavor": "정확한 일격은 단 한 번으로 끝낸다."
+    },
+    {
+      "id": "syn_0363",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "철벽의 방어",
+      "when": {
+        "partyAll": [
+          {
+            "perk": "battleForged"
+          },
+          {
+            "talent": "maxHp"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 6,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 6,
+        "piercePct": 0
+      },
+      "desc": "전투 단련된 동료와 강인한 체력의 동료가 함께할 때 방어력 +6, 방어구 +6%.",
+      "flavor": "단련된 육체와 강철의 의지가 만나 철벽을 이룬다."
+    },
+    {
+      "id": "syn_0364",
+      "scope": "party",
+      "category": "종족·성향 연대 파티 시너지",
+      "name": "여명과 진흙",
+      "when": {
+        "partyAll": [
+          {
+            "ethos": "여명"
+          },
+          {
+            "ethos": "진흙"
+          }
+        ]
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 4,
+        "eva": 2,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "여명 신도와 진흙의 길을 걷는 자가 함께할 때 방어력 +4, 회피 +2, 시작 사기 +5.",
+      "flavor": "빛과 진흙이 함께할 때, 진정한 연대가 피어난다."
+    },
+    {
+      "id": "syn_0365",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "냉정한 오크의 결단",
+      "when": {
+        "race": "오크",
+        "personality": "냉정"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "오크가 냉정함을 유지할 때 공격력이 증가한다.",
+      "flavor": "그의 심장은 전투를 위한 차가운 계산을 품고 있었다."
+    },
+    {
+      "id": "syn_0366",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "유쾌한 엘프의 연대",
+      "when": {
+        "race": "엘프",
+        "personality": "유쾌"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 2,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "유쾌한 엘프가 함께할 때 모두의 마음이 고양된다.",
+      "flavor": "그들의 웃음소리는 전투의 긴장을 녹였다."
+    },
+    {
+      "id": "syn_0367",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "탐욕의 드워프",
+      "when": {
+        "race": "드워프",
+        "personality": "탐욕"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 15,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "탐욕이 전투를 더욱 격렬하게 만든다.",
+      "flavor": "그의 금에 대한 갈망은 전투에서도 드러났다."
+    },
+    {
+      "id": "syn_0368",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "헌신의 혈맹",
+      "when": {
+        "ethos": "혈맹",
+        "personality": "헌신"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 2,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "헌신적인 혈맹이 서로를 지켜준다.",
+      "flavor": "그들의 의리는 어떤 공격에도 흔들리지 않았다."
+    },
+    {
+      "id": "syn_0369",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "의심의 인간",
+      "when": {
+        "race": "인간",
+        "personality": "의심"
+      },
+      "effect": {
+        "acc": -5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "의심이 그를 방어적으로 만든다.",
+      "flavor": "그의 경계는 쉽게 무너지지 않았다."
+    },
+    {
+      "id": "syn_0370",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "비관적 구마족의 단결",
+      "when": {
+        "race": "구마족",
+        "personality": "비관"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 2,
+        "moraleStart": -5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "비관적인 시각이 전략적 우위를 제공한다.",
+      "flavor": "그들의 우울함은 전투에 대한 독특한 통찰을 가져왔다."
+    },
+    {
+      "id": "syn_0371",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "오만한 선봉 기사",
+      "when": {
+        "race": "인간",
+        "role": "선봉 기사",
+        "personality": "오만"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": -5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "오만함이 그의 공격을 더욱 치명적으로 만든다.",
+      "flavor": "그의 자만심은 적들을 더욱 격분시켰다."
+    },
+    {
+      "id": "syn_0372",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "창병의 자유",
+      "when": {
+        "role": "창병",
+        "ethos": "자유"
+      },
+      "effect": {
+        "acc": 3,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 2,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유의 정신이 창병의 기동성을 증가시킨다.",
+      "flavor": "그의 발걸음은 마치 바람처럼 가벼웠다."
+    },
+    {
+      "id": "syn_0373",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "전투의 진실",
+      "when": {
+        "personality": "의심"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 3,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "의심이 그를 전투에서 더욱 강하게 만든다.",
+      "flavor": "그의 두려움은 오히려 방패가 되었다."
+    },
+    {
+      "id": "syn_0374",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "여명 성직자의 응원",
+      "when": {
+        "role": "여명 성직자",
+        "ethos": "여명"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 10,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "여명 성직자가 파티에 희망을 불어넣는다.",
+      "flavor": "그의 기도가 전장의 어둠을 밝히고 있다."
+    },
+    {
+      "id": "syn_0375",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "창병의 냉정함",
+      "when": {
+        "role": "창병",
+        "personality": "냉정"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": -3,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "냉정함이 그의 태세를 확고히 한다.",
+      "flavor": "그의 눈빛은 전장을 가늠하고 있었다."
+    },
+    {
+      "id": "syn_0376",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "협력의 드워프",
+      "when": {
+        "race": "드워프",
+        "ethos": "혈맹"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 3,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "드워프의 협력으로 파티의 공격력이 증가한다.",
+      "flavor": "그들의 연합이 전투를 지배했다."
+    },
+    {
+      "id": "syn_0377",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "오만한 구마족",
+      "when": {
+        "race": "구마족",
+        "personality": "오만"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": -5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "오만한 태도가 그의 전투력을 강화한다.",
+      "flavor": "그의 자존심은 치명적인 군주의 모습으로 드러났다."
+    },
+    {
+      "id": "syn_0378",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "자유로운 오크의 전투",
+      "when": {
+        "race": "오크",
+        "ethos": "자유"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 3,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유로운 오크가 더욱 공격적으로 변모한다.",
+      "flavor": "그의 전투는 구속 없는 힘으로 표현되었다."
+    },
+    {
+      "id": "syn_0379",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "댄싱 엘프",
+      "when": {
+        "race": "엘프",
+        "personality": "유쾌"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 2,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 3,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "유쾌한 성격이 공격과 회피에 도움을 준다.",
+      "flavor": "그의 움직임은 리듬을 타고 있었다."
+    },
+    {
+      "id": "syn_0380",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "전투의 동반자",
+      "when": {
+        "ethos": "심연"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": -5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "심연의 동반자들은 전투의 희생을 잊지 않는다.",
+      "flavor": "그들의 시선은 과거의 어둠을 품고 있었다."
+    },
+    {
+      "id": "syn_0381",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "정복자의 드워프",
+      "when": {
+        "race": "드워프",
+        "ethos": "여명",
+        "personality": "헌신"
+      },
+      "effect": {
+        "acc": 2,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 1,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "헌신적인 드워프가 전투에서 위력을 발휘한다.",
+      "flavor": "그의 맹세는 적들에게 공포의 아이콘이 되었다."
+    },
+    {
+      "id": "syn_0382",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "성직자의 기도",
+      "when": {
+        "role": "여명 성직자"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 2,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 2,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "여명 성직자가 전투를 위한 기도를 한다.",
+      "flavor": "그의 기도가 전투의 향상을 가져왔다."
+    },
+    {
+      "id": "syn_0383",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "전투의 장부",
+      "when": {
+        "ethos": "장부"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 1,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "장부의 태도가 전투에서의 협력을 이끈다.",
+      "flavor": "그의 말에 모든 이가 귀 기울였다."
+    },
+    {
+      "id": "syn_0384",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "자유로운 전사",
+      "when": {
+        "ethos": "자유"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유로운 정신이 전사들에게 격려가 된다.",
+      "flavor": "그들의 마음은 결코 갇히지 않았다."
+    },
+    {
+      "id": "syn_0385",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "신의 의도",
+      "when": {
+        "role": "여명 성직자",
+        "personality": "헌신"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 0,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "성직자의 헌신이 전투에서 신의 의도를 드러낸다.",
+      "flavor": "그의 행동은 정의의 길을 밝혔다."
+    },
+    {
+      "id": "syn_0386",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "전통의 수호자",
+      "when": {
+        "race": "드워프",
+        "ethos": "장부"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 2,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "전통을 중시하는 드워프가 공격력을 강화시킨다.",
+      "flavor": "그의 전투는 조상의 지혜와 함께 했다."
+    },
+    {
+      "id": "syn_0387",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "전사의 의무 수행",
+      "when": {
+        "role": "선봉 기사",
+        "personality": "헌신"
+      },
+      "effect": {
+        "acc": 5,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "헌신적인 선봉 기사가 전투에서 더욱 힘차게 나선다.",
+      "flavor": "그의 의무는 결코 가볍지 않았다."
+    },
+    {
+      "id": "syn_0388",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "여명의 조화",
+      "when": {
+        "ethos": "여명"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 5,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 5,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "여명 속에서 모든 이가 조화를 이룬다.",
+      "flavor": "그들의 단합은 전투에서 희망의 불꽃이 되었다."
+    },
+    {
+      "id": "syn_0389",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "결단의 드워프",
+      "when": {
+        "race": "드워프",
+        "personality": "냉정"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 5,
+        "def": 3,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "냉정함이 드워프의 단단함을 더욱 확고하게 한다.",
+      "flavor": "그의 마음은 쇠와 같았다."
+    },
+    {
+      "id": "syn_0390",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "자유의 연합",
+      "when": {
+        "ethos": "자유"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 0,
+        "dmgPct": 10,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "자유의 정신이 함께할 때 공격력이 증가한다.",
+      "flavor": "그들의 연합은 결코 억압받지 않았다."
+    },
+    {
+      "id": "syn_0391",
+      "scope": "party",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "오만한 경비병",
+      "when": {
+        "race": "인간",
+        "personality": "오만"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 5,
+        "dmgPct": 0,
+        "def": -5,
+        "eva": 0,
+        "init": 2,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "오만함이 그를 더욱 공격적으로 만든다.",
+      "flavor": "그의 자신감은 적들에게 도전의 화신이 되었다."
+    },
+    {
+      "id": "syn_0392",
+      "scope": "self",
+      "category": "성격·성향·종족 충돌 트레이드오프 역시너지",
+      "name": "결단의 전사",
+      "when": {
+        "race": "엘프",
+        "personality": "냉정"
+      },
+      "effect": {
+        "acc": 0,
+        "crit": 10,
+        "dmgPct": 5,
+        "def": 0,
+        "eva": 0,
+        "init": 0,
+        "moraleStart": 0,
+        "armorPct": 0,
+        "piercePct": 0
+      },
+      "desc": "냉정함이 전투에서의 결단을 강화해준다.",
+      "flavor": "그의 마음은 언제나 찬란한 결단을 내렸다."
     }
   ]
 }
