@@ -182,7 +182,7 @@ test("카드 덱: 구성·뽑기·공격 카드 비용·방어 카드·저주", 
   // 손에 없는 카드는 못 쓴다
   assert.throws(() => Engine.applyAction(s, { type: "card", unitId: sw.id, card: "overhead", targetId: foe.id }));
   // 방어 카드: 회피 보너스가 명중 계산에 반영 (회피 점감 이하 구간에서 정확히 반영 확인)
-  sw.evasion = 5; sw.gear.offhand = null;
+  sw.evasion = 5; sw.gear.offhand = null; sw.synergy = { list: [], eva: 0 };
   const raw0 = Engine.attackInfo(s, foe, sw).raw;
   Engine.applyAction(s, { type: "card", unitId: sw.id, card: "parry" });
   assert.equal(Engine.attackInfo(s, foe, sw).raw, raw0 - DATA.cards.parry.self.evasion);

@@ -799,6 +799,7 @@ var GAME_DATA = {
         hit = involved && w.partyAll.every(function (cond) { return party.some(function (p) { return (p.alive !== false) && matchCond(p, cond); }); });
       }
       if (!hit) continue;
+      if (agg.list.length >= 5) break; // 유닛당 최대 5개 핵심 시너지 활성화 (과도한 중첩 방지)
       agg.list.push(syn);
       var ef = syn.effect || {};
       ["acc", "crit", "dmgPct", "def", "eva", "init", "moraleStart", "armorPct", "piercePct"].forEach(function (k) {
