@@ -530,4 +530,23 @@ test("캐릭터 시트 & v3 시스템: 5원천 30퍽 트리·광역(AoE)·지휘
   assert.equal(m0.gear.relic, null);
   assert.equal(camp.inventory.length, invBefore + 1);
   assert.ok(camp.inventory.includes("wolfFang"));
+
+  // 6) 100노드 방사형 성좌 퍽 트리 검증: 중앙 n0 + 100 투자 노드, 인접 해금 강제, 외곽 키스톤 도달
+  const m1 = camp.roster[1];
+  const web = Engine.buildPerkWeb(m1);
+  assert.equal(web.nodes.length, 101, "중앙 기원(n0) + 100 투자 노드 = 101개");
+  assert.equal(web.nodes.filter((n) => n.kind === "keystone").length, 10, "외곽 키스톤 10개");
+  assert.ok(!Engine.canUnlockNode(m1, "s0_r5_0", web), "인접 노드 없이 외곽 키스톤은 바로 찍을 수 없음");
+  assert.throws(() => Engine.unlockNode(camp, m1.id, "s0_r5_0"), /인접한 노드/);
+  assert.ok(Engine.canUnlockNode(m1, "s0_r1_0", web), "중앙 n0과 인접한 Ring 1 노드는 즉시 해금 가능");
+
+  m1.perkPoints = 6;
+  Engine.unlockNode(camp, m1.id, "s0_r1_0");
+  Engine.unlockNode(camp, m1.id, "s0_r2_0");
+  Engine.unlockNode(camp, m1.id, "s0_r3_1");
+  Engine.unlockNode(camp, m1.id, "s0_r4_1");
+  assert.ok(Engine.canUnlockNode(m1, "s0_r5_0", web), "경로를 따라 도달하면 외곽 키스톤 해금 가능");
+  Engine.unlockNode(camp, m1.id, "s0_r5_0");
+  assert.ok(m1.perkNodes.includes("s0_r5_0"), "외곽 키스톤이 해금 목록에 기록되어야 함");
+  assert.equal(m1.perkPoints, 1);
 });

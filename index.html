@@ -385,6 +385,28 @@ svg#map { display: block; width: 100%; height: 100%; max-height: 100%; touch-act
 .pnode.avail { border-color: #79b87a; background: #141f18; cursor: pointer; }
 .pnode.avail:hover { border-color: #a6e6a7; transform: translateY(-1px); }
 .pnode.locked { opacity: .52; cursor: not-allowed; }
+/* 100-Node Radial Constellation Perk Web (PoE / FFX Sphere Grid style) */
+.web-box { position: relative; border: 1px solid #3f334a; border-radius: 11px; background: radial-gradient(circle at 50% 50%, #1d1626 0%, #0d0a12 80%); overflow: hidden; height: 430px; user-select: none; }
+.web-svg { width: 100%; height: 100%; display: block; cursor: grab; }
+.web-svg:active { cursor: grabbing; }
+.web-edge { stroke: rgba(135, 120, 155, 0.28); stroke-width: 1.8; }
+.web-edge.avail { stroke: rgba(126, 224, 154, 0.58); stroke-width: 2.2; stroke-dasharray: 4 3; }
+.web-edge.owned { stroke: #f2c86b; stroke-width: 3; filter: drop-shadow(0 0 4px rgba(242, 200, 107, 0.65)); }
+.web-node { cursor: default; transition: opacity .15s; }
+.web-node.avail { cursor: pointer; }
+.web-node .wn-ring { fill: #120e18; stroke-width: 2; }
+.web-node.locked { opacity: .48; }
+.web-node.avail .wn-ring { stroke: #8ff5a8 !important; stroke-width: 2.8; animation: wnPulse 1.2s ease-in-out infinite alternate; }
+.web-node.owned .wn-ring { fill: #2b2112; stroke: #ffe29a !important; stroke-width: 2.8; filter: drop-shadow(0 0 6px rgba(255, 226, 154, 0.75)); }
+@keyframes wnPulse { from { filter: drop-shadow(0 0 2px rgba(143,245,168,.5)); } to { filter: drop-shadow(0 0 9px rgba(143,245,168,.95)); } }
+.web-hud { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; pointer-events: none; flex-wrap: wrap; }
+.web-hud .wh-grp { display: flex; gap: 5px; pointer-events: auto; align-items: center; }
+.web-hud .btn { padding: 3px 8px; min-height: 26px; font-size: 11px; }
+.web-legend { display: flex; gap: 8px; flex-wrap: wrap; background: rgba(12, 9, 16, 0.82); border: 1px solid #352b42; border-radius: 7px; padding: 3px 8px; font-size: 10.5px; color: var(--muted); }
+.web-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.web-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.web-info { border: 1px solid #3a2f46; border-radius: 9px; background: #14101a; padding: 7px 11px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; }
+.web-info b { color: var(--gold2); }
 .equip-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .slot-list { display: flex; flex-direction: column; gap: 7px; }
 .eslot { border: 1px solid var(--line2); border-radius: 9px; background: #141118; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
@@ -1152,11 +1174,13 @@ var GAME_DATA = {
     return w;
   }
   function perkSum(u, field) {
-    var total = 0, list = u && u.perks;
-    if (!list || !list.length) return 0;
-    for (var i = 0; i < list.length; i++) {
-      var pk = D.progression.perks[list[i]];
-      if (pk && pk[field]) total += pk[field];
+    var total = (u && u.nodeBonuses && u.nodeBonuses[field]) ? u.nodeBonuses[field] : 0;
+    var list = u && u.perks;
+    if (list && list.length) {
+      for (var i = 0; i < list.length; i++) {
+        var pk = D.progression.perks[list[i]];
+        if (pk && pk[field]) total += pk[field];
+      }
     }
     return total;
   }
@@ -1326,6 +1350,8 @@ var GAME_DATA = {
       name: m.name, role: m.role, tier: m.tier || "troop", typeKey: null,
       race: m.race, personality: m.personality, ethos: m.ethos, talents: m.talents,
       weapon: m.weapon, traits: m.traits.slice(), perks: m.perks.slice(), level: m.level,
+      perkNodes: (m.perkNodes || ["n0"]).slice(),
+      nodeBonuses: Object.assign({ defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 }, m.nodeBonuses || {}),
       synergy: { list: [], acc: 0, crit: 0, dmgPct: 0, def: 0, eva: 0, init: 0, moraleStart: 0, armorPct: 0, piercePct: 0 },
       leader: m.tier === "hero",
       gear: Object.assign({}, m.gear), weight: m.weight,
@@ -2237,7 +2263,8 @@ var GAME_DATA = {
       personality: D.personalities[Math.floor(rand(camp) * D.personalities.length)],
       ethos: D.ethosList[Math.floor(rand(camp) * D.ethosList.length)],
       bio: bio,
-      traits: traits.slice(), perks: [], perkPoints: P.perksPerLevel || 3, talents: rollTalents(camp),
+      traits: traits.slice(), perks: [], perkNodes: ["n0"], nodeBonuses: { defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 },
+      perkPoints: P.perksPerLevel || 3, talents: rollTalents(camp),
       level: 1, xp: 0, kills: 0, dmgDealt: 0, battles: 0, pendingLevelUp: null,
       gear: gear, weight: weight,
       armor: { head: headMax, body: bodyMax }, maxArmor: { head: headMax, body: bodyMax },
@@ -2599,12 +2626,274 @@ var GAME_DATA = {
     return m;
   }
 
+  // ---------- 100노드 방사형 성좌 퍽 트리 (중앙 기원 n0 → 인접 노드 해금 → 외곽 키스톤 10종) ----------
+  var SECTOR_MICRO = [
+    // 0: 직업 (공격·전투 숙련)
+    [
+      { name: "무기 숙련", stat: { accuracy: 2 }, desc: "적중력 +2" },
+      { name: "날카로운 일격", critBonus: 2, desc: "치명타 +2%" },
+      { name: "전투 감각", dmgPct: 3, desc: "공격 피해 +3%" },
+      { name: "균형 감각", stat: { evasion: 1, accuracy: 1 }, desc: "적중 +1, 회피 +1" },
+      { name: "강인한 손목", stat: { maxFatigue: 4 }, desc: "최대 피로 +4" },
+      { name: "호전성", dmgPct: 3, critBonus: 1, desc: "피해 +3%, 치명타 +1%" }
+    ],
+    // 1: 종족 (신체·혈통)
+    [
+      { name: "혈통의 강인함", stat: { maxHp: 3 }, desc: "최대 체력 +3" },
+      { name: "타고난 방호", defBonus: 1, desc: "비투자 방어력 +1" },
+      { name: "야생의 지구력", stat: { maxFatigue: 5 }, desc: "최대 피로 +5" },
+      { name: "기민한 반사", stat: { initiative: 4 }, desc: "주도권 +4" },
+      { name: "강인한 피부", stat: { maxHp: 2 }, defBonus: 1, desc: "최대 체력 +2, 방어력 +1" },
+      { name: "선조의 감각", stat: { evasion: 2 }, desc: "회피 +2" }
+    ],
+    // 2: 성격 (심리·기세)
+    [
+      { name: "흔들리지 않는 기세", stat: { morale: 4 }, desc: "시작 사기 +4" },
+      { name: "순간 판단", stat: { initiative: 4 }, desc: "주도권 +4" },
+      { name: "집중력", stat: { accuracy: 2 }, desc: "적중력 +2" },
+      { name: "위기 대처", stat: { evasion: 2 }, desc: "회피 +2" },
+      { name: "대담한 일격", critBonus: 2, desc: "치명타 +2%" },
+      { name: "끈기", stat: { maxHp: 3, morale: 2 }, desc: "체력 +3, 사기 +2" }
+    ],
+    // 3: 성향 (신념·대의)
+    [
+      { name: "서약의 힘", dmgPct: 3, desc: "공격 피해 +3%" },
+      { name: "신념의 방패", defBonus: 1, desc: "비투자 방어력 +1" },
+      { name: "결의", stat: { morale: 4 }, desc: "시작 사기 +4" },
+      { name: "의지의 발걸음", stat: { maxFatigue: 4, initiative: 2 }, desc: "피로 +4, 주도권 +2" },
+      { name: "필사의 일격", critBonus: 2, dmgPct: 2, desc: "피해 +2%, 치명타 +2%" },
+      { name: "불굴의 맹세", stat: { maxHp: 4 }, desc: "최대 체력 +4" }
+    ],
+    // 4: 공용 (전술·생존)
+    [
+      { name: "기초 체력 단련", stat: { maxHp: 3 }, desc: "최대 체력 +3" },
+      { name: "전술적 호흡", stat: { maxFatigue: 5 }, desc: "최대 피로 +5" },
+      { name: "발놀림 교정", stat: { evasion: 2 }, desc: "회피 +2" },
+      { name: "조준 훈련", stat: { accuracy: 2 }, desc: "적중력 +2" },
+      { name: "갑옷 적응", defBonus: 1, desc: "비투자 방어력 +1" },
+      { name: "선제 대응", stat: { initiative: 4 }, desc: "주도권 +4" }
+    ]
+  ];
+  var SECTOR_KEYSTONES = [
+    // 0: 직업 키스톤 2종 (fallback if class tier-3 perk used)
+    [
+      { name: "전장의 화신", dmgPct: 10, critBonus: 5, desc: "[키스톤] 공격 피해 +10%, 치명타 +5%." },
+      { name: "절대 무예", accBonus: 6, defBonus: 2, stat: { maxHp: 6 }, desc: "[키스톤] 적중 +6%, 방어력 +2, 최대 체력 +6." }
+    ],
+    // 1: 종족 키스톤 2종
+    [
+      { name: "고대 혈통의 각성", stat: { maxHp: 10 }, defBonus: 2, desc: "[키스톤] 최대 체력 +10, 방어력 +2." },
+      { name: "시조의 축복", dmgPct: 8, stat: { maxFatigue: 12, initiative: 8 }, desc: "[키스톤] 피해 +8%, 최대 피로 +12, 주도권 +8." }
+    ],
+    // 2: 성격 키스톤 2종
+    [
+      { name: "극한의 자아", critBonus: 8, stat: { morale: 10 }, desc: "[키스톤] 치명타 +8%, 시작 사기 +10." },
+      { name: "불패의 심성", stat: { evasion: 5, accuracy: 5 }, desc: "[키스톤] 회피 +5, 적중력 +5." }
+    ],
+    // 3: 성향 키스톤 2종
+    [
+      { name: "심장의 서약", dmgPct: 12, stat: { morale: 8 }, desc: "[키스톤] 공격 피해 +12%, 시작 사기 +8." },
+      { name: "불멸의 신념", defBonus: 3, stat: { maxHp: 8 }, desc: "[키스톤] 방어력 +3, 최대 체력 +8." }
+    ],
+    // 4: 공용 키스톤 2종
+    [
+      { name: "백전노장의 직감", accBonus: 6, critBonus: 6, stat: { initiative: 8 }, desc: "[키스톤] 적중 +6%, 치명타 +6%, 주도권 +8." },
+      { name: "강철의 요새", defBonus: 3, stat: { maxHp: 8, maxFatigue: 10 }, desc: "[키스톤] 방어력 +3, 최대 체력 +8, 최대 피로 +10." }
+    ]
+  ];
+
+  function buildPerkWeb(m) {
+    var sectors = [
+      { idx: 0, origin: "직업", label: m.role, color: "#e6b85c", baseDeg: -90 },
+      { idx: 1, origin: "종족", label: m.race || "인간", color: "#62c98e", baseDeg: -18 },
+      { idx: 2, origin: "성격", label: m.personality || "냉정", color: "#a884f5", baseDeg: 54 },
+      { idx: 3, origin: "성향", label: m.ethos || "여명", color: "#e66a6a", baseDeg: 126 },
+      { idx: 4, origin: "공용", label: "전술·공용", color: "#6cb4e6", baseDeg: 198 }
+    ];
+    // 각 원천별 기존 핵심 퍽 풀 (중핵/키스톤 슬롯에 배치해 카드·특수효과 연계)
+    var pools = sectors.map(function (sec) {
+      return Object.keys(P.perks).filter(function (pk) {
+        var p = P.perks[pk];
+        if (sec.origin === "공용") return p.origin === "공용";
+        if (sec.origin === "직업") return p.origin === "직업" && p.cls === m.role;
+        if (sec.origin === "종족") return p.origin === "종족" && p.req === m.race;
+        if (sec.origin === "성격") return p.origin === "성격" && p.req === m.personality;
+        if (sec.origin === "성향") return p.origin === "성향" && p.req === m.ethos;
+        return false;
+      });
+    });
+
+    var nodes = [], byId = {}, edges = [];
+    function addNode(n) { n.links = []; nodes.push(n); byId[n.id] = n; return n; }
+    function link(aId, bId) {
+      var a = byId[aId], b = byId[bId];
+      if (!a || !b || a.links.indexOf(bId) >= 0) return;
+      a.links.push(bId); b.links.push(aId);
+      edges.push([aId, bId]);
+    }
+    function polar(r, deg) {
+      var rad = deg * Math.PI / 180;
+      return { x: Math.round(r * Math.cos(rad)), y: Math.round(r * Math.sin(rad)) };
+    }
+    function fromPerkOrTemplate(id, sec, ring, kind, pt, pkKey, tpl) {
+      if (pkKey && P.perks[pkKey]) {
+        var p = P.perks[pkKey];
+        return addNode({
+          id: id, sector: sec.idx, origin: sec.origin, originLabel: sec.label, color: sec.color,
+          ring: ring, kind: kind, x: pt.x, y: pt.y,
+          perkKey: pkKey, name: p.name, desc: p.desc,
+          stat: p.stat || null, defBonus: p.defBonus || 0, accBonus: p.accBonus || 0,
+          critBonus: p.critBonus || 0, dmgPct: p.dmgPct || 0, card: p.card || null
+        });
+      }
+      return addNode({
+        id: id, sector: sec.idx, origin: sec.origin, originLabel: sec.label, color: sec.color,
+        ring: ring, kind: kind, x: pt.x, y: pt.y,
+        perkKey: null, name: tpl.name, desc: tpl.desc,
+        stat: tpl.stat || null, defBonus: tpl.defBonus || 0, accBonus: tpl.accBonus || 0,
+        critBonus: tpl.critBonus || 0, dmgPct: tpl.dmgPct || 0, card: tpl.card || null
+      });
+    }
+
+    // 중앙 기원 노드 (무료 해금)
+    addNode({
+      id: "n0", sector: -1, origin: "기원", originLabel: "중앙 기원", color: "#ffe29a",
+      ring: 0, kind: "origin", x: 0, y: 0, perkKey: null,
+      name: "심장의 기원", desc: "성좌 트리의 출발점. 인접한 5개 원천(직업·종족·성격·성향·공용)으로 뻗어 나가 외곽 키스톤을 해금하세요."
+    });
+
+    var ringSpecs = [
+      { ring: 1, r: 68,  degs: [-15, 15] },
+      { ring: 2, r: 132, degs: [-24, -8, 8, 24] },
+      { ring: 3, r: 200, degs: [-28, -17, -6, 6, 17, 28] },
+      { ring: 4, r: 266, degs: [-27, -16, -5, 5, 16, 27] },
+      { ring: 5, r: 335, degs: [-16, 16] }
+    ];
+
+    sectors.forEach(function (sec) {
+      var pool = pools[sec.idx].slice();
+      var notables = pool.filter(function (k) { return (P.perks[k].tier || 1) <= 2; });
+      var capstones = pool.filter(function (k) { return (P.perks[k].tier || 1) === 3; });
+      var micro = SECTOR_MICRO[sec.idx], mIdx = 0;
+
+      ringSpecs.forEach(function (rs) {
+        rs.degs.forEach(function (off, i) {
+          var id = "s" + sec.idx + "_r" + rs.ring + "_" + i;
+          var pt = polar(rs.r, sec.baseDeg + off);
+          var kind = rs.ring === 5 ? "keystone" : (rs.ring === 3 && (i === 1 || i === 4)) ? "notable" : "small";
+          var pkKey = null, tpl = null;
+          if (kind === "keystone") {
+            pkKey = capstones.shift() || null;
+            tpl = SECTOR_KEYSTONES[sec.idx][i % 2];
+          } else if (kind === "notable") {
+            pkKey = notables.shift() || null;
+            tpl = micro[(mIdx++) % micro.length];
+          } else {
+            tpl = micro[(mIdx++) % micro.length];
+          }
+          fromPerkOrTemplate(id, sec, rs.ring, kind, pt, pkKey, tpl);
+        });
+      });
+    });
+
+    // 방사형 연결 + 섹터 간 연결 다리 (Ring 1, Ring 3)
+    sectors.forEach(function (sec) {
+      var s = sec.idx, ns = (s + 1) % 5;
+      // Center → Ring 1
+      link("n0", "s" + s + "_r1_0");
+      link("n0", "s" + s + "_r1_1");
+      link("s" + s + "_r1_0", "s" + s + "_r1_1");
+      link("s" + s + "_r1_1", "s" + ns + "_r1_0");
+      // Ring 1 → Ring 2
+      link("s" + s + "_r1_0", "s" + s + "_r2_0");
+      link("s" + s + "_r1_0", "s" + s + "_r2_1");
+      link("s" + s + "_r1_1", "s" + s + "_r2_2");
+      link("s" + s + "_r1_1", "s" + s + "_r2_3");
+      link("s" + s + "_r2_1", "s" + s + "_r2_2");
+      // Ring 2 → Ring 3
+      link("s" + s + "_r2_0", "s" + s + "_r3_0");
+      link("s" + s + "_r2_0", "s" + s + "_r3_1");
+      link("s" + s + "_r2_1", "s" + s + "_r3_1");
+      link("s" + s + "_r2_1", "s" + s + "_r3_2");
+      link("s" + s + "_r2_2", "s" + s + "_r3_3");
+      link("s" + s + "_r2_2", "s" + s + "_r3_4");
+      link("s" + s + "_r2_3", "s" + s + "_r3_4");
+      link("s" + s + "_r2_3", "s" + s + "_r3_5");
+      link("s" + s + "_r3_5", "s" + ns + "_r3_0");
+      // Ring 3 → Ring 4
+      for (var i = 0; i < 6; i++) link("s" + s + "_r3_" + i, "s" + s + "_r4_" + i);
+      link("s" + s + "_r4_0", "s" + s + "_r4_1");
+      link("s" + s + "_r4_2", "s" + s + "_r4_3");
+      link("s" + s + "_r4_4", "s" + s + "_r4_5");
+      // Ring 4 → Ring 5 (Keystones)
+      link("s" + s + "_r4_0", "s" + s + "_r5_0");
+      link("s" + s + "_r4_1", "s" + s + "_r5_0");
+      link("s" + s + "_r4_2", "s" + s + "_r5_0");
+      link("s" + s + "_r4_3", "s" + s + "_r5_1");
+      link("s" + s + "_r4_4", "s" + s + "_r5_1");
+      link("s" + s + "_r4_5", "s" + s + "_r5_1");
+    });
+
+    return { sectors: sectors, nodes: nodes, edges: edges, byId: byId };
+  }
+
+  function canUnlockNode(m, nodeId, web) {
+    if (!m || !nodeId) return false;
+    var owned = m.perkNodes || ["n0"];
+    if (owned.indexOf(nodeId) >= 0) return false;
+    if ((m.perkPoints || 0) < 1) return false;
+    web = web || buildPerkWeb(m);
+    var node = web.byId[nodeId];
+    if (!node) return false;
+    return node.links.some(function (nb) { return owned.indexOf(nb) >= 0; });
+  }
+
+  function unlockNode(camp, mercId, nodeId) {
+    var m = camp.roster.find(function (x) { return x.id === mercId; });
+    if (!m) throw new Error("용병 없음: " + mercId);
+    if (!m.perkNodes) m.perkNodes = ["n0"];
+    if (!m.nodeBonuses) m.nodeBonuses = { defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 };
+    var web = buildPerkWeb(m), node = web.byId[nodeId];
+    if (!node) throw new Error("없는 퍽 노드: " + nodeId);
+    if (m.perkNodes.indexOf(nodeId) >= 0) throw new Error("이미 해금한 노드: " + nodeId);
+    if ((m.perkPoints || 0) < 1) throw new Error("퍽 포인트 부족");
+    if (!node.links.some(function (nb) { return m.perkNodes.indexOf(nb) >= 0; })) {
+      throw new Error("인접한 노드가 해금되어 있지 않음: " + nodeId);
+    }
+    m.perkPoints--;
+    m.perkNodes.push(nodeId);
+    if (node.perkKey && m.perks.indexOf(node.perkKey) < 0) {
+      m.perks.push(node.perkKey);
+      if (node.perkKey === "brawny") {
+        var save = Math.round(m.weight * 0.25);
+        m.weight = Math.max(0, m.weight - save);
+        m.maxFatigue += save; m.initiative += save;
+      }
+    } else {
+      if (node.defBonus) m.nodeBonuses.defBonus += node.defBonus;
+      if (node.accBonus) m.nodeBonuses.accBonus += node.accBonus;
+      if (node.critBonus) m.nodeBonuses.critBonus += node.critBonus;
+      if (node.dmgPct) m.nodeBonuses.dmgPct += node.dmgPct;
+    }
+    if (node.stat) {
+      Object.keys(node.stat).forEach(function (sk) {
+        var v = node.stat[sk];
+        if (sk === "maxHp") { m.maxHp += v; m.hp += v; }
+        else if (sk === "morale") { m.startMorale = Math.min(100, m.startMorale + v); m.morale = Math.min(100, m.morale + v); }
+        else if (m[sk] != null) m[sk] += v;
+      });
+    }
+    if (node.card) m.deckList.push(node.card);
+    return m;
+  }
+
   root.Engine = {
     createBattle: createBattle, applyAction: applyAction, aiPlan: aiPlan, runAutoBattle: runAutoBattle,
     createCampaign: createCampaign, startStageBattle: startStageBattle, finishStageBattle: finishStageBattle,
     rollLevelUp: rollLevelUp, applyLevelUp: applyLevelUp, campAction: campAction,
     recruitCandidate: recruitCandidate, draftCard: draftCard,
     resolveCampEvent: resolveCampEvent, resolveWhisper: resolveWhisper, buyItem: buyItem, equipItem: equipItem, unequipItem: unequipItem, unlockPerk: unlockPerk,
+    buildPerkWeb: buildPerkWeb, canUnlockNode: canUnlockNode, unlockNode: unlockNode,
     canClassAction: canClassAction, canCommandSkill: canCommandSkill, canLearnPerk: canLearnPerk, xpNeeded: xpNeeded, perkSum: perkSum,
     aoeHexes: aoeHexes, aoeTargets: aoeTargets,
     cardDef: cardDef, hasPerk: hasPerk, effectiveDefense: effectiveDefense, effectiveEvasion: effectiveEvasion, statValue: statValue, computeUnitSynergies: computeUnitSynergies,
@@ -3363,6 +3652,9 @@ var GAME_DATA = {
     if (!m || !u) return;
     var prevDeck = (u.deck.draw || []).concat(u.deck.hand || [], u.deck.discard || []);
     u.perks = m.perks.slice();
+    u.perkNodes = (m.perkNodes || ["n0"]).slice();
+    u.nodeBonuses = Object.assign({ defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 }, m.nodeBonuses || {});
+    u.accuracy = m.accuracy; u.evasion = m.evasion;
     u.gear = Object.assign({}, m.gear);
     u.weight = m.weight;
     u.maxArmor = { head: m.maxArmor.head, body: m.maxArmor.body };
@@ -3387,9 +3679,8 @@ var GAME_DATA = {
   function showRoster(mercId, activeTab, fromCamp) {
     if (!CAMP || !CAMP.roster.length) return;
     var curId = mercId && CAMP.roster.some(function (x) { return x.id === mercId; }) ? mercId : CAMP.roster[0].id;
-    var tab = activeTab || "world", perkOrigin = "전체";
+    var tab = activeTab || "world", webView = { x: -400, y: -390, w: 800, h: 780 };
     var slotNames = { head: "투구 (머리)", body: "갑옷 (몸통)", offhand: "보조 / 방패", relic: "유물 (장신구)" };
-    var tierLabels = { 1: "Tier 1 · 기초 (조건 없음)", 2: "Tier 2 · 숙련 (퍽 3개 이상 보유)", 3: "Tier 3 · 궁극 (퍽 6개 이상 보유)" };
     var tierIcons = { hero: "♛ 용사", companion: "★ 동료", troop: "● 일반 군대" };
     function stars(n) { return n ? "★".repeat(n) : "·"; }
 
@@ -3412,7 +3703,7 @@ var GAME_DATA = {
         h += '<button class="r-item' + (x.id === m.id ? ' sel' : '') + '" data-sel-merc="' + x.id + '">' +
           '<div class="rn"><span>' + esc(x.name) + '</span>' + (pts ? '<span class="r-badge">' + pts + '</span>' : '') + '</div>' +
           '<div class="rm">' + (tierIcons[x.tier] || "●") + ' · Lv.' + x.level + ' ' + esc(x.role) + '</div>' +
-          '<div class="rm">체력 ' + x.hp + '/' + x.maxHp + ' · 퍽 ' + x.perks.length + ' · 퍽P ' + (x.perkPoints || 0) + '</div></button>';
+          '<div class="rm">체력 ' + x.hp + '/' + x.maxHp + ' · 성좌 ' + Math.max(0, (x.perkNodes ? x.perkNodes.length - 1 : 0)) + '/30 · P ' + (x.perkPoints || 0) + '</div></button>';
       });
       h += '</div><div class="roster-main">';
 
@@ -3429,7 +3720,7 @@ var GAME_DATA = {
       // 4개 탭 바
       h += '<div class="tab-bar">' +
         '<button class="tab-btn' + (tab === "world" ? ' on' : '') + '" data-tab="world">① 세계 · 서사</button>' +
-        '<button class="tab-btn' + (tab === "perks" ? ' on' : '') + '" data-tab="perks">② 퍽 트리 (3티어)' + (m.perkPoints ? ' <span class="r-badge">' + m.perkPoints + '</span>' : '') + '</button>' +
+        '<button class="tab-btn' + (tab === "perks" ? ' on' : '') + '" data-tab="perks">② 성좌 퍽 트리 (100노드)' + (m.perkPoints ? ' <span class="r-badge">' + m.perkPoints + '</span>' : '') + '</button>' +
         '<button class="tab-btn' + (tab === "equip" ? ' on' : '') + '" data-tab="equip">③ 장비 · 인벤토리 (' + (CAMP.inventory ? CAMP.inventory.length : 0) + ')</button>' +
         '<button class="tab-btn' + (tab === "deck" ? ' on' : '') + '" data-tab="deck">④ 덱 · 스킬 (' + m.deckList.length + '장)</button>' +
         '</div>';
@@ -3473,34 +3764,62 @@ var GAME_DATA = {
           h += '</div></div>';
         }
       } else if (tab === "perks") {
-        var allPks = Object.keys(P.perks).filter(function (pk) { return E.canLearnPerk(m, pk); });
-        var origins = ["전체"].concat(P.perkOrigins || ["직업", "종족", "성격", "성향", "공용"]);
-        h += '<div style="font-size:12px;color:var(--muted)">보유 퍽 <b>' + m.perks.length + ' / 30</b> (레벨당 3P, Lv.10 기준 30퍽) · 미투자 퍽 포인트 <b style="color:var(--gold2)">' + (m.perkPoints || 0) + '</b></div>';
-        h += '<div class="tab-bar" style="padding-bottom:6px;border-bottom:0">' + origins.map(function (og) {
-          var cnt = og === "전체" ? allPks.length : allPks.filter(function (pk) { return (P.perks[pk].origin || "공용") === og; }).length;
-          return '<button class="tab-btn' + (perkOrigin === og ? ' on' : '') + '" data-origin="' + og + '" style="padding:4px 9px;font-size:11.5px">' + og + ' (' + cnt + ')</button>';
-        }).join("") + '</div>';
-        var filtered = perkOrigin === "전체" ? allPks : allPks.filter(function (pk) { return (P.perks[pk].origin || "공용") === perkOrigin; });
-        h += '<div class="perk-tree">';
-        [1, 2, 3].forEach(function (tier) {
-          var need = (tier - 1) * 3, tierUnlocked = m.perks.length >= need;
-          var nodes = filtered.filter(function (pk) { return (P.perks[pk].tier || 1) === tier; });
-          if (!nodes.length) return;
-          h += '<div class="perk-tier"><div class="perk-tier-hd"><span>' + tierLabels[tier] + '</span><small>' + (tierUnlocked ? '해금됨' : '잠김 (퍽 ' + (need - m.perks.length) + '개 더 필요)') + '</small></div><div class="perk-nodes">';
-          nodes.forEach(function (pk) {
-            var p = P.perks[pk], owned = m.perks.indexOf(pk) >= 0;
-            var canLearn = !owned && tierUnlocked && (m.perkPoints || 0) >= 1;
-            var cls = owned ? "owned" : canLearn ? "avail" : "locked";
-            var tagLabel = p.origin === "직업" ? m.role : p.origin === "종족" ? m.race : p.origin === "성격" ? m.personality : p.origin === "성향" ? m.ethos : "공용";
-            var statusTxt = owned ? "✓ 습득" : canLearn ? "클릭해 습득 (-1P)" : !tierUnlocked ? "🔒 티어 잠김" : "포인트 부족";
-            h += '<button class="pnode ' + cls + '"' + (canLearn ? ' data-learn-perk="' + pk + '"' : ' disabled') + ' data-tip="' + esc(p.name + ' (' + p.origin + ': ' + tagLabel + ')|' + p.desc) + '">' +
-              '<div class="pn-hd"><span>' + esc(p.name) + '</span><span class="pn-tag' + (p.origin !== "공용" ? ' cls' : '') + '">' + esc(p.origin + '·' + tagLabel) + '</span></div>' +
-              '<div class="pn-desc">' + esc(p.desc) + '</div>' +
-              '<div style="font-size:10.5px;margin-top:auto;color:' + (owned ? 'var(--gold2)' : canLearn ? '#a6e6a7' : 'var(--muted)') + '">' + statusTxt + '</div></button>';
-          });
-          h += '</div></div>';
+        var web = E.buildPerkWeb(m);
+        var ownedNodes = m.perkNodes || ["n0"];
+        var invested = Math.max(0, ownedNodes.length - 1);
+        var svgInner = "";
+        // 동심원 가이드 링
+        [68, 132, 200, 266, 335].forEach(function (rr) {
+          svgInner += '<circle cx="0" cy="0" r="' + rr + '" fill="none" stroke="rgba(255,255,255,0.045)" stroke-dasharray="3 5"/>';
         });
-        h += '</div>';
+        // 5개 원천 섹터 라벨 (외곽)
+        web.sectors.forEach(function (sec) {
+          var rad = sec.baseDeg * Math.PI / 180;
+          var lx = Math.round(372 * Math.cos(rad)), ly = Math.round(372 * Math.sin(rad));
+          svgInner += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" dominant-baseline="middle" fill="' + sec.color + '" font-size="13" font-weight="800" style="pointer-events:none">' + esc(sec.origin + ' · ' + sec.label) + '</text>';
+        });
+        // 연결선 (엣지)
+        web.edges.forEach(function (ed) {
+          var a = web.byId[ed[0]], b = web.byId[ed[1]];
+          var aOn = ownedNodes.indexOf(ed[0]) >= 0, bOn = ownedNodes.indexOf(ed[1]) >= 0;
+          var eCls = (aOn && bOn) ? "owned" : (aOn || bOn) ? "avail" : "";
+          svgInner += '<line class="web-edge ' + eCls + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>';
+        });
+        // 101개 노드 (중앙 n0 + 100개 투자 노드)
+        web.nodes.forEach(function (n) {
+          var isOwned = ownedNodes.indexOf(n.id) >= 0;
+          var isAvail = !isOwned && E.canUnlockNode(m, n.id, web);
+          var nCls = isOwned ? "owned" : isAvail ? "avail" : "locked";
+          var kindLabel = n.kind === "origin" ? "중앙 기원" : n.kind === "keystone" ? "✦ 키스톤" : n.kind === "notable" ? "◆ 중핵" : "기초";
+          var tip = n.name + " [" + kindLabel + " · " + n.origin + "]|" + n.desc + (isOwned ? " (✓ 해금 완료)" : isAvail ? " (클릭해 해금 -1P)" : " (인접 노드를 먼저 해금하세요)");
+          var shape = "";
+          if (n.kind === "origin") {
+            shape = '<circle class="wn-ring" cx="0" cy="0" r="18" stroke="#ffe29a"/><text x="0" y="1" text-anchor="middle" dominant-baseline="middle" fill="#ffe29a" font-size="13" font-weight="900">✦</text>';
+          } else if (n.kind === "keystone") {
+            shape = '<polygon class="wn-ring" points="0,-19 6,-6 19,0 6,6 0,19 -6,6 -19,0 -6,-6" stroke="' + n.color + '"/>' +
+              '<text x="0" y="29" text-anchor="middle" fill="' + (isOwned ? '#ffe29a' : n.color) + '" font-size="10.5" font-weight="700" style="pointer-events:none">' + esc(n.name) + '</text>';
+          } else if (n.kind === "notable") {
+            shape = '<polygon class="wn-ring" points="0,-13 13,0 0,13 -13,0" stroke="' + n.color + '"/>' +
+              '<text x="0" y="1" text-anchor="middle" dominant-baseline="middle" fill="' + (isOwned ? '#ffe29a' : n.color) + '" font-size="9" font-weight="800" style="pointer-events:none">◆</text>';
+          } else {
+            shape = '<circle class="wn-ring" cx="0" cy="0" r="8.5" stroke="' + n.color + '"/>';
+          }
+          svgInner += '<g class="web-node ' + nCls + '" transform="translate(' + n.x + ',' + n.y + ')" data-node="' + n.id + '" data-tip="' + esc(tip) + '">' + shape + '</g>';
+        });
+
+        var legendHtml = web.sectors.map(function (sec) {
+          return '<span><i style="background:' + sec.color + '"></i>' + esc(sec.origin) + '</span>';
+        }).join("");
+        h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:6px">' +
+          '<span>투자 노드 <b>' + invested + ' / 30</b> (전체 100노드 · 중앙 기원에서 인접 노드 순차 해금)</span>' +
+          '<span>보유 퍽 포인트 <b style="color:var(--gold2);font-size:14px">' + (m.perkPoints || 0) + 'P</b></span></div>';
+        h += '<div class="web-box">' +
+          '<svg id="perkWebSvg" class="web-svg" viewBox="' + webView.x + ' ' + webView.y + ' ' + webView.w + ' ' + webView.h + '">' + svgInner + '</svg>' +
+          '<div class="web-hud">' +
+            '<div class="web-legend">' + legendHtml + '<span><i style="background:#8ff5a8"></i>해금 가능</span></div>' +
+            '<div class="wh-grp"><button class="btn" id="webZoomIn">+</button><button class="btn" id="webZoomOut">-</button><button class="btn" id="webReset">초기화</button></div>' +
+          '</div></div>';
+        h += '<div class="web-info" id="webInfo"><span>중앙 <b>심장의 기원</b>에서 초록색으로 빛나는 인접 노드를 클릭해 외곽 <b>✦ 키스톤</b>까지 길을 여세요. (드래그 이동 · 휠 확대/축소)</span></div>';
       } else if (tab === "equip") {
         h += '<div class="equip-layout"><div class="slot-list"><div style="font-size:12px;font-weight:700;color:var(--gold2);margin-bottom:2px">장착 중인 장비 (5슬롯 · 방어력 ' + defVal + ' · 무게 ' + m.weight + ')</div>';
         // 주무기 슬롯 (고정 표시)
@@ -3555,16 +3874,52 @@ var GAME_DATA = {
       $("modal").querySelectorAll("[data-tab]").forEach(function (b) {
         b.addEventListener("click", function () { tab = b.getAttribute("data-tab"); draw(); });
       });
-      $("modal").querySelectorAll("[data-origin]").forEach(function (b) {
-        b.addEventListener("click", function () { perkOrigin = b.getAttribute("data-origin"); draw(); });
-      });
-      $("modal").querySelectorAll("[data-learn-perk]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          E.unlockPerk(CAMP, curId, b.getAttribute("data-learn-perk"));
-          syncMercToBattle(curId);
-          draw();
+      var wSvg = $("perkWebSvg");
+      if (wSvg) {
+        var webCur = E.buildPerkWeb(m);
+        function applyView() { wSvg.setAttribute("viewBox", webView.x + " " + webView.y + " " + webView.w + " " + webView.h); }
+        function zoomBy(factor) {
+          var nw = Math.max(260, Math.min(1100, webView.w * factor));
+          var nh = Math.max(250, Math.min(1070, webView.h * factor));
+          webView.x += (webView.w - nw) / 2; webView.y += (webView.h - nh) / 2;
+          webView.w = nw; webView.h = nh; applyView();
+        }
+        $("webZoomIn").addEventListener("click", function () { zoomBy(0.8); });
+        $("webZoomOut").addEventListener("click", function () { zoomBy(1.25); });
+        $("webReset").addEventListener("click", function () { webView = { x: -400, y: -390, w: 800, h: 780 }; applyView(); });
+        wSvg.addEventListener("wheel", function (ev) { ev.preventDefault(); zoomBy(ev.deltaY > 0 ? 1.12 : 0.89); }, { passive: false });
+        var drag = null;
+        wSvg.addEventListener("pointerdown", function (ev) {
+          if (ev.target.closest(".web-node")) return;
+          drag = { sx: ev.clientX, sy: ev.clientY, vx: webView.x, vy: webView.y };
         });
-      });
+        wSvg.addEventListener("pointermove", function (ev) {
+          if (!drag) return;
+          var r = wSvg.getBoundingClientRect();
+          webView.x = drag.vx - (ev.clientX - drag.sx) * (webView.w / r.width);
+          webView.y = drag.vy - (ev.clientY - drag.sy) * (webView.h / r.height);
+          applyView();
+        });
+        wSvg.addEventListener("pointerup", function () { drag = null; });
+        wSvg.addEventListener("pointerleave", function () { drag = null; });
+        wSvg.querySelectorAll(".web-node").forEach(function (g) {
+          var nid = g.getAttribute("data-node"), nd = webCur.byId[nid];
+          g.addEventListener("pointerenter", function () {
+            var owned = (m.perkNodes || ["n0"]).indexOf(nid) >= 0;
+            var avail = !owned && E.canUnlockNode(m, nid, webCur);
+            var st = owned ? '<span style="color:var(--gold2)">✓ 해금됨</span>' : avail ? '<span style="color:#8ff5a8">클릭해 해금 (-1P)</span>' : '<span>🔒 인접 노드 필요</span>';
+            var wi = $("webInfo");
+            if (wi && nd) wi.innerHTML = '<span><b>' + esc(nd.name) + '</b> (' + esc(nd.origin + ' · ' + nd.originLabel) + ') — ' + esc(nd.desc) + '</span>' + st;
+          });
+          if (g.classList.contains("avail")) {
+            g.addEventListener("click", function () {
+              E.unlockNode(CAMP, curId, nid);
+              syncMercToBattle(curId);
+              draw();
+            });
+          }
+        });
+      }
       $("modal").querySelectorAll("[data-equip-inv]").forEach(function (b) {
         b.addEventListener("click", function () {
           E.equipItem(CAMP, curId, +b.getAttribute("data-equip-inv"));
