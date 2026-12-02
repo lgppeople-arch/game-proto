@@ -53,13 +53,13 @@ body::before {
 @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
 
 button { font: inherit; color: inherit; }
-.app { max-width: 1460px; margin: 0 auto; padding: 10px 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+.app { max-width: 1540px; height: 100vh; margin: 0 auto; padding: 6px 12px 8px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 /* Darkest Dungeon x Battle Brothers gothic panel framing */
 .card {
   border: 1px solid #3c3242; border-radius: 10px;
   background: linear-gradient(180deg, rgba(28,23,33,0.96), rgba(16,13,20,0.97));
   box-shadow: inset 0 1px 0 rgba(230,201,138,0.12), 0 8px 24px rgba(0,0,0,0.55);
-  padding: 11px 12px;
+  padding: 9px 10px;
 }
 .legend-bar {
   position: absolute; top: 8px; left: 10px; z-index: 4; display: flex; gap: 6px; flex-wrap: wrap;
@@ -69,73 +69,77 @@ button { font: inherit; color: inherit; }
 .legend-bar span { display: inline-flex; align-items: center; gap: 4px; cursor: help; }
 .legend-bar i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
 
-/* Slay-the-Spire Bottom Command Dock & High-Visibility AP Orb */
+/* Slay-the-Spire Bottom Command Dock & High-Visibility AP Orb (always visible in 100vh) */
 .dock {
-  display: grid; grid-template-columns: 168px 230px minmax(0, 1fr); gap: 10px; align-items: stretch;
-  border: 1px solid #4c3d2d; border-radius: 14px; padding: 10px 12px;
+  flex: 0 0 auto;
+  display: grid; grid-template-columns: 152px 240px minmax(0, 1fr); gap: 9px; align-items: stretch;
+  border: 1px solid #4c3d2d; border-radius: 12px; padding: 7px 10px;
   background: linear-gradient(180deg, #1d1722 0%, #110d15 100%);
-  box-shadow: inset 0 1px 0 rgba(230,201,138,0.2), 0 12px 36px rgba(0,0,0,0.7);
+  box-shadow: inset 0 1px 0 rgba(230,201,138,0.2), 0 10px 30px rgba(0,0,0,0.7);
 }
 .ap-box {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  border-right: 1px solid var(--line); padding-right: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border-right: 1px solid var(--line); padding-right: 8px;
 }
 .ap-orb {
-  position: relative; width: 78px; height: 78px; border-radius: 50%;
+  position: relative; width: 64px; height: 64px; border-radius: 50%;
   background: radial-gradient(circle at 32% 28%, #f5d88f 0%, #b78535 45%, #4a2f10 88%, #1d1206 100%);
-  border: 3px solid #e6c98a; box-shadow: 0 0 22px rgba(216,180,106,0.45), inset 0 0 14px rgba(0,0,0,0.65);
+  border: 2.5px solid #e6c98a; box-shadow: 0 0 18px rgba(216,180,106,0.45), inset 0 0 12px rgba(0,0,0,0.65);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-.ap-orb .num { font: 900 26px/1 var(--font-ui); color: #fff8e6; text-shadow: 0 2px 6px #000; font-variant-numeric: tabular-nums; }
-.ap-orb .sub { font-size: 10px; color: #f6e0ae; font-weight: 700; margin-top: 2px; }
+.ap-orb .num { font: 900 22px/1 var(--font-ui); color: #fff8e6; text-shadow: 0 2px 6px #000; font-variant-numeric: tabular-nums; }
+.ap-orb .sub { font-size: 9.5px; color: #f6e0ae; font-weight: 700; margin-top: 1px; }
 .ap-orb .spend-badge {
   position: absolute; top: -6px; right: -10px; background: #c9342c; color: #fff;
-  font: 800 12px/1 var(--font-ui); padding: 4px 7px; border-radius: 999px;
+  font: 800 11px/1 var(--font-ui); padding: 3px 6px; border-radius: 999px;
   border: 1.5px solid #ffd5cc; box-shadow: 0 2px 10px rgba(201,52,44,0.8);
   animation: apPulse .8s ease-in-out infinite alternate;
 }
 @keyframes apPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
-.ap-pips { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
-.ap-pip { width: 11px; height: 11px; border-radius: 3px; border: 1px solid #5c4b30; background: #17131a; transition: all .15s; }
+.ap-pips { display: flex; gap: 2.5px; flex-wrap: wrap; justify-content: center; }
+.ap-pip { width: 10px; height: 10px; border-radius: 2.5px; border: 1px solid #5c4b30; background: #17131a; transition: all .15s; }
 .ap-pip.on { background: linear-gradient(#f3d280, #b88735); border-color: #f6df9e; box-shadow: 0 0 6px rgba(243,210,128,0.5); }
 .ap-pip.spend { background: #e04238; border-color: #ffb8b0; box-shadow: 0 0 8px rgba(224,66,56,0.9); transform: scale(1.18); }
 .ap-pip.carry { background: linear-gradient(#8ee0d8, #448f88); border-color: #aef2ec; }
-.ap-caption { font-size: 11px; color: var(--muted); text-align: center; }
+.ap-caption { font-size: 10.5px; color: var(--muted); text-align: center; }
 .ap-caption b { color: var(--gold2); }
 
-.act-col { display: flex; flex-direction: column; gap: 6px; border-right: 1px solid var(--line); padding-right: 10px; justify-content: center; }
-.act-col .lbl { font-size: 10px; letter-spacing: .1em; color: var(--faint); text-transform: uppercase; font-weight: 700; }
+.act-col { display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); padding-right: 8px; justify-content: center; }
+.act-col .lbl { font-size: 9.5px; letter-spacing: .1em; color: var(--faint); text-transform: uppercase; font-weight: 700; }
 .act-btn {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  border: 1px solid #4a3d52; border-radius: 8px; padding: 7px 10px; cursor: pointer;
-  background: linear-gradient(#261f2d, #18131d); color: var(--text); font-size: 12.5px; font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  border: 1px solid #4a3d52; border-radius: 7px; padding: 5px 8px; cursor: pointer;
+  background: linear-gradient(#261f2d, #18131d); color: var(--text); font-size: 11.5px; font-weight: 600;
   transition: transform .12s, border-color .15s;
 }
 .act-btn:hover:not(:disabled) { border-color: var(--gold2); transform: translateY(-1px); }
 .act-btn:disabled { opacity: .4; cursor: default; }
 .act-btn.class-act { border-color: #7c602c; background: linear-gradient(#312516, #1d160d); color: var(--gold2); }
-.act-btn .ap-tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(216,180,106,0.18); color: var(--gold2); font-weight: 800; }
+.act-btn.cmd-act { border-color: #3e7a8a; background: linear-gradient(#162a33, #0e1920); color: #8fe4f5; }
+.act-btn.cmd-act.sel { border-color: #9bf2ff; box-shadow: 0 0 10px rgba(143,228,245,.45); }
+.act-btn .ap-tag { font-size: 10.5px; padding: 1px 5px; border-radius: 999px; background: rgba(216,180,106,0.18); color: var(--gold2); font-weight: 800; }
 
-.hand-dock { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hand-dock { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .hand-dock .hhead { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
-.hand-dock .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+.hand-dock .cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; align-items: stretch; }
 .pcard {
-  position: relative; text-align: left; border: 1.5px solid #473d52; border-radius: 10px;
-  padding: 10px 10px 8px; background: linear-gradient(180deg, #272030 0%, #16121c 100%);
-  cursor: pointer; min-height: 112px; display: flex; flex-direction: column; gap: 4px;
+  position: relative; text-align: left; border: 1.5px solid #473d52; border-radius: 9px;
+  padding: 8px 9px 6px; background: linear-gradient(180deg, #272030 0%, #16121c 100%);
+  cursor: pointer; min-height: 92px; display: flex; flex-direction: column; gap: 3px;
   transition: transform .16s cubic-bezier(.2,.8,.2,1), border-color .15s, box-shadow .15s;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.45); touch-action: manipulation;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.45); touch-action: manipulation;
 }
-.pcard:hover:not(:disabled) { transform: translateY(-9px) scale(1.03); border-color: var(--gold2); box-shadow: 0 14px 28px rgba(0,0,0,0.7), 0 0 14px rgba(230,201,138,0.28); z-index: 5; }
-.pcard.sel { transform: translateY(-11px) scale(1.04); border-color: #ffe29a; box-shadow: 0 14px 30px rgba(0,0,0,0.75), 0 0 18px rgba(255,226,154,0.45); }
+.pcard.aoe { border-color: #9e4b2b; background: linear-gradient(180deg, #321d1a 0%, #181014 100%); }
+.pcard:hover:not(:disabled) { transform: translateY(-7px) scale(1.03); border-color: var(--gold2); box-shadow: 0 12px 24px rgba(0,0,0,0.7), 0 0 14px rgba(230,201,138,0.28); z-index: 5; }
+.pcard.sel { transform: translateY(-9px) scale(1.04); border-color: #ffe29a; box-shadow: 0 12px 26px rgba(0,0,0,0.75), 0 0 18px rgba(255,226,154,0.45); }
 .pcard .gem {
-  position: absolute; top: -8px; left: -6px; width: 24px; height: 24px; border-radius: 50%;
+  position: absolute; top: -7px; left: -5px; width: 22px; height: 22px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #f5d88f, #9e6d24); border: 1.5px solid #ffe4a3;
-  color: #160e04; font: 900 12px/21px var(--font-ui); text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+  color: #160e04; font: 900 11.5px/19px var(--font-ui); text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.7);
 }
 .pcard.curse .gem { background: radial-gradient(circle at 35% 30%, #b89cff, #4a2e85); border-color: #dfd0ff; color: #fff; }
-.pcard .nm { font: 700 13.5px var(--font-title); color: var(--text); display: flex; justify-content: space-between; gap: 4px; padding-left: 16px; }
-.pcard .ds { font-size: 11.5px; color: #cfc6ba; line-height: 1.38; }
+.pcard .nm { font: 700 12.5px var(--font-title); color: var(--text); display: flex; justify-content: space-between; gap: 4px; padding-left: 15px; }
+.pcard .ds { font-size: 11px; color: #cfc6ba; line-height: 1.32; }
 
 /* Instant Gothic Floating Tooltip */
 #tooltip {
@@ -153,6 +157,7 @@ button { font: inherit; color: inherit; }
 .tier-badge.troop { background: rgba(255,255,255,0.06); border: 1px solid var(--line2); color: var(--muted); }
 
 @media (max-width: 980px) {
+  .app { height: auto; overflow: visible; }
   .dock { grid-template-columns: 1fr; }
   .ap-box, .act-col { border-right: 0; border-bottom: 1px solid var(--line); padding-right: 0; padding-bottom: 8px; }
   .hand-dock .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -194,16 +199,18 @@ button { font: inherit; color: inherit; }
 .chip.flee .dot, .chip.frenzy .dot { outline: 2px solid var(--morale); outline-offset: 1px; }
 .order .sep { flex: 0 0 auto; align-self: center; color: var(--faint); font-size: 11px; padding: 0 4px; }
 
-/* Main layout */
-.main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
+/* Main layout (viewport-locked so map + bottom cards fit at once!) */
+.main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 315px; gap: 10px; align-items: stretch; }
 .board {
-  position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  position: relative; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; min-height: 0;
   background: radial-gradient(120% 90% at 50% 40%, #17131b 0%, #0c0a0e 70%);
   box-shadow: inset 0 0 80px rgba(0,0,0,.8), 0 10px 40px rgba(0,0,0,.5);
 }
 .board.shake { animation: shake .32s linear; }
 @keyframes shake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-4px,2px)} 40%{transform:translate(4px,-2px)} 60%{transform:translate(-3px,-1px)} 80%{transform:translate(2px,2px)} }
-svg#map { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+svg#map { display: block; width: 100%; height: 100%; max-height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.side { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
 .hint {
   position: absolute; left: 12px; bottom: 10px; right: 12px; pointer-events: none;
   font-size: 12px; color: var(--muted); text-shadow: 0 1px 2px #000;
@@ -219,6 +226,8 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
 .hl-move { fill: rgba(201, 164, 92, 0.13); stroke: rgba(201, 164, 92, 0.35); stroke-width: 1; pointer-events: none; }
 .hl-zoc { fill: rgba(201, 164, 92, 0.07); stroke: rgba(201, 164, 92, 0.25); stroke-dasharray: 3 3; pointer-events: none; }
 .hl-target { fill: rgba(208, 70, 63, 0.18); stroke: var(--enemy); stroke-width: 2; pointer-events: none; }
+.hl-aoe { fill: rgba(255, 118, 48, 0.32); stroke: #ff8e47; stroke-width: 2.2; pointer-events: none; }
+.hl-cmd { fill: rgba(88, 212, 235, 0.22); stroke: #7be8ff; stroke-width: 2; pointer-events: none; }
 .hl-cursor { fill: none; stroke: var(--gold2); stroke-width: 2.4; pointer-events: none; filter: drop-shadow(0 0 4px rgba(230,201,138,.6)); }
 .hl-path { fill: none; stroke: var(--gold2); stroke-width: 2.5; stroke-dasharray: 2 5; stroke-linecap: round; pointer-events: none; opacity: .9; }
 .unit { transition: transform .22s ease-out; cursor: pointer; }
@@ -581,7 +590,7 @@ var GAME_DATA = {
     hill:   { name: "언덕", moveCost: 3, fatigue: 2, evasion: 0,  accuracy: 10, desc: "이곳에서 공격하면 명중 +10" }
   },
 
-  map: { cols: 16, rows: 11, forestClusters: [5, 7], hillClusters: [3, 5], clusterSize: [4, 7] },
+  map: { cols: 20, rows: 13, forestClusters: [7, 10], hillClusters: [4, 7], clusterSize: [4, 7] },
 
   // armorMult: 갑옷에 들어가는 피해 배율(갑옷을 얼마나 잘 부수나)
   // pierce:    피해 중 갑옷을 무시하고 바로 체력으로 가는 비율
@@ -663,93 +672,125 @@ var GAME_DATA = {
                    onHitSlow: 2 }
   },
 
-  // ---------- 카드 (용병별 덱) — docs/COMBAT_CHARACTER_DESIGN.md A단계 ----------
-  // 덱 = 무기 카드(종류별 weaponCopies장) + 특성 카드 + 전투 중 붙은 저주 카드.
-  // 기본 행동(이동·무기 공격·방어 태세)은 카드 없이 항상 가능하고, 카드는 그 위에 얹는 특수 행동이다.
-  cardRules: { drawPerTurn: 2, handMax: 4, weaponCopies: 2 },
+  // ---------- 카드 (슬더스식: 기초 카드 2종으로 시작 → 전투 보상/퍽으로 심화·광역 카드 조합) ----------
+  cardRules: { drawPerTurn: 2, handMax: 5, weaponCopies: 2 },
   cards: {
-    // 검
-    quickCut:   { name: "빠른 베기",      weapon: "sword", kind: "attack", ap: 3, fatigue: 8,  dmgMult: 0.75,
-                  desc: "가볍게 1회 베기 (피해 75%). 행동력 3이라 한 턴 2연타 가능." },
-    overhead:   { name: "강타",           weapon: "sword", kind: "attack", ap: 6, fatigue: 16, acc: -8, crit: 6, dmgMult: 1.5, armorMult: 1.3,
-                  desc: "크게 내려치기 (피해 150%, 치명 +6, 갑옷 손상 ×1.3)." },
-    parry:      { name: "흘려 막기",      weapon: "sword", kind: "buff",   ap: 2, fatigue: 6,  self: { evasion: 15 },
-                  desc: "다음 차례까지 내 회피 +15." },
-    // 창
-    deepThrust: { name: "급소 찌르기",    weapon: "spear", kind: "attack", ap: 5, fatigue: 12, crit: 15, pierce: 0.2,
-                  desc: "치명 +15, 갑옷 관통 +20%p." },
-    shove:      { name: "밀치기",         weapon: "spear", kind: "attack", ap: 4, fatigue: 10, acc: 5, dmgMult: 0.65, push: 1, aiBonus: 4,
-                  desc: "명중 +5, 피해 65%. 맞으면 적을 1칸 뒤로 밀어냄." },
-    bracing:    { name: "창벽 세우기",    weapon: "spear", kind: "buff",   ap: 3, fatigue: 8,  self: { evasion: 8 }, allies: { evasion: 8, range: 1 },
-                  desc: "나와 인접 아군 회피 +8 (각자 다음 차례까지)." },
-    // 활
-    aimed:      { name: "조준 사격",      weapon: "bow",   kind: "attack", ap: 6, fatigue: 12, acc: 20, crit: 10,
-                  desc: "명중 +20, 치명 +10의 정밀 저격." },
-    snapShot:   { name: "속사",           weapon: "bow",   kind: "attack", ap: 3, fatigue: 10, acc: -10, dmgMult: 0.75,
-                  desc: "행동력 3으로 빠르게 2연사 (명중 -10, 피해 75%)." },
-    hobble:     { name: "발목 쏘기",      weapon: "bow",   kind: "attack", ap: 5, fatigue: 10, dmgMult: 0.55, slow: 3, aiBonus: 5,
-                  desc: "피해 55%. 맞으면 적 다음 차례 행동력 -3." },
-    // 전투도끼
-    splitShield:{ name: "방패 부수기",    weapon: "axe",   kind: "attack", ap: 5, fatigue: 14, acc: 5, dmgMult: 1.0, armorMult: 1.5, aiBonus: 5,
-                  desc: "명중 +5, 갑옷 손상 ×1.5. 중갑·방패 적을 깨부순다." },
-    cleave:     { name: "양손 내려찍기",  weapon: "axe",   kind: "attack", ap: 6, fatigue: 16, acc: -5, crit: 10, dmgMult: 1.45,
-                  desc: "명중 -5, 치명 +10, 피해 145%의 묵직한 한 방." },
-    hookAxe:    { name: "도끼 걸기",      weapon: "axe",   kind: "attack", ap: 3, fatigue: 8,  acc: 10, dmgMult: 0.65, slow: 2, aiBonus: 4,
-                  desc: "행동력 3, 명중 +10. 맞으면 적 다음 차례 행동력 -2." },
-    // 성휘 철퇴 (여명 성직자)
-    dawnHeal:   { name: "치유 기도",      weapon: "mace",  kind: "buff",   ap: 4, fatigue: 10, self: { heal: 10 }, allies: { heal: 12, range: 2 },
-                  desc: "자신 +10, 2칸 안 아군 체력 +12 광역 회복." },
-    dawnBless:  { name: "축복",           weapon: "mace",  kind: "buff",   ap: 3, fatigue: 8,  self: { evasion: 8, morale: 8 }, allies: { evasion: 8, morale: 8, range: 2 },
-                  desc: "자신과 2칸 안 아군 회피 +8, 사기 +8." },
-    smite:      { name: "심판",           weapon: "mace",  kind: "attack", ap: 4, fatigue: 10, acc: 10, dmgMult: 1.15, pierce: 0.15,
-                  desc: "명중 +10, 피해 115%, 관통 +15%p." },
-    // 수정 지팡이 (유리탑 술사)
-    crystalBolt:{ name: "수정 화살",      weapon: "staff", kind: "attack", ap: 4, fatigue: 10, acc: 15, crit: 10, pierce: 0.15,
-                  desc: "명중 +15, 치명 +10, 관통 +15%p의 기본 마법." },
-    frostWave:  { name: "서리 파동",      weapon: "staff", kind: "attack", ap: 5, fatigue: 12, acc: 10, dmgMult: 0.85, slow: 4, aiBonus: 6,
-                  desc: "명중 +10, 피해 85%. 맞으면 적 다음 차례 행동력 -4." },
-    emberFlare: { name: "화염구",         weapon: "staff", kind: "attack", ap: 6, fatigue: 16, acc: 0, crit: 12, dmgMult: 1.4,
-                  desc: "치명 +12, 피해 140%의 강렬한 화염 마법." },
-    // 방패 (장비에서 온 카드 — items의 cards 참고)
-    shieldWall: { name: "방패벽",         item: true, kind: "buff", ap: 4, fatigue: 15, self: { evasion: 10 }, allies: { evasion: 10, range: 1 },
-                  desc: "자신과 맞닿은 아군 회피 +10 (각자 다음 차례까지)." },
-    // 특성
-    holdFast:   { name: "버텨라",         trait: "ironWill",  kind: "buff", ap: 2, fatigue: 5, self: { morale: 12 }, allies: { morale: 6, range: 2 },
-                  desc: "자신 사기 +12, 2칸 안 아군 사기 +6." },
-    bloodScent: { name: "피 냄새",        trait: "bloodlust", kind: "buff", ap: 0, fatigue: 5, self: { nextDmg: 1.3 },
-                  desc: "이번 턴 다음 공격 피해 +30%." },
-    // 퍽 카드 (레벨업 퍽 선택 시 덱에 추가)
-    rallyCryCard:   { name: "독전",         perk: true, kind: "buff",   ap: 3, fatigue: 6,  self: { morale: 10 }, allies: { morale: 10, range: 2 },
-                      desc: "자신과 2칸 안 아군 사기 +10." },
-    feintStrike:    { name: "빈틈 찌르기",  perk: true, kind: "attack", ap: 3, fatigue: 8,  acc: 15, crit: 10, pierce: 0.15, dmgMult: 0.85,
-                      desc: "명중 +15, 치명 +10, 관통 +15%p, 피해 85%. 행동력 3." },
-    tauntCard:      { name: "도발의 함성",  perk: true, kind: "buff",   ap: 2, fatigue: 6,  self: { evasion: 14, morale: 8 }, allies: { evasion: 6, range: 2 },
-                      desc: "자신 회피 +14·사기 +8, 2칸 안 아군 회피 +6." },
-    whirlwindCard:  { name: "광란의 회전",  perk: true, kind: "attack", ap: 5, fatigue: 14, acc: 5, crit: 12, dmgMult: 1.35, armorMult: 1.3,
-                      desc: "명중 +5, 치명 +12, 피해 135%, 갑옷 손상 ×1.3." },
-    pierceArrowCard:{ name: "관통 화살",    perk: true, kind: "attack", ap: 5, fatigue: 12, acc: 12, crit: 12, pierce: 0.7, dmgMult: 1.1,
-                      desc: "명중 +12, 치명 +12, 갑옷 관통 70%의 저격 화살." },
-    purifyBellCard: { name: "정화의 종소리", perk: true, kind: "buff",  ap: 3, fatigue: 8,  self: { heal: 10, morale: 10 }, allies: { heal: 12, morale: 10, range: 2 },
-                      desc: "자신과 2칸 안 아군 체력 +10~12, 사기 +10 회복." },
-    overchargeCard: { name: "수정 과충전",  perk: true, kind: "buff",   ap: 0, fatigue: 10, self: { nextDmg: 1.4 },
-                      desc: "행동력 0. 이번 턴 다음 공격 피해 +40%." },
-    // 저주 — 사기가 무너지면 심장의 속삭임이 덱에 스며든다
+    // ── 기초 카드 (모든 영웅의 출발 덱 — 직관적이고 단순함) ──
+    quickCut:   { name: "베기",           weapon: "sword", basic: true, kind: "attack", ap: 3, fatigue: 7,  dmgMult: 0.85,
+                  desc: "검으로 1회 벤다 (피해 85%). 가볍고 직관적인 기본기." },
+    deepThrust: { name: "찌르기",         weapon: "spear", basic: true, kind: "attack", ap: 3, fatigue: 7,  acc: 8, dmgMult: 0.85,
+                  desc: "창으로 찌른다 (명중 +8, 피해 85%)." },
+    cleave:     { name: "내려치기",       weapon: "axe",   basic: true, kind: "attack", ap: 4, fatigue: 10, dmgMult: 1.05, armorMult: 1.2,
+                  desc: "도끼로 내려친다 (피해 105%, 갑옷 ×1.2)." },
+    smite:      { name: "타격",           weapon: "mace",  basic: true, kind: "attack", ap: 3, fatigue: 7,  dmgMult: 0.85, pierce: 0.1,
+                  desc: "철퇴로 내리친다 (피해 85%, 관통 +10%p)." },
+    snapShot:   { name: "화살 쏘기",      weapon: "bow",   basic: true, kind: "attack", ap: 4, fatigue: 7,  dmgMult: 0.95,
+                  desc: "화살을 쏜다 (피해 95%)." },
+    crystalBolt:{ name: "마력탄",         weapon: "staff", basic: true, kind: "attack", ap: 4, fatigue: 8,  acc: 8, dmgMult: 0.95, pierce: 0.15,
+                  desc: "수정 마력을 날린다 (명중 +8, 관통 +15%p)." },
+    parry:      { name: "막기",           weapon: "sword", basic: true, kind: "buff",   ap: 2, fatigue: 5,  self: { evasion: 12 },
+                  desc: "자세를 낮춰 다음 차례까지 회피 +12." },
+    bracing:    { name: "전열 방어",      weapon: "spear", basic: true, kind: "buff",   ap: 2, fatigue: 5,  self: { evasion: 8 }, allies: { evasion: 6, range: 1 },
+                  desc: "자신 회피 +8, 인접 아군 회피 +6." },
+    hookAxe:    { name: "걸어 당기기",    weapon: "axe",   basic: true, kind: "attack", ap: 3, fatigue: 8,  acc: 8, dmgMult: 0.7, slow: 2, aiBonus: 4,
+                  desc: "적 발을 걸어 다음 턴 AP -2." },
+    dawnHeal:   { name: "치유 기도",      weapon: "mace",  basic: true, kind: "buff",   ap: 3, fatigue: 8,  self: { heal: 8 }, allies: { heal: 10, range: 2 },
+                  desc: "자신 +8, 2칸 안 아군 체력 +10 회복." },
+    aimed:      { name: "조준",           weapon: "bow",   basic: true, kind: "buff",   ap: 2, fatigue: 4,  self: { accBuff: 15 },
+                  desc: "이번 턴 다음 공격 명중 +15%." },
+    frostWave:  { name: "서리 파동",      weapon: "staff", basic: true, kind: "attack", ap: 5, fatigue: 11, aoe: "blast", acc: 8, dmgMult: 0.75, slow: 3, aiBonus: 7,
+                  desc: "[광역] 대상과 주변 1칸 모든 적에게 피해 75% + AP -3." },
+
+    // ── 심화 · 광역 카드 (전투 보상 3지선다 · 퍽 · 직업 시작 시그니처 1장) ──
+    overhead:   { name: "강타",           weapon: "sword", draft: true, sig: true, kind: "attack", ap: 5, fatigue: 14, acc: -5, crit: 8, dmgMult: 1.45, armorMult: 1.3,
+                  desc: "[심화] 크게 내려쳐 피해 145%, 치명 +8, 갑옷 ×1.3." },
+    cleaveSword:{ name: "회전 베기",      weapon: "sword", draft: true, kind: "attack", ap: 5, fatigue: 13, aoe: "cleave", acc: 0, dmgMult: 0.9, aiBonus: 8,
+                  desc: "[광역] 대상과 인접한 적을 함께 벤다 (피해 90%)." },
+    shove:      { name: "밀치기",         weapon: "spear", draft: true, sig: true, kind: "attack", ap: 4, fatigue: 9,  acc: 8, dmgMult: 0.75, push: 1, aiBonus: 4,
+                  desc: "[심화] 적을 1칸 뒤로 밀어내 진형을 무너뜨린다." },
+    pierceLine: { name: "관통 찌르기",    weapon: "spear", draft: true, kind: "attack", ap: 5, fatigue: 13, aoe: "line", acc: 5, crit: 10, dmgMult: 0.95, pierce: 0.25, aiBonus: 8,
+                  desc: "[광역] 일직선 2칸의 적을 동시에 관통한다 (관통 +25%p)." },
+    splitShield:{ name: "방패 부수기",    weapon: "axe",   draft: true, sig: true, kind: "attack", ap: 5, fatigue: 13, acc: 5, dmgMult: 1.0, armorMult: 1.7, aiBonus: 5,
+                  desc: "[심화] 갑옷 손상 ×1.7. 중갑·방패를 산산조각낸다." },
+    sweepingAxe:{ name: "도끼 휩쓸기",    weapon: "axe",   draft: true, kind: "attack", ap: 6, fatigue: 15, aoe: "cleave", acc: -4, dmgMult: 1.05, armorMult: 1.25, aiBonus: 9,
+                  desc: "[광역] 대상과 인접 적을 함께 휩쓴다 (피해 105%)." },
+    hobble:     { name: "발목 쏘기",      weapon: "bow",   draft: true, sig: true, kind: "attack", ap: 4, fatigue: 9,  dmgMult: 0.65, slow: 3, aiBonus: 5,
+                  desc: "[심화] 적 다음 턴 행동력 -3." },
+    arrowRain:  { name: "화살비",         weapon: "bow",   draft: true, kind: "attack", ap: 6, fatigue: 14, aoe: "blast", acc: -5, dmgMult: 0.85, aiBonus: 9,
+                  desc: "[광역] 대상과 주변 1칸 모든 적에게 화살 세례 (피해 85%)." },
+    dawnBless:  { name: "축복",           weapon: "mace",  draft: true, sig: true, kind: "buff",   ap: 3, fatigue: 8,  self: { evasion: 8, morale: 8 }, allies: { evasion: 8, morale: 8, range: 2 },
+                  desc: "[심화] 자신과 2칸 안 아군 회피 +8, 사기 +8." },
+    radiantNova:{ name: "심판의 빛",      weapon: "mace",  draft: true, kind: "attack", ap: 5, fatigue: 13, aoe: "nova", acc: 10, dmgMult: 0.9, pierce: 0.2, aiBonus: 8,
+                  desc: "[광역] 자신 주변 1칸 모든 적을 성광으로 강타한다." },
+    emberFlare: { name: "화염 폭풍",      weapon: "staff", draft: true, sig: true, kind: "attack", ap: 6, fatigue: 15, aoe: "blast", acc: 0, crit: 10, dmgMult: 1.15, aiBonus: 10,
+                  desc: "[광역] 대상과 주변 1칸 모든 적에게 폭발 화염 (피해 115%)." },
+
+    // ── 적 전용 광역·방해 스킬 카드 ──
+    fireBomb:   { name: "화염병 투척",    enemyOnly: true, kind: "attack", ap: 5, fatigue: 12, aoe: "blast", acc: 0, dmgMult: 0.85, aiBonus: 9,
+                  desc: "[적 광역] 대상과 주변 1칸에 화염병을 던진다." },
+    dreadWave:  { name: "공포의 파동",    enemyOnly: true, kind: "attack", ap: 5, fatigue: 12, aoe: "blast", acc: 5, dmgMult: 0.65, moraleDmg: 12, aiBonus: 9,
+                  desc: "[적 광역] 범위 내 용병에게 피해 + 사기 -12." },
+    abyssBarrage:{ name: "심연 포격",     enemyOnly: true, kind: "attack", ap: 6, fatigue: 14, aoe: "blast", acc: 0, dmgMult: 1.0, armorMult: 1.2, aiBonus: 10,
+                  desc: "[적 광역] 심연의 화염으로 범위 내 용병을 폭격한다." },
+    juggSweep:  { name: "철갑 휘두르기",  enemyOnly: true, kind: "attack", ap: 5, fatigue: 13, aoe: "cleave", acc: 0, dmgMult: 0.95, armorMult: 1.3, aiBonus: 9,
+                  desc: "[적 광역] 전방 인접 용병을 한꺼번에 휩쓴다." },
+
+    // 방패 / 특성 / 퍽 카드
+    shieldWall:     { name: "방패벽",         item: true, kind: "buff",   ap: 3, fatigue: 12, self: { evasion: 10 }, allies: { evasion: 8, range: 1 },
+                      desc: "자신 회피 +10, 인접 아군 회피 +8." },
+    holdFast:       { name: "버텨라",         trait: "ironWill",  kind: "buff", ap: 2, fatigue: 5, self: { morale: 12 }, allies: { morale: 6, range: 2 },
+                      desc: "자신 사기 +12, 2칸 안 아군 사기 +6." },
+    bloodScent:     { name: "피 냄새",        trait: "bloodlust", kind: "buff", ap: 0, fatigue: 5, self: { nextDmg: 1.25 },
+                      desc: "이번 턴 다음 공격 피해 +25%." },
+    rallyCryCard:   { name: "독전",           perk: true, kind: "buff",   ap: 3, fatigue: 6,  self: { morale: 8 }, allies: { morale: 8, range: 2 },
+                      desc: "자신과 2칸 안 아군 사기 +8." },
+    feintStrike:    { name: "빈틈 찌르기",    perk: true, kind: "attack", ap: 3, fatigue: 7,  acc: 12, crit: 8, pierce: 0.15, dmgMult: 0.85,
+                      desc: "명중 +12, 치명 +8, 관통 +15%p, 행동력 3." },
+    tauntCard:      { name: "도발의 함성",    perk: true, kind: "buff",   ap: 2, fatigue: 6,  self: { evasion: 10, morale: 6 }, allies: { evasion: 5, range: 2 },
+                      desc: "자신 회피 +10·사기 +6, 2칸 안 아군 회피 +5." },
+    whirlwindCard:  { name: "광란의 회전",    perk: true, kind: "attack", ap: 5, fatigue: 14, aoe: "nova", acc: 5, crit: 8, dmgMult: 1.05, armorMult: 1.2, aiBonus: 10,
+                      desc: "[광역] 자신 주변 1칸 모든 적을 휩쓴다 (피해 105%)." },
+    pierceArrowCard:{ name: "관통 화살",      perk: true, kind: "attack", ap: 5, fatigue: 11, acc: 10, crit: 10, pierce: 0.65, dmgMult: 1.1,
+                      desc: "갑옷 관통 65%의 정밀 저격." },
+    purifyBellCard: { name: "정화의 종소리",  perk: true, kind: "buff",   ap: 3, fatigue: 8,  self: { heal: 8, morale: 8 }, allies: { heal: 10, morale: 8, range: 2 },
+                      desc: "자신과 2칸 안 아군 체력 +8~10, 사기 +8." },
+    overchargeCard: { name: "수정 과충전",    perk: true, kind: "buff",   ap: 0, fatigue: 8,  self: { nextDmg: 1.3 },
+                      desc: "행동력 0. 이번 턴 다음 공격 피해 +30%." },
+    // 저주
     shakingHands: { name: "떨리는 왼손",  kind: "curse", unplayable: true, handAcc: -5,
-                  desc: "쓸 수 없다. 조각이 박힌 손이 떨려 손에 있는 동안 명중 -5." },
+                  desc: "쓸 수 없다. 손에 있는 동안 명중 -5." },
     hymnEcho:   { name: "왕들의 합창",    kind: "curse", discardAP: 2, endTurnMorale: -5,
-                  desc: "거꾸로 도는 죽은 왕들의 속삭임. 행동력 2로 떨쳐 낼 수 있다. 들고 턴을 마치면 사기 -5." }
+                  desc: "행동력 2로 떨쳐 낼 수 있다. 들고 턴을 마치면 사기 -5." }
   },
   curseOnBreak: { fleeing: "shakingHands", frenzy: "hymnEcho" },
 
-  // 3계층 아군 편성: 용사(1, 리더 오라) + 동료(3, 네임드 영웅) + 일반 군대(2, 병력).
-  // 직업별 고유 액션(classActions): 매 턴 1회, 카드 없이 언제든 사용 가능한 직업 기본기.
+  // 직업 고유 패시브 (직업별 뚜렷한 전투 정체성)
+  classPassives: {
+    "선봉 기사":   { name: "철벽 선봉",   desc: "인접한 아군 방어력 +2. 방패 장착 시 회피 +3 추가." },
+    "도끼전사":    { name: "광전사의 피", desc: "잃은 체력 10%당 공격 피해 +4%. 적 처치 시 행동력 +2." },
+    "창병":        { name: "장창 견제",   desc: "창 사거리 기본 1~2칸. 2칸 거리 공격 시 명중 +10% & 적 AP -2." },
+    "명사수":      { name: "저격 태세",   desc: "이동하지 않고 공격 시 치명타 +12% & 거리 페널티 절반." },
+    "여명 성직자": { name: "성광의 가호", desc: "회복·버프 카드 사용 시 2칸 안 아군 사기 +5 추가." },
+    "유리탑 술사": { name: "마력 공명",   desc: "이번 턴 2번째 이후 공격은 피해 +20% · 갑옷 관통 +15%p." }
+  },
+
+  // 엑스컴2식 지휘 스킬 (용사 2종 / 동료 1종 / 일반 군대 없음 — 전투당 횟수 제한)
+  commandSkills: {
+    redeploy:       { tier: "hero",      key: "Z", name: "전선 재편",      ap: 2, uses: 2, range: 4, target: "ally", apGrant: 4,
+                      desc: "[용사 지휘] 4칸 안 아군 1명에게 행동력 +4 즉시 부여 (전투당 2회)." },
+    focusFire:      { tier: "hero",      key: "X", name: "일제 사격 지령", ap: 2, uses: 1, range: 3, target: "aura", accBuff: 12, nextDmg: 1.18,
+                      desc: "[용사 지휘] 3칸 안 아군 전원 명중 +12% · 다음 공격 피해 +18% (전투당 1회)." },
+    tacticalAssist: { tier: "companion", key: "Z", name: "협공 신호",      ap: 2, uses: 1, range: 3, target: "ally", apGrant: 2, fatRecover: 15,
+                      desc: "[동료 지휘] 3칸 안 아군 1명에게 행동력 +2 · 피로 -15 (전투당 1회)." }
+  },
+
   classActions: {
-    "선봉 기사":   { name: "방패 도발",   ap: 2, fatigue: 6,  self: { evasion: 12, morale: 5 }, allies: { morale: 5, range: 2 }, desc: "자신 회피 +12·사기 +5, 2칸 안 아군 사기 +5 (턴당 1회)" },
-    "도끼전사":    { name: "갑옷 노리기", ap: 2, fatigue: 6,  self: { nextDmg: 1.25 }, desc: "이번 턴 다음 공격 피해 +25% (턴당 1회)" },
-    "창병":        { name: "전열 고정",   ap: 2, fatigue: 5,  self: { evasion: 8 }, allies: { evasion: 8, range: 1 }, desc: "자신과 인접 아군 회피 +8 (턴당 1회)" },
-    "명사수":      { name: "호흡 가다듬기", ap: 2, fatigue: 4, self: { accBuff: 15 }, desc: "이번 턴 다음 공격 명중 +15% (턴당 1회)" },
-    "여명 성직자": { name: "응급 기도",   ap: 3, fatigue: 8,  healMostWounded: { amount: 12, range: 2 }, desc: "2칸 안 가장 다친 아군 체력 +12 회복 (턴당 1회)" },
-    "유리탑 술사": { name: "수정 집중",   ap: 2, fatigue: 0,  self: { fatRecover: 12, nextDmg: 1.2 }, desc: "피로 -12 회복 + 이번 턴 다음 공격 피해 +20% (턴당 1회)" }
+    "선봉 기사":   { name: "방패 도발",   ap: 2, fatigue: 6,  self: { evasion: 10, morale: 5 }, allies: { morale: 5, range: 2 }, desc: "자신 회피 +10·사기 +5, 2칸 안 아군 사기 +5 (턴당 1회)" },
+    "도끼전사":    { name: "갑옷 노리기", ap: 2, fatigue: 6,  self: { nextDmg: 1.2 }, desc: "이번 턴 다음 공격 피해 +20% (턴당 1회)" },
+    "창병":        { name: "전열 고정",   ap: 2, fatigue: 5,  self: { evasion: 7 }, allies: { evasion: 7, range: 1 }, desc: "자신과 인접 아군 회피 +7 (턴당 1회)" },
+    "명사수":      { name: "호흡 가다듬기", ap: 2, fatigue: 4, self: { accBuff: 12 }, desc: "이번 턴 다음 공격 명중 +12% (턴당 1회)" },
+    "여명 성직자": { name: "응급 기도",   ap: 3, fatigue: 8,  healMostWounded: { amount: 10, range: 2 }, desc: "2칸 안 가장 다친 아군 체력 +10 회복 (턴당 1회)" },
+    "유리탑 술사": { name: "수정 집중",   ap: 2, fatigue: 0,  self: { fatRecover: 12, nextDmg: 1.15 }, desc: "피로 -12 + 다음 공격 피해 +15% (턴당 1회)" }
   },
   allyTiers: {
     hero:      { label: "용사",      icon: "♛", desc: "주인공 용사. 2칸 안 아군 명중 +5, 사기 하락 20% 감소." },
@@ -777,54 +818,70 @@ var GAME_DATA = {
   allyNames: ["브란", "오스릭", "세라", "무겐", "할베", "이로", "카스", "델로", "니아", "토르벤", "에다", "고윈", "레아", "바실", "온드", "피르"],
   allyEpithets: ["외눈", "잿손", "늙은", "침묵의", "떠돌이", "흉터", "맨발", "검은 이빨", "셋째", "굶주린"],
 
-  // 적 세력 (난이도 상향 — 16×11 대형 맵에서 긴장감 있는 교전)
+  // 적 세력 (대폭 강화·다양화 — 광역 폭탄병/사술사/심연 포격수/철갑 마수 포함)
   enemyTypes: {
-    banditBoss: { name: "도적대장", short: "대장", weapon: "axe", leader: true, traits: ["ironWill", "heavyHand"],
-                  lore: "피난민 수레를 노리는 늑대목 고개의 두목. 거친 전투도끼로 갑옷을 쪼갠다.",
+    banditBoss: { name: "도적대장", short: "대장", weapon: "axe", leader: true, traits: ["ironWill", "heavyHand"], extraCards: ["juggSweep"],
+                  lore: "피난민 수레를 노리는 늑대목 고개의 두목. 거친 도끼 휩쓸기로 전열을 깨부순다.",
                   gear: { body: ["mail"], head: ["kettle"] },
-                  stats: { hp: [86, 94], accuracy: [64, 70], evasion: [12, 16], initiative: [92, 102], maxFatigue: [118, 126], morale: [76, 84] } },
+                  stats: { hp: [104, 114], accuracy: [68, 74], evasion: [13, 17], initiative: [95, 105], maxFatigue: [125, 135], morale: [80, 88] } },
     pickpocket: { name: "좀도둑", short: "좀도둑", weapon: "sword", traits: ["swiftFoot"],
                   lore: "날렵하고 까다로운 잔당. 높은 회피로 공격을 흘리며 빈틈을 노린다.",
                   gear: { body: ["gambeson"], head: ["hood"] },
-                  stats: { hp: [48, 56], accuracy: [60, 66], evasion: [18, 22], initiative: [106, 118], maxFatigue: [95, 105], morale: [50, 60] } },
-    brigand:    { name: "산적", short: "산적", weapon: "spear",
+                  stats: { hp: [56, 64], accuracy: [64, 70], evasion: [20, 24], initiative: [110, 120], maxFatigue: [98, 108], morale: [55, 65] } },
+    brigand:    { name: "산적 중보병", short: "산적", weapon: "spear",
                   lore: "탈영병과 굶주린 농민이 섞인 패거리. 창과 방패로 전열을 압박한다.",
-                  gear: { body: ["gambeson", "scaleArmor"], head: ["hood", "kettle"], offhand: ["buckler"] },
-                  stats: { hp: [60, 68], accuracy: [60, 66], evasion: [10, 14], initiative: [90, 100], maxFatigue: [102, 112], morale: [56, 66] } },
+                  gear: { body: ["scaleArmor"], head: ["kettle"], offhand: ["buckler"] },
+                  stats: { hp: [70, 78], accuracy: [64, 70], evasion: [12, 16], initiative: [92, 102], maxFatigue: [106, 116], morale: [60, 70] } },
     trapper:    { name: "함정술사", short: "함정술사", weapon: "bow", traits: ["trapper"],
                   lore: "짐승 덫과 올가미 화살로 발목을 묶어 행동력을 깎는 까다로운 사수.",
                   gear: { body: ["gambeson"], head: ["hood"] },
-                  stats: { hp: [52, 60], accuracy: [62, 68], evasion: [14, 18], initiative: [102, 112], maxFatigue: [98, 108], morale: [56, 66] } },
-    priest:     { name: "방울잡이", short: "방울잡이", weapon: "sword", leader: true, traits: ["ironWill", "fearHarvest"],
-                  lore: "목에 뼈 방울을 달아 몰이 장단을 나르는 망자. 떼를 상대할 땐 제일 높은 소리부터 끊어야 한다.",
+                  stats: { hp: [58, 66], accuracy: [66, 72], evasion: [15, 19], initiative: [104, 114], maxFatigue: [100, 110], morale: [60, 70] } },
+    bomber:     { name: "산적 폭탄병", short: "폭탄병", weapon: "bow", extraCards: ["fireBomb", "fireBomb"],
+                  lore: "기름병과 화약 뭉치를 던져 밀집한 용병들을 불태우는 광역 공격수.",
+                  gear: { body: ["gambeson"], head: ["hood"] },
+                  stats: { hp: [56, 64], accuracy: [64, 70], evasion: [12, 16], initiative: [100, 110], maxFatigue: [105, 115], morale: [58, 68] } },
+    priest:     { name: "방울잡이", short: "방울잡이", weapon: "sword", leader: true, traits: ["ironWill", "fearHarvest"], extraCards: ["dreadWave"],
+                  lore: "목에 뼈 방울을 달아 몰이 장단을 나르는 망자. 공포의 파동으로 아군 사기를 무너뜨린다.",
                   gear: { body: ["bonePlate"], head: ["boneMask"], offhand: ["buckler"] },
-                  stats: { hp: [88, 96], accuracy: [64, 70], evasion: [12, 16], initiative: [94, 104], maxFatigue: [120, 128], morale: [82, 88] } },
+                  stats: { hp: [106, 116], accuracy: [68, 74], evasion: [14, 18], initiative: [96, 106], maxFatigue: [125, 135], morale: [84, 92] } },
     cultist:    { name: "몰이 망자", short: "망자", weapon: "spear",
                   lore: "고르두의 빠른 세 박 장단에 묶여 걷는 망자 떼. 쉬지 않고 밀려온다.",
-                  gear: { body: ["gambeson"], head: ["hood"], offhand: [null, "buckler"] },
-                  stats: { hp: [60, 68], accuracy: [60, 66], evasion: [8, 12], initiative: [88, 98], maxFatigue: [100, 110], morale: [58, 68] } },
+                  gear: { body: ["gambeson"], head: ["hood"], offhand: ["buckler"] },
+                  stats: { hp: [68, 76], accuracy: [64, 70], evasion: [10, 14], initiative: [90, 100], maxFatigue: [105, 115], morale: [64, 74] } },
     hollow:     { name: "녹슨 무사", short: "무사", weapon: "sword", traits: ["emptied"],
                   lore: "깨움 장단이 40년 전쟁의 옛 무덤에서 일으킨 400년 묵은 뼈. 두려움 없이 벤다.",
                   gear: { body: ["bonePlate"], head: ["boneMask"] },
-                  stats: { hp: [70, 78], accuracy: [62, 68], evasion: [8, 12], initiative: [78, 90], maxFatigue: [125, 135], morale: [74, 82] } },
+                  stats: { hp: [82, 92], accuracy: [66, 72], evasion: [10, 14], initiative: [84, 94], maxFatigue: [128, 138], morale: [78, 86] } },
+    necro:      { name: "해골 사술사", short: "사술사", weapon: "staff", traits: ["emptied"], extraCards: ["dreadWave", "dreadWave"],
+                  lore: "원거리에서 공포의 파동을 퍼뜨려 용병들의 사기를 꺾고 저주를 심는다.",
+                  gear: { body: ["gambeson"], head: ["boneMask"] },
+                  stats: { hp: [62, 70], accuracy: [68, 74], evasion: [12, 16], initiative: [104, 114], maxFatigue: [115, 125], morale: [74, 82] } },
     bonebow:    { name: "뼈족 궁수", short: "뼈족", weapon: "bow",
                   lore: "심연의 뼈족 목동이 부리는 사수. 마족 뼈로 깎은 활로 후열을 노린다.",
                   gear: { body: ["gambeson"], head: ["hood"] },
-                  stats: { hp: [50, 58], accuracy: [62, 68], evasion: [10, 14], initiative: [96, 108], maxFatigue: [98, 108], morale: [54, 64] } },
+                  stats: { hp: [58, 66], accuracy: [66, 72], evasion: [12, 16], initiative: [100, 110], maxFatigue: [100, 110], morale: [60, 70] } },
     mutant:     { name: "나흐마의 역병체", short: "역병체", weapon: "axe", traits: ["regen"],
-                  lore: "나흐마의 역병과 심연의 숨이 스민 괴물. 보랏빛 검은 핏줄이 매 턴 살을 엉기게 한다.",
+                  lore: "나흐마의 역병과 심연의 숨이 스민 괴물. 매 턴 검은 핏줄이 살을 재생한다.",
                   gear: { body: ["hide"] },
-                  stats: { hp: [76, 86], accuracy: [58, 64], evasion: [6, 10], initiative: [76, 88], maxFatigue: [135, 145], morale: [64, 72] } },
-    hornedCenturion: { name: "뿔족 백부장", short: "백부장", weapon: "axe", leader: true, traits: ["ironWill", "heavyHand"],
-                  lore: "자하르의 빈 요람 친위대 출신 선봉장. 강철 갑주와 전투도끼로 성문을 밀어붙인다.",
+                  stats: { hp: [90, 100], accuracy: [64, 70], evasion: [8, 12], initiative: [82, 92], maxFatigue: [135, 145], morale: [70, 78] } },
+    hornedCenturion: { name: "뿔족 백부장", short: "백부장", weapon: "axe", leader: true, traits: ["ironWill", "heavyHand"], extraCards: ["juggSweep", "juggSweep"],
+                  lore: "자하르의 빈 요람 친위대 선봉장. 강철 갑주와 광역 도끼질로 성문을 밀어붙인다.",
                   gear: { body: ["plateArmor"], head: ["greatHelm"] },
-                  stats: { hp: [98, 108], accuracy: [68, 74], evasion: [12, 16], initiative: [92, 102], maxFatigue: [130, 140], morale: [84, 92] } },
+                  stats: { hp: [124, 136], accuracy: [72, 78], evasion: [14, 18], initiative: [96, 106], maxFatigue: [138, 148], morale: [88, 95] } },
     shadowScout: { name: "그림자 척후", short: "척후", weapon: "sword", traits: ["swiftFoot", "bloodlust"],
-                  lore: "거울 늪의 그림자족 정찰병. 빠르게 파고들어 약한 후열을 암살한다.",
-                  gear: { body: ["gambeson"], head: ["wardenHood"] },
-                  stats: { hp: [62, 70], accuracy: [66, 72], evasion: [20, 24], initiative: [110, 120], maxFatigue: [105, 115], morale: [66, 74] } }
+                  lore: "거울 늪의 그림자족 암살자. 빠르게 파고들어 약한 후열을 베어 넘긴다.",
+                  gear: { body: ["scaleArmor"], head: ["wardenHood"] },
+                  stats: { hp: [72, 80], accuracy: [70, 76], evasion: [22, 26], initiative: [114, 124], maxFatigue: [110, 120], morale: [72, 80] } },
+    abyssMortar: { name: "심연 포격수", short: "포격수", weapon: "staff", extraCards: ["abyssBarrage", "abyssBarrage"],
+                  lore: "심연의 잉걸불을 쏘아 올려 밀집 진형을 초토화하는 중화기 마족.",
+                  gear: { body: ["scaleArmor"], head: ["boneMask"] },
+                  stats: { hp: [70, 78], accuracy: [68, 74], evasion: [10, 14], initiative: [94, 104], maxFatigue: [120, 130], morale: [72, 80] } },
+    ironBeast:   { name: "철갑 마수", short: "마수", weapon: "axe", traits: ["stalwart", "regen"], extraCards: ["juggSweep"],
+                  lore: "강철 판금을 두른 심연의 거수. 높은 방어력과 광역 휘두르기로 전열을 압살한다.",
+                  gear: { body: ["plateArmor"], head: ["greatHelm"] },
+                  stats: { hp: [102, 114], accuracy: [66, 72], evasion: [6, 10], initiative: [78, 88], maxFatigue: [140, 150], morale: [80, 88] } }
   },
-  enemyGroup: { leader: "banditBoss", count: [7, 8], pool: [["pickpocket", 3], ["brigand", 3], ["trapper", 2]] },
+  enemyGroup: { leader: "banditBoss", count: [8, 9], pool: [["pickpocket", 2], ["brigand", 3], ["trapper", 2], ["bomber", 2]] },
 
   ai: {
     retreatMorale: 30,        // 사기가 이보다 낮으면 후퇴를 시도
@@ -836,13 +893,15 @@ var GAME_DATA = {
     holdFastMorale: 45        // 사기가 이보다 낮으면 '버텨라' 사용
   },
 
-  // ---------- 육성: 재능·레벨업·퍽 (docs/COMBAT_CHARACTER_DESIGN.md C단계) ----------
+  // ---------- 육성: Lv.10 만렙(극악 XP 곡선) · 레벨당 3퍽(총 30퍽) · 5원천 마이크로 퍽 트리 ----------
   progression: {
     maxLevel: 10,
-    xpPerLevel: 100,          // 레벨 1→2에 100, 이후 레벨당 100
-    killXp: 25,               // 처치한 용병 보너스 경험치
+    xpPerLevel: 120,          // 기본 1→2 필요치 (실제 필요치는 xpTable[level] 사용)
+    xpTable: [0, 120, 260, 440, 680, 1000, 1420, 1960, 2650, 3550],
+    perksPerLevel: 3,         // Lv.1 시작 3P + 레벨업마다 +3P → Lv.10 기준 총 30퍽 투자!
+    killXp: 20,               // 처치한 용병 보너스 경험치
     statChoices: 3,           // 레벨업마다 능력치 3개 선택
-    perkChoices: 3,           // 레벨업마다 퍽 후보 3개 중 1개 선택
+    perkChoices: 3,           // 레거시 호환용
     talentSlots: 3,           // 용병마다 6개 능력치 중 3개에 재능(★ 1~3) 부여
     statKeys: ["maxHp", "accuracy", "evasion", "maxFatigue", "initiative", "morale"],
     statLabels: { maxHp: "최대 체력", accuracy: "적중력", evasion: "회피", maxFatigue: "최대 피로", initiative: "주도권", morale: "사기" },
@@ -864,58 +923,134 @@ var GAME_DATA = {
       initiative: [[3, 6], [5, 7], [6, 8], [8, 10]],
       morale:     [[2, 4], [3, 5], [4, 6], [5, 7]]
     },
-    // 배틀 브라더스식 3티어 시각적 퍽 트리 (tier 1: 즉시 / tier 2: 퍽 1+ / tier 3: 퍽 2+ 궁극)
+    // 다원천 3티어 마이크로 퍽 트리 (tier 1: 0+ / tier 2: 3+ / tier 3: 6+ — 개별 수치를 낮춰 30개 조합으로 빌드 완성!)
+    perkOrigins: ["직업", "종족", "성격", "성향", "공용"],
     perks: {
-      // 공용 6종
-      colossus:      { cls: "공용", tier: 1, name: "거인",        desc: "최대 체력 +12, 즉시 체력 +12." },
-      brawny:        { cls: "공용", tier: 1, name: "억센 어깨",   desc: "장비 무게 부담 40% 감소 (최대 피로·주도권 회복)." },
-      rallyCry:      { cls: "공용", tier: 1, name: "함성",        card: "rallyCryCard", desc: "덱에 「독전」 카드 1장 추가 (주변 사기 +10)." },
-      battleForged:  { cls: "공용", tier: 2, name: "전장 단련",   desc: "비투자 방어력 +3, 받는 갑옷 손상 20% 감소." },
-      feint:         { cls: "공용", tier: 2, name: "속임수",      card: "feintStrike",  desc: "덱에 「빈틈 찌르기」 카드 1장 추가 (행동력 3, 명중·관통)." },
-      executioner:   { cls: "공용", tier: 3, name: "처형자",      desc: "체력 50% 미만인 적을 공격할 때 피해 +20%." },
-      // 선봉 기사 전용 3티어
-      knightTaunt:   { cls: "선봉 기사", tier: 1, name: "도발의 함성", card: "tauntCard", desc: "덱에 「도발의 함성」 카드 추가 (회피 +14·아군 지원)." },
-      knightBulwark: { cls: "선봉 기사", tier: 2, name: "철벽의 맹세", desc: "비투자 방어력 +4, 방어 태세 회피 +6 추가." },
-      knightAegis:   { cls: "선봉 기사", tier: 3, name: "성광 수호",   desc: "최대 체력 +10, 사기 하락 30% 추가 감소." },
-      // 도끼전사 전용 3티어
-      axeShatter:    { cls: "도끼전사",  tier: 1, name: "방패 분쇄",   desc: "방패 든 적 공격 시 방패 회피 50% 무시 + 갑옷 손상 ×1.2." },
-      axeBerserk:    { cls: "도끼전사",  tier: 2, name: "광전사의 피", desc: "체력이 70% 미만일 때 공격 피해 +20%, 치명타 +8%." },
-      axeWhirlwind:  { cls: "도끼전사",  tier: 3, name: "광란의 회전", card: "whirlwindCard", desc: "덱에 「광란의 회전」 카드 추가 (피해 135%, 갑옷 ×1.3)." },
-      // 창병 전용 3티어
-      spearReach:    { cls: "창병",      tier: 1, name: "긴 자루",     desc: "창 공격 사거리가 1~2칸으로 확장됩니다." },
-      spearPhalanx:  { cls: "창병",      tier: 2, name: "밀집 방진",   desc: "아군과 인접해 있을 때 회피 +8, 비투자 방어력 +2." },
-      spearLunge:    { cls: "창병",      tier: 3, name: "급소 파고들기", desc: "창 공격 시 관통 +15%p, 치명타 +10%." },
-      // 명사수 전용 3티어
-      bowQuickdraw:  { cls: "명사수",    tier: 1, name: "빠른 시위",   desc: "주도권 +12, 활 거리 페널티 절반 감소." },
-      bowDeadeye:    { cls: "명사수",    tier: 2, name: "약점 간파",   desc: "원거리 치명타 +12%, 명중 +6%." },
-      bowPierce:     { cls: "명사수",    tier: 3, name: "관통 화살",   card: "pierceArrowCard", desc: "덱에 「관통 화살」 카드 추가 (갑옷 관통 70%)." },
-      // 여명 성직자 전용 3티어
-      clericVow:     { cls: "여명 성직자", tier: 1, name: "성자의 서약", desc: "비투자 방어력 +3, 사기 시작치 +10." },
-      clericMiracle: { cls: "여명 성직자", tier: 2, name: "여명의 기적", desc: "여명의 은총 자동 치유량 +4 증가 (매 턴 +8 회복)." },
-      clericBell:    { cls: "여명 성직자", tier: 3, name: "정화의 종소리", card: "purifyBellCard", desc: "덱에 「정화의 종소리」 카드 추가 (광역 체력·사기 회복)." },
-      // 유리탑 술사 전용 3티어
-      mageFocus:     { cls: "유리탑 술사", tier: 1, name: "마력 순환",   desc: "최대 피로 +18, 매 턴 피로 회복 +5 추가." },
-      mageMastery:   { cls: "유리탑 술사", tier: 2, name: "수정 공명",   desc: "지팡이 공격 관통 +15%p, 피해 +12%." },
-      mageOvercharge:{ cls: "유리탑 술사", tier: 3, name: "수정 과충전", card: "overchargeCard", desc: "덱에 「수정 과충전」 카드 추가 (AP 0, 다음 공격 +40%)." }
+      // ── 공용 12종 (모든 용병 선택 가능) ──
+      colossus:      { origin: "공용", cls: "공용", tier: 1, name: "강인한 체격",   stat: { maxHp: 5 }, desc: "최대 체력 +5, 즉시 체력 +5." },
+      brawny:        { origin: "공용", cls: "공용", tier: 1, name: "억센 어깨",     desc: "장비 무게 부담 25% 감소 (최대 피로·주도권 회복)." },
+      rallyCry:      { origin: "공용", cls: "공용", tier: 1, name: "함성",          card: "rallyCryCard", desc: "덱에 「독전」 카드 1장 추가 (주변 사기 +8)." },
+      steadyAim:     { origin: "공용", cls: "공용", tier: 1, name: "침착한 조준",   stat: { accuracy: 3 }, desc: "적중력 +3." },
+      footwork:      { origin: "공용", cls: "공용", tier: 1, name: "가벼운 발놀림", stat: { evasion: 2 }, desc: "회피 +2." },
+      secondWind:    { origin: "공용", cls: "공용", tier: 1, name: "호흡 조절",     stat: { maxFatigue: 8 }, desc: "최대 피로 +8." },
+      battleForged:  { origin: "공용", cls: "공용", tier: 2, name: "전장 단련",     defBonus: 2, desc: "비투자 방어력 +2, 받는 갑옷 손상 12% 감소." },
+      feint:         { origin: "공용", cls: "공용", tier: 2, name: "속임수",        card: "feintStrike", desc: "덱에 「빈틈 찌르기」 카드 1장 추가." },
+      quickStep:     { origin: "공용", cls: "공용", tier: 2, name: "선제 기동",     stat: { initiative: 6 }, desc: "주도권 +6." },
+      steelNerve:    { origin: "공용", cls: "공용", tier: 2, name: "강철 담력",     stat: { morale: 6 }, desc: "시작 사기 +6." },
+      executioner:   { origin: "공용", cls: "공용", tier: 3, name: "처형자",        desc: "체력 50% 미만인 적 공격 시 피해 +10%." },
+      veteranEdge:   { origin: "공용", cls: "공용", tier: 3, name: "백전노장",      critBonus: 4, accBonus: 3, desc: "적중 +3%, 치명타 +4%." },
+
+      // ── 직업 전용 (각 6종 × 6직업 = 36종) ──
+      knightTaunt:   { origin: "직업", cls: "선봉 기사", tier: 1, name: "도발의 함성", card: "tauntCard", desc: "덱에 「도발의 함성」 카드 추가." },
+      knightGrip:    { origin: "직업", cls: "선봉 기사", tier: 1, name: "방패 숙련",   defBonus: 1, stat: { evasion: 2 }, desc: "방어력 +1, 회피 +2." },
+      knightBulwark: { origin: "직업", cls: "선봉 기사", tier: 2, name: "철벽의 맹세", defBonus: 2, desc: "방어력 +2, 방어 태세 회피 +4 추가." },
+      knightSweep:   { origin: "직업", cls: "선봉 기사", tier: 2, name: "회전 검술",   card: "cleaveSword", desc: "덱에 광역 「회전 베기」 카드 추가." },
+      knightAegis:   { origin: "직업", cls: "선봉 기사", tier: 3, name: "성광 수호",   stat: { maxHp: 6 }, desc: "최대 체력 +6, 사기 하락 15% 추가 감소." },
+      knightBanner:  { origin: "직업", cls: "선봉 기사", tier: 3, name: "기사의 깃발", stat: { morale: 8 }, defBonus: 1, desc: "사기 +8, 방어력 +1." },
+
+      axeShatter:    { origin: "직업", cls: "도끼전사",  tier: 1, name: "방패 분쇄",   desc: "방패 회피 30% 무시, 갑옷 손상 ×1.1." },
+      axeFury:       { origin: "직업", cls: "도끼전사",  tier: 1, name: "거친 팔힘",   dmgPct: 5, stat: { maxHp: 4 }, desc: "공격 피해 +5%, 최대 체력 +4." },
+      axeBerserk:    { origin: "직업", cls: "도끼전사",  tier: 2, name: "광전사의 피", desc: "체력 70% 미만 시 피해 +10%, 치명 +4%." },
+      axeSweep:      { origin: "직업", cls: "도끼전사",  tier: 2, name: "도끼 휩쓸기", card: "sweepingAxe", desc: "덱에 광역 「도끼 휩쓸기」 카드 추가." },
+      axeWhirlwind:  { origin: "직업", cls: "도끼전사",  tier: 3, name: "광란의 회전", card: "whirlwindCard", desc: "덱에 주위 광역 「광란의 회전」 추가." },
+      axeExecution:  { origin: "직업", cls: "도끼전사",  tier: 3, name: "단두대",      critBonus: 6, desc: "치명타 +6%." },
+
+      spearReach:    { origin: "직업", cls: "창병",      tier: 1, name: "긴 자루",     accBonus: 4, desc: "적중력 +4% (창 사거리 2칸 운용 강화)." },
+      spearGrip:     { origin: "직업", cls: "창병",      tier: 1, name: "창술 기본",   stat: { evasion: 2, initiative: 4 }, desc: "회피 +2, 주도권 +4." },
+      spearPhalanx:  { origin: "직업", cls: "창병",      tier: 2, name: "밀집 방진",   defBonus: 1, desc: "아군 인접 시 회피 +4, 방어력 +1." },
+      spearLine:     { origin: "직업", cls: "창병",      tier: 2, name: "관통 창술",   card: "pierceLine", desc: "덱에 일직선 광역 「관통 찌르기」 추가." },
+      spearLunge:    { origin: "직업", cls: "창병",      tier: 3, name: "급소 파고들기", critBonus: 5, desc: "창 관통 +10%p, 치명타 +5%." },
+      spearHold:     { origin: "직업", cls: "창병",      tier: 3, name: "방진 사수",   defBonus: 2, stat: { morale: 5 }, desc: "방어력 +2, 사기 +5." },
+
+      bowQuickdraw:  { origin: "직업", cls: "명사수",    tier: 1, name: "빠른 시위",   stat: { initiative: 6 }, desc: "주도권 +6, 활 거리 페널티 25% 완화." },
+      bowSight:      { origin: "직업", cls: "명사수",    tier: 1, name: "바람 읽기",   accBonus: 4, desc: "명중 +4%." },
+      bowDeadeye:    { origin: "직업", cls: "명사수",    tier: 2, name: "약점 간파",   critBonus: 5, accBonus: 2, desc: "치명타 +5%, 명중 +2%." },
+      bowRain:       { origin: "직업", cls: "명사수",    tier: 2, name: "화살비 교본", card: "arrowRain", desc: "덱에 광역 「화살비」 카드 추가." },
+      bowPierce:     { origin: "직업", cls: "명사수",    tier: 3, name: "관통 화살",   card: "pierceArrowCard", desc: "덱에 「관통 화살」 카드 추가." },
+      bowFocus:      { origin: "직업", cls: "명사수",    tier: 3, name: "저격수의 호흡", dmgPct: 8, desc: "공격 피해 +8%." },
+
+      clericVow:     { origin: "직업", cls: "여명 성직자", tier: 1, name: "성자의 서약", defBonus: 1, stat: { morale: 6 }, desc: "방어력 +1, 시작 사기 +6." },
+      clericLight:   { origin: "직업", cls: "여명 성직자", tier: 1, name: "온화한 기도", stat: { maxFatigue: 8, maxHp: 4 }, desc: "최대 피로 +8, 최대 체력 +4." },
+      clericMiracle: { origin: "직업", cls: "여명 성직자", tier: 2, name: "여명의 기적", desc: "여명의 은총 자동 치유량 +2 증가." },
+      clericNova:    { origin: "직업", cls: "여명 성직자", tier: 2, name: "심판의 빛",   card: "radiantNova", desc: "덱에 광역 「심판의 빛」 카드 추가." },
+      clericBell:    { origin: "직업", cls: "여명 성직자", tier: 3, name: "정화의 종소리", card: "purifyBellCard", desc: "덱에 「정화의 종소리」 카드 추가." },
+      clericShield:  { origin: "직업", cls: "여명 성직자", tier: 3, name: "성광의 벽",   defBonus: 2, stat: { morale: 6 }, desc: "방어력 +2, 사기 +6." },
+
+      mageFocus:     { origin: "직업", cls: "유리탑 술사", tier: 1, name: "마력 순환",   stat: { maxFatigue: 10 }, desc: "최대 피로 +10, 매 턴 피로 회복 +3." },
+      magePrism:     { origin: "직업", cls: "유리탑 술사", tier: 1, name: "수정 굴절",   accBonus: 4, desc: "명중 +4%." },
+      mageMastery:   { origin: "직업", cls: "유리탑 술사", tier: 2, name: "수정 공명",   dmgPct: 6, desc: "지팡이 관통 +8%p, 피해 +6%." },
+      mageStorm:     { origin: "직업", cls: "유리탑 술사", tier: 2, name: "화염 증폭",   critBonus: 5, desc: "치명타 +5%." },
+      mageOvercharge:{ origin: "직업", cls: "유리탑 술사", tier: 3, name: "수정 과충전", card: "overchargeCard", desc: "덱에 「수정 과충전」 카드 추가." },
+      mageBarrier:   { origin: "직업", cls: "유리탑 술사", tier: 3, name: "유리 장막",   defBonus: 2, stat: { evasion: 3 }, desc: "방어력 +2, 회피 +3." },
+
+      // ── 종족 전용 (각 3종 × 5종족 = 15종) ──
+      raceHuman1:    { origin: "종족", req: "인간",   tier: 1, name: "인간의 적응력", stat: { accuracy: 2, evasion: 2 }, desc: "[인간] 적중 +2, 회피 +2." },
+      raceHuman2:    { origin: "종족", req: "인간",   tier: 2, name: "전우애",       stat: { morale: 6 }, defBonus: 1, desc: "[인간] 사기 +6, 방어력 +1." },
+      raceHuman3:    { origin: "종족", req: "인간",   tier: 3, name: "불굴의 투지",   dmgPct: 6, stat: { maxHp: 5 }, desc: "[인간] 피해 +6%, 최대 체력 +5." },
+      raceDwarf1:    { origin: "종족", req: "드워프", tier: 1, name: "철의 골격",     defBonus: 1, stat: { maxHp: 5 }, desc: "[드워프] 방어력 +1, 최대 체력 +5." },
+      raceDwarf2:    { origin: "종족", req: "드워프", tier: 2, name: "장부의 인내",   stat: { maxFatigue: 10 }, defBonus: 1, desc: "[드워프] 최대 피로 +10, 방어력 +1." },
+      raceDwarf3:    { origin: "종족", req: "드워프", tier: 3, name: "산악의 벽",     defBonus: 2, stat: { morale: 5 }, desc: "[드워프] 방어력 +2, 사기 +5." },
+      raceOrc1:      { origin: "종족", req: "오크",   tier: 1, name: "혈맹의 힘",     dmgPct: 5, stat: { maxHp: 4 }, desc: "[오크] 피해 +5%, 최대 체력 +4." },
+      raceOrc2:      { origin: "종족", req: "오크",   tier: 2, name: "거친 숨결",     stat: { maxFatigue: 10, maxHp: 5 }, desc: "[오크] 최대 피로 +10, 체력 +5." },
+      raceOrc3:      { origin: "종족", req: "오크",   tier: 3, name: "전투 함성",     dmgPct: 7, critBonus: 4, desc: "[오크] 피해 +7%, 치명타 +4%." },
+      raceElf1:      { origin: "종족", req: "엘프",   tier: 1, name: "숲의 눈",       accBonus: 4, desc: "[엘프] 명중 +4%." },
+      raceElf2:      { origin: "종족", req: "엘프",   tier: 2, name: "바람 걸음",     stat: { evasion: 3, initiative: 6 }, desc: "[엘프] 회피 +3, 주도권 +6." },
+      raceElf3:      { origin: "종족", req: "엘프",   tier: 3, name: "정밀 타격",     critBonus: 6, accBonus: 2, desc: "[엘프] 치명타 +6%, 명중 +2%." },
+      raceDemon1:    { origin: "종족", req: "구마족", tier: 1, name: "심연의 혈통",   dmgPct: 5, critBonus: 3, desc: "[구마족] 피해 +5%, 치명타 +3%." },
+      raceDemon2:    { origin: "종족", req: "구마족", tier: 2, name: "어둠의 외피",   defBonus: 2, stat: { evasion: 2 }, desc: "[구마족] 방어력 +2, 회피 +2." },
+      raceDemon3:    { origin: "종족", req: "구마족", tier: 3, name: "옛 왕의 잔향",  dmgPct: 8, stat: { morale: 5 }, desc: "[구마족] 피해 +8%, 사기 +5." },
+
+      // ── 성격 전용 (각 2종 × 8성격 = 16종) ──
+      persCold1:     { origin: "성격", req: "냉정", tier: 1, name: "차가운 계산",   accBonus: 4, desc: "[냉정] 명중 +4%." },
+      persCold2:     { origin: "성격", req: "냉정", tier: 2, name: "흔들림 없음",   stat: { morale: 8 }, desc: "[냉정] 사기 +8." },
+      persImp1:      { origin: "성격", req: "충동", tier: 1, name: "선빵 필승",     stat: { initiative: 8 }, desc: "[충동] 주도권 +8." },
+      persImp2:      { origin: "성격", req: "충동", tier: 2, name: "거침없는 돌격", dmgPct: 6, critBonus: 3, desc: "[충동] 피해 +6%, 치명타 +3%." },
+      persDev1:      { origin: "성격", req: "헌신", tier: 1, name: "동료 수호",     defBonus: 1, stat: { maxHp: 5 }, desc: "[헌신] 방어력 +1, 최대 체력 +5." },
+      persDev2:      { origin: "성격", req: "헌신", tier: 2, name: "희생 정신",     defBonus: 2, stat: { morale: 6 }, desc: "[헌신] 방어력 +2, 사기 +6." },
+      persSusp1:     { origin: "성격", req: "의심", tier: 1, name: "경계 태세",     stat: { evasion: 3 }, desc: "[의심] 회피 +3." },
+      persSusp2:     { origin: "성격", req: "의심", tier: 2, name: "위험 감지",     stat: { evasion: 2, initiative: 6 }, desc: "[의심] 회피 +2, 주도권 +6." },
+      persGreed1:    { origin: "성격", req: "탐욕", tier: 1, name: "약탈의 눈",     critBonus: 4, desc: "[탐욕] 치명타 +4%." },
+      persGreed2:    { origin: "성격", req: "탐욕", tier: 2, name: "집요한 추격",   dmgPct: 6, accBonus: 2, desc: "[탐욕] 피해 +6%, 명중 +2%." },
+      persCheer1:    { origin: "성격", req: "유쾌", tier: 1, name: "농담 한마디",   stat: { morale: 8 }, desc: "[유쾌] 사기 +8." },
+      persCheer2:    { origin: "성격", req: "유쾌", tier: 2, name: "지치지 않는 활력", stat: { maxFatigue: 10, initiative: 4 }, desc: "[유쾌] 최대 피로 +10, 주도권 +4." },
+      persProud1:    { origin: "성격", req: "오만", tier: 1, name: "자신감",        accBonus: 3, critBonus: 3, desc: "[오만] 명중 +3%, 치명타 +3%." },
+      persProud2:    { origin: "성격", req: "오만", tier: 2, name: "완벽주의",      dmgPct: 7, desc: "[오만] 피해 +7%." },
+      persPess1:     { origin: "성격", req: "비관", tier: 1, name: "최악 대비",     defBonus: 2, desc: "[비관] 방어력 +2." },
+      persPess2:     { origin: "성격", req: "비관", tier: 2, name: "끈질긴 생존",   stat: { maxHp: 7, evasion: 2 }, desc: "[비관] 최대 체력 +7, 회피 +2." },
+
+      // ── 성향 전용 (각 2종 × 6성향 = 12종) ──
+      ethDawn1:      { origin: "성향", req: "여명", tier: 1, name: "여명의 기도",   stat: { morale: 7 }, desc: "[여명] 사기 +7." },
+      ethDawn2:      { origin: "성향", req: "여명", tier: 2, name: "빛의 가호",     defBonus: 2, stat: { maxHp: 4 }, desc: "[여명] 방어력 +2, 체력 +4." },
+      ethMud1:       { origin: "성향", req: "진흙", tier: 1, name: "진흙탕 싸움",   stat: { maxHp: 6 }, desc: "[진흙] 최대 체력 +6." },
+      ethMud2:       { origin: "성향", req: "진흙", tier: 2, name: "질긴 목숨",     defBonus: 1, stat: { maxFatigue: 10 }, desc: "[진흙] 방어력 +1, 최대 피로 +10." },
+      ethAbyss1:     { origin: "성향", req: "심연", tier: 1, name: "심연의 속삭임", critBonus: 5, desc: "[심연] 치명타 +5%." },
+      ethAbyss2:     { origin: "성향", req: "심연", tier: 2, name: "금기의 힘",     dmgPct: 7, desc: "[심연] 피해 +7%." },
+      ethBlood1:     { origin: "성향", req: "혈맹", tier: 1, name: "피의 맹세",     dmgPct: 5, desc: "[혈맹] 피해 +5%." },
+      ethBlood2:     { origin: "성향", req: "혈맹", tier: 2, name: "형제의 분노",   dmgPct: 5, stat: { morale: 6 }, desc: "[혈맹] 피해 +5%, 사기 +6." },
+      ethFree1:      { origin: "성향", req: "자유", tier: 1, name: "자유로운 발걸음", stat: { evasion: 3, initiative: 4 }, desc: "[자유] 회피 +3, 주도권 +4." },
+      ethFree2:      { origin: "성향", req: "자유", tier: 2, name: "구속 거부",     stat: { maxFatigue: 10, evasion: 2 }, desc: "[자유] 최대 피로 +10, 회피 +2." },
+      ethLedger1:    { origin: "성향", req: "장부", tier: 1, name: "정확한 계산",   accBonus: 4, desc: "[장부] 명중 +4%." },
+      ethLedger2:    { origin: "성향", req: "장부", tier: 2, name: "계약 이행",     defBonus: 1, accBonus: 3, desc: "[장부] 방어력 +1, 명중 +3%." }
     }
   },
 
-  // ---------- 북부 변경 3연전 미니 원정 (여명력 360년 겨울 피난길) ----------
+  // ---------- 북부 변경 3연전 미니 원정 (최대 10인 확장 가능 + 강화된 적 편성) ----------
   expedition: {
-    startCrowns: 80,
+    startCrowns: 110,
+    maxRoster: 10,            // 동료를 최대 10명까지 확장 가능!
     campHealRatio: 0.4,       // 전투 후 모닥불 휴식으로 체력 40% 자동 회복
-    campCosts: { repair: 30, heal: 40, cleanse: 35, recruit: 60 },
+    campCosts: { repair: 30, heal: 40, cleanse: 35, recruit: 55, recruitCompanion: 95 },
     stages: [
-      { id: "wolfPass", name: "1전 · 늑대목 고개 (산적단)", crowns: 140, xp: 100,
-        intro: "피난민 수레를 노리는 산적단이 고갯길을 막아섰다. 좀도둑·산적·함정술사와 도적대장을 꺾고 길을 열어라.",
-        enemyGroup: { leader: "banditBoss", count: [7, 7], pool: [["pickpocket", 3], ["brigand", 3], ["trapper", 2]] } },
-      { id: "grayBridge", name: "2전 · 회색 다리 (망자 행렬)", crowns: 190, xp: 120,
-        intro: "철하를 건너는 회색 다리 앞. 뼈 방울을 울리는 방울잡이와 고르두의 망자 행렬이 안개 너머로 몰려온다.",
-        enemyGroup: { leader: "priest", count: [8, 8], pool: [["cultist", 3], ["hollow", 2], ["bonebow", 2], ["mutant", 2]] } },
-      { id: "hartenGate", name: "3전 · 하르텐 성문 (신마족 선봉)", crowns: 260, xp: 150,
-        intro: "발크라 왕도 하르텐 남문. 뿔족 백부장과 그림자 척후가 이끄는 신마족 정예 선봉대를 막아내면 피난민이 성 안으로 들어선다.",
-        enemyGroup: { leader: "hornedCenturion", count: [9, 9], pool: [["shadowScout", 2], ["hollow", 2], ["bonebow", 2], ["mutant", 2]] },
-        leaderBonusHp: 14 }
+      { id: "wolfPass", name: "1전 · 늑대목 고개 (산적단)", crowns: 160, xp: 120,
+        intro: "피난민 수레를 노리는 산적단과 화염병 폭탄병이 고갯길을 막아섰다. 광역 화염을 피해 도적대장을 꺾어라.",
+        enemyGroup: { leader: "banditBoss", count: [8, 9], pool: [["pickpocket", 2], ["brigand", 3], ["trapper", 2], ["bomber", 2]] } },
+      { id: "grayBridge", name: "2전 · 회색 다리 (망자 행렬)", crowns: 220, xp: 150,
+        intro: "철하를 건너는 회색 다리 앞. 뼈 방울을 울리는 방울잡이와 공포의 파동을 쏘는 해골 사술사가 안개 너머로 몰려온다.",
+        enemyGroup: { leader: "priest", count: [9, 10], pool: [["cultist", 3], ["hollow", 2], ["necro", 2], ["bonebow", 2], ["mutant", 2]] } },
+      { id: "hartenGate", name: "3전 · 하르텐 성문 (신마족 선봉)", crowns: 300, xp: 200,
+        intro: "발크라 왕도 하르텐 남문. 뿔족 백부장과 철갑 마수, 심연 포격수가 이끄는 신마족 정예 선봉대를 막아내라.",
+        enemyGroup: { leader: "hornedCenturion", count: [10, 11], pool: [["shadowScout", 2], ["ironBeast", 2], ["abyssMortar", 2], ["hollow", 2], ["mutant", 2]] },
+        leaderBonusHp: 20 }
     ]
   },
   // /* ASSETS_START */
@@ -1016,16 +1151,24 @@ var GAME_DATA = {
     for (var s in gear) if (gear[s]) w += D.items[gear[s]].weight || 0;
     return w;
   }
-  // 비투자 스탯 방어력(defense): 방어구·방패·특성·퍽·시너지로만 상승 (레벨업 투자 불가)
-  function effectiveDefense(u) {
+  function perkSum(u, field) {
+    var total = 0, list = u && u.perks;
+    if (!list || !list.length) return 0;
+    for (var i = 0; i < list.length; i++) {
+      var pk = D.progression.perks[list[i]];
+      if (pk && pk[field]) total += pk[field];
+    }
+    return total;
+  }
+  // 비투자 스탯 방어력(defense): 방어구·방패·특성·퍽·시너지·기사 인접 오라로만 상승
+  function effectiveDefense(u, state) {
     var def = 0, g = u && u.gear;
     if (g) for (var s in g) if (g[s] && D.items[g[s]]) def += D.items[g[s]].def || 0;
     if (u && u.traits) u.traits.forEach(function (k) { if (D.traits[k] && D.traits[k].defBonus) def += D.traits[k].defBonus; });
-    if (hasPerk(u, "battleForged")) def += 3;
-    if (hasPerk(u, "knightBulwark")) def += 4;
-    if (hasPerk(u, "clericVow")) def += 3;
-    if (hasPerk(u, "spearPhalanx")) def += 2;
+    def += perkSum(u, "defBonus");
     if (u && u.synergy && u.synergy.def) def += u.synergy.def;
+    // 선봉 기사 패시브 '철벽 선봉': 인접 아군 방어력 +2
+    if (state && u && u.side === "ally" && friendsOf(state, u).some(function (f) { return f.role === "선봉 기사" && hexDist(f, u) === 1; })) def += 2;
     return Math.max(0, def);
   }
   // 6축 조합 시너지 계산 (종족·직업·성격·성향·재능·퍽 × 100종 매트릭스)
@@ -1121,18 +1264,28 @@ var GAME_DATA = {
     return null;
   }
   function hasPerk(u, k) { return !!(u && u.perks && u.perks.indexOf(k) >= 0); }
-  function buildBaseDeck(weapon, traits, gear) {
+  function buildBaseDeck(weapon, traits, gear, extraCards) {
     var deck = [];
     Object.keys(D.cards).forEach(function (k) {
       var c = D.cards[k];
-      if (c.weapon === weapon) for (var i = 0; i < D.cardRules.weaponCopies; i++) deck.push(k);
+      if (c.weapon === weapon && c.basic) { for (var i = 0; i < D.cardRules.weaponCopies; i++) deck.push(k); }
+      else if (c.weapon === weapon && c.sig) deck.push(k);
       else if (c.trait && traits.indexOf(c.trait) >= 0) deck.push(k);
     });
+    if (extraCards && extraCards.length) extraCards.forEach(function (k) { if (D.cards[k]) deck.push(k); });
     for (var slot in gear) {
       var it = gear[slot] && D.items[gear[slot]];
       if (it && it.cards) for (var ck in it.cards) for (var n = 0; n < it.cards[ck]; n++) deck.push(ck);
     }
     return deck;
+  }
+  function initCmdUses(tier) {
+    var uses = {};
+    if (!D.commandSkills) return uses;
+    Object.keys(D.commandSkills).forEach(function (k) {
+      if (D.commandSkills[k].tier === tier) uses[k] = D.commandSkills[k].uses;
+    });
+    return uses;
   }
 
   function makeUnit(state, side, base, extra) {
@@ -1156,9 +1309,10 @@ var GAME_DATA = {
       status: "normal", statusTurns: 0, alive: true, escaped: false,
       defending: false, fumbled: false, kills: 0, dmgDealt: 0,
       buffEva: 0, buffAcc: 0, nextDmg: 1, slowed: 0, cardsPlayed: 0,
-      turn: { moved: false, retreated: false, actions: 0, usedClassAction: false }
+      cmdUses: side === "ally" ? initCmdUses(extra.tier || base.tier) : {},
+      turn: { moved: false, retreated: false, actions: 0, usedClassAction: false, attacks: 0 }
     };
-    var deck = buildBaseDeck(u.weapon, u.traits, gear);
+    var deck = buildBaseDeck(u.weapon, u.traits, gear, base.extraCards);
     u.deck = { draw: shuffle(state, deck), hand: [], discard: [] };
     state.units.push(u);
     return u;
@@ -1183,7 +1337,8 @@ var GAME_DATA = {
       status: "normal", statusTurns: 0, alive: true, escaped: false,
       defending: false, fumbled: false, kills: 0, dmgDealt: 0,
       buffEva: 0, buffAcc: 0, nextDmg: 1, slowed: 0, cardsPlayed: 0,
-      turn: { moved: false, retreated: false, actions: 0, usedClassAction: false }
+      cmdUses: initCmdUses(m.tier || "troop"),
+      turn: { moved: false, retreated: false, actions: 0, usedClassAction: false, attacks: 0 }
     };
     u.deck = { draw: shuffle(state, m.deckList.slice()), hand: [], discard: [] };
     state.units.push(u);
@@ -1250,7 +1405,7 @@ var GAME_DATA = {
   function deploy(state) {
     var cols = state.map.cols, rows = state.map.rows, mid = Math.floor(rows / 2);
     function slots(front, back) {
-      var order = [0, -1, 1, -2, 2, -3, 3, -4, 4], s = { front: [], back: [] };
+      var order = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6], s = { front: [], back: [] };
       order.forEach(function (d) { var r = mid + d; if (r >= 0 && r < rows) { s.front.push({ col: front, row: r }); s.back.push({ col: back, row: r }); } });
       return s;
     }
@@ -1258,7 +1413,7 @@ var GAME_DATA = {
       var s = slots(front, back), fi = 0, bi = 0;
       state.units.filter(function (u) { return u.side === side; }).forEach(function (u) {
         var isBack = D.weapons[u.weapon].type === "ranged" || u.leader;
-        var spot = isBack ? s.back[bi++] : s.front[fi++];
+        var spot = (isBack && bi < s.back.length) ? s.back[bi++] : (fi < s.front.length ? s.front[fi++] : s.back[bi++]);
         u.col = spot.col; u.row = spot.row;
         state.map.tiles[spot.row * cols + spot.col] = "plain";
       });
@@ -1344,8 +1499,10 @@ var GAME_DATA = {
     var rlA = a.gear && a.gear.relic ? D.items[a.gear.relic] : null;
     if (rlA && rlA.accBonus) add("유물(" + rlA.name + ")", rlA.accBonus);
     if (a.synergy && a.synergy.acc) add("조합 시너지", a.synergy.acc);
+    var pAcc = perkSum(a, "accBonus");
+    if (pAcc) add("퍽 적중 보너스", pAcc);
+    if (a.role === "창병" && dist === 2) add("장창 견제(2칸)", 10);
     if (w.type === "ranged" && hasTrait(a, "keenEye")) add("매의 눈", D.traits.keenEye.rangedAccBonus);
-    if (w.type === "ranged" && hasPerk(a, "bowDeadeye")) add("약점 간파", 6);
     if (!hasTrait(a, "coldNerve")) add("저주: 떨리는 왼손", handAcc(a));
     add("고지대", T(state, from.col, from.row).accuracy);
     var band = moraleBand(a);
@@ -1354,7 +1511,9 @@ var GAME_DATA = {
     if (w.type === "ranged") {
       if (dist === 1) add("근접 사격", R.pointBlankPenalty);
       else {
-        var perHex = hasPerk(a, "bowQuickdraw") ? R.rangedPenaltyPerHex / 2 : R.rangedPenaltyPerHex;
+        var perHex = R.rangedPenaltyPerHex;
+        if (a.role === "명사수" && a.turn && !a.turn.moved) perHex *= 0.5;
+        if (hasPerk(a, "bowQuickdraw")) perHex *= 0.75;
         add("거리 " + dist + "칸", -Math.round(Math.max(0, dist - R.rangedFreeDistance) * perHex));
       }
     } else {
@@ -1367,17 +1526,17 @@ var GAME_DATA = {
     function sub(label, v) { if (v) { def.push({ label: label, value: -v }); rawEvaSum += v; } }
     sub("대상 회피", d.evasion);
     sub(T(state, d.col, d.row).name + " 엄폐", T(state, d.col, d.row).evasion);
-    if (d.defending) sub("방어 태세", R.defendEvasion + (hasTrait(d, "stalwart") ? D.traits.stalwart.defendBonus : 0) + (hasPerk(d, "knightBulwark") ? 6 : 0));
+    if (d.defending) sub("방어 태세", R.defendEvasion + (hasTrait(d, "stalwart") ? D.traits.stalwart.defendBonus : 0) + (hasPerk(d, "knightBulwark") ? 4 : 0));
     if (d.buffEva) sub("방어 효과", d.buffEva);
-    if (hasPerk(d, "spearPhalanx") && friendsOf(state, d).some(function (f) { return hexDist(f, d) === 1; })) sub("밀집 방진", 8);
+    if (hasPerk(d, "spearPhalanx") && friendsOf(state, d).some(function (f) { return hexDist(f, d) === 1; })) sub("밀집 방진", 4);
     var rlD = d.gear && d.gear.relic ? D.items[d.gear.relic] : null;
     if (rlD && rlD.evaBonus) sub("유물(" + rlD.name + ")", rlD.evaBonus);
     if (d.synergy && d.synergy.eva) sub("조합 시너지", d.synergy.eva);
     if (d.fumbled) sub("균형 잃음", R.fumbleEvasion);
     var sh = d.gear && d.gear.offhand ? D.items[d.gear.offhand] : null;
     if (sh && d.status !== "fleeing") {
-      var shVal = w.type === "ranged" ? sh.rangedDef : sh.meleeDef;
-      if (hasPerk(a, "axeShatter")) shVal = Math.round(shVal * 0.5);
+      var shVal = (w.type === "ranged" ? sh.rangedDef : sh.meleeDef) + (d.role === "선봉 기사" ? 3 : 0);
+      if (hasPerk(a, "axeShatter")) shVal = Math.round(shVal * 0.7);
       sub("방패(" + sh.name + ")", shVal);
     }
     if (d.status === "frenzy") sub("광란(무방비)", M.frenzyEvasion);
@@ -1392,23 +1551,28 @@ var GAME_DATA = {
     var overflowCrit = raw > R.hitMax ? Math.floor((raw - R.hitMax) * R.hitOverflowToCrit) : 0;
     if (overflowCrit > 0) all.push({ label: "명중 초과→치명 (+" + overflowCrit + "%)", value: 0 });
     var moraleCrit = (a.status === "normal" && band.crit) ? band.crit : 0;
-    var perkCrit = (hasPerk(a, "bowDeadeye") && w.type === "ranged" ? 12 : 0) + (hasPerk(a, "spearLunge") && a.weapon === "spear" ? 10 : 0) + (hasPerk(a, "axeBerserk") && a.hp < a.maxHp * 0.7 ? 8 : 0);
+    var classCrit = (a.role === "명사수" && a.turn && !a.turn.moved ? 12 : 0);
+    var perkCrit = perkSum(a, "critBonus") + (hasPerk(a, "axeBerserk") && a.hp < a.maxHp * 0.7 ? 4 : 0);
     var relicCrit = (rlA && rlA.critBonus) ? rlA.critBonus : 0;
-    var crit = Math.min(chance, w.crit + (card && card.crit || 0) + moraleCrit + overflowCrit + perkCrit + relicCrit + (a.synergy && a.synergy.crit || 0) + (w.type === "ranged" && hasTrait(a, "keenEye") ? D.traits.keenEye.rangedCritBonus : 0));
+    var crit = Math.min(chance, w.crit + (card && card.crit || 0) + moraleCrit + overflowCrit + classCrit + perkCrit + relicCrit + (a.synergy && a.synergy.crit || 0) + (w.type === "ranged" && hasTrait(a, "keenEye") ? D.traits.keenEye.rangedCritBonus : 0));
     var graze = Math.min(R.grazeBand, chance - crit);
     var fumble = 101 - R.fumbleFrom;
-    var dmgMult = (a.status === "frenzy" ? M.frenzyDamage : 1) * (card && card.dmgMult || 1) * (a.nextDmg || 1) * (1 + ((a.synergy && a.synergy.dmgPct || 0) / 100));
+    var dmgMult = (a.status === "frenzy" ? M.frenzyDamage : 1) * (card && card.dmgMult || 1) * (a.nextDmg || 1) * (1 + ((a.synergy && a.synergy.dmgPct || 0) + perkSum(a, "dmgPct")) / 100);
     if (w.type === "melee" && hasTrait(a, "heavyHand")) dmgMult *= D.traits.heavyHand.meleeDmgMult;
-    if (hasPerk(a, "executioner") && d.hp < d.maxHp * 0.5) dmgMult *= 1.2;
-    if (hasPerk(a, "axeBerserk") && a.hp < a.maxHp * 0.7) dmgMult *= 1.2;
-    if (hasPerk(a, "mageMastery") && a.weapon === "staff") dmgMult *= 1.12;
-    var pierce = Math.max(0, Math.min(1, w.pierce + (card && card.pierce || 0) + ((a.synergy && a.synergy.piercePct || 0) / 100) + (hasPerk(a, "spearLunge") && a.weapon === "spear" ? 0.15 : 0) + (hasPerk(a, "mageMastery") && a.weapon === "staff" ? 0.15 : 0)));
+    if (a.role === "도끼전사" && a.hp < a.maxHp) dmgMult *= (1 + Math.floor(((a.maxHp - a.hp) / a.maxHp) * 10) * 0.04);
+    if (a.role === "유리탑 술사" && a.turn && a.turn.attacks >= 1) dmgMult *= 1.2;
+    if (hasPerk(a, "executioner") && d.hp < d.maxHp * 0.5) dmgMult *= 1.1;
+    if (hasPerk(a, "axeBerserk") && a.hp < a.maxHp * 0.7) dmgMult *= 1.1;
+    var pierce = Math.max(0, Math.min(1, w.pierce + (card && card.pierce || 0) + ((a.synergy && a.synergy.piercePct || 0) / 100) +
+      (hasPerk(a, "spearLunge") && a.weapon === "spear" ? 0.1 : 0) +
+      (hasPerk(a, "mageMastery") && a.weapon === "staff" ? 0.08 : 0) +
+      (a.role === "유리탑 술사" && a.turn && a.turn.attacks >= 1 ? 0.15 : 0)));
     var armorMult = Math.max(0.2, w.armorMult * (card && card.armorMult || 1) * (1 + ((a.synergy && a.synergy.armorPct || 0) / 100)) *
       (w.type === "melee" && hasTrait(a, "heavyHand") ? D.traits.heavyHand.meleeArmorMult : 1) *
-      (hasPerk(a, "axeShatter") ? 1.2 : 1) *
+      (hasPerk(a, "axeShatter") ? 1.1 : 1) *
       (hasTrait(d, "stalwart") ? D.traits.stalwart.armorTakenMult : 1) *
-      (hasPerk(d, "battleForged") ? 0.8 : 1));
-    var defVal = effectiveDefense(d);
+      (hasPerk(d, "battleForged") ? 0.88 : 1));
+    var defVal = effectiveDefense(d, state);
     // 평균 피해 기준, 맞은 부위별로 체력·갑옷이 얼마나 깎일지 (미리보기와 AI가 같이 쓴다)
     var avgDmg = (w.dmg[0] + w.dmg[1]) / 2 * dmgMult;
     var vs = {
@@ -1451,13 +1615,64 @@ var GAME_DATA = {
     var cost = card ? card.ap : w.ap, fat = card ? card.fatigue : w.fatigue;
     if (!d || !onField(d) || d.side === a.side || a.status === "fleeing") return false;
     var dist = hexDist(from, d);
-    var maxRange = (a.weapon === "spear" && hasPerk(a, "spearReach")) ? 2 : w.range[1];
+    var maxRange = (a.weapon === "spear" && (a.role === "창병" || hasPerk(a, "spearReach"))) ? 2 : w.range[1];
     if (dist < w.range[0] || dist > maxRange) return false;
     if ((apLeft == null ? a.ap : apLeft) < cost) return false;
     if (a.fatigue + fat > a.maxFatigue) return false;
     return true;
   }
   function targetsInRange(state, a, cardKey) { return foesOf(state, a).filter(function (d) { return canAttack(state, a, d, null, null, cardKey); }); }
+  // 광역(AoE) 범위 칸 및 대상 목록 계산 (cleave / blast / nova / line)
+  function aoeHexes(state, a, d, cardKey) {
+    var card = cardKey ? cardDef(cardKey) : null;
+    if (!card || !card.aoe || !d) return d ? [{ col: d.col, row: d.row }] : [];
+    var out = [], seen = {};
+    function push(c, r) { var k = key(c, r); if (!seen[k] && inBounds(state.map, c, r)) { seen[k] = true; out.push({ col: c, row: r }); } }
+    if (card.aoe === "blast") {
+      push(d.col, d.row);
+      neighbors(state.map, d.col, d.row).forEach(function (n) { push(n.col, n.row); });
+    } else if (card.aoe === "cleave") {
+      push(d.col, d.row);
+      neighbors(state.map, a.col, a.row).forEach(function (n) { if (hexDist(n, d) === 1) push(n.col, n.row); });
+    } else if (card.aoe === "nova") {
+      neighbors(state.map, a.col, a.row).forEach(function (n) { push(n.col, n.row); });
+    } else if (card.aoe === "line") {
+      push(d.col, d.row);
+      var ac = toCube(a.col, a.row), dc = toCube(d.col, d.row);
+      var dx = dc.x - ac.x, dy = dc.y - ac.y, dz = dc.z - ac.z;
+      var dist = Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) || 1;
+      var sx = Math.round(dx / dist), sy = Math.round(dy / dist), sz = Math.round(dz / dist);
+      for (var step = 1; step <= 2; step++) {
+        var cx = ac.x + sx * step, cz = ac.z + sz * step;
+        var col = cx + (cz - (cz & 1)) / 2, row = cz;
+        push(col, row);
+      }
+    }
+    return out;
+  }
+  function aoeTargets(state, a, d, cardKey) {
+    var hexes = aoeHexes(state, a, d, cardKey), out = [];
+    hexes.forEach(function (h) {
+      var u = unitAt(state, h.col, h.row);
+      if (u && u.side !== a.side && onField(u)) out.push(u);
+    });
+    return out;
+  }
+  // 엑스컴2식 지휘 스킬 가능 여부 (용사 2종 / 동료 1종)
+  function canCommandSkill(state, u, cmdKey, targetId) {
+    var cmd = D.commandSkills && D.commandSkills[cmdKey];
+    if (!cmd || !u || u.side !== "ally" || u.status !== "normal") return false;
+    if (cmd.tier !== u.tier || !u.cmdUses || (u.cmdUses[cmdKey] || 0) <= 0) return false;
+    if (u.ap < cmd.ap) return false;
+    if (cmd.target === "ally") {
+      if (targetId) {
+        var t = unitById(state, targetId);
+        return !!(t && t.side === "ally" && onField(t) && t.id !== u.id && hexDist(u, t) <= cmd.range);
+      }
+      return friendsOf(state, u).some(function (f) { return hexDist(u, f) <= cmd.range; });
+    }
+    return true;
+  }
 
   // ---------- 카드 ----------
   function drawCards(state, u, n) {
@@ -1504,10 +1719,17 @@ var GAME_DATA = {
     u.ap -= c.ap; u.fatigue += c.fatigue; u.cardsPlayed++;
     discardFromHand(u, k);
     emit(state, { t: "card", u: u.id, card: k });
-    if (c.self) applyBuff(state, u, c.self);
+    if (c.self) {
+      if (c.self.accBuff) u.buffAcc = (u.buffAcc || 0) + c.self.accBuff;
+      applyBuff(state, u, c.self);
+    }
     if (c.allies) friendsOf(state, u).forEach(function (f) {
       if (f.status === "normal" && hexDist(f, u) <= c.allies.range) applyBuff(state, f, c.allies);
     });
+    // 여명 성직자 패시브 '성광의 가호': 버프·회복 카드 사용 시 2칸 안 아군 사기 +5
+    if (u.role === "여명 성직자") {
+      friendsOf(state, u).forEach(function (f) { if (hexDist(f, u) <= 2) changeMorale(state, f, 5, "clericPassive"); });
+    }
   }
   function addCurse(state, u, k) {
     var resist = moraleBand(u).curseResist || 0;
@@ -1526,7 +1748,7 @@ var GAME_DATA = {
     if (delta < 0) {
       if (u.status !== "normal") return; // 이미 붕괴한 유닛은 더 떨어지지 않는다
       u.traits.forEach(function (k) { if (D.traits[k].moraleLossMult) delta = delta * D.traits[k].moraleLossMult; });
-      if (hasPerk(u, "knightAegis")) delta = delta * 0.7;
+      if (hasPerk(u, "knightAegis")) delta = delta * 0.85;
       if (u.side === "ally" && u.tier !== "hero" && friendsOf(state, u).some(function (f) { return f.tier === "hero" && hexDist(f, u) <= 2; })) delta = delta * 0.8;
       delta = Math.round(delta);
       if (!delta) return;
@@ -1585,17 +1807,17 @@ var GAME_DATA = {
     u.carryAP = 0;
     if (u.slowed) emit(state, { t: "slowed", u: u.id, ap: u.slowed });
     u.slowed = 0;
-    u.fatigue = Math.max(0, u.fatigue - (R.fatigueRecovery + (hasPerk(u, "mageFocus") ? 5 : 0)));
+    u.fatigue = Math.max(0, u.fatigue - (R.fatigueRecovery + (hasPerk(u, "mageFocus") ? 3 : 0)));
     u.defending = false; u.fumbled = false; u.buffEva = 0; u.buffAcc = 0; u.nextDmg = 1;
     drawCards(state, u, D.cardRules.drawPerTurn);
-    u.turn = { moved: false, retreated: false, actions: 0, usedClassAction: false };
+    u.turn = { moved: false, retreated: false, actions: 0, usedClassAction: false, attacks: 0 };
     emit(state, { t: "turn", u: u.id });
     if (hasTrait(u, "regen") && u.hp < u.maxHp) {
       var rg = Math.min(D.traits.regen.regen, u.maxHp - u.hp);
       u.hp += rg; emit(state, { t: "regen", u: u.id, heal: rg });
     }
     if (hasTrait(u, "dawnGrace")) {
-      var dg = D.traits.dawnGrace, healAmt = dg.auraHeal + (hasPerk(u, "clericMiracle") ? 4 : 0);
+      var dg = D.traits.dawnGrace, healAmt = dg.auraHeal + (hasPerk(u, "clericMiracle") ? 2 : 0);
       var cand = friendsOf(state, u).concat([u]).filter(function (f) { return hexDist(f, u) <= dg.auraRange && f.hp < f.maxHp; });
       if (cand.length) {
         cand.sort(function (a, b) { return (a.hp / a.maxHp) - (b.hp / b.maxHp); });
@@ -1658,17 +1880,10 @@ var GAME_DATA = {
     }
   }
 
-  function doAttack(state, a, d, cardKey) {
-    if (!canAttack(state, a, d, null, null, cardKey)) throw new Error("공격 불가: " + a.id + " → " + (d && d.id) + (cardKey ? " (" + cardKey + ")" : ""));
+  function resolveSingleHit(state, a, d, cardKey, isSecondary) {
     var w = D.weapons[a.weapon], info = attackInfo(state, a, d, null, cardKey), card = cardKey ? cardDef(cardKey) : null;
-    if (card) {
-      a.ap -= card.ap; a.fatigue += card.fatigue; a.cardsPlayed++;
-      discardFromHand(a, cardKey);
-      emit(state, { t: "card", u: a.id, card: cardKey, target: d.id });
-    } else { a.ap -= w.ap; a.fatigue += w.fatigue; }
-    a.nextDmg = 1; a.buffAcc = 0;
     var roll = rInt(state, 1, 100), outcome;
-    if (roll >= R.fumbleFrom) outcome = "fumble";
+    if (roll >= R.fumbleFrom && !isSecondary) outcome = "fumble";
     else if (roll <= info.crit) outcome = "crit";
     else if (roll <= info.chance - info.graze) outcome = "hit";
     else if (roll <= info.chance) outcome = "graze";
@@ -1682,7 +1897,7 @@ var GAME_DATA = {
       loc = rInt(state, 1, 100) <= (outcome === "crit" ? AR.critHeadChance : AR.headChance) ? "head" : "body";
       part = splitDamage(dmg, info.pierce, info.armorMult, d.armor[loc], info.defense);
     }
-    var ev = emit(state, { t: "attack", a: a.id, d: d.id, weapon: a.weapon, card: cardKey || null, chance: info.chance, crit: info.crit, roll: roll, outcome: outcome,
+    var ev = emit(state, { t: "attack", a: a.id, d: d.id, weapon: a.weapon, card: cardKey || null, aoe: !!(card && card.aoe), chance: info.chance, crit: info.crit, roll: roll, outcome: outcome,
                            dmg: dmg, loc: loc, hpDmg: part.hp, armorDmg: part.armor, killed: false });
     if (outcome === "fumble") {
       a.fumbled = true; a.fatigue = Math.min(a.maxFatigue, a.fatigue + R.fumbleFatigue);
@@ -1698,7 +1913,9 @@ var GAME_DATA = {
         ev.killed = true; killUnit(state, d, a);
       } else {
         changeMorale(state, d, -Math.round((part.hp * M.hitLossPerDamage + part.armor * AR.hitLossFromArmor) * (outcome === "graze" ? 0.5 : 1)), "hit");
+        if (card && card.moraleDmg) changeMorale(state, d, -card.moraleDmg, "dread");
         if (card && card.slow) { d.slowed = Math.max(d.slowed, card.slow); emit(state, { t: "hobble", u: d.id, ap: card.slow }); }
+        else if (a.role === "창병" && info.dist === 2) { d.slowed = Math.max(d.slowed, 2); emit(state, { t: "hobble", u: d.id, ap: 2 }); }
         else if (hasTrait(a, "trapper")) { d.slowed = Math.max(d.slowed, D.traits.trapper.onHitSlow); emit(state, { t: "hobble", u: d.id, ap: D.traits.trapper.onHitSlow }); }
         if (card && card.push) pushUnit(state, a, d);
         if (outcome === "crit") {
@@ -1707,8 +1924,29 @@ var GAME_DATA = {
         }
       }
     }
-    checkEnd(state);
     return ev;
+  }
+
+  function doAttack(state, a, d, cardKey) {
+    if (!canAttack(state, a, d, null, null, cardKey)) throw new Error("공격 불가: " + a.id + " → " + (d && d.id) + (cardKey ? " (" + cardKey + ")" : ""));
+    var w = D.weapons[a.weapon], card = cardKey ? cardDef(cardKey) : null;
+    if (card) {
+      a.ap -= card.ap; a.fatigue += card.fatigue; a.cardsPlayed++;
+      discardFromHand(a, cardKey);
+      emit(state, { t: "card", u: a.id, card: cardKey, target: d.id, aoe: !!(card && card.aoe) });
+    } else { a.ap -= w.ap; a.fatigue += w.fatigue; }
+    var targets = (card && card.aoe) ? aoeTargets(state, a, d, cardKey) : [d];
+    if (targets.indexOf(d) < 0 && onField(d)) targets.unshift(d);
+    var firstEv = null;
+    for (var i = 0; i < targets.length; i++) {
+      if (!onField(targets[i])) continue;
+      var ev = resolveSingleHit(state, a, targets[i], cardKey, i > 0);
+      if (!firstEv) firstEv = ev;
+    }
+    a.nextDmg = 1; a.buffAcc = 0;
+    if (a.turn) a.turn.attacks = (a.turn.attacks || 0) + 1;
+    checkEnd(state);
+    return firstEv;
   }
 
   // 밀어내기: 공격자에게서 한 칸 더 먼 빈 칸으로. 갈 곳이 없으면 그대로.
@@ -1732,8 +1970,10 @@ var GAME_DATA = {
       if (!killer.traits.some(function (k) { return D.traits[k].noKillMorale; })) changeMorale(state, killer, M.killGain, "kill");
       if (hasTrait(killer, "bloodlust")) {
         changeMorale(state, killer, D.traits.bloodlust.killMorale, "bloodlust");
-        killer.ap = Math.min(killer.maxAP, killer.ap + D.traits.bloodlust.killAP);
+        killer.ap = Math.min(killer.maxAP + R.maxCarryAP, killer.ap + D.traits.bloodlust.killAP);
       }
+      // 도끼전사 패시브 '광전사의 피': 적 처치 시 행동력 +2
+      if (killer.role === "도끼전사") killer.ap = Math.min(killer.maxAP + R.maxCarryAP, killer.ap + 2);
       friendsOf(state, killer).forEach(function (f) { if (hexDist(f, killer) <= 2) changeMorale(state, f, M.killNearbyGain, "allyKill"); });
     }
     if (d.leader) emit(state, { t: "leaderDown", u: d.id, side: d.side });
@@ -1788,6 +2028,24 @@ var GAME_DATA = {
         }
       }
     }
+    else if (action.type === "command") {
+      var ck = action.skill, cmd = D.commandSkills && D.commandSkills[ck];
+      if (!canCommandSkill(state, u, ck, action.targetId)) throw new Error("지휘 스킬 불가: " + u.id + " " + ck);
+      u.ap -= cmd.ap; u.cmdUses[ck]--;
+      if (cmd.target === "ally") {
+        var allyT = unitById(state, action.targetId);
+        if (cmd.apGrant) allyT.carryAP = Math.min(6, (allyT.carryAP || 0) + cmd.apGrant);
+        if (cmd.fatRecover) allyT.fatigue = Math.max(0, allyT.fatigue - cmd.fatRecover);
+        emit(state, { t: "command", u: u.id, target: allyT.id, skill: ck, name: cmd.name, desc: cmd.desc });
+      } else if (cmd.target === "aura") {
+        var affected = friendsOf(state, u).concat([u]).filter(function (f) { return hexDist(f, u) <= cmd.range; });
+        affected.forEach(function (f) {
+          if (cmd.accBuff) f.buffAcc = (f.buffAcc || 0) + cmd.accBuff;
+          if (cmd.nextDmg) f.nextDmg = Math.max(f.nextDmg || 1, cmd.nextDmg);
+        });
+        emit(state, { t: "command", u: u.id, skill: ck, name: cmd.name, count: affected.length, desc: cmd.desc });
+      }
+    }
     else if (action.type === "defend") {
       if (u.ap >= 3 && u.status === "normal") { u.defending = true; emit(state, { t: "defend", u: u.id }); }
       endTurn(state, u);
@@ -1802,15 +2060,21 @@ var GAME_DATA = {
   var A = D.ai;
   function avg(r) { return (r[0] + r[1]) / 2; }
   function targetScore(state, u, t, from, cardKey) {
-    var info = attackInfo(state, u, t, from, cardKey), p = info.chance / 100;
-    // 갑옷을 고려한 기대 체력 피해 + 갑옷을 깎는 것도 일부 가치로 친다
-    var exp = p * info.expHp + (info.crit / 100) * info.expHp * (R.critMultiplier - 1) + p * info.expArmor * A.armorDmgWeight;
-    if (cardKey && cardDef(cardKey).aiBonus) exp += p * cardDef(cardKey).aiBonus;
-    var s = exp + (1 - t.hp / t.maxHp) * A.weakBonus;
-    if (t.hp <= info.expHp) s += A.killBonus * p;
-    if (t.leader) s += A.leaderBonus;
-    if (t.status === "fleeing") s -= A.fleeingTargetPenalty;
-    return s;
+    var card = cardKey ? cardDef(cardKey) : null;
+    var targets = (card && card.aoe && (!from || (from.col === u.col && from.row === u.row))) ? aoeTargets(state, u, t, cardKey) : [t];
+    if (targets.indexOf(t) < 0) targets.unshift(t);
+    var total = 0;
+    targets.forEach(function (tg) {
+      var info = attackInfo(state, u, tg, from, cardKey), p = info.chance / 100;
+      var exp = p * info.expHp + (info.crit / 100) * info.expHp * (R.critMultiplier - 1) + p * info.expArmor * A.armorDmgWeight;
+      if (card && card.aiBonus) exp += p * card.aiBonus;
+      var s = exp + (1 - tg.hp / tg.maxHp) * A.weakBonus;
+      if (tg.hp <= info.expHp) s += A.killBonus * p;
+      if (tg.leader) s += A.leaderBonus;
+      if (tg.status === "fleeing") s -= A.fleeingTargetPenalty;
+      total += s;
+    });
+    return total;
   }
   function bestTargetFrom(state, u, from, apLeft) {
     var best = null;
@@ -1973,7 +2237,7 @@ var GAME_DATA = {
       personality: D.personalities[Math.floor(rand(camp) * D.personalities.length)],
       ethos: D.ethosList[Math.floor(rand(camp) * D.ethosList.length)],
       bio: bio,
-      traits: traits.slice(), perks: [], perkPoints: 1, talents: rollTalents(camp),
+      traits: traits.slice(), perks: [], perkPoints: P.perksPerLevel || 3, talents: rollTalents(camp),
       level: 1, xp: 0, kills: 0, dmgDealt: 0, battles: 0, pendingLevelUp: null,
       gear: gear, weight: weight,
       armor: { head: headMax, body: bodyMax }, maxArmor: { head: headMax, body: bodyMax },
@@ -1983,6 +2247,42 @@ var GAME_DATA = {
       deckList: buildBaseDeck(base.weapon, traits, gear)
     };
   }
+  function xpNeeded(lv) {
+    if (P.xpTable && P.xpTable[lv]) return P.xpTable[lv];
+    return P.xpPerLevel || 120;
+  }
+  function canLearnPerk(m, perkKey) {
+    var pk = P.perks[perkKey];
+    if (!m || !pk) return false;
+    if (pk.origin === "공용" || pk.cls === "공용") return true;
+    if (pk.origin === "직업" || pk.cls) return pk.cls === m.role;
+    if (pk.origin === "종족") return pk.req === m.race;
+    if (pk.origin === "성격") return pk.req === m.personality;
+    if (pk.origin === "성향") return pk.req === m.ethos;
+    return false;
+  }
+  function generateCampRecruits(camp) {
+    var out = [], traitKeys = Object.keys(D.traits).filter(function (k) { return !D.traits[k].enemyOnly; });
+    for (var i = 0; i < 3; i++) {
+      var isComp = i === 0;
+      var base = Object.assign({}, D.allyRoster[Math.floor(rand(camp) * D.allyRoster.length)]);
+      base.tier = isComp ? "companion" : "troop";
+      var name = D.allyEpithets[Math.floor(rand(camp) * D.allyEpithets.length)] + " " + D.allyNames[Math.floor(rand(camp) * D.allyNames.length)];
+      var tr = base.baseTrait ? [base.baseTrait] : [];
+      if (isComp || rand(camp) < D.allyTraitChance) {
+        var extra = traitKeys.filter(function (k) { return tr.indexOf(k) < 0; });
+        if (extra.length) tr.push(extra[Math.floor(rand(camp) * extra.length)]);
+      }
+      var m = makeMerc(camp, base, name, tr);
+      out.push({ merc: m, cost: isComp ? EX.campCosts.recruitCompanion : EX.campCosts.recruit, isCompanion: isComp });
+    }
+    return out;
+  }
+  function generateCardDrafts(camp) {
+    var pool = Object.keys(D.cards).filter(function (k) { return D.cards[k].draft; });
+    shuffle(camp, pool);
+    return pool.slice(0, 3);
+  }
   function createCampaign(opts) {
     opts = opts || {};
     var seed = (opts.seed == null ? Math.floor(Math.random() * 1e9) : opts.seed) >>> 0;
@@ -1991,6 +2291,7 @@ var GAME_DATA = {
       corruption: 0, nextDmgBonus: 0, seenEvents: [], seenWhispers: [],
       currentEvent: null, eventResult: null, currentWhisper: null, whisperResult: null,
       inventory: ["scaleArmor", "wardenHood", "wolfFang", "dawnBrooch"], shop: [],
+      cardDrafts: [], recruits: [],
       roster: [], fallen: [], status: "battle", lastSummary: null
     };
     var names = shuffle(camp, D.allyNames.slice()), epis = shuffle(camp, D.allyEpithets.slice());
@@ -2065,7 +2366,7 @@ var GAME_DATA = {
         var u = battleState.units.find(function (x) { return x.mercId === m.id; });
         m.xp += stage.xp + (u ? u.kills * P.killXp : 0);
         m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp * EX.campHealRatio));
-        if (m.xp >= P.xpPerLevel && m.level < P.maxLevel && !m.pendingLevelUp) { rollLevelUp(camp, m); levelUps++; }
+        if (m.xp >= xpNeeded(m.level) && m.level < P.maxLevel && !m.pendingLevelUp) { rollLevelUp(camp, m); levelUps++; }
       });
       camp.stageIndex++;
       camp.status = camp.stageIndex >= EX.stages.length ? "victory" : "camp";
@@ -2081,10 +2382,12 @@ var GAME_DATA = {
         camp.currentWhisper = whPool.length ? whPool[Math.floor(rand(camp) * whPool.length)] : null;
         if (camp.currentWhisper) camp.seenWhispers.push(camp.currentWhisper.id);
         camp.whisperResult = null;
-        // 야영지 대장간 상점 4종 입고
+        // 야영지 대장간 상점 4종 + 슬더스식 심화 카드 보상 3지선다 + 선술집 영입 후보 3명
         var shopPool = Object.keys(D.items).filter(function (k) { return D.items[k].shop; });
         shuffle(camp, shopPool);
         camp.shop = shopPool.slice(0, 4);
+        camp.cardDrafts = generateCardDrafts(camp);
+        camp.recruits = generateCampRecruits(camp);
       }
     } else {
       camp.status = "defeat";
@@ -2107,12 +2410,13 @@ var GAME_DATA = {
       if (k === "maxHp") m.hp = Math.min(m.maxHp, m.hp + inc);
       if (k === "morale") m.startMorale = Math.min(100, m.startMorale + inc);
     });
+    m.perkPoints = (m.perkPoints || 0) + (P.perksPerLevel || 3);
     if (pend.perkOptions.length && choice.perk) {
       if (pend.perkOptions.indexOf(choice.perk) < 0) throw new Error("잘못된 퍽 선택: " + choice.perk);
-      m.perkPoints = (m.perkPoints || 0) + 1;
-      unlockPerk(camp, mercId, choice.perk);
-    } else {
-      m.perkPoints = (m.perkPoints || 0) + 1;
+      if (canLearnPerk(m, choice.perk) && m.perks.indexOf(choice.perk) < 0) {
+        var pk0 = P.perks[choice.perk];
+        if (m.perks.length >= ((pk0.tier || 1) - 1) * 3) unlockPerk(camp, mercId, choice.perk);
+      }
     }
     if (choice.cardAction) {
       var ca = choice.cardAction, idx = ca.index;
@@ -2126,8 +2430,9 @@ var GAME_DATA = {
         m.deckList.splice(idx, 1);
       }
     }
-    m.level++; m.xp -= P.xpPerLevel; m.pendingLevelUp = null;
-    if (m.xp >= P.xpPerLevel && m.level < P.maxLevel) rollLevelUp(camp, m);
+    var reqXp = xpNeeded(m.level);
+    m.level++; m.xp = Math.max(0, m.xp - reqXp); m.pendingLevelUp = null;
+    if (m.xp >= xpNeeded(m.level) && m.level < P.maxLevel) rollLevelUp(camp, m);
     return m;
   }
   function campAction(camp, action) {
@@ -2148,15 +2453,35 @@ var GAME_DATA = {
       if (ci < 0) throw new Error("제거할 저주 카드가 없음");
       camp.crowns -= cost; m.deckList.splice(ci, 1);
     } else if (action.type === "recruit") {
-      if (camp.roster.length >= D.allyRoster.length) throw new Error("정원이 가득 찼음");
+      if (camp.roster.length >= (EX.maxRoster || 10)) throw new Error("정원이 가득 찼음");
       camp.crowns -= cost;
-      var base = D.allyRoster[Math.floor(rand(camp) * D.allyRoster.length)];
+      var base = Object.assign({}, D.allyRoster[Math.floor(rand(camp) * D.allyRoster.length)], { tier: "troop" });
       var name = D.allyEpithets[Math.floor(rand(camp) * D.allyEpithets.length)] + " " + D.allyNames[Math.floor(rand(camp) * D.allyNames.length)];
       var traitKeys = Object.keys(D.traits).filter(function (k) { return !D.traits[k].enemyOnly; });
       var tr = rand(camp) < D.allyTraitChance ? [traitKeys[Math.floor(rand(camp) * traitKeys.length)]] : [];
       camp.roster.push(makeMerc(camp, base, name, tr));
     }
     return camp;
+  }
+  function recruitCandidate(camp, idx) {
+    if (camp.status !== "camp") throw new Error("야영지 상태가 아님");
+    var cand = camp.recruits && camp.recruits[idx];
+    if (!cand) throw new Error("영입 후보 없음");
+    if (camp.roster.length >= (EX.maxRoster || 10)) throw new Error("용병단 최대 정원(" + (EX.maxRoster || 10) + "명) 도달");
+    if (camp.crowns < cand.cost) throw new Error("크라운 부족");
+    camp.crowns -= cand.cost;
+    camp.roster.push(cand.merc);
+    camp.recruits.splice(idx, 1);
+    return cand.merc;
+  }
+  function draftCard(camp, mercId, cardKey) {
+    if (camp.status !== "camp") throw new Error("야영지 상태가 아님");
+    if (!camp.cardDrafts || camp.cardDrafts.indexOf(cardKey) < 0) throw new Error("보상 카드 목록에 없음: " + cardKey);
+    var m = camp.roster.find(function (x) { return x.id === mercId; });
+    if (!m) throw new Error("용병 없음: " + mercId);
+    m.deckList.push(cardKey);
+    camp.cardDrafts = [];
+    return m;
   }
   function resolveCampEvent(camp, choiceIdx) {
     if (!camp.currentEvent || camp.eventResult) return camp;
@@ -2232,23 +2557,27 @@ var GAME_DATA = {
     var m = camp.roster.find(function (x) { return x.id === mercId; });
     var pk = P.perks[perkKey];
     if (!m || !pk) throw new Error("잘못된 퍽: " + perkKey);
-    if (pk.cls !== "공용" && pk.cls !== m.role) throw new Error("이 직업이 배울 수 없는 퍽: " + perkKey);
+    if (!canLearnPerk(m, perkKey)) throw new Error("이 용병이 배울 수 없는 퍽: " + perkKey);
     if (m.perks.indexOf(perkKey) >= 0) throw new Error("이미 배운 퍽: " + perkKey);
     if ((m.perkPoints || 0) < 1) throw new Error("퍽 포인트 부족");
-    var needPerks = (pk.tier || 1) - 1;
+    var needPerks = ((pk.tier || 1) - 1) * 3;
     if (m.perks.length < needPerks) throw new Error("티어 " + pk.tier + " 해금 조건 미달 (퍽 " + needPerks + "개 필요)");
     m.perkPoints--;
     m.perks.push(perkKey);
-    if (perkKey === "colossus") { m.maxHp += 12; m.hp += 12; }
-    else if (perkKey === "knightAegis") { m.maxHp += 10; m.hp += 10; }
-    else if (perkKey === "bowQuickdraw") { m.initiative += 12; }
-    else if (perkKey === "clericVow") { m.startMorale = Math.min(100, m.startMorale + 10); m.morale = Math.min(100, m.morale + 10); }
-    else if (perkKey === "mageFocus") { m.maxFatigue += 18; }
-    else if (perkKey === "brawny") {
-      var save = Math.round(m.weight * 0.4);
+    if (pk.stat) {
+      Object.keys(pk.stat).forEach(function (sk) {
+        var v = pk.stat[sk];
+        if (sk === "maxHp") { m.maxHp += v; m.hp += v; }
+        else if (sk === "morale") { m.startMorale = Math.min(100, m.startMorale + v); m.morale = Math.min(100, m.morale + v); }
+        else if (m[sk] != null) m[sk] += v;
+      });
+    }
+    if (perkKey === "brawny") {
+      var save = Math.round(m.weight * 0.25);
       m.weight = Math.max(0, m.weight - save);
       m.maxFatigue += save; m.initiative += save;
-    } else if (pk.card) m.deckList.push(pk.card);
+    }
+    if (pk.card) m.deckList.push(pk.card);
     return m;
   }
   function unequipItem(camp, mercId, slot) {
@@ -2258,7 +2587,7 @@ var GAME_DATA = {
     m.gear[slot] = null;
     camp.inventory.push(oldKey);
     var oldW = m.weight, newW = gearWeight(m.gear);
-    if (hasPerk(m, "brawny")) newW = Math.round(newW * 0.6);
+    if (hasPerk(m, "brawny")) newW = Math.round(newW * 0.75);
     var dw = newW - oldW;
     m.weight = newW; m.maxFatigue -= dw; m.initiative -= dw;
     if (slot === "body" || slot === "head") { m.maxArmor[slot] = 0; m.armor[slot] = 0; }
@@ -2274,8 +2603,10 @@ var GAME_DATA = {
     createBattle: createBattle, applyAction: applyAction, aiPlan: aiPlan, runAutoBattle: runAutoBattle,
     createCampaign: createCampaign, startStageBattle: startStageBattle, finishStageBattle: finishStageBattle,
     rollLevelUp: rollLevelUp, applyLevelUp: applyLevelUp, campAction: campAction,
+    recruitCandidate: recruitCandidate, draftCard: draftCard,
     resolveCampEvent: resolveCampEvent, resolveWhisper: resolveWhisper, buyItem: buyItem, equipItem: equipItem, unequipItem: unequipItem, unlockPerk: unlockPerk,
-    canClassAction: canClassAction,
+    canClassAction: canClassAction, canCommandSkill: canCommandSkill, canLearnPerk: canLearnPerk, xpNeeded: xpNeeded, perkSum: perkSum,
+    aoeHexes: aoeHexes, aoeTargets: aoeTargets,
     cardDef: cardDef, hasPerk: hasPerk, effectiveDefense: effectiveDefense, effectiveEvasion: effectiveEvasion, statValue: statValue, computeUnitSynergies: computeUnitSynergies,
     reachable: reachable, pathTo: pathTo, attackInfo: attackInfo, canAttack: canAttack, targetsInRange: targetsInRange,
     unitById: unitById, unitAt: unitAt, active: active, onField: onField, moraleBand: moraleBand, isTired: isTired,
@@ -2293,10 +2624,10 @@ var GAME_DATA = {
   "use strict";
   var D = window.GAME_DATA, E = window.Engine;
   var SVGNS = "http://www.w3.org/2000/svg";
-  var HEX = 28, W = Math.sqrt(3) * HEX, PAD = 8;
+  var HEX = 22, W = Math.sqrt(3) * HEX, PAD = 6;
   var $ = function (id) { return document.getElementById(id); };
   var svg = $("map");
-  var hoverAP = 0;          // 카드/버튼 호버 시 소비 예정 AP 미리보기
+  var hoverAP = 0, selCmd = null;          // 카드/버튼 호버 AP 미리보기, 선택된 지휘 스킬
 
   // ---------- 즉시 팝업 툴팁 (data-tip="제목|내용") ----------
   var tipEl = $("tooltip");
@@ -2480,18 +2811,39 @@ var GAME_DATA = {
     var u = humanTurn();
     reachCache = null;
     if (u) {
-      reachCache = E.reachable(S, u);
-      Object.keys(reachCache).forEach(function (k) {
-        var n = reachCache[k], p = px(n.col, n.row);
-        el("polygon", { points: hexPoints(p.x, p.y, HEX - 3), "class": E.inZoC(S, u, n.col, n.row) ? "hl-zoc" : "hl-move" }, layers.hl);
-      });
-      E.targetsInRange(S, u, selCard).forEach(function (t) {
-        var p = px(t.col, t.row);
-        el("polygon", { points: hexPoints(p.x, p.y, HEX - 3), "class": "hl-target" }, layers.hl);
-      });
-      if (cursor && reachCache[E.key(cursor.col, cursor.row)]) {
-        var path = E.pathTo(reachCache, u, cursor.col, cursor.row);
-        el("polyline", { points: path.map(function (h) { var p = px(h.col, h.row); return p.x + "," + p.y; }).join(" "), "class": "hl-path" }, layers.hl);
+      if (selCmd && D.commandSkills[selCmd]) {
+        var cmd = D.commandSkills[selCmd];
+        S.units.forEach(function (f) {
+          if (f.side === "ally" && E.onField(f) && f.id !== u.id && E.hexDist(u, f) <= cmd.range) {
+            var fp = px(f.col, f.row);
+            el("polygon", { points: hexPoints(fp.x, fp.y, HEX - 2), "class": "hl-cmd" }, layers.hl);
+          }
+        });
+      } else {
+        reachCache = E.reachable(S, u);
+        Object.keys(reachCache).forEach(function (k) {
+          var n = reachCache[k], p = px(n.col, n.row);
+          el("polygon", { points: hexPoints(p.x, p.y, HEX - 2.5), "class": E.inZoC(S, u, n.col, n.row) ? "hl-zoc" : "hl-move" }, layers.hl);
+        });
+        E.targetsInRange(S, u, selCard).forEach(function (t) {
+          var p = px(t.col, t.row);
+          el("polygon", { points: hexPoints(p.x, p.y, HEX - 2.5), "class": "hl-target" }, layers.hl);
+        });
+        // 광역(AoE) 카드 선택 중 커서가 적 위에 있으면 전체 광역 범위 하이라이트!
+        var sc = selCard ? E.cardDef(selCard) : null;
+        if (sc && sc.aoe && cursor) {
+          var ct = E.unitAt(S, cursor.col, cursor.row);
+          if (ct && ct.side !== u.side && E.canAttack(S, u, ct, null, null, selCard)) {
+            E.aoeHexes(S, u, ct, selCard).forEach(function (ah) {
+              var ap = px(ah.col, ah.row);
+              el("polygon", { points: hexPoints(ap.x, ap.y, HEX - 2), "class": "hl-aoe" }, layers.hl);
+            });
+          }
+        }
+        if (cursor && reachCache[E.key(cursor.col, cursor.row)]) {
+          var path = E.pathTo(reachCache, u, cursor.col, cursor.row);
+          el("polyline", { points: path.map(function (h) { var p = px(h.col, h.row); return p.x + "," + p.y; }).join(" "), "class": "hl-path" }, layers.hl);
+        }
       }
     }
     if (cursor) { var cp = px(cursor.col, cursor.row); el("polygon", { points: hexPoints(cp.x, cp.y, HEX - 2), "class": "hl-cursor" }, layers.cursor); }
@@ -2516,6 +2868,10 @@ var GAME_DATA = {
     if (state) h += '<span class="trait state">' + state + "</span>";
     if (E.isTired(u)) h += '<span class="trait state" data-tip="지침|피로가 80% 이상 쌓여 명중 ' + D.rules.tiredAccuracy + '% 페널티">지침</span>';
     if (u.defending) h += '<span class="trait" data-tip="방어 태세|다음 차례까지 회피 +' + D.rules.defendEvasion + '">방어 태세</span>';
+    if (u.side === "ally" && D.classPassives && D.classPassives[u.role]) {
+      var cp = D.classPassives[u.role];
+      h += '<span class="trait" style="border-color:#4b7a8a;color:#9de8fa;background:rgba(75,122,138,.15)" data-tip="' + esc('직업 패시브: ' + cp.name + '|' + cp.desc) + '">◈ ' + esc(cp.name) + '</span>';
+    }
     u.traits.forEach(function (k) { h += '<span class="trait" data-tip="' + esc(D.traits[k].name + '|' + D.traits[k].desc) + '">' + D.traits[k].name + "</span>"; });
     (u.perks || []).forEach(function (pk) { h += '<span class="trait" data-tip="' + esc('퍽: ' + D.progression.perks[pk].name + '|' + D.progression.perks[pk].desc) + '">★ ' + D.progression.perks[pk].name + "</span>"; });
     (u.synergy && u.synergy.list || []).forEach(function (sy) {
@@ -2559,7 +2915,9 @@ var GAME_DATA = {
       if (t && t.side !== u.side) {
         var info = E.attackInfo(S, u, t, null, selCard);
         var ok = E.canAttack(S, u, t, null, null, selCard);
-        h += "<h2>" + (selCard ? "「" + esc(E.cardDef(selCard).name) + "」 " : "") + "명중 미리보기 — " + esc(t.name) + "</h2>";
+        var sc = selCard ? E.cardDef(selCard) : null;
+        var aoeCnt = (sc && sc.aoe) ? E.aoeTargets(S, u, t, selCard).length : 0;
+        h += "<h2>" + (selCard ? "「" + esc(sc.name) + "」 " : "") + "명중 미리보기 — " + esc(t.name) + (aoeCnt > 1 ? ' <span style="color:#ff9d5c">[광역 ' + aoeCnt + '명!]</span>' : '') + "</h2>";
         h += '<div class="big"><span class="pct">' + info.chance + '%</span><span class="sub">치명 ' + info.crit + "% · 피해 " + info.dmg[0] + "–" + info.dmg[1] + " (치명 " + info.critDmg[0] + "–" + info.critDmg[1] + ")<br>대상 체력 " + t.hp + "/" + t.maxHp + " · 몸갑옷 " + t.armor.body + " · 투구 " + t.armor.head + "</span></div>";
         h += '<div class="vsarmor"><span class="h">부위(확률)</span><span class="h">예상 체력 피해</span><span class="h">예상 갑옷 손상</span>' +
           '<span>몸 (' + (100 - D.armorRules.headChance) + '%)</span><b>-' + info.vs.body.hp + '</b><b>-' + info.vs.body.armor + '</b>' +
@@ -2655,34 +3013,54 @@ var GAME_DATA = {
 
     var ca = u.side === "ally" && D.classActions[u.role];
     var caOk = mine && E.canClassAction(u);
+    var cmdHtml = "";
+    if (u.side === "ally" && D.commandSkills) {
+      Object.keys(D.commandSkills).forEach(function (ck) {
+        var cmd = D.commandSkills[ck];
+        if (cmd.tier !== u.tier) return;
+        var left = (u.cmdUses && u.cmdUses[ck]) || 0;
+        var ok = mine && E.canCommandSkill(S, u, ck);
+        cmdHtml += '<button class="act-btn cmd-act' + (selCmd === ck && mine ? ' sel' : '') + '" data-cmd="' + ck + '" data-ap="' + cmd.ap + '"' + (ok ? '' : ' disabled') + ' data-tip="지휘 스킬: ' + esc(cmd.name) + '|' + esc(cmd.desc) + '"><span>♛ ' + esc(cmd.name) + ' <kbd>' + cmd.key + '</kbd></span><span class="ap-tag">' + left + '회 · AP ' + cmd.ap + '</span></button>';
+      });
+    }
     actCol.innerHTML =
-      '<div class="lbl">직업 액션 & 공통 액션</div>' +
+      '<div class="lbl">지휘 · 직업 · 공통 액션</div>' +
+      cmdHtml +
       (ca ? '<button class="act-btn class-act" id="btnClassAct" data-ap="' + ca.ap + '"' + (caOk ? '' : ' disabled') + ' data-tip="직업 액션: ' + esc(ca.name) + '|' + esc(ca.desc) + '"><span>✦ ' + esc(ca.name) + ' <kbd>Q</kbd></span><span class="ap-tag">AP ' + ca.ap + '</span></button>' : '') +
       '<button class="act-btn" id="btnDockDefend" data-ap="3"' + (mine && u.ap >= 3 ? '' : ' disabled') + ' data-tip="공통 액션: 방어 태세|남은 행동력을 써서 다음 차례까지 회피 +10 후 턴 종료"><span>방어 태세 <kbd>G</kbd></span><span class="ap-tag">AP 3+</span></button>' +
       '<button class="act-btn" id="btnDockEnd"' + (mine ? '' : ' disabled') + ' data-tip="공통 액션: 턴 종료|남은 AP만큼 피로 회복, 최대 2 AP 다음 턴 이월"><span>턴 종료 <kbd>E</kbd></span><span class="ap-tag">이월 +' + Math.min(D.rules.maxCarryAP, u.ap) + '</span></button>';
+    actCol.querySelectorAll("[data-cmd]").forEach(function (b) {
+      b.addEventListener("click", function () { triggerCommandSkill(b.getAttribute("data-cmd")); });
+    });
     var bca = $("btnClassAct"); if (bca) bca.addEventListener("click", doClassAct);
     var bdf = $("btnDockDefend"); if (bdf) bdf.addEventListener("click", defend);
     var bed = $("btnDockEnd"); if (bed) bed.addEventListener("click", endTurn);
 
-    var h = '<div class="hhead"><span><b>' + (mine ? '특화 스킬 카드 (숫자키 1~4)' : esc(u.name) + '의 손패') + '</b></span><span>덱 ' + u.deck.draw.length + '장 · 버린 더미 ' + u.deck.discard.length + '장</span></div>';
+    var h = '<div class="hhead"><span><b>' + (mine ? (selCmd ? '지휘 대상 아군을 클릭하세요! (Esc 취소)' : '스킬 카드 (숫자키 1~5 · 주황색은 광역)') : esc(u.name) + '의 손패') + '</b></span><span>덱 ' + u.deck.draw.length + '장 · 버린 더미 ' + u.deck.discard.length + '장</span></div>';
     if (!u.deck.hand.length) h += '<p class="empty">손에 카드가 없습니다. 기본 이동·공격·직업 액션은 언제나 가능합니다.</p>';
     else {
       h += '<div class="cards">';
       u.deck.hand.forEach(function (k, i) {
         var c = E.cardDef(k), use = mine && cardUsable(u, k);
         var apVal = c.kind === "curse" ? (c.discardAP || "×") : c.ap;
-        var tipText = c.name + (c.upgraded ? " (강화됨)" : "") + "|행동력 " + apVal + (c.fatigue ? " · 피로 " + c.fatigue : "") + " — " + c.desc;
-        h += '<button class="pcard ' + c.kind + (c.upgraded ? " up" : "") + (selCard === k && mine ? " sel" : "") + '" data-i="' + i + '" data-ap="' + (typeof apVal === "number" ? apVal : 0) + '"' + (use ? "" : " disabled") + ' data-tip="' + esc(tipText) + '">' +
+        var tipText = c.name + (c.aoe ? " [광역]" : "") + (c.upgraded ? " (강화됨)" : "") + "|행동력 " + apVal + (c.fatigue ? " · 피로 " + c.fatigue : "") + " — " + c.desc;
+        h += '<button class="pcard ' + c.kind + (c.aoe ? " aoe" : "") + (c.upgraded ? " up" : "") + (selCard === k && mine ? " sel" : "") + '" data-i="' + i + '" data-ap="' + (typeof apVal === "number" ? apVal : 0) + '"' + (use ? "" : " disabled") + ' data-tip="' + esc(tipText) + '">' +
           '<span class="gem">' + apVal + '</span>' +
           '<span class="nm">' + esc(c.name) + (mine ? "<kbd>" + (i + 1) + "</kbd>" : "") + '</span>' +
-          '<span class="cost">' + (c.kind === "curse" ? (c.discardAP ? "버리기 AP " + c.discardAP : "사용 불가") : "피로 " + c.fatigue) + '</span>' +
+          '<span class="cost">' + (c.kind === "curse" ? (c.discardAP ? "버리기 AP " + c.discardAP : "사용 불가") : (c.aoe ? "광역 · " : "") + "피로 " + c.fatigue) + '</span>' +
           '<span class="ds">' + esc(c.desc) + "</span></button>";
       });
       h += "</div>";
     }
     box.innerHTML = h;
   }
-  function doClassAct() { var u = humanTurn(); if (u && E.canClassAction(u)) act({ type: "classAction", unitId: u.id }); }
+  function doClassAct() { var u = humanTurn(); if (u && E.canClassAction(u)) { selCmd = null; act({ type: "classAction", unitId: u.id }); } }
+  function triggerCommandSkill(ck) {
+    var u = humanTurn(); if (!u || !E.canCommandSkill(S, u, ck)) return;
+    var cmd = D.commandSkills[ck];
+    if (cmd.target === "aura") { selCmd = null; selCard = null; act({ type: "command", unitId: u.id, skill: ck }); }
+    else { selCard = null; selCmd = selCmd === ck ? null : ck; renderHighlights(); renderPanel(); }
+  }
   $("bottomDock").addEventListener("pointerover", function (e) {
     var b = e.target.closest("[data-ap]");
     var v = b && !b.disabled ? +b.getAttribute("data-ap") : 0;
@@ -2733,6 +3111,7 @@ var GAME_DATA = {
   function eventText(ev) {
     switch (ev.t) {
       case "start": return { cls: "sys", html: (S.stageName ? "<b>" + esc(S.stageName) + "</b> — " : "") + "전투가 시작된다. (시드 " + ev.seed + ")" };
+      case "command": return { cls: "crit", html: "<b>[지휘]</b> " + nm(ev.u) + " — 「" + esc(ev.name) + "」" + (ev.target ? " → " + nm(ev.target) : "") + "!" };
       case "regen": return { cls: "sys", html: nm(ev.u) + "의 보랏빛 검은 핏줄이 꿈틀거리며 갈라진 살을 엉기게 한다. <small>(체력 +" + ev.heal + ")</small>" };
       case "heal": return { cls: "sys", html: (ev.by ? nm(ev.by) + "의 여명의 은총이 " : "") + nm(ev.u) + "의 상처를 아물게 한다. <small>(체력 +" + ev.heal + ")</small>" };
       case "harvest": return { cls: "break", html: nm(ev.from) + "의 공포에 맞춰 " + nm(ev.u) + "의 뼈 방울이 빠르게 울린다. 몰이 장단이 짙어진다. <small>(체력 +" + ev.heal + ")</small>" };
@@ -2879,6 +3258,13 @@ var GAME_DATA = {
   function execAtCursor() {
     var u = humanTurn(); if (!u || !cursor) return;
     var t = E.unitAt(S, cursor.col, cursor.row);
+    if (selCmd) {
+      if (t && E.canCommandSkill(S, u, selCmd, t.id)) {
+        var ck = selCmd; selCmd = null;
+        act({ type: "command", unitId: u.id, skill: ck, targetId: t.id });
+      }
+      return;
+    }
     if (t && t.side !== u.side) {
       if (selCard) { if (E.canAttack(S, u, t, null, null, selCard)) act({ type: "card", unitId: u.id, card: selCard, targetId: t.id }); }
       else if (E.canAttack(S, u, t)) act({ type: "attack", unitId: u.id, targetId: t.id });
@@ -2925,12 +3311,14 @@ var GAME_DATA = {
     else if (k === "Tab") { e.preventDefault(); cycleTarget(e.shiftKey ? -1 : 1); }
     else if (k === "e" || k === "E") endTurn();
     else if (k === "q" || k === "Q") doClassAct();
+    else if (k === "z" || k === "Z") { var uz = humanTurn(); if (uz) triggerCommandSkill(uz.tier === "hero" ? "redeploy" : "tacticalAssist"); }
+    else if (k === "x" || k === "X") { var ux = humanTurn(); if (ux && ux.tier === "hero") triggerCommandSkill("focusFire"); }
     else if (k === "g" || k === "G") defend();
     else if (k === "a" || k === "A") toggleAuto();
     else if (k === "m" || k === "M") showRoster();
     else if (k === "h" || k === "H" || k === "?") showHelp();
-    else if (k >= "1" && k <= "4") useCard(+k - 1);
-    else if (k === "Escape") { if (selCard) selCard = null; else cursor = null; renderHighlights(); renderPanel(); }
+    else if (k >= "1" && k <= "5") useCard(+k - 1);
+    else if (k === "Escape") { if (selCmd) selCmd = null; else if (selCard) selCard = null; else cursor = null; renderHighlights(); renderPanel(); }
     else if (k === "c" || k === "C") { var u = E.active(S); if (u) setCursor({ col: u.col, row: u.row }); }
   });
   $("btnRoster").addEventListener("click", function () { showRoster(); });
@@ -2999,9 +3387,9 @@ var GAME_DATA = {
   function showRoster(mercId, activeTab, fromCamp) {
     if (!CAMP || !CAMP.roster.length) return;
     var curId = mercId && CAMP.roster.some(function (x) { return x.id === mercId; }) ? mercId : CAMP.roster[0].id;
-    var tab = activeTab || "world";
+    var tab = activeTab || "world", perkOrigin = "전체";
     var slotNames = { head: "투구 (머리)", body: "갑옷 (몸통)", offhand: "보조 / 방패", relic: "유물 (장신구)" };
-    var tierLabels = { 1: "Tier 1 · 기초 (조건 없음)", 2: "Tier 2 · 숙련 (퍽 1개 이상 보유)", 3: "Tier 3 · 궁극 (퍽 2개 이상 보유)" };
+    var tierLabels = { 1: "Tier 1 · 기초 (조건 없음)", 2: "Tier 2 · 숙련 (퍽 3개 이상 보유)", 3: "Tier 3 · 궁극 (퍽 6개 이상 보유)" };
     var tierIcons = { hero: "♛ 용사", companion: "★ 동료", troop: "● 일반 군대" };
     function stars(n) { return n ? "★".repeat(n) : "·"; }
 
@@ -3031,7 +3419,7 @@ var GAME_DATA = {
       // 캐릭터 헤더 배너
       h += '<div class="hero-banner"><div>' +
         '<h3>' + esc(m.name) + ' <small style="font-size:12px;color:var(--muted)">' + (tierIcons[m.tier] || "● 일반 군대") + '</small></h3>' +
-        '<div class="sub">Lv.' + m.level + ' ' + esc(m.role) + ' · 무기: ' + esc(w.name) + ' · XP ' + m.xp + '/' + P.xpPerLevel +
+        '<div class="sub">Lv.' + m.level + '/' + P.maxLevel + ' ' + esc(m.role) + ' · 무기: ' + esc(w.name) + ' · XP ' + m.xp + '/' + E.xpNeeded(m.level) +
         ' · 종족 <b>' + esc(m.race) + '</b> · 성격 <b>' + esc(m.personality) + '</b> · 성향 <b>' + esc(m.ethos) + '</b></div></div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
         (m.perkPoints ? '<span class="pill" style="border-color:#79b87a;color:#a6e6a7">미투자 퍽 포인트 <b>' + m.perkPoints + '</b></span>' : '') +
@@ -3047,9 +3435,10 @@ var GAME_DATA = {
         '</div>';
 
       if (tab === "world") {
-        var bio = m.bio || {};
+        var bio = m.bio || {}, cp = D.classPassives && D.classPassives[m.role];
         h += '<div class="bio-box"><b>출신과 서사</b>' + (bio.homeland ? ' <span style="color:var(--muted)">(' + esc(bio.homeland) + ')</span>' : '') + '<br>' +
-          esc(bio.origin || (m.race + " 출신의 " + m.role + ". 여명력 360년 겨울, 작은 깃발 아래 모여 북부 변경 피난 행렬을 지키고 있다.")) + '</div>';
+          esc(bio.origin || (m.race + " 출신의 " + m.role + ". 여명력 360년 겨울, 작은 깃발 아래 모여 북부 변경 피난 행렬을 지키고 있다.")) +
+          (cp ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #352b42;color:#9de8fa"><b>◈ 직업 고유 패시브 · ' + esc(cp.name) + ':</b> ' + esc(cp.desc) + '</div>' : '') + '</div>';
 
         // 6대 스탯 + 비투자 방어력 + 무게
         h += '<div class="stat6-grid">';
@@ -3084,23 +3473,28 @@ var GAME_DATA = {
           h += '</div></div>';
         }
       } else if (tab === "perks") {
-        var allPks = Object.keys(P.perks).filter(function (pk) {
-          var p = P.perks[pk]; return p.cls === "공용" || p.cls === m.role;
-        });
-        h += '<div style="font-size:12px;color:var(--muted)">보유 퍽 <b>' + m.perks.length + '개</b> · 미투자 퍽 포인트 <b style="color:var(--gold2)">' + (m.perkPoints || 0) + '</b> · 녹색 테두리 노드를 클릭하면 즉시 습득합니다.</div>';
+        var allPks = Object.keys(P.perks).filter(function (pk) { return E.canLearnPerk(m, pk); });
+        var origins = ["전체"].concat(P.perkOrigins || ["직업", "종족", "성격", "성향", "공용"]);
+        h += '<div style="font-size:12px;color:var(--muted)">보유 퍽 <b>' + m.perks.length + ' / 30</b> (레벨당 3P, Lv.10 기준 30퍽) · 미투자 퍽 포인트 <b style="color:var(--gold2)">' + (m.perkPoints || 0) + '</b></div>';
+        h += '<div class="tab-bar" style="padding-bottom:6px;border-bottom:0">' + origins.map(function (og) {
+          var cnt = og === "전체" ? allPks.length : allPks.filter(function (pk) { return (P.perks[pk].origin || "공용") === og; }).length;
+          return '<button class="tab-btn' + (perkOrigin === og ? ' on' : '') + '" data-origin="' + og + '" style="padding:4px 9px;font-size:11.5px">' + og + ' (' + cnt + ')</button>';
+        }).join("") + '</div>';
+        var filtered = perkOrigin === "전체" ? allPks : allPks.filter(function (pk) { return (P.perks[pk].origin || "공용") === perkOrigin; });
         h += '<div class="perk-tree">';
         [1, 2, 3].forEach(function (tier) {
-          var need = tier - 1, tierUnlocked = m.perks.length >= need;
-          var nodes = allPks.filter(function (pk) { return (P.perks[pk].tier || 1) === tier; });
-          nodes.sort(function (a, b) { return (P.perks[a].cls === m.role ? -1 : 1) - (P.perks[b].cls === m.role ? -1 : 1); });
+          var need = (tier - 1) * 3, tierUnlocked = m.perks.length >= need;
+          var nodes = filtered.filter(function (pk) { return (P.perks[pk].tier || 1) === tier; });
+          if (!nodes.length) return;
           h += '<div class="perk-tier"><div class="perk-tier-hd"><span>' + tierLabels[tier] + '</span><small>' + (tierUnlocked ? '해금됨' : '잠김 (퍽 ' + (need - m.perks.length) + '개 더 필요)') + '</small></div><div class="perk-nodes">';
           nodes.forEach(function (pk) {
             var p = P.perks[pk], owned = m.perks.indexOf(pk) >= 0;
             var canLearn = !owned && tierUnlocked && (m.perkPoints || 0) >= 1;
             var cls = owned ? "owned" : canLearn ? "avail" : "locked";
-            var statusTxt = owned ? "✓ 습득 완료" : canLearn ? "클릭해 습득 (-1P)" : !tierUnlocked ? "🔒 티어 잠김" : "포인트 부족";
-            h += '<button class="pnode ' + cls + '"' + (canLearn ? ' data-learn-perk="' + pk + '"' : ' disabled') + ' data-tip="' + esc(p.name + ' (Tier ' + tier + ' · ' + p.cls + ')|' + p.desc) + '">' +
-              '<div class="pn-hd"><span>' + esc(p.name) + '</span><span class="pn-tag' + (p.cls === m.role ? ' cls' : '') + '">' + (p.cls === m.role ? '직업 전용' : '공용') + '</span></div>' +
+            var tagLabel = p.origin === "직업" ? m.role : p.origin === "종족" ? m.race : p.origin === "성격" ? m.personality : p.origin === "성향" ? m.ethos : "공용";
+            var statusTxt = owned ? "✓ 습득" : canLearn ? "클릭해 습득 (-1P)" : !tierUnlocked ? "🔒 티어 잠김" : "포인트 부족";
+            h += '<button class="pnode ' + cls + '"' + (canLearn ? ' data-learn-perk="' + pk + '"' : ' disabled') + ' data-tip="' + esc(p.name + ' (' + p.origin + ': ' + tagLabel + ')|' + p.desc) + '">' +
+              '<div class="pn-hd"><span>' + esc(p.name) + '</span><span class="pn-tag' + (p.origin !== "공용" ? ' cls' : '') + '">' + esc(p.origin + '·' + tagLabel) + '</span></div>' +
               '<div class="pn-desc">' + esc(p.desc) + '</div>' +
               '<div style="font-size:10.5px;margin-top:auto;color:' + (owned ? 'var(--gold2)' : canLearn ? '#a6e6a7' : 'var(--muted)') + '">' + statusTxt + '</div></button>';
           });
@@ -3160,6 +3554,9 @@ var GAME_DATA = {
       });
       $("modal").querySelectorAll("[data-tab]").forEach(function (b) {
         b.addEventListener("click", function () { tab = b.getAttribute("data-tab"); draw(); });
+      });
+      $("modal").querySelectorAll("[data-origin]").forEach(function (b) {
+        b.addEventListener("click", function () { perkOrigin = b.getAttribute("data-origin"); draw(); });
       });
       $("modal").querySelectorAll("[data-learn-perk]").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -3257,11 +3654,12 @@ var GAME_DATA = {
     var st = D.expedition.stages[CAMP.stageIndex], cost = D.expedition.campCosts;
     var needArmor = CAMP.roster.some(function (m) { return m.armor.body < m.maxArmor.body || m.armor.head < m.maxArmor.head; });
     var needHeal = CAMP.roster.some(function (m) { return m.hp < m.maxHp; });
-    var canRecruit = CAMP.roster.length < D.allyRoster.length;
+    var maxRoster = D.expedition.maxRoster || 10;
+    var canRecruit = CAMP.roster.length < maxRoster;
     var pendingCount = CAMP.roster.filter(function (m) { return m.pendingLevelUp; }).length;
     var h = '<h2 class="win">야영지 — 모닥불</h2>' +
       '<p>다음 전장: <b>' + esc(st.name) + '</b> — ' + esc(st.intro) + '</p>' +
-      '<div class="meta" style="margin:8px 0"><span class="pill">보유 크라운 <b>' + CAMP.crowns + '</b></span><span class="pill">생존 용병 <b>' + CAMP.roster.length + ' / ' + D.allyRoster.length + '</b></span>' +
+      '<div class="meta" style="margin:8px 0"><span class="pill">보유 크라운 <b>' + CAMP.crowns + '</b></span><span class="pill">용병단 <b>' + CAMP.roster.length + ' / ' + maxRoster + '명</b></span>' +
       (CAMP.corruption ? '<span class="pill" style="border-color:#7c3844;color:#ff9c94">타락 <b>' + CAMP.corruption + '</b></span>' : "") +
       (pendingCount ? '<span class="pill" style="border-color:var(--gold);color:var(--gold2)">레벨업 대기 <b>' + pendingCount + '명</b></span>' : "") + '</div>';
     if (CAMP.currentEvent) {
@@ -3288,6 +3686,31 @@ var GAME_DATA = {
       '<button class="btn" data-act="heal"' + (needHeal && CAMP.crowns >= cost.heal ? "" : " disabled") + '>전원 완전 치료 (' + cost.heal + ' 크라운)</button>' +
       '<button class="btn" data-act="recruit"' + (canRecruit && CAMP.crowns >= cost.recruit ? "" : " disabled") + '>신병 고용 (' + cost.recruit + ' 크라운)</button>' +
       '</div>';
+    // 전투 보상: 슬더스식 심화·광역 카드 3지선다 (원하는 용병에게 지급)
+    if (CAMP.cardDrafts && CAMP.cardDrafts.length) {
+      h += '<div class="lu-sec"><h3>⚔ 전투 보상 — 심화·광역 스킬 카드 1장 선택 (원하는 용병 덱에 추가)</h3><div class="shop-grid">';
+      CAMP.cardDrafts.forEach(function (ck) {
+        var cd = E.cardDef(ck);
+        var mBtns = CAMP.roster.map(function (m) { return '<button class="btn" data-draft="' + ck + ':' + m.id + '">' + esc(m.name.split(" ").pop()) + '</button>'; }).join("");
+        h += '<div class="mcard" style="' + (cd.aoe ? 'border-color:#9e4b2b' : '') + '"><b>' + esc(cd.name) + ' <small style="color:var(--gold2)">AP ' + cd.ap + (cd.aoe ? ' · 광역' : '') + '</small></b>' +
+          '<span class="mstat">' + esc(cd.desc) + '</span><div class="mbtns">' + mBtns + '</div></div>';
+      });
+      h += '</div></div>';
+    }
+    // 선술집 영입 (동료·병력을 최대 10명까지 확장!)
+    if (CAMP.recruits && CAMP.recruits.length && canRecruit) {
+      h += '<div class="lu-sec"><h3>🍺 야영지 선술집 — 새 동료·병력 영입 (현재 ' + CAMP.roster.length + '/' + maxRoster + '명)</h3><div class="shop-grid">';
+      CAMP.recruits.forEach(function (rc, idx) {
+        var rm = rc.merc;
+        h += '<div class="mcard" style="' + (rc.isCompanion ? 'border-color:#8f7dff' : '') + '">' +
+          '<b>' + (rc.isCompanion ? '★ ' : '● ') + esc(rm.name) + '</b>' +
+          '<span class="mstat">' + (rc.isCompanion ? '네임드 동료 (지휘 보유)' : '일반 군대') + ' · ' + esc(rm.role) + '</span>' +
+          '<span class="mstat">' + esc(rm.race + ' · ' + rm.personality + ' · ' + rm.ethos) + '</span>' +
+          '<span class="mstat">체력 ' + rm.maxHp + ' · 적중 ' + rm.accuracy + ' · 회피 ' + rm.evasion + '</span>' +
+          '<div class="mbtns"><button class="btn' + (CAMP.crowns >= rc.cost ? ' primary' : '') + '" data-hire="' + idx + '"' + (CAMP.crowns >= rc.cost ? '' : ' disabled') + '>영입 (' + rc.cost + ' 크라운)</button></div></div>';
+      });
+      h += '</div></div>';
+    }
     // 대장간 상점 & 보관함(장비 장착)
     h += '<div class="lu-sec"><h3>대장간 상점 (장비·유물 구매 → 인벤토리에서 장착)</h3><div class="shop-grid">';
     if (!CAMP.shop || !CAMP.shop.length) h += '<p class="empty">이번 야영지 상점 재고가 비었습니다.</p>';
@@ -3351,6 +3774,12 @@ var GAME_DATA = {
     $("modal").querySelectorAll("[data-eq]").forEach(function (b) {
       b.addEventListener("click", function () { var p = b.getAttribute("data-eq").split(":"); E.equipItem(CAMP, p[1], +p[0]); showCamp(); });
     });
+    $("modal").querySelectorAll("[data-draft]").forEach(function (b) {
+      b.addEventListener("click", function () { var p = b.getAttribute("data-draft").split(":"); E.draftCard(CAMP, p[1], p[0]); showCamp(); });
+    });
+    $("modal").querySelectorAll("[data-hire]").forEach(function (b) {
+      b.addEventListener("click", function () { E.recruitCandidate(CAMP, +b.getAttribute("data-hire")); showCamp(); });
+    });
     $("modal").querySelectorAll("[data-cleanse]").forEach(function (b) {
       b.addEventListener("click", function () { E.campAction(CAMP, { type: "cleanse", mercId: b.getAttribute("data-cleanse") }); showCamp(); });
     });
@@ -3369,7 +3798,7 @@ var GAME_DATA = {
     function stars(n) { return n ? "★".repeat(n) : "·"; }
     function draw() {
       var h = '<h2 class="win">레벨업 — ' + esc(m.name) + ' (Lv.' + m.level + ' → ' + (m.level + 1) + ')</h2>' +
-        '<p>' + esc(m.role) + ' · 재능 별(★)이 많을수록 상승폭이 큽니다. 확정 시 <b>퍽 포인트 +1</b>을 얻어 3티어 퍽 트리에서 자유롭게 찍을 수 있습니다.</p>';
+        '<p>' + esc(m.role) + ' · 재능 별(★)이 많을수록 상승폭이 큽니다. 확정 시 <b>퍽 포인트 +3</b>을 얻어 5원천 3티어 퍽 트리에서 자유롭게 찍을 수 있습니다.</p>';
       h += '<div class="lu-sec"><h3>1. 능력치 ' + P.statChoices + '개 선택 (' + selStats.length + '/' + P.statChoices + ')</h3><div class="lu-grid">';
       P.statKeys.forEach(function (k) {
         var on = selStats.indexOf(k) >= 0;
@@ -3378,8 +3807,8 @@ var GAME_DATA = {
           '<span>현재 ' + m[k] + ' → <span class="gain">+' + pend.rolls[k] + '</span></span></button>';
       });
       h += '</div></div>';
-      h += '<div class="lu-sec"><h3>2. 퍽 포인트 +1 획득</h3>' +
-        '<div class="bio-box">레벨업 확정 후 <b>3티어 퍽 트리</b>가 열리며, 현재 보유(' + (m.perkPoints || 0) + 'P) + 1P = <b>' + ((m.perkPoints || 0) + 1) + 'P</b>를 원하는 트리에 투자할 수 있습니다.</div></div>';
+      h += '<div class="lu-sec"><h3>2. 퍽 포인트 +3 획득 (Lv.10 기준 총 30퍽)</h3>' +
+        '<div class="bio-box">레벨업 확정 후 <b>5원천 퍽 트리(직업·종족·성격·성향·공용)</b>가 열리며, 현재 보유(' + (m.perkPoints || 0) + 'P) + 3P = <b>' + ((m.perkPoints || 0) + 3) + 'P</b>를 투자할 수 있습니다.</div></div>';
       h += '<div class="lu-sec"><h3>3. 덱 카드 1장 강화(+) 또는 제거 (마우스를 올리면 강화 효과 표시)</h3><div class="lu-cards">';
       m.deckList.forEach(function (ck, idx) {
         var cd = E.cardDef(ck), canUp = cd.kind !== "curse" && !cd.upgraded, canRm = m.deckList.length > 4;
