@@ -82,7 +82,7 @@ test("지형 보정: 숲은 회피, 언덕은 명중", () => {
 
 test("사기 연쇄: 리더가 죽으면 적 전원 사기가 크게 떨어진다", () => {
   const s = Engine.createBattle({ seed: 3, control: { ally: "ai", enemy: "ai" } });
-  const leader = s.units.find((u) => u.leader);
+  const leader = s.units.find((u) => u.side === "enemy" && u.leader);
   const others = s.units.filter((u) => u.side === "enemy" && !u.leader);
   const before = others.map((u) => u.morale);
   // 리더를 빈사로 만들고 인접한 아군이 확정 명중하도록 세팅
@@ -133,7 +133,7 @@ test("적 전용 특성: 역병체는 재생, 방울잡이는 용병 붕괴 시 
   assert.ok(checked, "역병체가 나오는 시드를 찾지 못함");
   // 몰이 장단: 방울잡이 근처 용병이 붕괴하면 방울잡이 체력 회복
   const s = Engine.createBattle({ seed: 5, enemyGroup: undeadGroup, control: { ally: "ai", enemy: "ai" } });
-  const leader = s.units.find((u) => u.leader);
+  const leader = s.units.find((u) => u.side === "enemy" && u.leader);
   const merc = s.units.find((u) => u.side === "ally");
   const a = s.units.find((u) => u.side === "enemy" && u !== leader && u.weapon !== "bow");
   for (const u of s.units) if (![leader, merc, a].includes(u)) { u.alive = false; u.hp = 0; }
@@ -387,6 +387,31 @@ test("스탯 개편 검증: 비투자 방어력·명중 초과 치명·회피 �
   u.ap = 4;
   Engine.applyAction(s2, { type: "end", unitId: u.id });
   assert.equal(u.carryAP, DATA.rules.maxCarryAP);
+
+  // 6) v2 개편 검증: 16x11 맵, 용사 3계층, 직업별 전용 퍽 출현, 직업 고유 액션, 야영지 상점·장비 장착
+  assert.equal(s2.map.cols, 16);
+  assert.equal(s2.map.rows, 11);
+  assert.equal(s2.units.filter((x) => x.side === "ally" && x.tier === "hero").length, 1);
+  const camp = Engine.createCampaign({ seed: 88 });
+  const knight = camp.roster.find((m) => m.role === "선봉 기사");
+  const mage = camp.roster.find((m) => m.role === "유리탑 술사");
+  const kLu = Engine.rollLevelUp(camp, knight), mLu = Engine.rollLevelUp(camp, mage);
+  assert.ok(kLu.perkOptions.some((pk) => DATA.progression.perks[pk].cls === "선봉 기사"), "기사 전용 퍽이 후보에 포함되어야 함");
+  assert.ok(mLu.perkOptions.some((pk) => DATA.progression.perks[pk].cls === "유리탑 술사"), "술사 전용 퍽이 후보에 포함되어야 함");
+  // 직업 고유 액션 실행 검증
+  const allyActive = s2.units.find((x) => x.side === "ally");
+  s2.activeId = allyActive.id; allyActive.ap = 9; allyActive.fatigue = 0; allyActive.turn.usedClassAction = false;
+  assert.ok(Engine.canClassAction(allyActive));
+  Engine.applyAction(s2, { type: "classAction", unitId: allyActive.id });
+  assert.equal(allyActive.turn.usedClassAction, true);
+  // 야영지 상점 구매 & 장착 검증
+  camp.status = "camp"; camp.crowns = 500; camp.shop = ["plateArmor"];
+  const invBefore = camp.inventory.length;
+  Engine.buyItem(camp, 0);
+  assert.equal(camp.inventory.length, invBefore + 1);
+  Engine.equipItem(camp, knight.id, camp.inventory.length - 1);
+  assert.equal(knight.gear.body, "plateArmor");
+  assert.equal(knight.maxArmor.body, DATA.items.plateArmor.armor);
 });
 
 test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력`, () => {
