@@ -29,13 +29,13 @@ function checkInvariants(state) {
   }
 }
 
-test("전투 생성: 아군 6명, 적 6~8명(리더 1명 포함), 지형 3종", () => {
+test("전투 생성: 아군 6명, 적 8~9명(리더 1명 포함), 지형 3종", () => {
   for (let seed = 1; seed <= 50; seed++) {
     const s = Engine.createBattle({ seed, control: { ally: "ai", enemy: "ai" } });
     const allies = s.units.filter((u) => u.side === "ally");
     const foes = s.units.filter((u) => u.side === "enemy");
     assert.equal(allies.length, 6);
-    assert.ok(foes.length >= 6 && foes.length <= 8, `적 수 ${foes.length}`);
+    assert.ok(foes.length >= 8 && foes.length <= 9, `적 수 ${foes.length}`);
     assert.equal(foes.filter((u) => u.leader).length, 1);
     const weapons = new Set(allies.map((u) => u.weapon));
     assert.deepEqual([...weapons].sort(), ["axe", "bow", "mace", "spear", "staff", "sword"]);
@@ -158,8 +158,10 @@ test("카드 덱: 구성·뽑기·공격 카드 비용·방어 카드·저주", 
   const R = DATA.cardRules;
   for (const u of s.units) {
     const all = [...u.deck.draw, ...u.deck.hand, ...u.deck.discard];
-    const weaponCards = Object.keys(DATA.cards).filter((k) => DATA.cards[k].weapon === u.weapon);
-    for (const k of weaponCards) assert.equal(all.filter((x) => x === k).length, R.weaponCopies, `${u.id} ${k}`);
+    const basicCards = Object.keys(DATA.cards).filter((k) => DATA.cards[k].weapon === u.weapon && DATA.cards[k].basic);
+    const sigCards = Object.keys(DATA.cards).filter((k) => DATA.cards[k].weapon === u.weapon && DATA.cards[k].sig);
+    for (const k of basicCards) assert.equal(all.filter((x) => x === k).length, R.weaponCopies, `${u.id} ${k}`);
+    for (const k of sigCards) assert.equal(all.filter((x) => x === k).length, 1, `${u.id} sig ${k}`);
     for (const t of u.traits) { const tc = Object.keys(DATA.cards).find((k) => DATA.cards[k].trait === t); if (tc) assert.ok(all.includes(tc)); }
   }
   // 차례가 온 유닛은 drawPerTurn장을 들고 시작
@@ -269,7 +271,8 @@ test("장비와 방어력: 갑옷이 체력보다 먼저 깎이고, 방패는 �
   const withShield = Engine.attackInfo(s2, attacker, shielded).raw;
   shielded.gear.offhand = null;
   const noShield = Engine.attackInfo(s2, attacker, shielded).raw;
-  assert.equal(noShield - withShield, shItem.meleeDef, "방패 근접 방어가 명중 계산에 반영되어야 함");
+  const expectedShieldDef = shItem.meleeDef + (shielded.role === "선봉 기사" ? 3 : 0);
+  assert.equal(noShield - withShield, expectedShieldDef, "방패 근접 방어(+기사 패시브)가 명중 계산에 반영되어야 함");
 });
 
 test("C단계 육성과 원정: 재능 상승폭·퍽·카드 강화/제거·야영지·3연전", () => {
@@ -293,22 +296,21 @@ test("C단계 육성과 원정: 재능 상승폭·퍽·카드 강화/제거·야
     m.pendingLevelUp = null;
   }
 
-  // 2) 레벨업 적용: 능력치 3개 + 퍽 1개 + 카드 강화(+)
+  // 2) 레벨업 적용: 능력치 3개 + 퍽 포인트 +3 + 카드 강화(+)
   const m0 = camp.roster[0];
-  m0.xp = P.xpPerLevel;
+  m0.xp = Engine.xpNeeded(m0.level);
   const lu0 = Engine.rollLevelUp(camp, m0);
-  const hpBefore = m0.maxHp, accBefore = m0.accuracy, evaBefore = m0.evasion;
+  const hpBefore = m0.maxHp, accBefore = m0.accuracy, evaBefore = m0.evasion, ptsBefore = m0.perkPoints;
   const firstCard = m0.deckList[0];
   Engine.applyLevelUp(camp, m0.id, {
     stats: ["maxHp", "accuracy", "evasion"],
-    perk: lu0.perkOptions[0],
     cardAction: { type: "upgrade", index: 0 },
   });
   assert.equal(m0.level, 2);
   assert.equal(m0.accuracy, accBefore + lu0.rolls.accuracy);
   assert.equal(m0.evasion, evaBefore + lu0.rolls.evasion);
   assert.ok(m0.maxHp >= hpBefore + lu0.rolls.maxHp);
-  assert.ok(m0.perks.includes(lu0.perkOptions[0]));
+  assert.equal(m0.perkPoints, ptsBefore + DATA.progression.perksPerLevel);
   assert.equal(m0.deckList[0], firstCard + "+");
   assert.ok(Engine.cardDef(m0.deckList[0]).upgraded);
 
@@ -320,11 +322,11 @@ test("C단계 육성과 원정: 재능 상승폭·퍽·카드 강화/제거·야
   const mult0 = Engine.attackInfo(sb, a, d).dmgMult;
   a.perks.push("executioner");
   const mult1 = Engine.attackInfo(sb, a, d).dmgMult;
-  assert.ok(Math.abs(mult1 - mult0 * 1.2) < 1e-6, "처형자 퍽 피해 +20%");
+  assert.ok(Math.abs(mult1 - mult0 * 1.1) < 1e-6, "처형자 퍽 피해 +10%");
   const am0 = Engine.attackInfo(sb, a, d).armorMult;
   d.perks.push("battleForged");
   const am1 = Engine.attackInfo(sb, a, d).armorMult;
-  assert.ok(Math.abs(am1 - am0 * 0.8) < 1e-6, "전장 단련 퍽 갑옷 손상 -20%");
+  assert.ok(Math.abs(am1 - am0 * 0.88) < 1e-6, "전장 단련 퍽 갑옷 손상 -12%");
 
   // 4) 미니 원정 전투 → 승리 → 야영지 정비(수리·치료·신병 고용) → 다음 전투 연동
   let campWonStage = false;
@@ -388,9 +390,9 @@ test("스탯 개편 검증: 비투자 방어력·명중 초과 치명·회피 �
   Engine.applyAction(s2, { type: "end", unitId: u.id });
   assert.equal(u.carryAP, DATA.rules.maxCarryAP);
 
-  // 6) v2 개편 검증: 16x11 맵, 용사 3계층, 직업별 전용 퍽 출현, 직업 고유 액션, 야영지 상점·장비 장착
-  assert.equal(s2.map.cols, 16);
-  assert.equal(s2.map.rows, 11);
+  // 6) v3 개편 검증: 20x13 맵, 용사 3계층, 직업별 전용 퍽 출현, 직업 고유 액션, 야영지 상점·장비 장착
+  assert.equal(s2.map.cols, 20);
+  assert.equal(s2.map.rows, 13);
   assert.equal(s2.units.filter((x) => x.side === "ally" && x.tier === "hero").length, 1);
   const camp = Engine.createCampaign({ seed: 88 });
   const knight = camp.roster.find((m) => m.role === "선봉 기사");
@@ -452,30 +454,36 @@ test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력
   assert.equal(res.ally + res.enemy + res.draw, N);
 });
 
-test("캐릭터 시트: 3티어 퍽 트리·5슬롯 유물 장탈착·서사 데이터", () => {
+test("캐릭터 시트 & v3 시스템: 5원천 30퍽 트리·광역(AoE)·지휘 스킬·5슬롯 유물·동료 영입", () => {
   const camp = Engine.createCampaign({ seed: 101 });
-  const m0 = camp.roster[0]; // 선봉 기사
+  const m0 = camp.roster[0]; // 선봉 기사 (♛ 용사)
 
-  // 1) 서사 데이터(bio) 주입 및 Lv.1 초기 퍽 포인트 1 확인
+  // 1) 서사 데이터(bio) 주입 및 Lv.1 초기 퍽 포인트 3 (Lv.10 기준 총 30퍽), 극악 XP 곡선 확인
   assert.ok(m0.bio && m0.bio.origin && m0.bio.lines, "용병 서사(bio)가 주입되어야 함");
-  assert.equal(m0.perkPoints, 1, "Lv.1부터 퍽 포인트 1을 보유해야 함");
+  assert.equal(m0.perkPoints, 3, "Lv.1부터 퍽 포인트 3을 보유해야 함");
+  assert.ok(Engine.xpNeeded(9) >= 3000, "Lv.9→10 필요 경험치는 매우 높아야 함");
 
-  // 2) 3티어 퍽 트리 조건 검증: Tier 2/3 잠금, 타 직업 퍽 불가, Tier 1 해금 후 Tier 2 가능
+  // 2) 5원천 3티어 퍽 트리 검증: Tier 2는 퍽 3개+, Tier 3는 퍽 6개+, 타 직업 퍽 불가, 종족·성격·성향 퍽 포함
   assert.throws(() => Engine.unlockPerk(camp, m0.id, "battleForged"), /티어 2/);
   assert.throws(() => Engine.unlockPerk(camp, m0.id, "knightAegis"), /티어 3/);
   assert.throws(() => Engine.unlockPerk(camp, m0.id, "mageFocus"), /배울 수 없는 퍽/);
 
+  const learnable = Object.keys(DATA.progression.perks).filter((pk) => Engine.canLearnPerk(m0, pk));
+  assert.ok(learnable.length >= 24, `각 영웅은 5원천 24개 이상 퍽 선택지를 가져야 함 (실제 ${learnable.length})`);
+
   const hp0 = m0.maxHp;
-  Engine.unlockPerk(camp, m0.id, "colossus"); // Tier 1 공용 (+12 HP)
+  Engine.unlockPerk(camp, m0.id, "colossus"); // Tier 1 공용 (+5 HP)
+  Engine.unlockPerk(camp, m0.id, "steadyAim"); // Tier 1 공용 (+3 acc)
+  Engine.unlockPerk(camp, m0.id, "footwork"); // Tier 1 공용 (+2 eva)
   assert.equal(m0.perkPoints, 0);
-  assert.ok(m0.perks.includes("colossus"));
-  assert.equal(m0.maxHp, hp0 + 12);
+  assert.equal(m0.maxHp, hp0 + 5);
   assert.throws(() => Engine.unlockPerk(camp, m0.id, "battleForged"), /퍽 포인트 부족/);
 
-  m0.perkPoints = 2;
-  Engine.unlockPerk(camp, m0.id, "battleForged"); // Tier 2 (퍽 1개 보유 → 해금)
-  assert.ok(m0.perks.includes("battleForged"));
-  Engine.unlockPerk(camp, m0.id, "knightAegis"); // Tier 3 (퍽 2개 보유 → 해금)
+  m0.perkPoints = 4;
+  Engine.unlockPerk(camp, m0.id, "battleForged"); // Tier 2 (퍽 3개 보유 → 해금)
+  Engine.unlockPerk(camp, m0.id, "knightBulwark");
+  Engine.unlockPerk(camp, m0.id, "quickStep");
+  Engine.unlockPerk(camp, m0.id, "knightAegis"); // Tier 3 (퍽 6개 보유 → 해금)
   assert.ok(m0.perks.includes("knightAegis"));
 
   // 3) 5슬롯 유물(relic) 장착 및 해제 + 전투 판정 반영 검증
@@ -486,12 +494,36 @@ test("캐릭터 시트: 3티어 퍽 트리·5슬롯 유물 장탈착·서사 데
 
   const b = Engine.startStageBattle(camp, { control: { ally: "ai", enemy: "ai" } });
   const a = b.units.find((u) => u.mercId === m0.id);
-  const d = b.units.find((u) => u.side === "enemy");
+  const enemies = b.units.filter((u) => u.side === "enemy");
+  const d = enemies[0];
   a.accuracy = 80; d.evasion = 5; d.synergy = { list: [], eva: 0 };
   const critWithRelic = Engine.attackInfo(b, a, d).crit;
   a.gear.relic = null;
   const critNoRelic = Engine.attackInfo(b, a, d).crit;
   assert.equal(critWithRelic - critNoRelic, DATA.items.wolfFang.critBonus, "wolfFang 유물 치명타 보너스 반영");
+
+  // 4) 광역(AoE) 공격 검증: blast 카드 사용 시 인접한 적 2명 이상 동시 타격
+  const mage = b.units.find((u) => u.side === "ally" && u.role === "유리탑 술사");
+  b.activeId = mage.id; mage.ap = 9; mage.fatigue = 0; mage.col = 5; mage.row = 5;
+  mage.deck.hand = ["emberFlare"];
+  enemies[0].col = 7; enemies[0].row = 5; enemies[0].hp = 99;
+  enemies[1].col = 8; enemies[1].row = 5; enemies[1].hp = 99;
+  const aoeT = Engine.aoeTargets(b, mage, enemies[0], "emberFlare");
+  assert.ok(aoeT.length >= 2, `광역 대상이 2명 이상이어야 함 (실제 ${aoeT.length})`);
+  const evsAoe = Engine.applyAction(b, { type: "card", unitId: mage.id, card: "emberFlare", targetId: enemies[0].id });
+  const atkEvs = evsAoe.filter((e) => e.t === "attack");
+  assert.ok(atkEvs.length >= 2, `광역 공격 이벤트가 2회 이상 발생해야 함 (실제 ${atkEvs.length})`);
+
+  // 5) 엑스컴2식 지휘 스킬 검증: 용사(redeploy/focusFire), 동료(tacticalAssist), 일반 군대 불가
+  const allyComp = b.units.find((u) => u.side === "ally" && u.tier === "companion");
+  const allyTroop = b.units.find((u) => u.side === "ally" && u.tier === "troop");
+  a.col = 3; a.row = 5; allyComp.col = 4; allyComp.row = 5;
+  b.activeId = a.id; a.ap = 9;
+  assert.ok(Engine.canCommandSkill(b, a, "redeploy", allyComp.id));
+  assert.ok(!Engine.canCommandSkill(b, allyTroop, "redeploy", allyComp.id));
+  const carryBefore = allyComp.carryAP || 0;
+  Engine.applyAction(b, { type: "command", unitId: a.id, skill: "redeploy", targetId: allyComp.id });
+  assert.equal(allyComp.carryAP, carryBefore + 4, "전선 재편 지휘로 대상 아군 carryAP +4 부여");
 
   const invBefore = camp.inventory.length;
   Engine.unequipItem(camp, m0.id, "relic");
