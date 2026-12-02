@@ -1,0 +1,324 @@
+{
+  "items": [
+    {
+      "id": "wh_01",
+      "voice": "카르나스",
+      "situation": "전투 직전, 손에 쥔 검에서 희미한 진동이 느껴진다.",
+      "whisper": "이 검을 쥔 자여, 한때 나도 너처럼 심장을 벤 자였소. 그러나 그 힘은 결국 나를 삼켰지. 네가 무엇을 베든, 먼저 그 대가를 생각하시오.",
+      "accept": {
+        "label": "검에 귀 기울인다",
+        "effect": "명중 +5, 통찰 +1",
+        "corruption": 1,
+        "dmgBonus": 0.05,
+        "morale": -5
+      },
+      "reject": {
+        "label": "검을 고쳐 쥔다",
+        "effect": "사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "wh_02",
+      "voice": "메네스",
+      "situation": "적의 시선이 느껴지는 언덕 위, 깃발이 펄럭인다.",
+      "whisper": "저들을 내려다보아라. 너는 그들 위에 서야 할 자다. 고개를 숙이는 순간, 네 왕관은 흙으로 돌아가리라.",
+      "accept": {
+        "label": "고개를 든다",
+        "effect": "공격력 +10%, 방어력 -5%",
+        "corruption": 2,
+        "dmgBonus": 0.1,
+        "morale": -10
+      },
+      "reject": {
+        "label": "동료를 돌아본다",
+        "effect": "사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_03",
+      "voice": "타라크",
+      "situation": "동료가 쓰러지는 것을 목격했다.",
+      "whisper": "베어라! 네 안의 불꽃을 삼키지 마라. 저들이 네 피를 원한다면, 네가 먼저 그들의 심장을 찢어라!",
+      "accept": {
+        "label": "분노를 받아들인다",
+        "effect": "다음 공격 치명타 +20%, 사기 -5",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -5
+      },
+      "reject": {
+        "label": "숨을 고른다",
+        "effect": "사기 +5, 명중 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "wh_04",
+      "voice": "아이하",
+      "situation": "밤새 이어진 행군, 지친 몸이 무겁다.",
+      "whisper": "어차피 모두 끝날 일. 너의 발버둥도, 나의 침묵도. 그저 흘러가는 대로 두어라. 그러면 조금은 편안해질 것이다.",
+      "accept": {
+        "label": "체념에 몸을 맡긴다",
+        "effect": "행동력 -1, 사기 +10",
+        "corruption": 1,
+        "dmgBonus": -0.1,
+        "morale": 10
+      },
+      "reject": {
+        "label": "이를 악문다",
+        "effect": "사기 +5, 행동력 +1",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "wh_05",
+      "voice": "오르마즈",
+      "situation": "식량이 떨어졌다. 배에서 꼬르륵 소리가 난다.",
+      "whisper": "배고프지? 저 동료의 가방에도, 저 시체의 주머니에도 빵이 있을 거다. 네가 먼저 먹어야 살아남지. 나눠 먹으면 모두 굶어 죽는다.",
+      "accept": {
+        "label": "혼자 먹는다",
+        "effect": "체력 +15, 사기 -5",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -5
+      },
+      "reject": {
+        "label": "나눠 먹는다",
+        "effect": "사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_06",
+      "voice": "카르나스",
+      "situation": "적장이 항복을 청하며 무기를 내려놓는다.",
+      "whisper": "그를 살려주시오. 나는 살려주었소. 그러나 그가 다시 검을 들었을 때, 나는 내 심장이 찢기는 것을 느꼈지. 그래도 후회하지 않소. 네 선택은 네 몫이오.",
+      "accept": {
+        "label": "항복을 받아들인다",
+        "effect": "사기 +10, 정보 획득",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": 10
+      },
+      "reject": {
+        "label": "베어 넘긴다",
+        "effect": "공격력 +5%, 사기 -5",
+        "corruption": 1,
+        "dmgBonus": 0.05,
+        "morale": -5
+      }
+    },
+    {
+      "id": "wh_07",
+      "voice": "메네스",
+      "situation": "부하가 명령을 거역하고 의문을 제기한다.",
+      "whisper": "감히 네게 대들다니. 네 권위를 세워라. 그렇지 않으면 모두가 너를 우습게 볼 것이다. 왕은 의심받지 않는다.",
+      "accept": {
+        "label": "권위를 세운다",
+        "effect": "부하 충성 -10, 사기 +5",
+        "corruption": 2,
+        "dmgBonus": 0.05,
+        "morale": 5
+      },
+      "reject": {
+        "label": "의견을 듣는다",
+        "effect": "사기 +10, 충성 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_08",
+      "voice": "타라크",
+      "situation": "적의 도발이 귓가에 맴돈다.",
+      "whisper": "저놈이 너를 조롱한다! 네 검을 뽑아라! 지금 당장! 분노를 참는 것은 약자의 도리다. 너는 강하다!",
+      "accept": {
+        "label": "즉시 돌격한다",
+        "effect": "이동력 +2, 방어력 -10%",
+        "corruption": 2,
+        "dmgBonus": 0.15,
+        "morale": -10
+      },
+      "reject": {
+        "label": "진형을 유지한다",
+        "effect": "방어력 +10%, 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "wh_09",
+      "voice": "아이하",
+      "situation": "전투가 길어지고, 동료들이 지쳐 쓰러져 간다.",
+      "whisper": "이제 그만두어라. 아무리 발버둥 쳐도 결국 모두 죽는다. 너만 살아남아도 아무도 탓하지 않을 것이다. 그냥 눈을 감아라.",
+      "accept": {
+        "label": "눈을 감는다",
+        "effect": "전투 이탈, 체력 +20",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -20
+      },
+      "reject": {
+        "label": "동료를 일으킨다",
+        "effect": "사기 +15, 체력 -5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "wh_10",
+      "voice": "오르마즈",
+      "situation": "적의 보급품을 발견했다. 배고픈 동료들이 쳐다본다.",
+      "whisper": "저걸 다 나눠주면 네 몫은 얼마 없을 거다. 네가 먼저 챙겨라. 배부른 자가 살아남는다. 굶주린 자는 죽는다. 나를 봐라, 나는 이렇게 살아남았다.",
+      "accept": {
+        "label": "먼저 챙긴다",
+        "effect": "식량 +3, 사기 -10",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -10
+      },
+      "reject": {
+        "label": "공평히 나눈다",
+        "effect": "사기 +10, 식량 +1",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_11",
+      "voice": "카르나스",
+      "situation": "고대의 제단에서 심장의 조각이 빛난다.",
+      "whisper": "이것을 가져가시오. 나는 이것을 얻기 위해 모든 것을 잃었소. 그러나 네가 원한다면, 나는 말리지 않겠소. 다만 기억하시오. 힘에는 항상 대가가 따르는 법이오.",
+      "accept": {
+        "label": "조각을 가져간다",
+        "effect": "공격력 +15%, 타락 +3",
+        "corruption": 3,
+        "dmgBonus": 0.15,
+        "morale": 0
+      },
+      "reject": {
+        "label": "조각을 봉인한다",
+        "effect": "사기 +10, 타락 -1",
+        "corruption": -1,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_12",
+      "voice": "메네스",
+      "situation": "전리품을 나눌 차례다. 동료들이 기대에 찬 눈으로 바라본다.",
+      "whisper": "네가 가장 큰 몫을 가져라. 너의 검과 지혜가 이 전투를 승리로 이끌었다. 그들은 너의 발아래 있는 자들이다. 왕관은 무거운 법.",
+      "accept": {
+        "label": "가장 큰 몫을 가진다",
+        "effect": "크라운 +50, 사기 -10",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -10
+      },
+      "reject": {
+        "label": "공정히 분배한다",
+        "effect": "사기 +10, 크라운 +20",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_13",
+      "voice": "타라크",
+      "situation": "적의 주술사가 동료를 저주한다.",
+      "whisper": "저 주술사를 찢어라! 네 동료를 해치는 자를 용서하지 마라! 그 분노를 검으로 바꾸어라!",
+      "accept": {
+        "label": "주술사에게 달려든다",
+        "effect": "주술사 대상 공격력 +30%, 방어력 -15%",
+        "corruption": 2,
+        "dmgBonus": 0.3,
+        "morale": -5
+      },
+      "reject": {
+        "label": "진형을 유지한다",
+        "effect": "저주 저항 +20%, 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "wh_14",
+      "voice": "아이하",
+      "situation": "동료가 전사했다. 시신을 수습해야 한다.",
+      "whisper": "그를 묻지 마라. 어차피 흙으로 돌아갈 몸. 산 자들이 더 중요하다. 너마저 여기서 주저앉으면 모두 끝이다. 그냥 떠나라.",
+      "accept": {
+        "label": "시신을 버리고 떠난다",
+        "effect": "이동력 +1, 사기 -15",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -15
+      },
+      "reject": {
+        "label": "시신을 거둔다",
+        "effect": "사기 +10, 동료 충성 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_15",
+      "voice": "오르마즈",
+      "situation": "마을 사람들이 먹을 것을 나눠주겠다고 한다.",
+      "whisper": "저들은 약하다. 네가 다 가져가도 아무도 저항하지 못한다. 굶주림은 약자를 죽이고, 강자를 살찌운다. 그것이 자연의 섭리다.",
+      "accept": {
+        "label": "모두 빼앗는다",
+        "effect": "식량 +5, 사기 -15",
+        "corruption": 3,
+        "dmgBonus": 0,
+        "morale": -15
+      },
+      "reject": {
+        "label": "정당한 몫만 받는다",
+        "effect": "식량 +2, 사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_16",
+      "voice": "카르나스",
+      "situation": "꿈속에서 검은 심장이 뛰는 소리가 들린다.",
+      "whisper": "너도 느끼겠지. 이 심장이 뛰는 소리를. 나는 이것을 베었소. 그 대가로 나는 내 자신을 잃었소. 너는 무엇을 잃을 준비가 되어 있소?",
+      "accept": {
+        "label": "심장에 손을 뻗는다",
+        "effect": "최대 체력 +10%, 매 턴 체력 -1",
+        "corruption": 3,
+        "dmgBonus": 0.1,
+        "morale": 0
+      },
+      "reject": {
+        "label": "꿈에서 깨어난다",
+        "effect": "사기 +5, 상태이상 저항 +10%",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    }
+  ]
+}

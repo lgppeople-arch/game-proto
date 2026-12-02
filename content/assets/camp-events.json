@@ -1,0 +1,574 @@
+{
+  "items": [
+    {
+      "id": "ev_01",
+      "title": "얼어붙은 우물",
+      "region": "북부 변경",
+      "text": "회색 다리 근처, 버려진 마을의 우물이 얼어붙었다. 얼음 속에서 희미한 동전이 반짝인다. 피난민들이 목을 축이려 모여들지만, 얼음을 깨려면 위험한 작업이 필요하다.",
+      "choices": [
+        {
+          "label": "얼음을 깨서 물을 나눈다",
+          "resultText": "차가운 물이 솟구치고 피난민들이 환호한다. 그러나 얼음 조각에 손을 베인 이들이 생겼다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 10,
+            "healAll": -5,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "동전만 건져내고 떠난다",
+          "resultText": "우물 아래에서 몇 닢의 동전을 건졌지만, 피난민들의 눈빛이 싸늘해졌다.",
+          "effects": {
+            "crowns": 15,
+            "moraleAll": -10,
+            "healAll": 0,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_02",
+      "title": "굶주린 늑대",
+      "region": "북부 변경",
+      "text": "야영지 근처에 굶주린 늑대 한 마리가 쓰러져 있다. 다리가 부러진 듯하다. 병사들이 고기로 쓸까 유혹받는다.",
+      "choices": [
+        {
+          "label": "늑대를 치료해준다",
+          "resultText": "늑대는 상처를 핥고 숲으로 사라진다. 며칠 뒤, 사냥감을 물어다 주는 늑대의 모습이 보인다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 5,
+            "healAll": 5,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "고기로 쓴다",
+          "resultText": "배고픈 이들에게 고기가 돌아갔지만, 늑대의 눈동자가 꿈에 나타난다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -5,
+            "healAll": 10,
+            "addCurse": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_03",
+      "title": "잊혀진 제사",
+      "region": "북부 변경",
+      "text": "피난민 중 한 노인이 오래된 풍습을 제안한다. 길을 떠나기 전, 조상에게 빵과 소금을 바치면 안전할 것이라고. 하지만 식량은 넉넉지 않다.",
+      "choices": [
+        {
+          "label": "빵과 소금을 바친다",
+          "resultText": "노인이 기뻐하며 모두에게 축복을 빈다. 다음 날, 길에서 뜻밖의 식량을 발견한다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 15,
+            "healAll": 0,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "식량을 아낀다",
+          "resultText": "노인은 말없이 고개를 숙인다. 밤새 바람 소리가 이상하게 들린다.",
+          "effects": {
+            "crowns": 5,
+            "moraleAll": -5,
+            "healAll": 0,
+            "addCurse": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_04",
+      "title": "다리 위의 세금",
+      "region": "북부 변경",
+      "text": "회색 다리를 건너려는데, 다리를 관리하는 자들이 통행료를 요구한다. 피난민들은 빈털터리다.",
+      "choices": [
+        {
+          "label": "통행료를 낸다",
+          "resultText": "다리를 무사히 건넜지만, 곳간이 비었다.",
+          "effects": {
+            "crowns": -20,
+            "moraleAll": 0,
+            "healAll": 0,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "설득한다",
+          "resultText": "간신히 통행료를 면제받았지만, 관리자의 눈에 미움을 샀다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 5,
+            "healAll": 0,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "돌아서서 다른 길을 찾는다",
+          "resultText": "우회로는 멀고 험했다. 지친 이들이 생겼다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -10,
+            "healAll": -5,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_05",
+      "title": "얼음 낚시",
+      "region": "서리 고원",
+      "text": "서리 고원의 얼어붙은 호수에서 얼음 낚시를 하는 노인을 만난다. 그는 오늘 잡은 물고기를 나눠주겠다고 하지만, 대가로 따뜻한 담요를 원한다.",
+      "choices": [
+        {
+          "label": "담요를 준다",
+          "resultText": "노인은 물고기를 건네고, 덤으로 얼음 아래서 이상한 동전을 꺼내준다.",
+          "effects": {
+            "crowns": 10,
+            "moraleAll": 5,
+            "healAll": 5,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "거절한다",
+          "resultText": "노인은 쓸쓸히 웃으며 얼음 위로 돌아간다. 밤새 추위가 더 심해진다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -5,
+            "healAll": -5,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_06",
+      "title": "눈사태",
+      "region": "서리 고원",
+      "text": "갑작스러운 눈사태가 피난민 행렬을 덮친다. 한 아이가 눈 속에 파묻혔다는 외침이 들린다.",
+      "choices": [
+        {
+          "label": "아이를 구한다",
+          "resultText": "간신히 아이를 구출했지만, 구조대원 몇 명이 부상을 입었다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 15,
+            "healAll": -10,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "안전한 곳으로 대피한다",
+          "resultText": "아이는 희생되었다. 모두가 침묵한다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -20,
+            "healAll": 0,
+            "addCurse": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_07",
+      "title": "왕관 바위의 메아리",
+      "region": "서리 고원",
+      "text": "왕관 바위 근처에서 옛 왕의 목소리가 메아리친다는 소문이 있다. 한 병사가 그 소리를 듣고 싶어 한다.",
+      "choices": [
+        {
+          "label": "함께 소리를 들으러 간다",
+          "resultText": "바위 틈에서 오래된 노래가 흘러나온다. 병사는 울고, 모두가 잠시 위로를 받는다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 10,
+            "healAll": 5,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "위험하다며 말린다",
+          "resultText": "병사는 불만을 품지만, 위험한 일은 없었다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -5,
+            "healAll": 0,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_08",
+      "title": "푸른 상처의 약초",
+      "region": "서리 고원",
+      "text": "푸른 상처 계곡에서 귀한 약초를 발견한다. 하지만 그 주변에는 신마족의 정찰병이 어른거린다.",
+      "choices": [
+        {
+          "label": "위험을 무릅쓰고 약초를 캔다",
+          "resultText": "약초를 얻었지만, 정찰병과 교전 끝에 부상자가 생겼다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -5,
+            "healAll": 15,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "안전을 위해 포기한다",
+          "resultText": "아무 일 없이 지나갔지만, 약초가 아쉽다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 0,
+            "healAll": 0,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_09",
+      "title": "길 잃은 양치기",
+      "region": "중부 평원",
+      "text": "중부 평원에서 길을 잃은 양치기 소년을 만난다. 그는 양 떼를 잃어버렸다며 도움을 청한다.",
+      "choices": [
+        {
+          "label": "양 떼를 찾아준다",
+          "resultText": "양 떼를 찾아주고, 소년의 부모가 감사의 표시로 식량을 준다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 10,
+            "healAll": 5,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "길을 알려주고 떠난다",
+          "resultText": "소년은 실망하지만, 우리는 시간을 아꼈다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -5,
+            "healAll": 0,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_10",
+      "title": "성도 아르센의 구호품",
+      "region": "중부 평원",
+      "text": "성도 아르센에서 구호품을 배급한다는 소식이 들린다. 하지만 줄이 길고, 교회의 설교를 들어야 한다.",
+      "choices": [
+        {
+          "label": "줄을 서서 구호품을 받는다",
+          "resultText": "따뜻한 죽과 빵을 얻었지만, 설교 동안 지루함을 참아야 했다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 5,
+            "healAll": 10,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "설교 없이 몰래 훔친다",
+          "resultText": "구호품을 훔쳤지만, 발각될 뻔해 모두가 긴장했다.",
+          "effects": {
+            "crowns": 10,
+            "moraleAll": -10,
+            "healAll": 5,
+            "addCurse": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_11",
+      "title": "로웬의 여관",
+      "region": "중부 평원",
+      "text": "로웬의 작은 여관에서 하룻밤 묵을 기회가 생겼다. 여관 주인은 피난민들에게 할인을 해주겠다고 하지만, 여관에는 도적들이 숨어 있다는 소문이 있다.",
+      "choices": [
+        {
+          "label": "여관에서 묵는다",
+          "resultText": "푹 쉬었지만, 밤새 도적의 눈치를 봐야 했다. 아침에 지갑이 가벼워졌다.",
+          "effects": {
+            "crowns": -15,
+            "moraleAll": 5,
+            "healAll": 15,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "야외에서 잔다",
+          "resultText": "추위에 떨었지만, 아무 일도 없었다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -5,
+            "healAll": -5,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_12",
+      "title": "버려진 마차",
+      "region": "중부 평원",
+      "text": "길가에 버려진 마차가 있다. 짐칸에는 식량과 약품이 가득하지만, 마차 주인의 시신이 옆에 쓰러져 있다.",
+      "choices": [
+        {
+          "label": "물건을 가져간다",
+          "resultText": "식량과 약품을 얻었지만, 시신을 묻어주지 않아 찜찜하다.",
+          "effects": {
+            "crowns": 20,
+            "moraleAll": -5,
+            "healAll": 10,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "시신을 묻고 물건은 그대로 둔다",
+          "resultText": "시신을 묻고 기도했다. 마음이 따뜻해졌지만, 배는 여전히 고프다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 10,
+            "healAll": 0,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_13",
+      "title": "구마족의 거래",
+      "region": "그늘골",
+      "text": "그늘골에서 구마족 상인을 만난다. 그는 저주받은 물건을 팔며, 대가로 '기억'을 원한다.",
+      "choices": [
+        {
+          "label": "기억을 팔고 물건을 산다",
+          "resultText": "강력한 부적을 얻었지만, 소중한 기억 하나가 흐릿해졌다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -10,
+            "healAll": 10,
+            "addCurse": true
+          }
+        },
+        {
+          "label": "거래를 거절한다",
+          "resultText": "상인은 어깨를 으쓱하며 사라진다. 왠지 모를 불안감이 남는다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 0,
+            "healAll": 0,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_14",
+      "title": "녹셀의 밤",
+      "region": "그늘골",
+      "text": "녹셀 마을에서 하룻밤을 보내게 된다. 마을 사람들은 낯선 이들을 경계하지만, 따뜻한 스프를 대접한다.",
+      "choices": [
+        {
+          "label": "스프를 받아 먹는다",
+          "resultText": "스프는 이상한 향이 났지만, 배를 채웠다. 밤새 악몽을 꾼다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 5,
+            "healAll": 5,
+            "addCurse": true
+          }
+        },
+        {
+          "label": "정중히 거절한다",
+          "resultText": "마을 사람들은 무뚝뚝해졌지만, 탈은 없었다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -5,
+            "healAll": 0,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_15",
+      "title": "잊혀진 무덤",
+      "region": "그늘골",
+      "text": "그늘골 외곽에서 이름 없는 무덤을 발견한다. 무덤에는 낡은 검이 꽂혀 있다.",
+      "choices": [
+        {
+          "label": "검을 뽑는다",
+          "resultText": "검을 얻었지만, 무덤에서 한숨 소리가 들린다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -5,
+            "healAll": 0,
+            "addCurse": true
+          }
+        },
+        {
+          "label": "무덤에 꽃을 바친다",
+          "resultText": "꽃을 바치자 바람이 잦아들고, 마음이 평온해진다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 10,
+            "healAll": 5,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_16",
+      "title": "피난민의 노래",
+      "region": "북부 변경",
+      "text": "야영지에서 한 피난민 소녀가 노래를 부른다. 노래는 오래된 전설을 담고 있다. 병사들이 귀를 기울인다.",
+      "choices": [
+        {
+          "label": "노래를 듣고 함께 부른다",
+          "resultText": "모두가 하나 되어 노래한다. 잠시나마 두려움을 잊는다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 15,
+            "healAll": 5,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "조용히 하라고 한다",
+          "resultText": "소녀는 울음을 터뜨리고, 분위기가 어두워진다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -10,
+            "healAll": 0,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_17",
+      "title": "깨진 거울",
+      "region": "서리 고원",
+      "text": "눈밭에 깨진 거울 조각이 흩어져 있다. 거울에는 이상하게도 웃고 있는 자신의 모습이 비친다.",
+      "choices": [
+        {
+          "label": "거울을 주워 살핀다",
+          "resultText": "거울 속 모습이 갑자기 찡그린다. 손이 떨리고, 왼손이 저려온다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -5,
+            "healAll": 0,
+            "addCurse": true
+          }
+        },
+        {
+          "label": "거울을 밟아 부순다",
+          "resultText": "거울이 산산조각 나고, 이상한 한기가 사라진다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 5,
+            "healAll": 0,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_18",
+      "title": "약탈자의 제안",
+      "region": "중부 평원",
+      "text": "약탈자 무리가 다가와 거래를 제안한다. 그들은 식량을 주겠다고 하지만, 대가로 우리의 무기를 원한다.",
+      "choices": [
+        {
+          "label": "무기를 주고 식량을 받는다",
+          "resultText": "식량을 얻었지만, 무기가 줄어 전투력이 약해졌다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -10,
+            "healAll": 10,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "거절하고 맞선다",
+          "resultText": "약탈자들을 쫓아냈지만, 부상자가 생겼다.",
+          "effects": {
+            "crowns": 10,
+            "moraleAll": 5,
+            "healAll": -10,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_19",
+      "title": "오래된 편지",
+      "region": "그늘골",
+      "text": "폐가에서 오래된 편지를 발견한다. 편지에는 400년 전 전쟁의 진실이 적혀 있는 듯하다.",
+      "choices": [
+        {
+          "label": "편지를 읽는다",
+          "resultText": "충격적인 내용에 모두가 침묵한다. 교회에 대한 의심이 커진다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -5,
+            "healAll": 0,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "편지를 태운다",
+          "resultText": "편지는 재가 되었다. 진실은 영원히 묻혔다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 5,
+            "healAll": 0,
+            "addCurse": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_20",
+      "title": "모닥불의 온기",
+      "region": "북부 변경",
+      "text": "추운 밤, 모닥불 주위에 피난민들이 모여 있다. 장작이 부족해 불을 끌 위기다.",
+      "choices": [
+        {
+          "label": "장작을 더 구해온다",
+          "resultText": "불이 활활 타오르고, 모두가 따뜻하게 잠든다. 하지만 장작을 구하다 다친 이가 있다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": 15,
+            "healAll": -5,
+            "addCurse": false
+          }
+        },
+        {
+          "label": "불을 끄고 담요로 버틴다",
+          "resultText": "밤새 추위에 떨었지만, 아무도 다치지 않았다.",
+          "effects": {
+            "crowns": 0,
+            "moraleAll": -10,
+            "healAll": -5,
+            "addCurse": false
+          }
+        }
+      ]
+    }
+  ]
+}

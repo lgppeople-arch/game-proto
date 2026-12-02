@@ -1,0 +1,268 @@
+{
+  "items": [
+    {
+      "id": "sk_01",
+      "weapon": "sword",
+      "tier": "기초",
+      "name": "찌르기",
+      "kind": "attack",
+      "ap": 3,
+      "fatigue": 6,
+      "effect": "전방 1칸 적에게 100% 피해",
+      "upgradedEffect": "130% 피해 및 20% 확률로 출혈"
+    },
+    {
+      "id": "sk_02",
+      "weapon": "sword",
+      "tier": "기초",
+      "name": "베기",
+      "kind": "attack",
+      "ap": 4,
+      "fatigue": 8,
+      "effect": "전방 1칸 적에게 120% 피해",
+      "upgradedEffect": "150% 피해 및 방어력 10% 무시"
+    },
+    {
+      "id": "sk_03",
+      "weapon": "sword",
+      "tier": "특수",
+      "name": "연속 찌르기",
+      "kind": "attack",
+      "ap": 5,
+      "fatigue": 12,
+      "effect": "전방 1칸 적에게 2회 공격, 각 80% 피해",
+      "upgradedEffect": "3회 공격, 각 80% 피해"
+    },
+    {
+      "id": "sk_04",
+      "weapon": "sword",
+      "tier": "특수",
+      "name": "방패 밀치기",
+      "kind": "control",
+      "ap": 4,
+      "fatigue": 10,
+      "effect": "전방 1칸 적을 1칸 밀어내고 50% 피해",
+      "upgradedEffect": "2칸 밀어내고 70% 피해, 30% 확률로 기절"
+    },
+    {
+      "id": "sk_05",
+      "weapon": "spear",
+      "tier": "기초",
+      "name": "찌르기",
+      "kind": "attack",
+      "ap": 3,
+      "fatigue": 6,
+      "effect": "2칸 앞 적에게 100% 피해",
+      "upgradedEffect": "130% 피해 및 방어력 20% 무시"
+    },
+    {
+      "id": "sk_06",
+      "weapon": "spear",
+      "tier": "기초",
+      "name": "휘두르기",
+      "kind": "attack",
+      "ap": 4,
+      "fatigue": 8,
+      "effect": "전방 3칸 모든 적에게 70% 피해",
+      "upgradedEffect": "100% 피해 및 30% 확률로 출혈"
+    },
+    {
+      "id": "sk_07",
+      "weapon": "spear",
+      "tier": "특수",
+      "name": "관통 찌르기",
+      "kind": "attack",
+      "ap": 5,
+      "fatigue": 12,
+      "effect": "일직선 상의 모든 적에게 120% 피해",
+      "upgradedEffect": "150% 피해 및 방어력 30% 무시"
+    },
+    {
+      "id": "sk_08",
+      "weapon": "spear",
+      "tier": "특수",
+      "name": "밀어내기",
+      "kind": "control",
+      "ap": 4,
+      "fatigue": 10,
+      "effect": "전방 1칸 적을 2칸 밀어내고 50% 피해",
+      "upgradedEffect": "3칸 밀어내고 80% 피해, 50% 확률로 기절"
+    },
+    {
+      "id": "sk_09",
+      "weapon": "axe",
+      "tier": "기초",
+      "name": "내려찍기",
+      "kind": "attack",
+      "ap": 4,
+      "fatigue": 8,
+      "effect": "전방 1칸 적에게 140% 피해",
+      "upgradedEffect": "180% 피해 및 50% 확률로 출혈"
+    },
+    {
+      "id": "sk_10",
+      "weapon": "axe",
+      "tier": "기초",
+      "name": "가로베기",
+      "kind": "attack",
+      "ap": 5,
+      "fatigue": 10,
+      "effect": "전방 3칸 모든 적에게 90% 피해",
+      "upgradedEffect": "120% 피해 및 30% 확률로 기절"
+    },
+    {
+      "id": "sk_11",
+      "weapon": "axe",
+      "tier": "특수",
+      "name": "광폭 베기",
+      "kind": "attack",
+      "ap": 6,
+      "fatigue": 15,
+      "effect": "전방 1칸 적에게 200% 피해, 자신도 10% 피해",
+      "upgradedEffect": "250% 피해, 자신 피해 5%"
+    },
+    {
+      "id": "sk_12",
+      "weapon": "axe",
+      "tier": "특수",
+      "name": "방어구 부수기",
+      "kind": "control",
+      "ap": 4,
+      "fatigue": 12,
+      "effect": "전방 1칸 적의 방어력 50% 감소 (2턴), 80% 피해",
+      "upgradedEffect": "방어력 80% 감소 (3턴) 및 100% 피해"
+    },
+    {
+      "id": "sk_13",
+      "weapon": "mace",
+      "tier": "기초",
+      "name": "때리기",
+      "kind": "attack",
+      "ap": 4,
+      "fatigue": 8,
+      "effect": "전방 1칸 적에게 120% 피해, 30% 확률로 기절",
+      "upgradedEffect": "150% 피해, 50% 확률로 기절"
+    },
+    {
+      "id": "sk_14",
+      "weapon": "mace",
+      "tier": "기초",
+      "name": "방패 강타",
+      "kind": "control",
+      "ap": 5,
+      "fatigue": 10,
+      "effect": "전방 1칸 적을 1칸 밀어내고 50% 확률로 기절",
+      "upgradedEffect": "2칸 밀어내고 70% 확률로 기절"
+    },
+    {
+      "id": "sk_15",
+      "weapon": "mace",
+      "tier": "특수",
+      "name": "뼈 부수기",
+      "kind": "attack",
+      "ap": 5,
+      "fatigue": 12,
+      "effect": "전방 1칸 적에게 150% 피해 및 2턴간 이동력 -1",
+      "upgradedEffect": "180% 피해 및 3턴간 이동력 -2"
+    },
+    {
+      "id": "sk_16",
+      "weapon": "mace",
+      "tier": "특수",
+      "name": "천둥 강타",
+      "kind": "control",
+      "ap": 6,
+      "fatigue": 15,
+      "effect": "전방 2칸 모든 적에게 80% 피해 및 50% 확률로 기절",
+      "upgradedEffect": "100% 피해 및 80% 확률로 기절"
+    },
+    {
+      "id": "sk_17",
+      "weapon": "bow",
+      "tier": "기초",
+      "name": "정조준 사격",
+      "kind": "attack",
+      "ap": 4,
+      "fatigue": 8,
+      "effect": "4칸 내 단일 적에게 130% 피해",
+      "upgradedEffect": "160% 피해 및 방어력 20% 무시"
+    },
+    {
+      "id": "sk_18",
+      "weapon": "bow",
+      "tier": "기초",
+      "name": "연사",
+      "kind": "attack",
+      "ap": 5,
+      "fatigue": 10,
+      "effect": "4칸 내 단일 적에게 2회 공격, 각 70% 피해",
+      "upgradedEffect": "3회 공격, 각 70% 피해"
+    },
+    {
+      "id": "sk_19",
+      "weapon": "bow",
+      "tier": "특수",
+      "name": "약점 사격",
+      "kind": "attack",
+      "ap": 4,
+      "fatigue": 12,
+      "effect": "3칸 내 적에게 100% 피해 및 2턴간 방어력 30% 감소",
+      "upgradedEffect": "130% 피해 및 3턴간 방어력 50% 감소"
+    },
+    {
+      "id": "sk_20",
+      "weapon": "bow",
+      "tier": "특수",
+      "name": "화살 비",
+      "kind": "attack",
+      "ap": 6,
+      "fatigue": 15,
+      "effect": "3칸 내 모든 적에게 90% 피해",
+      "upgradedEffect": "120% 피해 및 30% 확률로 출혈"
+    },
+    {
+      "id": "sk_21",
+      "weapon": "staff",
+      "tier": "기초",
+      "name": "불꽃 화살",
+      "kind": "attack",
+      "ap": 4,
+      "fatigue": 8,
+      "effect": "3칸 내 단일 적에게 110% 피해",
+      "upgradedEffect": "140% 피해 및 30% 확률로 화상"
+    },
+    {
+      "id": "sk_22",
+      "weapon": "staff",
+      "tier": "기초",
+      "name": "치유의 빛",
+      "kind": "buff",
+      "ap": 4,
+      "fatigue": 10,
+      "effect": "아군 1명 체력 20% 회복",
+      "upgradedEffect": "체력 30% 회복 및 2턴간 재생"
+    },
+    {
+      "id": "sk_23",
+      "weapon": "staff",
+      "tier": "특수",
+      "name": "번개 사슬",
+      "kind": "attack",
+      "ap": 5,
+      "fatigue": 12,
+      "effect": "2칸 내 적 3명에게 80%씩 연쇄 피해",
+      "upgradedEffect": "100%씩 연쇄 피해 및 30% 확률로 기절"
+    },
+    {
+      "id": "sk_24",
+      "weapon": "staff",
+      "tier": "특수",
+      "name": "보호막",
+      "kind": "buff",
+      "ap": 5,
+      "fatigue": 14,
+      "effect": "아군 1명에게 2턴간 피해 흡수 보호막 부여 (최대 체력 30%)",
+      "upgradedEffect": "보호막 50% 및 3턴간 지속"
+    }
+  ]
+}

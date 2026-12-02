@@ -253,6 +253,13 @@ svg#map { display: block; width: 100%; height: auto; touch-action: manipulation;
 .lu-opt .gain { color: var(--good); font-weight: 700; }
 .lu-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px; max-height: 200px; overflow-y: auto; padding-right: 2px; }
 .pcard.up { border-top: 2px solid var(--gold2); }
+.ev-box { border: 1px solid #4a3a26; border-radius: 10px; background: linear-gradient(#1e1812, #141016); padding: 12px; margin: 10px 0; }
+.ev-box.wh { border-color: #6b2630; background: linear-gradient(#211218, #140e13); }
+.ev-box h3 { margin: 0 0 6px; font: 700 14px var(--font-title); color: var(--gold2); }
+.ev-box.wh h3 { color: #ff8f84; }
+.ev-box p { margin: 4px 0 8px; font-size: 13px; color: var(--text); }
+.ev-choices { display: flex; flex-direction: column; gap: 6px; }
+.ev-choices .btn { justify-content: flex-start; text-align: left; }
 .modal h2 { font: 700 30px/1.1 var(--font-title); margin: 0 0 6px; letter-spacing: .05em; }
 .modal h2.win { color: var(--gold2); }
 .modal h2.lose { color: #ff8a80; }
@@ -658,7 +665,11 @@ var GAME_DATA = {
         enemyGroup: { leader: "hornedCenturion", count: [7, 7], pool: [["shadowScout", 2], ["hollow", 2], ["bonebow", 2], ["mutant", 2]] },
         leaderBonusHp: 10 }
     ]
-  }
+  },
+  // /* ASSETS_START */
+  campEvents: [{"id":"ev_01","title":"얼어붙은 우물","region":"북부 변경","text":"회색 다리 근처, 버려진 마을의 우물이 얼어붙었다. 얼음 속에서 희미한 동전이 반짝인다. 피난민들이 목을 축이려 모여들지만, 얼음을 깨려면 위험한 작업이 필요하다.","choices":[{"label":"얼음을 깨서 물을 나눈다","resultText":"차가운 물이 솟구치고 피난민들이 환호한다. 그러나 얼음 조각에 손을 베인 이들이 생겼다.","effects":{"crowns":0,"moraleAll":10,"healAll":-5,"addCurse":false}},{"label":"동전만 건져내고 떠난다","resultText":"우물 아래에서 몇 닢의 동전을 건졌지만, 피난민들의 눈빛이 싸늘해졌다.","effects":{"crowns":15,"moraleAll":-10,"healAll":0,"addCurse":false}}]},{"id":"ev_02","title":"굶주린 늑대","region":"북부 변경","text":"야영지 근처에 굶주린 늑대 한 마리가 쓰러져 있다. 다리가 부러진 듯하다. 병사들이 고기로 쓸까 유혹받는다.","choices":[{"label":"늑대를 치료해준다","resultText":"늑대는 상처를 핥고 숲으로 사라진다. 며칠 뒤, 사냥감을 물어다 주는 늑대의 모습이 보인다.","effects":{"crowns":0,"moraleAll":5,"healAll":5,"addCurse":false}},{"label":"고기로 쓴다","resultText":"배고픈 이들에게 고기가 돌아갔지만, 늑대의 눈동자가 꿈에 나타난다.","effects":{"crowns":0,"moraleAll":-5,"healAll":10,"addCurse":true}}]},{"id":"ev_03","title":"잊혀진 제사","region":"북부 변경","text":"피난민 중 한 노인이 오래된 풍습을 제안한다. 길을 떠나기 전, 조상에게 빵과 소금을 바치면 안전할 것이라고. 하지만 식량은 넉넉지 않다.","choices":[{"label":"빵과 소금을 바친다","resultText":"노인이 기뻐하며 모두에게 축복을 빈다. 다음 날, 길에서 뜻밖의 식량을 발견한다.","effects":{"crowns":0,"moraleAll":15,"healAll":0,"addCurse":false}},{"label":"식량을 아낀다","resultText":"노인은 말없이 고개를 숙인다. 밤새 바람 소리가 이상하게 들린다.","effects":{"crowns":5,"moraleAll":-5,"healAll":0,"addCurse":true}}]},{"id":"ev_04","title":"다리 위의 세금","region":"북부 변경","text":"회색 다리를 건너려는데, 다리를 관리하는 자들이 통행료를 요구한다. 피난민들은 빈털터리다.","choices":[{"label":"통행료를 낸다","resultText":"다리를 무사히 건넜지만, 곳간이 비었다.","effects":{"crowns":-20,"moraleAll":0,"healAll":0,"addCurse":false}},{"label":"설득한다","resultText":"간신히 통행료를 면제받았지만, 관리자의 눈에 미움을 샀다.","effects":{"crowns":0,"moraleAll":5,"healAll":0,"addCurse":false}},{"label":"돌아서서 다른 길을 찾는다","resultText":"우회로는 멀고 험했다. 지친 이들이 생겼다.","effects":{"crowns":0,"moraleAll":-10,"healAll":-5,"addCurse":false}}]},{"id":"ev_05","title":"얼음 낚시","region":"서리 고원","text":"서리 고원의 얼어붙은 호수에서 얼음 낚시를 하는 노인을 만난다. 그는 오늘 잡은 물고기를 나눠주겠다고 하지만, 대가로 따뜻한 담요를 원한다.","choices":[{"label":"담요를 준다","resultText":"노인은 물고기를 건네고, 덤으로 얼음 아래서 이상한 동전을 꺼내준다.","effects":{"crowns":10,"moraleAll":5,"healAll":5,"addCurse":false}},{"label":"거절한다","resultText":"노인은 쓸쓸히 웃으며 얼음 위로 돌아간다. 밤새 추위가 더 심해진다.","effects":{"crowns":0,"moraleAll":-5,"healAll":-5,"addCurse":false}}]},{"id":"ev_06","title":"눈사태","region":"서리 고원","text":"갑작스러운 눈사태가 피난민 행렬을 덮친다. 한 아이가 눈 속에 파묻혔다는 외침이 들린다.","choices":[{"label":"아이를 구한다","resultText":"간신히 아이를 구출했지만, 구조대원 몇 명이 부상을 입었다.","effects":{"crowns":0,"moraleAll":15,"healAll":-10,"addCurse":false}},{"label":"안전한 곳으로 대피한다","resultText":"아이는 희생되었다. 모두가 침묵한다.","effects":{"crowns":0,"moraleAll":-20,"healAll":0,"addCurse":true}}]},{"id":"ev_07","title":"왕관 바위의 메아리","region":"서리 고원","text":"왕관 바위 근처에서 옛 왕의 목소리가 메아리친다는 소문이 있다. 한 병사가 그 소리를 듣고 싶어 한다.","choices":[{"label":"함께 소리를 들으러 간다","resultText":"바위 틈에서 오래된 노래가 흘러나온다. 병사는 울고, 모두가 잠시 위로를 받는다.","effects":{"crowns":0,"moraleAll":10,"healAll":5,"addCurse":false}},{"label":"위험하다며 말린다","resultText":"병사는 불만을 품지만, 위험한 일은 없었다.","effects":{"crowns":0,"moraleAll":-5,"healAll":0,"addCurse":false}}]},{"id":"ev_08","title":"푸른 상처의 약초","region":"서리 고원","text":"푸른 상처 계곡에서 귀한 약초를 발견한다. 하지만 그 주변에는 신마족의 정찰병이 어른거린다.","choices":[{"label":"위험을 무릅쓰고 약초를 캔다","resultText":"약초를 얻었지만, 정찰병과 교전 끝에 부상자가 생겼다.","effects":{"crowns":0,"moraleAll":-5,"healAll":15,"addCurse":false}},{"label":"안전을 위해 포기한다","resultText":"아무 일 없이 지나갔지만, 약초가 아쉽다.","effects":{"crowns":0,"moraleAll":0,"healAll":0,"addCurse":false}}]},{"id":"ev_09","title":"길 잃은 양치기","region":"중부 평원","text":"중부 평원에서 길을 잃은 양치기 소년을 만난다. 그는 양 떼를 잃어버렸다며 도움을 청한다.","choices":[{"label":"양 떼를 찾아준다","resultText":"양 떼를 찾아주고, 소년의 부모가 감사의 표시로 식량을 준다.","effects":{"crowns":0,"moraleAll":10,"healAll":5,"addCurse":false}},{"label":"길을 알려주고 떠난다","resultText":"소년은 실망하지만, 우리는 시간을 아꼈다.","effects":{"crowns":0,"moraleAll":-5,"healAll":0,"addCurse":false}}]},{"id":"ev_10","title":"성도 아르센의 구호품","region":"중부 평원","text":"성도 아르센에서 구호품을 배급한다는 소식이 들린다. 하지만 줄이 길고, 교회의 설교를 들어야 한다.","choices":[{"label":"줄을 서서 구호품을 받는다","resultText":"따뜻한 죽과 빵을 얻었지만, 설교 동안 지루함을 참아야 했다.","effects":{"crowns":0,"moraleAll":5,"healAll":10,"addCurse":false}},{"label":"설교 없이 몰래 훔친다","resultText":"구호품을 훔쳤지만, 발각될 뻔해 모두가 긴장했다.","effects":{"crowns":10,"moraleAll":-10,"healAll":5,"addCurse":true}}]},{"id":"ev_11","title":"로웬의 여관","region":"중부 평원","text":"로웬의 작은 여관에서 하룻밤 묵을 기회가 생겼다. 여관 주인은 피난민들에게 할인을 해주겠다고 하지만, 여관에는 도적들이 숨어 있다는 소문이 있다.","choices":[{"label":"여관에서 묵는다","resultText":"푹 쉬었지만, 밤새 도적의 눈치를 봐야 했다. 아침에 지갑이 가벼워졌다.","effects":{"crowns":-15,"moraleAll":5,"healAll":15,"addCurse":false}},{"label":"야외에서 잔다","resultText":"추위에 떨었지만, 아무 일도 없었다.","effects":{"crowns":0,"moraleAll":-5,"healAll":-5,"addCurse":false}}]},{"id":"ev_12","title":"버려진 마차","region":"중부 평원","text":"길가에 버려진 마차가 있다. 짐칸에는 식량과 약품이 가득하지만, 마차 주인의 시신이 옆에 쓰러져 있다.","choices":[{"label":"물건을 가져간다","resultText":"식량과 약품을 얻었지만, 시신을 묻어주지 않아 찜찜하다.","effects":{"crowns":20,"moraleAll":-5,"healAll":10,"addCurse":false}},{"label":"시신을 묻고 물건은 그대로 둔다","resultText":"시신을 묻고 기도했다. 마음이 따뜻해졌지만, 배는 여전히 고프다.","effects":{"crowns":0,"moraleAll":10,"healAll":0,"addCurse":false}}]},{"id":"ev_13","title":"구마족의 거래","region":"그늘골","text":"그늘골에서 구마족 상인을 만난다. 그는 저주받은 물건을 팔며, 대가로 '기억'을 원한다.","choices":[{"label":"기억을 팔고 물건을 산다","resultText":"강력한 부적을 얻었지만, 소중한 기억 하나가 흐릿해졌다.","effects":{"crowns":0,"moraleAll":-10,"healAll":10,"addCurse":true}},{"label":"거래를 거절한다","resultText":"상인은 어깨를 으쓱하며 사라진다. 왠지 모를 불안감이 남는다.","effects":{"crowns":0,"moraleAll":0,"healAll":0,"addCurse":false}}]},{"id":"ev_14","title":"녹셀의 밤","region":"그늘골","text":"녹셀 마을에서 하룻밤을 보내게 된다. 마을 사람들은 낯선 이들을 경계하지만, 따뜻한 스프를 대접한다.","choices":[{"label":"스프를 받아 먹는다","resultText":"스프는 이상한 향이 났지만, 배를 채웠다. 밤새 악몽을 꾼다.","effects":{"crowns":0,"moraleAll":5,"healAll":5,"addCurse":true}},{"label":"정중히 거절한다","resultText":"마을 사람들은 무뚝뚝해졌지만, 탈은 없었다.","effects":{"crowns":0,"moraleAll":-5,"healAll":0,"addCurse":false}}]},{"id":"ev_15","title":"잊혀진 무덤","region":"그늘골","text":"그늘골 외곽에서 이름 없는 무덤을 발견한다. 무덤에는 낡은 검이 꽂혀 있다.","choices":[{"label":"검을 뽑는다","resultText":"검을 얻었지만, 무덤에서 한숨 소리가 들린다.","effects":{"crowns":0,"moraleAll":-5,"healAll":0,"addCurse":true}},{"label":"무덤에 꽃을 바친다","resultText":"꽃을 바치자 바람이 잦아들고, 마음이 평온해진다.","effects":{"crowns":0,"moraleAll":10,"healAll":5,"addCurse":false}}]},{"id":"ev_16","title":"피난민의 노래","region":"북부 변경","text":"야영지에서 한 피난민 소녀가 노래를 부른다. 노래는 오래된 전설을 담고 있다. 병사들이 귀를 기울인다.","choices":[{"label":"노래를 듣고 함께 부른다","resultText":"모두가 하나 되어 노래한다. 잠시나마 두려움을 잊는다.","effects":{"crowns":0,"moraleAll":15,"healAll":5,"addCurse":false}},{"label":"조용히 하라고 한다","resultText":"소녀는 울음을 터뜨리고, 분위기가 어두워진다.","effects":{"crowns":0,"moraleAll":-10,"healAll":0,"addCurse":false}}]},{"id":"ev_17","title":"깨진 거울","region":"서리 고원","text":"눈밭에 깨진 거울 조각이 흩어져 있다. 거울에는 이상하게도 웃고 있는 자신의 모습이 비친다.","choices":[{"label":"거울을 주워 살핀다","resultText":"거울 속 모습이 갑자기 찡그린다. 손이 떨리고, 왼손이 저려온다.","effects":{"crowns":0,"moraleAll":-5,"healAll":0,"addCurse":true}},{"label":"거울을 밟아 부순다","resultText":"거울이 산산조각 나고, 이상한 한기가 사라진다.","effects":{"crowns":0,"moraleAll":5,"healAll":0,"addCurse":false}}]},{"id":"ev_18","title":"약탈자의 제안","region":"중부 평원","text":"약탈자 무리가 다가와 거래를 제안한다. 그들은 식량을 주겠다고 하지만, 대가로 우리의 무기를 원한다.","choices":[{"label":"무기를 주고 식량을 받는다","resultText":"식량을 얻었지만, 무기가 줄어 전투력이 약해졌다.","effects":{"crowns":0,"moraleAll":-10,"healAll":10,"addCurse":false}},{"label":"거절하고 맞선다","resultText":"약탈자들을 쫓아냈지만, 부상자가 생겼다.","effects":{"crowns":10,"moraleAll":5,"healAll":-10,"addCurse":false}}]},{"id":"ev_19","title":"오래된 편지","region":"그늘골","text":"폐가에서 오래된 편지를 발견한다. 편지에는 400년 전 전쟁의 진실이 적혀 있는 듯하다.","choices":[{"label":"편지를 읽는다","resultText":"충격적인 내용에 모두가 침묵한다. 교회에 대한 의심이 커진다.","effects":{"crowns":0,"moraleAll":-5,"healAll":0,"addCurse":false}},{"label":"편지를 태운다","resultText":"편지는 재가 되었다. 진실은 영원히 묻혔다.","effects":{"crowns":0,"moraleAll":5,"healAll":0,"addCurse":false}}]},{"id":"ev_20","title":"모닥불의 온기","region":"북부 변경","text":"추운 밤, 모닥불 주위에 피난민들이 모여 있다. 장작이 부족해 불을 끌 위기다.","choices":[{"label":"장작을 더 구해온다","resultText":"불이 활활 타오르고, 모두가 따뜻하게 잠든다. 하지만 장작을 구하다 다친 이가 있다.","effects":{"crowns":0,"moraleAll":15,"healAll":-5,"addCurse":false}},{"label":"불을 끄고 담요로 버틴다","resultText":"밤새 추위에 떨었지만, 아무도 다치지 않았다.","effects":{"crowns":0,"moraleAll":-10,"healAll":-5,"addCurse":false}}]}],
+  whispers: [{"id":"wh_01","voice":"카르나스","situation":"전투 직전, 손에 쥔 검에서 희미한 진동이 느껴진다.","whisper":"이 검을 쥔 자여, 한때 나도 너처럼 심장을 벤 자였소. 그러나 그 힘은 결국 나를 삼켰지. 네가 무엇을 베든, 먼저 그 대가를 생각하시오.","accept":{"label":"검에 귀 기울인다","effect":"명중 +5, 통찰 +1","corruption":1,"dmgBonus":0.05,"morale":-5},"reject":{"label":"검을 고쳐 쥔다","effect":"사기 +5","corruption":0,"dmgBonus":0,"morale":5}},{"id":"wh_02","voice":"메네스","situation":"적의 시선이 느껴지는 언덕 위, 깃발이 펄럭인다.","whisper":"저들을 내려다보아라. 너는 그들 위에 서야 할 자다. 고개를 숙이는 순간, 네 왕관은 흙으로 돌아가리라.","accept":{"label":"고개를 든다","effect":"공격력 +10%, 방어력 -5%","corruption":2,"dmgBonus":0.1,"morale":-10},"reject":{"label":"동료를 돌아본다","effect":"사기 +10","corruption":0,"dmgBonus":0,"morale":10}},{"id":"wh_03","voice":"타라크","situation":"동료가 쓰러지는 것을 목격했다.","whisper":"베어라! 네 안의 불꽃을 삼키지 마라. 저들이 네 피를 원한다면, 네가 먼저 그들의 심장을 찢어라!","accept":{"label":"분노를 받아들인다","effect":"다음 공격 치명타 +20%, 사기 -5","corruption":2,"dmgBonus":0.2,"morale":-5},"reject":{"label":"숨을 고른다","effect":"사기 +5, 명중 +5","corruption":0,"dmgBonus":0,"morale":5}},{"id":"wh_04","voice":"아이하","situation":"밤새 이어진 행군, 지친 몸이 무겁다.","whisper":"어차피 모두 끝날 일. 너의 발버둥도, 나의 침묵도. 그저 흘러가는 대로 두어라. 그러면 조금은 편안해질 것이다.","accept":{"label":"체념에 몸을 맡긴다","effect":"행동력 -1, 사기 +10","corruption":1,"dmgBonus":-0.1,"morale":10},"reject":{"label":"이를 악문다","effect":"사기 +5, 행동력 +1","corruption":0,"dmgBonus":0,"morale":5}},{"id":"wh_05","voice":"오르마즈","situation":"식량이 떨어졌다. 배에서 꼬르륵 소리가 난다.","whisper":"배고프지? 저 동료의 가방에도, 저 시체의 주머니에도 빵이 있을 거다. 네가 먼저 먹어야 살아남지. 나눠 먹으면 모두 굶어 죽는다.","accept":{"label":"혼자 먹는다","effect":"체력 +15, 사기 -5","corruption":2,"dmgBonus":0,"morale":-5},"reject":{"label":"나눠 먹는다","effect":"사기 +10","corruption":0,"dmgBonus":0,"morale":10}},{"id":"wh_06","voice":"카르나스","situation":"적장이 항복을 청하며 무기를 내려놓는다.","whisper":"그를 살려주시오. 나는 살려주었소. 그러나 그가 다시 검을 들었을 때, 나는 내 심장이 찢기는 것을 느꼈지. 그래도 후회하지 않소. 네 선택은 네 몫이오.","accept":{"label":"항복을 받아들인다","effect":"사기 +10, 정보 획득","corruption":1,"dmgBonus":0,"morale":10},"reject":{"label":"베어 넘긴다","effect":"공격력 +5%, 사기 -5","corruption":1,"dmgBonus":0.05,"morale":-5}},{"id":"wh_07","voice":"메네스","situation":"부하가 명령을 거역하고 의문을 제기한다.","whisper":"감히 네게 대들다니. 네 권위를 세워라. 그렇지 않으면 모두가 너를 우습게 볼 것이다. 왕은 의심받지 않는다.","accept":{"label":"권위를 세운다","effect":"부하 충성 -10, 사기 +5","corruption":2,"dmgBonus":0.05,"morale":5},"reject":{"label":"의견을 듣는다","effect":"사기 +10, 충성 +5","corruption":0,"dmgBonus":0,"morale":10}},{"id":"wh_08","voice":"타라크","situation":"적의 도발이 귓가에 맴돈다.","whisper":"저놈이 너를 조롱한다! 네 검을 뽑아라! 지금 당장! 분노를 참는 것은 약자의 도리다. 너는 강하다!","accept":{"label":"즉시 돌격한다","effect":"이동력 +2, 방어력 -10%","corruption":2,"dmgBonus":0.15,"morale":-10},"reject":{"label":"진형을 유지한다","effect":"방어력 +10%, 사기 +5","corruption":0,"dmgBonus":0,"morale":5}},{"id":"wh_09","voice":"아이하","situation":"전투가 길어지고, 동료들이 지쳐 쓰러져 간다.","whisper":"이제 그만두어라. 아무리 발버둥 쳐도 결국 모두 죽는다. 너만 살아남아도 아무도 탓하지 않을 것이다. 그냥 눈을 감아라.","accept":{"label":"눈을 감는다","effect":"전투 이탈, 체력 +20","corruption":2,"dmgBonus":0,"morale":-20},"reject":{"label":"동료를 일으킨다","effect":"사기 +15, 체력 -5","corruption":0,"dmgBonus":0,"morale":15}},{"id":"wh_10","voice":"오르마즈","situation":"적의 보급품을 발견했다. 배고픈 동료들이 쳐다본다.","whisper":"저걸 다 나눠주면 네 몫은 얼마 없을 거다. 네가 먼저 챙겨라. 배부른 자가 살아남는다. 굶주린 자는 죽는다. 나를 봐라, 나는 이렇게 살아남았다.","accept":{"label":"먼저 챙긴다","effect":"식량 +3, 사기 -10","corruption":2,"dmgBonus":0,"morale":-10},"reject":{"label":"공평히 나눈다","effect":"사기 +10, 식량 +1","corruption":0,"dmgBonus":0,"morale":10}},{"id":"wh_11","voice":"카르나스","situation":"고대의 제단에서 심장의 조각이 빛난다.","whisper":"이것을 가져가시오. 나는 이것을 얻기 위해 모든 것을 잃었소. 그러나 네가 원한다면, 나는 말리지 않겠소. 다만 기억하시오. 힘에는 항상 대가가 따르는 법이오.","accept":{"label":"조각을 가져간다","effect":"공격력 +15%, 타락 +3","corruption":3,"dmgBonus":0.15,"morale":0},"reject":{"label":"조각을 봉인한다","effect":"사기 +10, 타락 -1","corruption":-1,"dmgBonus":0,"morale":10}},{"id":"wh_12","voice":"메네스","situation":"전리품을 나눌 차례다. 동료들이 기대에 찬 눈으로 바라본다.","whisper":"네가 가장 큰 몫을 가져라. 너의 검과 지혜가 이 전투를 승리로 이끌었다. 그들은 너의 발아래 있는 자들이다. 왕관은 무거운 법.","accept":{"label":"가장 큰 몫을 가진다","effect":"크라운 +50, 사기 -10","corruption":2,"dmgBonus":0,"morale":-10},"reject":{"label":"공정히 분배한다","effect":"사기 +10, 크라운 +20","corruption":0,"dmgBonus":0,"morale":10}},{"id":"wh_13","voice":"타라크","situation":"적의 주술사가 동료를 저주한다.","whisper":"저 주술사를 찢어라! 네 동료를 해치는 자를 용서하지 마라! 그 분노를 검으로 바꾸어라!","accept":{"label":"주술사에게 달려든다","effect":"주술사 대상 공격력 +30%, 방어력 -15%","corruption":2,"dmgBonus":0.3,"morale":-5},"reject":{"label":"진형을 유지한다","effect":"저주 저항 +20%, 사기 +5","corruption":0,"dmgBonus":0,"morale":5}},{"id":"wh_14","voice":"아이하","situation":"동료가 전사했다. 시신을 수습해야 한다.","whisper":"그를 묻지 마라. 어차피 흙으로 돌아갈 몸. 산 자들이 더 중요하다. 너마저 여기서 주저앉으면 모두 끝이다. 그냥 떠나라.","accept":{"label":"시신을 버리고 떠난다","effect":"이동력 +1, 사기 -15","corruption":2,"dmgBonus":0,"morale":-15},"reject":{"label":"시신을 거둔다","effect":"사기 +10, 동료 충성 +5","corruption":0,"dmgBonus":0,"morale":10}},{"id":"wh_15","voice":"오르마즈","situation":"마을 사람들이 먹을 것을 나눠주겠다고 한다.","whisper":"저들은 약하다. 네가 다 가져가도 아무도 저항하지 못한다. 굶주림은 약자를 죽이고, 강자를 살찌운다. 그것이 자연의 섭리다.","accept":{"label":"모두 빼앗는다","effect":"식량 +5, 사기 -15","corruption":3,"dmgBonus":0,"morale":-15},"reject":{"label":"정당한 몫만 받는다","effect":"식량 +2, 사기 +10","corruption":0,"dmgBonus":0,"morale":10}},{"id":"wh_16","voice":"카르나스","situation":"꿈속에서 검은 심장이 뛰는 소리가 들린다.","whisper":"너도 느끼겠지. 이 심장이 뛰는 소리를. 나는 이것을 베었소. 그 대가로 나는 내 자신을 잃었소. 너는 무엇을 잃을 준비가 되어 있소?","accept":{"label":"심장에 손을 뻗는다","effect":"최대 체력 +10%, 매 턴 체력 -1","corruption":3,"dmgBonus":0.1,"morale":0},"reject":{"label":"꿈에서 깨어난다","effect":"사기 +5, 상태이상 저항 +10%","corruption":0,"dmgBonus":0,"morale":5}}]
+  // /* ASSETS_END */
 };
 </script>
 
@@ -1605,6 +1616,8 @@ var GAME_DATA = {
     var seed = (opts.seed == null ? Math.floor(Math.random() * 1e9) : opts.seed) >>> 0;
     var camp = {
       seed: seed, rng: seed, crowns: EX.startCrowns, stageIndex: 0, nextMercId: 0,
+      corruption: 0, nextDmgBonus: 0, seenEvents: [], seenWhispers: [],
+      currentEvent: null, eventResult: null, currentWhisper: null, whisperResult: null,
       roster: [], fallen: [], status: "battle", lastSummary: null
     };
     var names = shuffle(camp, D.allyNames.slice()), epis = shuffle(camp, D.allyEpithets.slice());
@@ -1625,10 +1638,15 @@ var GAME_DATA = {
     if (!stage) throw new Error("진행할 원정 단계가 없음: " + camp.stageIndex);
     var battleSeed = ((camp.seed * 31 + camp.stageIndex * 997 + 17) >>> 0);
     camp.status = "battle";
-    return createBattle({
+    var st = createBattle({
       seed: battleSeed, control: opts.control, allyMercs: camp.roster,
       enemyGroup: stage.enemyGroup, leaderBonusHp: stage.leaderBonusHp || 0, stageName: stage.name
     });
+    if (camp.nextDmgBonus > 0) {
+      st.units.forEach(function (u) { if (u.side === "ally") u.nextDmg = Math.max(u.nextDmg, 1 + camp.nextDmgBonus); });
+      camp.nextDmgBonus = 0;
+    }
+    return st;
   }
   function rollLevelUp(camp, m) {
     var rolls = {};
@@ -1672,6 +1690,19 @@ var GAME_DATA = {
       });
       camp.stageIndex++;
       camp.status = camp.stageIndex >= EX.stages.length ? "victory" : "camp";
+      if (camp.status === "camp") {
+        // 야영지 모닥불 사건 & 심장의 속삭임 1건씩 시드로 추첨
+        var evPool = (D.campEvents || []).filter(function (e) { return camp.seenEvents.indexOf(e.id) < 0; });
+        if (!evPool.length) evPool = D.campEvents || [];
+        camp.currentEvent = evPool.length ? evPool[Math.floor(rand(camp) * evPool.length)] : null;
+        if (camp.currentEvent) camp.seenEvents.push(camp.currentEvent.id);
+        camp.eventResult = null;
+        var whPool = (D.whispers || []).filter(function (w) { return camp.seenWhispers.indexOf(w.id) < 0; });
+        if (!whPool.length) whPool = D.whispers || [];
+        camp.currentWhisper = whPool.length ? whPool[Math.floor(rand(camp) * whPool.length)] : null;
+        if (camp.currentWhisper) camp.seenWhispers.push(camp.currentWhisper.id);
+        camp.whisperResult = null;
+      }
     } else {
       camp.status = "defeat";
     }
@@ -1748,11 +1779,41 @@ var GAME_DATA = {
     }
     return camp;
   }
+  function resolveCampEvent(camp, choiceIdx) {
+    if (!camp.currentEvent || camp.eventResult) return camp;
+    var ch = camp.currentEvent.choices[choiceIdx];
+    if (!ch) return camp;
+    var ef = ch.effects || {};
+    if (ef.crowns) camp.crowns = Math.max(0, camp.crowns + ef.crowns);
+    camp.roster.forEach(function (m) {
+      if (ef.moraleAll) m.morale = Math.max(10, Math.min(100, m.morale + ef.moraleAll));
+      if (ef.healAll) m.hp = Math.max(1, Math.min(m.maxHp, m.hp + ef.healAll));
+    });
+    if (ef.addCurse && camp.roster.length) {
+      var target = camp.roster[Math.floor(rand(camp) * camp.roster.length)];
+      target.deckList.push("hymnEcho");
+    }
+    camp.eventResult = { title: camp.currentEvent.title, label: ch.label, text: ch.resultText };
+    return camp;
+  }
+  function resolveWhisper(camp, accept) {
+    if (!camp.currentWhisper || camp.whisperResult) return camp;
+    var w = camp.currentWhisper, branch = accept ? w.accept : w.reject;
+    if (branch.corruption) camp.corruption += branch.corruption;
+    if (branch.dmgBonus) camp.nextDmgBonus = Math.max(camp.nextDmgBonus, branch.dmgBonus);
+    if (branch.morale) camp.roster.forEach(function (m) { m.morale = Math.max(10, Math.min(100, m.morale + branch.morale)); });
+    if (accept && branch.corruption > 0 && camp.corruption >= 2 && camp.roster.length) {
+      camp.roster[0].deckList.push("hymnEcho");
+    }
+    camp.whisperResult = { voice: w.voice, accepted: accept, label: branch.label, effect: branch.effect };
+    return camp;
+  }
 
   root.Engine = {
     createBattle: createBattle, applyAction: applyAction, aiPlan: aiPlan, runAutoBattle: runAutoBattle,
     createCampaign: createCampaign, startStageBattle: startStageBattle, finishStageBattle: finishStageBattle,
     rollLevelUp: rollLevelUp, applyLevelUp: applyLevelUp, campAction: campAction,
+    resolveCampEvent: resolveCampEvent, resolveWhisper: resolveWhisper,
     cardDef: cardDef, hasPerk: hasPerk, effectiveDefense: effectiveDefense, effectiveEvasion: effectiveEvasion, statValue: statValue,
     reachable: reachable, pathTo: pathTo, attackInfo: attackInfo, canAttack: canAttack, targetsInRange: targetsInRange,
     unitById: unitById, unitAt: unitAt, active: active, onField: onField, moraleBand: moraleBand, isTired: isTired,
@@ -2399,8 +2460,27 @@ var GAME_DATA = {
     var h = '<h2 class="win">야영지 — 모닥불</h2>' +
       '<p>다음 전장: <b>' + esc(st.name) + '</b> — ' + esc(st.intro) + '</p>' +
       '<div class="meta" style="margin:8px 0"><span class="pill">보유 크라운 <b>' + CAMP.crowns + '</b></span><span class="pill">생존 용병 <b>' + CAMP.roster.length + ' / ' + D.allyRoster.length + '</b></span>' +
-      (pendingCount ? '<span class="pill" style="border-color:var(--gold);color:var(--gold2)">레벨업 대기 <b>' + pendingCount + '명</b></span>' : "") + '</div>' +
-      '<div class="camp-actions">' +
+      (CAMP.corruption ? '<span class="pill" style="border-color:#7c3844;color:#ff9c94">타락 <b>' + CAMP.corruption + '</b></span>' : "") +
+      (pendingCount ? '<span class="pill" style="border-color:var(--gold);color:var(--gold2)">레벨업 대기 <b>' + pendingCount + '명</b></span>' : "") + '</div>';
+    if (CAMP.currentEvent) {
+      if (!CAMP.eventResult) {
+        h += '<div class="ev-box"><h3>모닥불 사건 — ' + esc(CAMP.currentEvent.title) + '</h3><p>' + esc(CAMP.currentEvent.text) + '</p><div class="ev-choices">' +
+          CAMP.currentEvent.choices.map(function (c, i) { return '<button class="btn" data-ev="' + i + '">' + esc(c.label) + '</button>'; }).join("") + '</div></div>';
+      } else {
+        h += '<div class="ev-box"><h3>' + esc(CAMP.eventResult.title) + ' — ' + esc(CAMP.eventResult.label) + '</h3><p>' + esc(CAMP.eventResult.text) + '</p></div>';
+      }
+    }
+    if (CAMP.currentWhisper) {
+      var wh = CAMP.currentWhisper;
+      if (!CAMP.whisperResult) {
+        h += '<div class="ev-box wh"><h3>심장의 속삭임 · ' + esc(wh.voice) + '</h3><p style="color:var(--muted);font-size:12px">' + esc(wh.situation) + '</p><p><i>"' + esc(wh.whisper) + '"</i></p><div class="ev-choices">' +
+          '<button class="btn" data-wh="1" style="border-color:#7c3844;color:#ffb0a8">[' + esc(wh.accept.label) + '] ' + esc(wh.accept.effect) + '</button>' +
+          '<button class="btn" data-wh="0">[' + esc(wh.reject.label) + '] ' + esc(wh.reject.effect) + '</button></div></div>';
+      } else {
+        h += '<div class="ev-box wh"><h3>심장의 속삭임 · ' + esc(CAMP.whisperResult.voice) + '</h3><p>' + esc(CAMP.whisperResult.label) + ' (' + esc(CAMP.whisperResult.effect) + ')</p></div>';
+      }
+    }
+    h += '<div class="camp-actions">' +
       '<button class="btn" data-act="repair"' + (needArmor && CAMP.crowns >= cost.repair ? "" : " disabled") + '>갑옷 전원 수리 (' + cost.repair + ' 크라운)</button>' +
       '<button class="btn" data-act="heal"' + (needHeal && CAMP.crowns >= cost.heal ? "" : " disabled") + '>전원 완전 치료 (' + cost.heal + ' 크라운)</button>' +
       '<button class="btn" data-act="recruit"' + (canRecruit && CAMP.crowns >= cost.recruit ? "" : " disabled") + '>신병 고용 (' + cost.recruit + ' 크라운)</button>' +
@@ -2425,6 +2505,12 @@ var GAME_DATA = {
     }
     h += '<div class="row"><button class="btn primary" data-primary data-next>다음 전투 출발 (' + esc(st.name) + ')</button></div>';
     openModal(h, true);
+    $("modal").querySelectorAll("[data-ev]").forEach(function (b) {
+      b.addEventListener("click", function () { E.resolveCampEvent(CAMP, +b.getAttribute("data-ev")); showCamp(); });
+    });
+    $("modal").querySelectorAll("[data-wh]").forEach(function (b) {
+      b.addEventListener("click", function () { E.resolveWhisper(CAMP, b.getAttribute("data-wh") === "1"); showCamp(); });
+    });
     $("modal").querySelectorAll("[data-act]").forEach(function (b) {
       b.addEventListener("click", function () { E.campAction(CAMP, { type: b.getAttribute("data-act") }); showCamp(); });
     });

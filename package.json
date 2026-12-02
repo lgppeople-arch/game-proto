@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "gen:dry": "node tools/generate-content.mjs --type camp-events --count 3 --dry-run",
-    "gen:events": "node tools/generate-content.mjs --type camp-events --count 15 --provider both",
-    "gen:whispers": "node tools/generate-content.mjs --type whispers --count 15 --provider both",
-    "gen:bios": "node tools/generate-content.mjs --type merc-bios --count 18 --provider both"
+    "gen:dry": "node tools/generate-content.mjs --all --dry-run",
+    "gen:all": "node tools/generate-content.mjs --all --provider both",
+    "gen:events": "node tools/generate-content.mjs --type camp-events --count 20 --provider both",
+    "gen:whispers": "node tools/generate-content.mjs --type whispers --count 16 --provider both",
+    "gen:bios": "node tools/generate-content.mjs --type characters --count 18 --provider both"
   }
 }
