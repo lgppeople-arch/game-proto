@@ -451,3 +451,51 @@ test(`자동 대전 ${N}판: 멈춤·오류·규칙 위반 없음, 승률 출력
   console.log("\n" + summary + "\n");
   assert.equal(res.ally + res.enemy + res.draw, N);
 });
+
+test("캐릭터 시트: 3티어 퍽 트리·5슬롯 유물 장탈착·서사 데이터", () => {
+  const camp = Engine.createCampaign({ seed: 101 });
+  const m0 = camp.roster[0]; // 선봉 기사
+
+  // 1) 서사 데이터(bio) 주입 및 Lv.1 초기 퍽 포인트 1 확인
+  assert.ok(m0.bio && m0.bio.origin && m0.bio.lines, "용병 서사(bio)가 주입되어야 함");
+  assert.equal(m0.perkPoints, 1, "Lv.1부터 퍽 포인트 1을 보유해야 함");
+
+  // 2) 3티어 퍽 트리 조건 검증: Tier 2/3 잠금, 타 직업 퍽 불가, Tier 1 해금 후 Tier 2 가능
+  assert.throws(() => Engine.unlockPerk(camp, m0.id, "battleForged"), /티어 2/);
+  assert.throws(() => Engine.unlockPerk(camp, m0.id, "knightAegis"), /티어 3/);
+  assert.throws(() => Engine.unlockPerk(camp, m0.id, "mageFocus"), /배울 수 없는 퍽/);
+
+  const hp0 = m0.maxHp;
+  Engine.unlockPerk(camp, m0.id, "colossus"); // Tier 1 공용 (+12 HP)
+  assert.equal(m0.perkPoints, 0);
+  assert.ok(m0.perks.includes("colossus"));
+  assert.equal(m0.maxHp, hp0 + 12);
+  assert.throws(() => Engine.unlockPerk(camp, m0.id, "battleForged"), /퍽 포인트 부족/);
+
+  m0.perkPoints = 2;
+  Engine.unlockPerk(camp, m0.id, "battleForged"); // Tier 2 (퍽 1개 보유 → 해금)
+  assert.ok(m0.perks.includes("battleForged"));
+  Engine.unlockPerk(camp, m0.id, "knightAegis"); // Tier 3 (퍽 2개 보유 → 해금)
+  assert.ok(m0.perks.includes("knightAegis"));
+
+  // 3) 5슬롯 유물(relic) 장착 및 해제 + 전투 판정 반영 검증
+  const wolfIdx = camp.inventory.indexOf("wolfFang");
+  assert.ok(wolfIdx >= 0, "초기 보관함에 wolfFang 유물이 있어야 함");
+  Engine.equipItem(camp, m0.id, wolfIdx);
+  assert.equal(m0.gear.relic, "wolfFang");
+
+  const b = Engine.startStageBattle(camp, { control: { ally: "ai", enemy: "ai" } });
+  const a = b.units.find((u) => u.mercId === m0.id);
+  const d = b.units.find((u) => u.side === "enemy");
+  a.accuracy = 80; d.evasion = 5; d.synergy = { list: [], eva: 0 };
+  const critWithRelic = Engine.attackInfo(b, a, d).crit;
+  a.gear.relic = null;
+  const critNoRelic = Engine.attackInfo(b, a, d).crit;
+  assert.equal(critWithRelic - critNoRelic, DATA.items.wolfFang.critBonus, "wolfFang 유물 치명타 보너스 반영");
+
+  const invBefore = camp.inventory.length;
+  Engine.unequipItem(camp, m0.id, "relic");
+  assert.equal(m0.gear.relic, null);
+  assert.equal(camp.inventory.length, invBefore + 1);
+  assert.ok(camp.inventory.includes("wolfFang"));
+});
