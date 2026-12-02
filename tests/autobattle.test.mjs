@@ -377,7 +377,7 @@ test("스탯 개편 검증: 비투자 방어력·명중 초과 치명·회피 �
   assert.ok(info.overflowCrit >= 10, `초과 치명 전환 ${info.overflowCrit}`);
 
   // 4) 주도권 피로 연동 완화 (/3)
-  a.initiative = 100; a.fatigue = 30; a.traits = [];
+  a.initiative = 100; a.fatigue = 30; a.traits = []; a.synergy = { list: [], init: 0 };
   assert.equal(Engine.effInitiative(a), 90);
 
   // 5) 잔여 AP 최대 2 이월
