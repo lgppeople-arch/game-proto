@@ -1,0 +1,1853 @@
+import { GAME_DATA } from "../data/gameData.js";
+const _scope = { GAME_DATA };
+(function (window) {
+  const globalThis = window;
+(function (root) {
+  "use strict";
+  var D = root.GAME_DATA;
+  var R = D.rules, M = D.morale, AR = D.armorRules;
+
+  // ---------- 시드 난수 (mulberry32). 상태는 state.rng에 저장 → 같은 시드 = 같은 전투 ----------
+  function rand(state) {
+    var t = (state.rng = (state.rng + 0x6D2B79F5) >>> 0);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function rInt(state, a, b) { return a + Math.floor(rand(state) * (b - a + 1)); }
+  function rRange(state, r) { return rInt(state, r[0], r[1]); }
+  function shuffle(state, arr) {
+    for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(rand(state) * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  }
+
+  // ---------- 육각 좌표 (odd-r 오프셋, 뾰족한 위쪽) ----------
+  var DIRS_EVEN = [[1, 0], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1]];
+  var DIRS_ODD = [[1, 0], [1, -1], [0, -1], [-1, 0], [0, 1], [1, 1]];
+  function toCube(c, r) { var x = c - (r - (r & 1)) / 2; return { x: x, y: -x - r, z: r }; }
+  function hexDist(a, b) {
+    var A = toCube(a.col, a.row), B = toCube(b.col, b.row);
+    return Math.max(Math.abs(A.x - B.x), Math.abs(A.y - B.y), Math.abs(A.z - B.z));
+  }
+  function inBounds(map, c, r) { return c >= 0 && r >= 0 && c < map.cols && r < map.rows; }
+  function neighbors(map, c, r) {
+    var dirs = (r & 1) ? DIRS_ODD : DIRS_EVEN, out = [];
+    for (var i = 0; i < 6; i++) { var nc = c + dirs[i][0], nr = r + dirs[i][1]; if (inBounds(map, nc, nr)) out.push({ col: nc, row: nr }); }
+    return out;
+  }
+  function key(c, r) { return c + "," + r; }
+  function terrainAt(state, c, r) { return state.map.tiles[r * state.map.cols + c]; }
+  function T(state, c, r) { return D.terrain[terrainAt(state, c, r)]; }
+
+  // ---------- 전투 생성 ----------
+  function generateMap(state) {
+    var cols = D.map.cols, rows = D.map.rows, tiles = [];
+    for (var i = 0; i < cols * rows; i++) tiles.push("plain");
+    state.map = { cols: cols, rows: rows, tiles: tiles };
+    function grow(type, clusters) {
+      var n = rRange(state, clusters);
+      for (var k = 0; k < n; k++) {
+        var c = rInt(state, 2, cols - 3), r = rInt(state, 0, rows - 1);
+        var size = rRange(state, D.map.clusterSize);
+        for (var s = 0; s < size; s++) {
+          tiles[r * cols + c] = type;
+          var nb = neighbors(state.map, c, r);
+          var nx = nb[Math.floor(rand(state) * nb.length)];
+          if (nx.col >= 2 && nx.col <= cols - 3) { c = nx.col; r = nx.row; }
+        }
+      }
+    }
+    grow("forest", D.map.forestClusters);
+    grow("hill", D.map.hillClusters);
+  }
+
+  function rollStats(state, s) {
+    var o = {};
+    for (var k in s) o[k] = rRange(state, s[k]);
+    return o;
+  }
+
+  // 장비 굴리기: 부위별 후보에서 하나. 방패는 무기가 허락할 때만.
+  function rollGear(state, base) {
+    var gear = { body: null, head: null, offhand: null, relic: null }, g = base.gear || {};
+    ["body", "head", "offhand"].forEach(function (slot) {
+      var opts = g[slot];
+      if (!opts || !opts.length) return;
+      var pick = opts[Math.floor(rand(state) * opts.length)];
+      if (!pick) return;
+      if (!D.items[pick] || D.items[pick].slot !== slot) throw new Error("장비 데이터 오류: " + slot + " ← " + pick);
+      if (slot === "offhand" && !D.weapons[base.weapon].shield) return;
+      gear[slot] = pick;
+    });
+    return gear;
+  }
+  function gearWeight(gear) {
+    var w = 0;
+    for (var s in gear) if (gear[s]) w += D.items[gear[s]].weight || 0;
+    return w;
+  }
+  function perkSum(u, field) {
+    var total = (u && u.nodeBonuses && u.nodeBonuses[field]) ? u.nodeBonuses[field] : 0;
+    var list = u && u.perks;
+    if (list && list.length) {
+      for (var i = 0; i < list.length; i++) {
+        var pk = D.progression.perks[list[i]];
+        if (pk && pk[field]) total += pk[field];
+      }
+    }
+    return total;
+  }
+  // 비투자 스탯 방어력(defense): 방어구·방패·특성·퍽·시너지·기사 인접 오라로만 상승
+  function effectiveDefense(u, state) {
+    var def = 0, g = u && u.gear;
+    if (g) for (var s in g) if (g[s] && D.items[g[s]]) def += D.items[g[s]].def || 0;
+    if (u && u.traits) u.traits.forEach(function (k) { if (D.traits[k] && D.traits[k].defBonus) def += D.traits[k].defBonus; });
+    def += perkSum(u, "defBonus");
+    if (u && u.synergy && u.synergy.def) def += u.synergy.def;
+    // 선봉 기사 패시브 '철벽 선봉': 인접 아군 방어력 +2
+    if (state && u && u.side === "ally" && friendsOf(state, u).some(function (f) { return f.role === "선봉 기사" && hexDist(f, u) === 1; })) def += 2;
+    return Math.max(0, def);
+  }
+  // 6축 조합 시너지 계산 (종족·직업·성격·성향·재능·퍽 × 100종 매트릭스)
+  function matchCond(u, c) {
+    if (!u || !c) return false;
+    if (c.race && u.race !== c.race) return false;
+    if (c.role && u.role !== c.role) return false;
+    if (c.personality && u.personality !== c.personality) return false;
+    if (c.ethos && u.ethos !== c.ethos) return false;
+    if (c.talent && !(u.talents && u.talents[c.talent] > 0)) return false;
+    if (c.perk && !hasPerk(u, c.perk)) return false;
+    return true;
+  }
+  function computeUnitSynergies(party, u) {
+    var agg = { list: [], acc: 0, crit: 0, dmgPct: 0, def: 0, eva: 0, init: 0, moraleStart: 0, armorPct: 0, piercePct: 0 };
+    if (!u || (u.side && u.side !== "ally")) return agg;
+    var list = D.synergies || [];
+    for (var i = 0; i < list.length; i++) {
+      var syn = list[i], w = syn.when || {}, hit = false;
+      if (syn.scope === "self") {
+        hit = matchCond(u, w);
+      } else if (syn.scope === "party" && Array.isArray(w.partyAll) && w.partyAll.length) {
+        var involved = w.partyAll.some(function (cond) { return matchCond(u, cond); });
+        hit = involved && w.partyAll.every(function (cond) { return party.some(function (p) { return (p.alive !== false) && matchCond(p, cond); }); });
+      }
+      if (!hit) continue;
+      if (agg.list.length >= 2) break; // 유닛당 최대 2개 핵심 시너지만 활성화 (희소성·전략성 강화)
+      agg.list.push(syn);
+      var ef = syn.effect || {};
+      ["acc", "crit", "dmgPct", "def", "eva", "init", "moraleStart", "armorPct", "piercePct"].forEach(function (k) {
+        if (ef[k]) agg[k] += ef[k];
+      });
+    }
+    return agg;
+  }
+  function refreshSynergies(state, applyMorale) {
+    var allies = state.units.filter(function (u) { return u.side === "ally" && onField(u); });
+    allies.forEach(function (u) {
+      u.synergy = computeUnitSynergies(allies, u);
+      if (applyMorale && u.synergy.moraleStart) {
+        u.morale = Math.max(10, Math.min(100, u.morale + u.synergy.moraleStart));
+      }
+    });
+  }
+  // 회피 점감 공식(Diminishing Returns): 25 초과분 50%, 45 초과분 25% 효율
+  function effectiveEvasion(rawEva) {
+    if (rawEva <= 0) return rawEva;
+    var c1 = R.evasionSoftCap1, c2 = R.evasionSoftCap2;
+    if (rawEva <= c1) return rawEva;
+    if (rawEva <= c2) return c1 + (rawEva - c1) * 0.5;
+    return c1 + (c2 - c1) * 0.5 + (rawEva - c2) * 0.25;
+  }
+  // 스탯 밸류 환산점수(pt) 계산
+  function statValue(u) {
+    var W = D.progression.statWeights;
+    return +(u.maxHp * W.maxHp + u.accuracy * W.accuracy + u.evasion * W.evasion +
+             u.maxFatigue * W.maxFatigue + u.initiative * W.initiative + (u.startMorale || u.morale) * W.morale).toFixed(1);
+  }
+
+  // ---------- 카드 정의 (강화 카드 "key+" 자동 생성) ----------
+  var cardCache = {};
+  function cardDef(k) {
+    if (!k) return null;
+    if (D.cards[k]) return D.cards[k];
+    if (cardCache[k]) return cardCache[k];
+    if (k.slice(-1) === "+") {
+      var base = D.cards[k.slice(0, -1)];
+      if (!base) return null;
+      var up = Object.assign({}, base, { name: base.name + "+", upgraded: true });
+      if (base.kind === "attack") {
+        up.acc = (base.acc || 0) + 6;
+        up.dmgMult = Math.round(((base.dmgMult || 1) * 1.15) * 100) / 100;
+        up.desc = base.desc + " [강화: 명중 +6, 피해 ×1.15]";
+      } else if (base.kind === "buff") {
+        if (base.self) {
+          up.self = Object.assign({}, base.self);
+          if (up.self.evasion) up.self.evasion += 4;
+          if (up.self.morale) up.self.morale += 4;
+          if (up.self.heal) up.self.heal += 4;
+          if (up.self.nextDmg) up.self.nextDmg = Math.round((up.self.nextDmg + 0.15) * 100) / 100;
+        }
+        if (base.allies) {
+          up.allies = Object.assign({}, base.allies);
+          if (up.allies.evasion) up.allies.evasion += 3;
+          if (up.allies.morale) up.allies.morale += 3;
+          if (up.allies.heal) up.allies.heal += 4;
+        }
+        up.desc = base.desc + " [강화]";
+      }
+      cardCache[k] = up;
+      return up;
+    }
+    return null;
+  }
+  function hasPerk(u, k) { return !!(u && u.perks && u.perks.indexOf(k) >= 0); }
+  function buildBaseDeck(weapon, traits, gear, extraCards) {
+    var deck = [];
+    Object.keys(D.cards).forEach(function (k) {
+      var c = D.cards[k];
+      if (c.weapon === weapon && c.basic) { for (var i = 0; i < D.cardRules.weaponCopies; i++) deck.push(k); }
+      else if (c.weapon === weapon && c.sig) deck.push(k);
+      else if (c.trait && traits.indexOf(c.trait) >= 0) deck.push(k);
+    });
+    if (extraCards && extraCards.length) extraCards.forEach(function (k) { if (D.cards[k]) deck.push(k); });
+    for (var slot in gear) {
+      var it = gear[slot] && D.items[gear[slot]];
+      if (it && it.cards) for (var ck in it.cards) for (var n = 0; n < it.cards[ck]; n++) deck.push(ck);
+    }
+    return deck;
+  }
+  function initCmdUses(tier) {
+    var uses = {};
+    if (!D.commandSkills) return uses;
+    Object.keys(D.commandSkills).forEach(function (k) {
+      if (D.commandSkills[k].tier === tier) uses[k] = D.commandSkills[k].uses;
+    });
+    return uses;
+  }
+
+  function makeUnit(state, side, base, extra) {
+    var s = rollStats(state, base.stats);
+    var gear = rollGear(state, base), weight = gearWeight(gear);
+    var headMax = gear.head ? D.items[gear.head].armor : 0, bodyMax = gear.body ? D.items[gear.body].armor : 0;
+    var u = {
+      id: side[0] + (state.units.length + 1), side: side,
+      mercId: extra.mercId || null,
+      name: extra.name, role: extra.role, tier: extra.tier || base.tier || null, typeKey: extra.typeKey || null,
+      race: extra.race || null, personality: extra.personality || null, ethos: extra.ethos || null, talents: extra.talents || null,
+      weapon: base.weapon, traits: extra.traits || [], perks: extra.perks || [], level: extra.level || 1,
+      synergy: { list: [], acc: 0, crit: 0, dmgPct: 0, def: 0, eva: 0, init: 0, moraleStart: 0, armorPct: 0, piercePct: 0 },
+      leader: !!base.leader || base.tier === "hero",
+      gear: gear, weight: weight,
+      armor: { head: headMax, body: bodyMax }, maxArmor: { head: headMax, body: bodyMax },
+      col: 0, row: 0,
+      hp: s.hp, maxHp: s.hp, morale: s.morale, startMorale: s.morale,
+      ap: 0, maxAP: R.maxAP, carryAP: 0, fatigue: 0, maxFatigue: s.maxFatigue - weight,
+      accuracy: s.accuracy, evasion: s.evasion, initiative: s.initiative - weight,
+      status: "normal", statusTurns: 0, alive: true, escaped: false,
+      defending: false, fumbled: false, kills: 0, dmgDealt: 0,
+      buffEva: 0, buffAcc: 0, nextDmg: 1, slowed: 0, cardsPlayed: 0,
+      cmdUses: side === "ally" ? initCmdUses(extra.tier || base.tier) : {},
+      turn: { moved: false, retreated: false, actions: 0, usedClassAction: false, attacks: 0 }
+    };
+    var deck = buildBaseDeck(u.weapon, u.traits, gear, base.extraCards);
+    u.deck = { draw: shuffle(state, deck), hand: [], discard: [] };
+    state.units.push(u);
+    return u;
+  }
+
+  function makeUnitFromMerc(state, m) {
+    var rl = m.gear && m.gear.relic ? D.items[m.gear.relic] : null;
+    var bonusMorale = (rl && rl.moraleBonus) ? rl.moraleBonus : 0;
+    var u = {
+      id: "a" + (state.units.length + 1), side: "ally", mercId: m.id,
+      name: m.name, role: m.role, tier: m.tier || "troop", typeKey: null,
+      race: m.race, personality: m.personality, ethos: m.ethos, talents: m.talents,
+      weapon: m.weapon, traits: m.traits.slice(), perks: m.perks.slice(), level: m.level,
+      perkNodes: (m.perkNodes || ["n0"]).slice(),
+      nodeBonuses: Object.assign({ defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 }, m.nodeBonuses || {}),
+      synergy: { list: [], acc: 0, crit: 0, dmgPct: 0, def: 0, eva: 0, init: 0, moraleStart: 0, armorPct: 0, piercePct: 0 },
+      leader: m.tier === "hero",
+      gear: Object.assign({}, m.gear), weight: m.weight,
+      armor: { head: m.armor.head, body: m.armor.body }, maxArmor: { head: m.maxArmor.head, body: m.maxArmor.body },
+      col: 0, row: 0,
+      hp: m.hp, maxHp: m.maxHp, morale: Math.min(100, m.morale + bonusMorale), startMorale: Math.min(100, m.startMorale + bonusMorale),
+      ap: 0, maxAP: R.maxAP, carryAP: 0, fatigue: 0, maxFatigue: m.maxFatigue,
+      accuracy: m.accuracy, evasion: m.evasion, initiative: m.initiative,
+      status: "normal", statusTurns: 0, alive: true, escaped: false,
+      defending: false, fumbled: false, kills: 0, dmgDealt: 0,
+      buffEva: 0, buffAcc: 0, nextDmg: 1, slowed: 0, cardsPlayed: 0,
+      cmdUses: initCmdUses(m.tier || "troop"),
+      turn: { moved: false, retreated: false, actions: 0, usedClassAction: false, attacks: 0 }
+    };
+    u.deck = { draw: shuffle(state, m.deckList.slice()), hand: [], discard: [] };
+    state.units.push(u);
+    return u;
+  }
+
+  function createBattle(opts) {
+    opts = opts || {};
+    var seed = (opts.seed == null ? Math.floor(Math.random() * 1e9) : opts.seed) >>> 0;
+    var state = {
+      seed: seed, rng: seed, round: 0, units: [], order: [], turnIndex: -1, activeId: null,
+      over: false, winner: null, endReason: null, log: [], seq: 0, stageName: opts.stageName || null,
+      control: { ally: (opts.control && opts.control.ally) || "human", enemy: (opts.control && opts.control.enemy) || "ai" }
+    };
+    generateMap(state);
+
+    // 아군 (원정 용병 목록이 주어지면 그대로 투입, 아니면 새 용병단 생성)
+    if (opts.allyMercs && opts.allyMercs.length) {
+      opts.allyMercs.forEach(function (m) { makeUnitFromMerc(state, m); });
+    } else {
+      var names = shuffle(state, D.allyNames.slice()), epis = shuffle(state, D.allyEpithets.slice());
+      var traitKeys = Object.keys(D.traits).filter(function (k) { return !D.traits[k].enemyOnly; });
+      var roster = D.allyRoster;
+      for (var i = 0; i < roster.length; i++) {
+        var tr = roster[i].baseTrait ? [roster[i].baseTrait] : [];
+        if (rand(state) < D.allyTraitChance) {
+          var extra = traitKeys.filter(function (k) { return tr.indexOf(k) < 0; });
+          if (extra.length) tr.push(extra[Math.floor(rand(state) * extra.length)]);
+        }
+        makeUnit(state, "ally", roster[i], {
+          name: epis[i % epis.length] + " " + names[i], role: roster[i].role, traits: tr,
+          race: D.races[Math.floor(rand(state) * D.races.length)],
+          personality: D.personalities[Math.floor(rand(state) * D.personalities.length)],
+          ethos: D.ethosList[Math.floor(rand(state) * D.ethosList.length)],
+          talents: rollTalents(state)
+        });
+      }
+    }
+
+    // 적
+    var g = opts.enemyGroup || D.enemyGroup, count = rRange(state, g.count);
+    var lt = D.enemyTypes[g.leader];
+    var leaderUnit = makeUnit(state, "enemy", lt, { name: lt.name, role: lt.short, typeKey: g.leader, traits: (lt.traits || []).slice() });
+    if (opts.leaderBonusHp) { leaderUnit.maxHp += opts.leaderBonusHp; leaderUnit.hp += opts.leaderBonusHp; }
+    var totalW = g.pool.reduce(function (a, p) { return a + p[1]; }, 0);
+    var tally = {};
+    for (var e = 1; e < count; e++) {
+      var roll = rand(state) * totalW, pick = g.pool[0][0];
+      for (var p = 0; p < g.pool.length; p++) { roll -= g.pool[p][1]; if (roll < 0) { pick = g.pool[p][0]; break; } }
+      var et = D.enemyTypes[pick];
+      tally[pick] = (tally[pick] || 0) + 1;
+      var etr = (et.traits || []).slice();
+      if (et.traitChance) for (var tk in et.traitChance) if (rand(state) < et.traitChance[tk]) etr.push(tk);
+      makeUnit(state, "enemy", et, { name: et.name + " " + tally[pick], role: et.short, typeKey: pick, traits: etr });
+    }
+
+    deploy(state);
+    refreshSynergies(state, true);
+    emit(state, { t: "start", seed: seed });
+    startRound(state);
+    return state;
+  }
+
+  function deploy(state) {
+    var cols = state.map.cols, rows = state.map.rows, mid = Math.floor(rows / 2);
+    function slots(front, back) {
+      var order = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6], s = { front: [], back: [] };
+      order.forEach(function (d) { var r = mid + d; if (r >= 0 && r < rows) { s.front.push({ col: front, row: r }); s.back.push({ col: back, row: r }); } });
+      return s;
+    }
+    function place(side, front, back) {
+      var s = slots(front, back), fi = 0, bi = 0;
+      state.units.filter(function (u) { return u.side === side; }).forEach(function (u) {
+        var isBack = D.weapons[u.weapon].type === "ranged" || u.leader;
+        var spot = (isBack && bi < s.back.length) ? s.back[bi++] : (fi < s.front.length ? s.front[fi++] : s.back[bi++]);
+        u.col = spot.col; u.row = spot.row;
+        state.map.tiles[spot.row * cols + spot.col] = "plain";
+      });
+    }
+    place("ally", 1, 0);
+    place("enemy", cols - 2, cols - 1);
+  }
+
+  // ---------- 조회 ----------
+  function unitById(state, id) { for (var i = 0; i < state.units.length; i++) if (state.units[i].id === id) return state.units[i]; return null; }
+  function onField(u) { return u.alive && !u.escaped; }
+  function unitAt(state, c, r) {
+    for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (onField(u) && u.col === c && u.row === r) return u; }
+    return null;
+  }
+  function foesOf(state, u) { return state.units.filter(function (o) { return onField(o) && o.side !== u.side; }); }
+  function friendsOf(state, u) { return state.units.filter(function (o) { return onField(o) && o.side === u.side && o !== u; }); }
+  function active(state) { return unitById(state, state.activeId); }
+  function moraleBand(u) {
+    for (var i = 0; i < M.bands.length; i++) if (u.morale >= M.bands[i].min) return M.bands[i];
+    return M.bands[M.bands.length - 1];
+  }
+  function hasTrait(u, k) { return u.traits.indexOf(k) >= 0; }
+  function effInitiative(u) { return u.initiative + (hasTrait(u, "swiftFoot") ? D.traits.swiftFoot.initBonus : 0) + (u.synergy && u.synergy.init || 0) - Math.floor(u.fatigue / R.fatigueInitDiv); }
+  function isTired(u) { return u.fatigue >= u.maxFatigue * R.tiredRatio; }
+  function isAIControlled(state, u) { return state.control[u.side] === "ai" || u.status !== "normal"; }
+
+  // 적이 붙어 있는 칸(ZoC). 도주 중인 적은 길을 막지 않는다.
+  function inZoC(state, u, c, r) {
+    var f = foesOf(state, u);
+    for (var i = 0; i < f.length; i++) if (f[i].status !== "fleeing" && hexDist(f[i], { col: c, row: r }) === 1) return true;
+    return false;
+  }
+
+  // ---------- 이동 가능 범위 (다익스트라). 적에게 붙는 칸에 들어가면 그 자리에서 멈춘다 ----------
+  function reachable(state, u) {
+    var res = {}, startK = key(u.col, u.row);
+    res[startK] = { col: u.col, row: u.row, cost: 0, fat: 0, prev: null };
+    var open = [res[startK]];
+    while (open.length) {
+      open.sort(function (a, b) { return a.cost - b.cost || a.fat - b.fat; });
+      var cur = open.shift();
+      if (cur.prev !== null && inZoC(state, u, cur.col, cur.row)) continue;
+      var nb = neighbors(state.map, cur.col, cur.row);
+      for (var i = 0; i < nb.length; i++) {
+        var n = nb[i], k = key(n.col, n.row);
+        if (unitAt(state, n.col, n.row)) continue;
+        var t = T(state, n.col, n.row);
+        var stepFat = Math.max(0, t.fatigue - (hasTrait(u, "swiftFoot") && t.fatigue > 1 ? D.traits.swiftFoot.terrainFatSave : 0));
+        var cost = cur.cost + t.moveCost, fat = cur.fat + stepFat;
+        if (cost > u.ap || u.fatigue + fat > u.maxFatigue) continue;
+        if (res[k] && (res[k].cost < cost || (res[k].cost === cost && res[k].fat <= fat))) continue;
+        res[k] = { col: n.col, row: n.row, cost: cost, fat: fat, prev: key(cur.col, cur.row) };
+        open.push(res[k]);
+      }
+    }
+    delete res[startK];
+    return res;
+  }
+  function pathTo(reach, u, c, r) {
+    var k = key(c, r), path = [];
+    while (k && reach[k]) { path.unshift({ col: reach[k].col, row: reach[k].row }); k = reach[k].prev; }
+    path.unshift({ col: u.col, row: u.row });
+    return path;
+  }
+
+  // ---------- 명중 계산 (미리보기와 실제 판정이 같은 함수를 쓴다) ----------
+  function handAcc(u) {
+    var t = 0;
+    (u.deck ? u.deck.hand : []).forEach(function (k) { t += (cardDef(k).handAcc || 0); });
+    return t;
+  }
+  function attackInfo(state, a, d, from, cardKey) {
+    from = from || a;
+    var w = D.weapons[a.weapon], dist = hexDist(from, d), card = cardKey ? cardDef(cardKey) : null;
+    var base = a.accuracy;
+    var mods = [];
+    function add(label, v) { if (v) mods.push({ label: label, value: v }); }
+    add("무기(" + w.name + ")", w.acc);
+    if (card) add("카드: " + card.name, card.acc || 0);
+    if (a.buffAcc) add("직업 집중", a.buffAcc);
+    if (a.side === "ally" && a.tier !== "hero" && friendsOf(state, a).some(function (f) { return f.tier === "hero" && hexDist(f, from) <= 2; })) add("용사 리더 오라", 5);
+    var rlA = a.gear && a.gear.relic ? D.items[a.gear.relic] : null;
+    if (rlA && rlA.accBonus) add("유물(" + rlA.name + ")", rlA.accBonus);
+    if (a.synergy && a.synergy.acc) add("조합 시너지", a.synergy.acc);
+    var pAcc = perkSum(a, "accBonus");
+    if (pAcc) add("퍽 적중 보너스", pAcc);
+    if (a.role === "창병" && dist === 2) add("장창 견제(2칸)", 10);
+    if (w.type === "ranged" && hasTrait(a, "keenEye")) add("매의 눈", D.traits.keenEye.rangedAccBonus);
+    if (!hasTrait(a, "coldNerve")) add("저주: 떨리는 왼손", handAcc(a));
+    add("고지대", T(state, from.col, from.row).accuracy);
+    var band = moraleBand(a);
+    if (a.status === "normal") add("사기: " + band.name, band.acc);
+    if (isTired(a) && !hasTrait(a, "coldNerve")) add("지침(피로)", R.tiredAccuracy);
+    if (w.type === "ranged") {
+      if (dist === 1) add("근접 사격", R.pointBlankPenalty);
+      else {
+        var perHex = R.rangedPenaltyPerHex;
+        if (a.role === "명사수" && a.turn && !a.turn.moved) perHex *= 0.5;
+        if (hasPerk(a, "bowQuickdraw")) perHex *= 0.75;
+        add("거리 " + dist + "칸", -Math.round(Math.max(0, dist - R.rangedFreeDistance) * perHex));
+      }
+    } else {
+      var flank = 0;
+      friendsOf(state, a).forEach(function (f) { if (f.status !== "fleeing" && hexDist(f, d) === 1) flank++; });
+      add("포위(" + flank + "명)", Math.min(R.flankBonusMax, flank * R.flankBonusPerAlly));
+    }
+    // 방어 측 회피 합산 후 점감 공식(Diminishing Returns) 적용
+    var def = [], rawEvaSum = 0;
+    function sub(label, v) { if (v) { def.push({ label: label, value: -v }); rawEvaSum += v; } }
+    sub("대상 회피", d.evasion);
+    sub(T(state, d.col, d.row).name + " 엄폐", T(state, d.col, d.row).evasion);
+    if (d.defending) sub("방어 태세", R.defendEvasion + (hasTrait(d, "stalwart") ? D.traits.stalwart.defendBonus : 0) + (hasPerk(d, "knightBulwark") ? 4 : 0));
+    if (d.buffEva) sub("방어 효과", d.buffEva);
+    if (hasPerk(d, "spearPhalanx") && friendsOf(state, d).some(function (f) { return hexDist(f, d) === 1; })) sub("밀집 방진", 4);
+    var rlD = d.gear && d.gear.relic ? D.items[d.gear.relic] : null;
+    if (rlD && rlD.evaBonus) sub("유물(" + rlD.name + ")", rlD.evaBonus);
+    if (d.synergy && d.synergy.eva) sub("조합 시너지", d.synergy.eva);
+    if (d.fumbled) sub("균형 잃음", R.fumbleEvasion);
+    var sh = d.gear && d.gear.offhand ? D.items[d.gear.offhand] : null;
+    if (sh && d.status !== "fleeing") {
+      var shVal = (w.type === "ranged" ? sh.rangedDef : sh.meleeDef) + (d.role === "선봉 기사" ? 3 : 0);
+      if (hasPerk(a, "axeShatter")) shVal = Math.round(shVal * 0.7);
+      sub("방패(" + sh.name + ")", shVal);
+    }
+    if (d.status === "frenzy") sub("광란(무방비)", M.frenzyEvasion);
+    else if (d.status === "fleeing") sub("도주 중(등을 보임)", M.fleeEvasion);
+    else { var db = moraleBand(d); if (db.eva) sub("대상 사기: " + db.name, db.eva); }
+    var effEva = Math.round(effectiveEvasion(rawEvaSum));
+    if (effEva < rawEvaSum) def.push({ label: "회피 점감 (" + rawEvaSum + "→" + effEva + ")", value: rawEvaSum - effEva });
+    var all = mods.concat(def);
+    var raw = base + all.reduce(function (s, m) { return s + m.value; }, 0);
+    var chance = Math.max(R.hitMin, Math.min(R.hitMax, Math.round(raw)));
+    // 명중 상한(95%) 초과분 → 치명타 확률로 전환
+    var overflowCrit = raw > R.hitMax ? Math.floor((raw - R.hitMax) * R.hitOverflowToCrit) : 0;
+    if (overflowCrit > 0) all.push({ label: "명중 초과→치명 (+" + overflowCrit + "%)", value: 0 });
+    var moraleCrit = (a.status === "normal" && band.crit) ? band.crit : 0;
+    var classCrit = (a.role === "명사수" && a.turn && !a.turn.moved ? 12 : 0);
+    var perkCrit = perkSum(a, "critBonus") + (hasPerk(a, "axeBerserk") && a.hp < a.maxHp * 0.7 ? 4 : 0);
+    var relicCrit = (rlA && rlA.critBonus) ? rlA.critBonus : 0;
+    var crit = Math.min(chance, w.crit + (card && card.crit || 0) + moraleCrit + overflowCrit + classCrit + perkCrit + relicCrit + (a.synergy && a.synergy.crit || 0) + (w.type === "ranged" && hasTrait(a, "keenEye") ? D.traits.keenEye.rangedCritBonus : 0));
+    var graze = Math.min(R.grazeBand, chance - crit);
+    var fumble = 101 - R.fumbleFrom;
+    var dmgMult = (a.status === "frenzy" ? M.frenzyDamage : 1) * (card && card.dmgMult || 1) * (a.nextDmg || 1) * (1 + ((a.synergy && a.synergy.dmgPct || 0) + perkSum(a, "dmgPct")) / 100);
+    if (w.type === "melee" && hasTrait(a, "heavyHand")) dmgMult *= D.traits.heavyHand.meleeDmgMult;
+    if (a.role === "도끼전사" && a.hp < a.maxHp) dmgMult *= (1 + Math.floor(((a.maxHp - a.hp) / a.maxHp) * 10) * 0.04);
+    if (a.role === "유리탑 술사" && a.turn && a.turn.attacks >= 1) dmgMult *= 1.2;
+    if (hasPerk(a, "executioner") && d.hp < d.maxHp * 0.5) dmgMult *= 1.1;
+    if (hasPerk(a, "axeBerserk") && a.hp < a.maxHp * 0.7) dmgMult *= 1.1;
+    var pierce = Math.max(0, Math.min(1, w.pierce + (card && card.pierce || 0) + ((a.synergy && a.synergy.piercePct || 0) / 100) +
+      (hasPerk(a, "spearLunge") && a.weapon === "spear" ? 0.1 : 0) +
+      (hasPerk(a, "mageMastery") && a.weapon === "staff" ? 0.08 : 0) +
+      (a.role === "유리탑 술사" && a.turn && a.turn.attacks >= 1 ? 0.15 : 0)));
+    var armorMult = Math.max(0.2, w.armorMult * (card && card.armorMult || 1) * (1 + ((a.synergy && a.synergy.armorPct || 0) / 100)) *
+      (w.type === "melee" && hasTrait(a, "heavyHand") ? D.traits.heavyHand.meleeArmorMult : 1) *
+      (hasPerk(a, "axeShatter") ? 1.1 : 1) *
+      (hasTrait(d, "stalwart") ? D.traits.stalwart.armorTakenMult : 1) *
+      (hasPerk(d, "battleForged") ? 0.88 : 1));
+    var defVal = effectiveDefense(d, state);
+    // 평균 피해 기준, 맞은 부위별로 체력·갑옷이 얼마나 깎일지 (미리보기와 AI가 같이 쓴다)
+    var avgDmg = (w.dmg[0] + w.dmg[1]) / 2 * dmgMult;
+    var vs = {
+      head: splitDamage(Math.round(avgDmg), pierce, armorMult, d.armor ? d.armor.head : 0, defVal),
+      body: splitDamage(Math.round(avgDmg), pierce, armorMult, d.armor ? d.armor.body : 0, defVal)
+    };
+    var hc = AR.headChance / 100;
+    return {
+      base: base, baseLabel: "적중력", mods: all, raw: raw,
+      chance: chance, crit: crit, overflowCrit: overflowCrit, graze: graze, hit: chance - crit - graze, fumble: fumble,
+      miss: 100 - chance - fumble, dist: dist, dmgMult: dmgMult, card: cardKey || null,
+      pierce: pierce, armorMult: armorMult, defense: defVal, vs: vs,
+      expHp: hc * vs.head.hp + (1 - hc) * vs.body.hp, expArmor: hc * vs.head.armor + (1 - hc) * vs.body.armor,
+      dmg: [Math.round(w.dmg[0] * dmgMult), Math.round(w.dmg[1] * dmgMult)],
+      critDmg: [Math.round(w.dmg[0] * dmgMult * R.critMultiplier), Math.round(w.dmg[1] * dmgMult * R.critMultiplier)]
+    };
+  }
+
+  // ---------- 갑옷 + 비투자 방어력: 피해를 체력과 갑옷으로 나눈 뒤 방어력으로 경감 ----------
+  function splitDamage(dmg, pierce, armorMult, armorCur, defense) {
+    var direct = Math.round(dmg * pierce), rest = dmg - direct;
+    var hpRaw, armDmg;
+    if (armorCur <= 0 || rest <= 0) { hpRaw = dmg; armDmg = 0; }
+    else {
+      var toArmor = rest * armorMult;
+      if (armorCur >= toArmor) { hpRaw = direct; armDmg = Math.round(toArmor); }
+      else { hpRaw = direct + Math.round(rest * (1 - armorCur / toArmor)); armDmg = armorCur; }
+    }
+    var hpFinal = hpRaw;
+    if (defense && defense > 0 && hpRaw > 0) {
+      hpFinal = Math.max(1, Math.round(hpRaw * (1 - defense / (defense + R.defenseScale))));
+    }
+    return { hp: hpFinal, armor: armDmg };
+  }
+
+  function canAttack(state, a, d, from, apLeft, cardKey) {
+    from = from || a;
+    var w = D.weapons[a.weapon], card = cardKey ? cardDef(cardKey) : null;
+    if (card && (card.kind !== "attack" || a.deck.hand.indexOf(cardKey) < 0)) return false;
+    var cost = card ? card.ap : w.ap, fat = card ? card.fatigue : w.fatigue;
+    if (!d || !onField(d) || d.side === a.side || a.status === "fleeing") return false;
+    var dist = hexDist(from, d);
+    var maxRange = (a.weapon === "spear" && (a.role === "창병" || hasPerk(a, "spearReach"))) ? 2 : w.range[1];
+    if (dist < w.range[0] || dist > maxRange) return false;
+    if ((apLeft == null ? a.ap : apLeft) < cost) return false;
+    if (a.fatigue + fat > a.maxFatigue) return false;
+    return true;
+  }
+  function targetsInRange(state, a, cardKey) { return foesOf(state, a).filter(function (d) { return canAttack(state, a, d, null, null, cardKey); }); }
+  // 광역(AoE) 범위 칸 및 대상 목록 계산 (cleave / blast / nova / line)
+  function aoeHexes(state, a, d, cardKey) {
+    var card = cardKey ? cardDef(cardKey) : null;
+    if (!card || !card.aoe || !d) return d ? [{ col: d.col, row: d.row }] : [];
+    var out = [], seen = {};
+    function push(c, r) { var k = key(c, r); if (!seen[k] && inBounds(state.map, c, r)) { seen[k] = true; out.push({ col: c, row: r }); } }
+    if (card.aoe === "blast") {
+      push(d.col, d.row);
+      neighbors(state.map, d.col, d.row).forEach(function (n) { push(n.col, n.row); });
+    } else if (card.aoe === "cleave") {
+      push(d.col, d.row);
+      neighbors(state.map, a.col, a.row).forEach(function (n) { if (hexDist(n, d) === 1) push(n.col, n.row); });
+    } else if (card.aoe === "nova") {
+      neighbors(state.map, a.col, a.row).forEach(function (n) { push(n.col, n.row); });
+    } else if (card.aoe === "line") {
+      push(d.col, d.row);
+      var ac = toCube(a.col, a.row), dc = toCube(d.col, d.row);
+      var dx = dc.x - ac.x, dy = dc.y - ac.y, dz = dc.z - ac.z;
+      var dist = Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) || 1;
+      var sx = Math.round(dx / dist), sy = Math.round(dy / dist), sz = Math.round(dz / dist);
+      for (var step = 1; step <= 2; step++) {
+        var cx = ac.x + sx * step, cz = ac.z + sz * step;
+        var col = cx + (cz - (cz & 1)) / 2, row = cz;
+        push(col, row);
+      }
+    }
+    return out;
+  }
+  function aoeTargets(state, a, d, cardKey) {
+    var hexes = aoeHexes(state, a, d, cardKey), out = [];
+    hexes.forEach(function (h) {
+      var u = unitAt(state, h.col, h.row);
+      if (u && u.side !== a.side && onField(u)) out.push(u);
+    });
+    return out;
+  }
+  // 엑스컴2식 지휘 스킬 가능 여부 (용사 2종 / 동료 1종)
+  function canCommandSkill(state, u, cmdKey, targetId) {
+    var cmd = D.commandSkills && D.commandSkills[cmdKey];
+    if (!cmd || !u || u.side !== "ally" || u.status !== "normal") return false;
+    if (cmd.tier !== u.tier || !u.cmdUses || (u.cmdUses[cmdKey] || 0) <= 0) return false;
+    if (u.ap < cmd.ap) return false;
+    if (cmd.target === "ally") {
+      if (targetId) {
+        var t = unitById(state, targetId);
+        return !!(t && t.side === "ally" && onField(t) && t.id !== u.id && hexDist(u, t) <= cmd.range);
+      }
+      return friendsOf(state, u).some(function (f) { return hexDist(u, f) <= cmd.range; });
+    }
+    return true;
+  }
+
+  // ---------- 카드 ----------
+  function drawCards(state, u, n) {
+    for (var i = 0; i < n; i++) {
+      if (!u.deck.draw.length) {
+        if (!u.deck.discard.length) break;
+        u.deck.draw = shuffle(state, u.deck.discard); u.deck.discard = [];
+      }
+      u.deck.hand.push(u.deck.draw.pop());
+    }
+    while (u.deck.hand.length > D.cardRules.handMax) u.deck.discard.push(u.deck.hand.shift());
+  }
+  function discardFromHand(u, k) {
+    var i = u.deck.hand.indexOf(k);
+    if (i < 0) return false;
+    u.deck.hand.splice(i, 1); u.deck.discard.push(k);
+    return true;
+  }
+  function canClassAction(u) {
+    var ca = u && u.side === "ally" && D.classActions && D.classActions[u.role];
+    return !!(ca && u.status === "normal" && !u.turn.usedClassAction && u.ap >= ca.ap && u.fatigue + ca.fatigue <= u.maxFatigue);
+  }
+  function canPlayBuff(u, k) {
+    var c = cardDef(k);
+    return c && c.kind === "buff" && u.deck.hand.indexOf(k) >= 0 && u.status === "normal" && u.ap >= c.ap && u.fatigue + c.fatigue <= u.maxFatigue;
+  }
+  function canDiscardCurse(u, k) {
+    var c = cardDef(k);
+    return c && c.kind === "curse" && c.discardAP && u.deck.hand.indexOf(k) >= 0 && u.ap >= c.discardAP;
+  }
+  function applyBuff(state, u, eff, src) {
+    if (eff.evasion) u.buffEva += eff.evasion;
+    if (eff.nextDmg) u.nextDmg = Math.max(u.nextDmg, eff.nextDmg);
+    if (eff.morale) changeMorale(state, u, eff.morale, "card");
+    if (eff.heal && u.hp < u.maxHp) {
+      var h = Math.min(eff.heal, u.maxHp - u.hp);
+      u.hp += h;
+      emit(state, { t: "heal", u: u.id, heal: h });
+    }
+  }
+  function playBuff(state, u, k) {
+    if (!canPlayBuff(u, k)) throw new Error("카드 사용 불가: " + u.id + " " + k);
+    var c = cardDef(k);
+    u.ap -= c.ap; u.fatigue += c.fatigue; u.cardsPlayed++;
+    discardFromHand(u, k);
+    emit(state, { t: "card", u: u.id, card: k });
+    if (c.self) {
+      if (c.self.accBuff) u.buffAcc = (u.buffAcc || 0) + c.self.accBuff;
+      applyBuff(state, u, c.self);
+    }
+    if (c.allies) friendsOf(state, u).forEach(function (f) {
+      if (f.status === "normal" && hexDist(f, u) <= c.allies.range) applyBuff(state, f, c.allies);
+    });
+    // 여명 성직자 패시브 '성광의 가호': 버프·회복 카드 사용 시 2칸 안 아군 사기 +5
+    if (u.role === "여명 성직자") {
+      friendsOf(state, u).forEach(function (f) { if (hexDist(f, u) <= 2) changeMorale(state, f, 5, "clericPassive"); });
+    }
+  }
+  function addCurse(state, u, k) {
+    var resist = moraleBand(u).curseResist || 0;
+    if (resist > 0 && rand(state) < resist) return;
+    var pos = Math.floor(rand(state) * (u.deck.draw.length + 1));
+    u.deck.draw.splice(pos, 0, k);
+    emit(state, { t: "curse", u: u.id, card: k });
+  }
+
+  // ---------- 이벤트 ----------
+  function emit(state, ev) { ev.n = ++state.seq; ev.round = state.round; state.log.push(ev); return ev; }
+
+  // ---------- 사기 ----------
+  function changeMorale(state, u, delta, reason) {
+    if (!onField(u) || !delta) return;
+    if (delta < 0) {
+      if (u.status !== "normal") return; // 이미 붕괴한 유닛은 더 떨어지지 않는다
+      u.traits.forEach(function (k) { if (D.traits[k].moraleLossMult) delta = delta * D.traits[k].moraleLossMult; });
+      if (hasPerk(u, "knightAegis")) delta = delta * 0.85;
+      if (u.side === "ally" && u.tier !== "hero" && friendsOf(state, u).some(function (f) { return f.tier === "hero" && hexDist(f, u) <= 2; })) delta = delta * 0.8;
+      delta = Math.round(delta);
+      if (!delta) return;
+    }
+    var before = u.morale;
+    u.morale = Math.max(0, Math.min(100, u.morale + delta));
+    if (u.morale === before) return;
+    emit(state, { t: "morale", u: u.id, delta: u.morale - before, value: u.morale, reason: reason });
+    if (u.morale === 0 && u.status === "normal") breakUnit(state, u);
+  }
+  function breakUnit(state, u) {
+    var chance = M.frenzyChance;
+    u.traits.forEach(function (k) { if (D.traits[k].frenzyChance != null) chance = Math.max(chance, D.traits[k].frenzyChance); });
+    if (rand(state) < chance) { u.status = "frenzy"; u.statusTurns = M.frenzyTurns; }
+    else { u.status = "fleeing"; u.statusTurns = 0; }
+    u.defending = false;
+    emit(state, { t: "break", u: u.id, status: u.status });
+    if (u.deck && D.curseOnBreak[u.status]) addCurse(state, u, D.curseOnBreak[u.status]);
+    var fh = D.traits.fearHarvest;
+    foesOf(state, u).forEach(function (h) {
+      if (!hasTrait(h, "fearHarvest") || hexDist(h, u) > fh.range) return;
+      var healed = Math.min(fh.heal, h.maxHp - h.hp);
+      h.hp += healed;
+      emit(state, { t: "harvest", u: h.id, from: u.id, heal: healed });
+      friendsOf(state, h).forEach(function (f) { if (hexDist(f, h) <= fh.allyRange) changeMorale(state, f, fh.allyMorale, "harvest"); });
+    });
+    friendsOf(state, u).forEach(function (f) {
+      if (hexDist(f, u) <= M.breakPanicRange) changeMorale(state, f, -M.breakPanicLoss, "panic");
+    });
+  }
+
+  // ---------- 라운드·턴 ----------
+  function startRound(state) {
+    if (state.over) return;
+    state.round++;
+    if (state.round > R.maxRounds) { finish(state, "draw", "timeout"); return; }
+    var list = state.units.filter(onField).slice();
+    list.sort(function (a, b) { return effInitiative(b) - effInitiative(a) || (a.side === b.side ? 0 : a.side === "ally" ? -1 : 1) || (a.id < b.id ? -1 : 1); });
+    state.order = list.map(function (u) { return u.id; });
+    state.turnIndex = -1;
+    emit(state, { t: "round", order: state.order.slice() });
+    advance(state);
+  }
+  function advance(state) {
+    if (state.over) return;
+    while (true) {
+      state.turnIndex++;
+      if (state.turnIndex >= state.order.length) { startRound(state); return; }
+      var u = unitById(state, state.order[state.turnIndex]);
+      if (u && onField(u)) { startUnitTurn(state, u); if (state.over) return; if (onField(u)) return; }
+    }
+  }
+  function startUnitTurn(state, u) {
+    state.activeId = u.id;
+    u.ap = Math.max(0, Math.min(u.maxAP + R.maxCarryAP, u.maxAP + (u.carryAP || 0) - u.slowed));
+    u.carryAP = 0;
+    if (u.slowed) emit(state, { t: "slowed", u: u.id, ap: u.slowed });
+    u.slowed = 0;
+    u.fatigue = Math.max(0, u.fatigue - (R.fatigueRecovery + (hasPerk(u, "mageFocus") ? 3 : 0)));
+    u.defending = false; u.fumbled = false; u.buffEva = 0; u.buffAcc = 0; u.nextDmg = 1;
+    drawCards(state, u, D.cardRules.drawPerTurn);
+    u.turn = { moved: false, retreated: false, actions: 0, usedClassAction: false, attacks: 0 };
+    emit(state, { t: "turn", u: u.id });
+    if (hasTrait(u, "regen") && u.hp < u.maxHp) {
+      var rg = Math.min(D.traits.regen.regen, u.maxHp - u.hp);
+      u.hp += rg; emit(state, { t: "regen", u: u.id, heal: rg });
+    }
+    if (hasTrait(u, "dawnGrace")) {
+      var dg = D.traits.dawnGrace, healAmt = dg.auraHeal + (hasPerk(u, "clericMiracle") ? 2 : 0);
+      var cand = friendsOf(state, u).concat([u]).filter(function (f) { return hexDist(f, u) <= dg.auraRange && f.hp < f.maxHp; });
+      if (cand.length) {
+        cand.sort(function (a, b) { return (a.hp / a.maxHp) - (b.hp / b.maxHp); });
+        var wnd = cand[0], hl = Math.min(healAmt, wnd.maxHp - wnd.hp);
+        wnd.hp += hl; emit(state, { t: "heal", u: wnd.id, by: u.id, heal: hl });
+      }
+    }
+    if (u.status === "fleeing") {
+      var rc = M.rallyChance + (hasTrait(u, "ironWill") ? D.traits.ironWill.rallyBonus : 0);
+      if (rand(state) < rc) { u.status = "normal"; u.morale = M.rallyMorale; emit(state, { t: "rally", u: u.id }); }
+      else if (u.col === (u.side === "ally" ? 0 : state.map.cols - 1)) {
+        u.escaped = true; emit(state, { t: "escape", u: u.id }); checkEnd(state);
+      }
+    } else if (u.status === "frenzy") {
+      if (u.statusTurns <= 0) { u.status = "normal"; u.morale = M.frenzyEndMorale; emit(state, { t: "calm", u: u.id }); }
+      else u.statusTurns--;
+    } else if (u.status === "normal" && ableCount(state, u.side === "ally" ? "enemy" : "ally") >= ableCount(state, u.side) * M.hopelessRatio) {
+      changeMorale(state, u, -M.hopelessLoss, "hopeless");
+    } else if (u.status === "normal" && !inZoC(state, u, u.col, u.row) && u.morale < u.startMorale) {
+      var far = foesOf(state, u).every(function (f) { return hexDist(f, u) > M.calmFarRange; });
+      u.morale = Math.min(u.startMorale, u.morale + (far ? M.calmRegenFar : M.calmRegen));
+    }
+  }
+  function endTurn(state, u) {
+    u.deck.hand.forEach(function (k) { var c = cardDef(k); if (c && c.endTurnMorale) changeMorale(state, u, c.endTurnMorale, "curse"); });
+    u.nextDmg = 1;
+    u.carryAP = u.status === "normal" ? Math.min(R.maxCarryAP, u.ap) : 0;
+    u.fatigue = Math.max(0, u.fatigue - u.ap * R.restRecoveryPerAP);
+    emit(state, { t: "end", u: u.id, ap: u.ap });
+    u.ap = 0;
+    advance(state);
+  }
+  function ableCount(state, side) { return state.units.filter(function (u) { return u.side === side && onField(u) && u.status !== "fleeing"; }).length; }
+  function checkEnd(state) {
+    if (state.over) return true;
+    var a = ableCount(state, "ally"), e = ableCount(state, "enemy");
+    if (a === 0 && e === 0) finish(state, "draw", "mutual");
+    else if (a === 0) finish(state, "enemy", state.units.some(function (u) { return u.side === "ally" && onField(u); }) ? "rout" : "wiped");
+    else if (e === 0) finish(state, "ally", state.units.some(function (u) { return u.side === "enemy" && onField(u); }) ? "rout" : "wiped");
+    return state.over;
+  }
+  function finish(state, winner, reason) {
+    state.over = true; state.winner = winner; state.endReason = reason; state.activeId = null;
+    emit(state, { t: "over", winner: winner, reason: reason });
+  }
+
+  // ---------- 행동 ----------
+  function doMove(state, u, c, r) {
+    var reach = reachable(state, u), k = key(c, r);
+    if (!reach[k]) throw new Error("이동 불가: " + u.id + " → " + k);
+    var node = reach[k], path = pathTo(reach, u, c, r);
+    u.ap -= node.cost; u.fatigue += node.fat;
+    u.col = c; u.row = r; u.turn.moved = true;
+    emit(state, { t: "move", u: u.id, path: path, cost: node.cost });
+    var edge = u.side === "ally" ? 0 : state.map.cols - 1;
+    if (u.status === "fleeing" && u.col === edge) {
+      u.escaped = true;
+      emit(state, { t: "escape", u: u.id });
+      checkEnd(state);
+    }
+  }
+
+  function resolveSingleHit(state, a, d, cardKey, isSecondary) {
+    var w = D.weapons[a.weapon], info = attackInfo(state, a, d, null, cardKey), card = cardKey ? cardDef(cardKey) : null;
+    var roll = rInt(state, 1, 100), outcome;
+    if (roll >= R.fumbleFrom && !isSecondary) outcome = "fumble";
+    else if (roll <= info.crit) outcome = "crit";
+    else if (roll <= info.chance - info.graze) outcome = "hit";
+    else if (roll <= info.chance) outcome = "graze";
+    else outcome = "miss";
+    var dmg = 0, loc = null, part = { hp: 0, armor: 0 };
+    if (outcome === "crit" || outcome === "hit" || outcome === "graze") {
+      dmg = rRange(state, w.dmg) * info.dmgMult;
+      if (outcome === "crit") dmg *= R.critMultiplier;
+      if (outcome === "graze") dmg *= R.grazeMultiplier;
+      dmg = Math.max(1, Math.round(dmg));
+      loc = rInt(state, 1, 100) <= (outcome === "crit" ? AR.critHeadChance : AR.headChance) ? "head" : "body";
+      part = splitDamage(dmg, info.pierce, info.armorMult, d.armor[loc], info.defense);
+    }
+    var ev = emit(state, { t: "attack", a: a.id, d: d.id, weapon: a.weapon, card: cardKey || null, aoe: !!(card && card.aoe), chance: info.chance, crit: info.crit, roll: roll, outcome: outcome,
+                           dmg: dmg, loc: loc, hpDmg: part.hp, armorDmg: part.armor, killed: false });
+    if (outcome === "fumble") {
+      a.fumbled = true; a.fatigue = Math.min(a.maxFatigue, a.fatigue + R.fumbleFatigue);
+      changeMorale(state, a, R.fumbleMorale, "fumble");
+    }
+    if (part.armor > 0) {
+      d.armor[loc] -= part.armor; a.dmgDealt += part.armor;
+      if (d.armor[loc] === 0) emit(state, { t: "armorBreak", u: d.id, loc: loc, item: d.gear[loc] });
+    }
+    if (dmg > 0) {
+      d.hp = Math.max(0, d.hp - part.hp); a.dmgDealt += part.hp;
+      if (d.hp === 0) {
+        ev.killed = true; killUnit(state, d, a);
+      } else {
+        changeMorale(state, d, -Math.round((part.hp * M.hitLossPerDamage + part.armor * AR.hitLossFromArmor) * (outcome === "graze" ? 0.5 : 1)), "hit");
+        if (card && card.moraleDmg) changeMorale(state, d, -card.moraleDmg, "dread");
+        if (card && card.slow) { d.slowed = Math.max(d.slowed, card.slow); emit(state, { t: "hobble", u: d.id, ap: card.slow }); }
+        else if (a.role === "창병" && info.dist === 2) { d.slowed = Math.max(d.slowed, 2); emit(state, { t: "hobble", u: d.id, ap: 2 }); }
+        else if (hasTrait(a, "trapper")) { d.slowed = Math.max(d.slowed, D.traits.trapper.onHitSlow); emit(state, { t: "hobble", u: d.id, ap: D.traits.trapper.onHitSlow }); }
+        if (card && card.push) pushUnit(state, a, d);
+        if (outcome === "crit") {
+          changeMorale(state, d, -M.critVictimLoss, "crit");
+          friendsOf(state, d).forEach(function (f) { if (hexDist(f, d) <= M.critNearbyRange) changeMorale(state, f, -M.critNearbyLoss, "critNearby"); });
+        }
+      }
+    }
+    return ev;
+  }
+
+  function doAttack(state, a, d, cardKey) {
+    if (!canAttack(state, a, d, null, null, cardKey)) throw new Error("공격 불가: " + a.id + " → " + (d && d.id) + (cardKey ? " (" + cardKey + ")" : ""));
+    var w = D.weapons[a.weapon], card = cardKey ? cardDef(cardKey) : null;
+    if (card) {
+      a.ap -= card.ap; a.fatigue += card.fatigue; a.cardsPlayed++;
+      discardFromHand(a, cardKey);
+      emit(state, { t: "card", u: a.id, card: cardKey, target: d.id, aoe: !!(card && card.aoe) });
+    } else { a.ap -= w.ap; a.fatigue += w.fatigue; }
+    var targets = (card && card.aoe) ? aoeTargets(state, a, d, cardKey) : [d];
+    if (targets.indexOf(d) < 0 && onField(d)) targets.unshift(d);
+    var firstEv = null;
+    for (var i = 0; i < targets.length; i++) {
+      if (!onField(targets[i])) continue;
+      var ev = resolveSingleHit(state, a, targets[i], cardKey, i > 0);
+      if (!firstEv) firstEv = ev;
+    }
+    a.nextDmg = 1; a.buffAcc = 0;
+    if (a.turn) a.turn.attacks = (a.turn.attacks || 0) + 1;
+    checkEnd(state);
+    return firstEv;
+  }
+
+  // 밀어내기: 공격자에게서 한 칸 더 먼 빈 칸으로. 갈 곳이 없으면 그대로.
+  function pushUnit(state, a, d) {
+    if (!onField(d)) return;
+    var cur = hexDist(a, d), spot = null;
+    neighbors(state.map, d.col, d.row).forEach(function (n) {
+      if (!spot && hexDist(a, n) > cur && !unitAt(state, n.col, n.row)) spot = n;
+    });
+    if (!spot) return;
+    var from = { col: d.col, row: d.row };
+    d.col = spot.col; d.row = spot.row;
+    emit(state, { t: "push", u: d.id, from: from, to: spot });
+  }
+
+  function killUnit(state, d, killer) {
+    d.alive = false; d.status = "dead";
+    emit(state, { t: "death", u: d.id, by: killer ? killer.id : null, leader: d.leader });
+    if (killer) {
+      killer.kills++;
+      if (!killer.traits.some(function (k) { return D.traits[k].noKillMorale; })) changeMorale(state, killer, M.killGain, "kill");
+      if (hasTrait(killer, "bloodlust")) {
+        changeMorale(state, killer, D.traits.bloodlust.killMorale, "bloodlust");
+        killer.ap = Math.min(killer.maxAP + R.maxCarryAP, killer.ap + D.traits.bloodlust.killAP);
+      }
+      // 도끼전사 패시브 '광전사의 피': 적 처치 시 행동력 +2
+      if (killer.role === "도끼전사") killer.ap = Math.min(killer.maxAP + R.maxCarryAP, killer.ap + 2);
+      friendsOf(state, killer).forEach(function (f) { if (hexDist(f, killer) <= 2) changeMorale(state, f, M.killNearbyGain, "allyKill"); });
+    }
+    if (d.leader) emit(state, { t: "leaderDown", u: d.id, side: d.side });
+    friendsOf(state, d).forEach(function (f) {
+      var loss = hexDist(f, d) <= M.deathNearbyRange ? M.deathNearbyLoss : M.deathFarLoss;
+      if (d.leader) loss += M.leaderDeathLoss;
+      changeMorale(state, f, -loss, d.leader ? "leaderDeath" : "death");
+    });
+  }
+
+  // 외부에서 쓰는 단일 진입점. 잘못된 행동이면 예외를 던진다(테스트가 잡아낸다).
+  function applyAction(state, action) {
+    if (state.over) throw new Error("이미 끝난 전투");
+    var u = active(state);
+    if (!u || u.id !== action.unitId) throw new Error("차례가 아닌 유닛: " + action.unitId);
+    var from = state.log.length;
+    u.turn.actions++;
+    if (action.type === "move") doMove(state, u, action.col, action.row);
+    else if (action.type === "attack") doAttack(state, u, unitById(state, action.targetId));
+    else if (action.type === "card") {
+      var c = cardDef(action.card);
+      if (!c) throw new Error("없는 카드: " + action.card);
+      if (c.kind === "attack") doAttack(state, u, unitById(state, action.targetId), action.card);
+      else playBuff(state, u, action.card);
+    }
+    else if (action.type === "discard") {
+      if (!canDiscardCurse(u, action.card)) throw new Error("버릴 수 없음: " + action.card);
+      u.ap -= cardDef(action.card).discardAP; discardFromHand(u, action.card);
+      emit(state, { t: "discard", u: u.id, card: action.card });
+    }
+    else if (action.type === "classAction") {
+      var ca = D.classActions && D.classActions[u.role];
+      if (!canClassAction(u)) throw new Error("직업 액션 불가: " + u.id);
+      u.ap -= ca.ap; u.fatigue = Math.min(u.maxFatigue, u.fatigue + ca.fatigue);
+      u.turn.usedClassAction = true;
+      emit(state, { t: "classAction", u: u.id, name: ca.name, desc: ca.desc });
+      if (ca.self) {
+        if (ca.self.accBuff) u.buffAcc = (u.buffAcc || 0) + ca.self.accBuff;
+        if (ca.self.fatRecover) u.fatigue = Math.max(0, u.fatigue - ca.self.fatRecover);
+        applyBuff(state, u, ca.self);
+      }
+      if (ca.allies) friendsOf(state, u).forEach(function (f) {
+        if (f.status === "normal" && hexDist(f, u) <= ca.allies.range) applyBuff(state, f, ca.allies);
+      });
+      if (ca.healMostWounded) {
+        var hm = ca.healMostWounded;
+        var list = friendsOf(state, u).concat([u]).filter(function (f) { return hexDist(f, u) <= hm.range && f.hp < f.maxHp; });
+        if (list.length) {
+          list.sort(function (x, y) { return (x.hp / x.maxHp) - (y.hp / y.maxHp); });
+          var wnd = list[0], hl = Math.min(hm.amount, wnd.maxHp - wnd.hp);
+          wnd.hp += hl; emit(state, { t: "heal", u: wnd.id, by: u.id, heal: hl });
+        }
+      }
+    }
+    else if (action.type === "command") {
+      var ck = action.skill, cmd = D.commandSkills && D.commandSkills[ck];
+      if (!canCommandSkill(state, u, ck, action.targetId)) throw new Error("지휘 스킬 불가: " + u.id + " " + ck);
+      u.ap -= cmd.ap; u.cmdUses[ck]--;
+      if (cmd.target === "ally") {
+        var allyT = unitById(state, action.targetId);
+        if (cmd.apGrant) allyT.carryAP = Math.min(6, (allyT.carryAP || 0) + cmd.apGrant);
+        if (cmd.fatRecover) allyT.fatigue = Math.max(0, allyT.fatigue - cmd.fatRecover);
+        emit(state, { t: "command", u: u.id, target: allyT.id, skill: ck, name: cmd.name, desc: cmd.desc });
+      } else if (cmd.target === "aura") {
+        var affected = friendsOf(state, u).concat([u]).filter(function (f) { return hexDist(f, u) <= cmd.range; });
+        affected.forEach(function (f) {
+          if (cmd.accBuff) f.buffAcc = (f.buffAcc || 0) + cmd.accBuff;
+          if (cmd.nextDmg) f.nextDmg = Math.max(f.nextDmg || 1, cmd.nextDmg);
+        });
+        emit(state, { t: "command", u: u.id, skill: ck, name: cmd.name, count: affected.length, desc: cmd.desc });
+      }
+    }
+    else if (action.type === "defend") {
+      if (u.ap >= 3 && u.status === "normal") { u.defending = true; emit(state, { t: "defend", u: u.id }); }
+      endTurn(state, u);
+    }
+    else if (action.type === "end") endTurn(state, u);
+    else throw new Error("알 수 없는 행동: " + action.type);
+    if (!state.over && state.activeId === u.id && !onField(u)) advance(state);
+    return state.log.slice(from);
+  }
+
+  // ---------- AI: 가까운 약한 대상을 노리고, 사기가 낮으면 후퇴 ----------
+  var A = D.ai;
+  function avg(r) { return (r[0] + r[1]) / 2; }
+  function targetScore(state, u, t, from, cardKey) {
+    var card = cardKey ? cardDef(cardKey) : null;
+    var targets = (card && card.aoe && (!from || (from.col === u.col && from.row === u.row))) ? aoeTargets(state, u, t, cardKey) : [t];
+    if (targets.indexOf(t) < 0) targets.unshift(t);
+    var total = 0;
+    targets.forEach(function (tg) {
+      var info = attackInfo(state, u, tg, from, cardKey), p = info.chance / 100;
+      var exp = p * info.expHp + (info.crit / 100) * info.expHp * (R.critMultiplier - 1) + p * info.expArmor * A.armorDmgWeight;
+      if (card && card.aiBonus) exp += p * card.aiBonus;
+      var s = exp + (1 - tg.hp / tg.maxHp) * A.weakBonus;
+      if (tg.hp <= info.expHp) s += A.killBonus * p;
+      if (tg.leader) s += A.leaderBonus;
+      if (tg.status === "fleeing") s -= A.fleeingTargetPenalty;
+      total += s;
+    });
+    return total;
+  }
+  function bestTargetFrom(state, u, from, apLeft) {
+    var best = null;
+    foesOf(state, u).forEach(function (t) {
+      if (!canAttack(state, u, t, from, apLeft)) return;
+      var s = targetScore(state, u, t, from);
+      if (!best || s > best.score) best = { t: t, score: s };
+    });
+    return best;
+  }
+  function minFoeDist(state, u, pos) {
+    var m = 99;
+    foesOf(state, u).forEach(function (f) { if (f.status !== "fleeing") m = Math.min(m, hexDist(f, pos)); });
+    return m;
+  }
+  function nodesSorted(reach) {
+    return Object.keys(reach).sort().map(function (k) { return reach[k]; });
+  }
+
+  function aiPlan(state, u) {
+    var end = { type: "end", unitId: u.id };
+    if (u.turn.actions >= R.maxActionsPerTurn) return end;
+    var w = D.weapons[u.weapon], foes = foesOf(state, u);
+    if (!foes.length) return end;
+
+    // 도주: 적에게서 멀어지며 자기 진영 가장자리로
+    if (u.status === "fleeing") {
+      var edge = u.side === "ally" ? 0 : state.map.cols - 1;
+      var fleeScore = function (p) { return Math.min(minFoeDist(state, u, p), 6) * 3 - Math.abs(p.col - edge) * 2; };
+      var cur = fleeScore(u), best = null;
+      nodesSorted(reachable(state, u)).forEach(function (n) { var s = fleeScore(n); if (s > cur + 0.01 && (!best || s > best.s)) best = { n: n, s: s }; });
+      return best ? { type: "move", unitId: u.id, col: best.n.col, row: best.n.row } : end;
+    }
+
+    // 광란: 가장 가까운 적에게 돌진
+    if (u.status === "frenzy") {
+      var near = foes.slice().sort(function (a, b) { return hexDist(u, a) - hexDist(u, b) || (a.hp - b.hp); })[0];
+      if (canAttack(state, u, near)) return { type: "attack", unitId: u.id, targetId: near.id };
+      var bestN = null, curD = hexDist(u, near);
+      if (!u.turn.moved) nodesSorted(reachable(state, u)).forEach(function (n) { var d = hexDist(n, near); if (d < curD && (!bestN || d < bestN.d || (d === bestN.d && n.cost < bestN.n.cost))) bestN = { n: n, d: d }; });
+      return bestN ? { type: "move", unitId: u.id, col: bestN.n.col, row: bestN.n.row } : end;
+    }
+
+    // 사기 낮음: 한 번 후퇴(숲·아군 곁 선호)
+    var low = u.morale < A.retreatMorale && minFoeDist(state, u, u) <= A.threatRange;
+    if (low && !u.turn.retreated && !u.turn.moved) {
+      var friends = friendsOf(state, u);
+      var rs = function (p) {
+        var near2 = friends.filter(function (f) { return hexDist(f, p) <= 2; }).length;
+        return Math.min(minFoeDist(state, u, p), 5) * 2 + (terrainAt(state, p.col, p.row) === "forest" ? 1.5 : 0) + near2 * 0.5;
+      };
+      var curR = rs(u), bestR = null;
+      nodesSorted(reachable(state, u)).forEach(function (n) { var s = rs(n) - n.cost * 0.05; if (s > curR + 0.5 && (!bestR || s > bestR.s)) bestR = { n: n, s: s }; });
+      u.turn.retreated = true;
+      if (bestR) return { type: "move", unitId: u.id, col: bestR.n.col, row: bestR.n.row };
+    }
+
+    // 카드: 저주 버리기, 사기 보강, 피 냄새
+    var hand = u.deck.hand;
+    for (var hi = 0; hi < hand.length; hi++) {
+      var hk = hand[hi], hc = cardDef(hk);
+      if (canDiscardCurse(u, hk) && u.ap - hc.discardAP >= w.ap) return { type: "discard", unitId: u.id, card: hk };
+      if (hc.kind === "buff" && ((hc.self && hc.self.heal) || (hc.allies && hc.allies.heal)) && canPlayBuff(u, hk)) {
+        var needH = (u.hp < u.maxHp * 0.75) || (hc.allies && friendsOf(state, u).some(function (f) { return hexDist(f, u) <= hc.allies.range && f.hp < f.maxHp * 0.75; }));
+        if (needH) return { type: "card", unitId: u.id, card: hk };
+      }
+      if (hc.kind === "buff" && hc.self && hc.self.morale && canPlayBuff(u, hk) && (u.morale < A.holdFastMorale || friendsOf(state, u).some(function (f) { return f.status === "normal" && hexDist(f, u) <= 2 && f.morale < 35; })))
+        return { type: "card", unitId: u.id, card: hk };
+      if (hc.self && hc.self.nextDmg && canPlayBuff(u, hk) && u.nextDmg === 1 && bestTargetFrom(state, u, u, u.ap - hc.ap))
+        return { type: "card", unitId: u.id, card: hk };
+    }
+
+    // 지금 자리에서 공격 vs 움직여서 공격 (기본 공격과 손에 든 공격 카드 비교)
+    var now = bestTargetFrom(state, u, u, u.ap);
+    if (now) now.score -= w.ap * A.cardApWeight;
+    hand.forEach(function (k) {
+      var kc = cardDef(k);
+      if (kc.kind !== "attack") return;
+      foesOf(state, u).forEach(function (t) {
+        if (!canAttack(state, u, t, null, null, k)) return;
+        var sc = targetScore(state, u, t, u, k) - kc.ap * A.cardApWeight;
+        if (!now || sc > now.score) now = { t: t, score: sc, card: k };
+      });
+    });
+    if (now) now.score += w.ap * A.cardApWeight; // 이동 후 공격 점수와 같은 기준으로 되돌림
+    var safety = function (p) { return w.type === "ranged" ? (minFoeDist(state, u, p) >= 2 ? A.archerSafety : -A.archerSafety) : 0; };
+    var nowScore = now ? now.score + safety(u) : -Infinity;
+    var moveBest = null;
+    if (!u.turn.moved && !low) {
+      nodesSorted(reachable(state, u)).forEach(function (n) {
+        var left = u.ap - n.cost;
+        if (left < w.ap || u.fatigue + n.fat + w.fatigue > u.maxFatigue) return;
+        var bt = bestTargetFrom(state, u, n, left);
+        if (!bt) return;
+        var s = bt.score + (A.terrainBonus[terrainAt(state, n.col, n.row)] || 0) - n.cost * A.moveCostWeight + safety(n);
+        if (!moveBest || s > moveBest.s) moveBest = { n: n, s: s };
+      });
+    }
+    var attackNow = now ? (now.card ? { type: "card", unitId: u.id, card: now.card, targetId: now.t.id } : { type: "attack", unitId: u.id, targetId: now.t.id }) : null;
+    if (now && (!moveBest || nowScore >= moveBest.s - 1)) return attackNow;
+    if (moveBest) return { type: "move", unitId: u.id, col: moveBest.n.col, row: moveBest.n.row };
+    if (now) return attackNow;
+
+    // 닿는 대상이 없으면: 가깝고 약한 대상 쪽으로 접근
+    if (!u.turn.moved && !low) {
+      var goal = foes.filter(function (f) { return f.status !== "fleeing"; });
+      if (!goal.length) goal = foes;
+      goal.sort(function (a, b) { return (hexDist(u, a) + 3 * a.hp / a.maxHp) - (hexDist(u, b) + 3 * b.hp / b.maxHp) || (a.id < b.id ? -1 : 1); });
+      var tgt = goal[0], curDist = hexDist(u, tgt), bestA = null;
+      nodesSorted(reachable(state, u)).forEach(function (n) {
+        var d = hexDist(n, tgt);
+        if (w.type === "ranged" && d < 2) return;
+        var s = -d * 10 + (A.terrainBonus[terrainAt(state, n.col, n.row)] || 0) - n.cost * A.moveCostWeight;
+        if (d < curDist && (!bestA || s > bestA.s)) bestA = { n: n, s: s };
+      });
+      if (bestA) return { type: "move", unitId: u.id, col: bestA.n.col, row: bestA.n.row };
+    }
+    if (u.status === "normal" && minFoeDist(state, u, u) <= 3) {
+      for (var bi = 0; bi < hand.length; bi++) {
+        var bc = cardDef(hand[bi]);
+        if (bc.kind === "buff" && bc.self && bc.self.evasion && canPlayBuff(u, hand[bi])) return { type: "card", unitId: u.id, card: hand[bi] };
+      }
+      if (u.ap >= 3) return { type: "defend", unitId: u.id };
+    }
+    return end;
+  }
+
+  // ---------- 자동 대전 (테스트·자동 전투용) ----------
+  function runAutoBattle(seed, opts) {
+    opts = opts || {};
+    var state = createBattle({ seed: seed, control: { ally: "ai", enemy: "ai" } });
+    var steps = 0, limit = opts.maxSteps || 20000;
+    while (!state.over) {
+      if (++steps > limit) throw new Error("멈춤 감지: seed " + seed + " 에서 " + limit + "번 행동 후에도 끝나지 않음");
+      var u = active(state);
+      if (!u) throw new Error("활성 유닛 없음: seed " + seed);
+      applyAction(state, aiPlan(state, u));
+      if (opts.onStep) opts.onStep(state);
+    }
+    return state;
+  }
+
+  // ---------- 원정·야영지·레벨업 (C단계 + 북부 변경 3연전) ----------
+  var P = D.progression, EX = D.expedition;
+  function rollTalents(state) {
+    var keys = shuffle(state, P.statKeys.slice()), out = {};
+    P.statKeys.forEach(function (k) { out[k] = 0; });
+    for (var i = 0; i < P.talentSlots; i++) out[keys[i]] = rInt(state, 1, 3);
+    return out;
+  }
+  function makeMerc(camp, base, name, traits) {
+    var s = rollStats(camp, base.stats);
+    var gear = rollGear(camp, base), weight = gearWeight(gear);
+    var headMax = gear.head ? D.items[gear.head].armor : 0, bodyMax = gear.body ? D.items[gear.body].armor : 0;
+    var bios = D.charBios || [];
+    var bio = bios.length ? bios[Math.floor(rand(camp) * bios.length)] : null;
+    return {
+      id: "m" + (++camp.nextMercId), name: name, role: base.role, tier: base.tier || "troop", weapon: base.weapon,
+      race: D.races[Math.floor(rand(camp) * D.races.length)],
+      personality: D.personalities[Math.floor(rand(camp) * D.personalities.length)],
+      ethos: D.ethosList[Math.floor(rand(camp) * D.ethosList.length)],
+      bio: bio,
+      traits: traits.slice(), perks: [], perkNodes: ["n0"], nodeBonuses: { defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 },
+      perkPoints: P.perksPerLevel || 3, talents: rollTalents(camp),
+      level: 1, xp: 0, kills: 0, dmgDealt: 0, battles: 0, pendingLevelUp: null,
+      gear: gear, weight: weight,
+      armor: { head: headMax, body: bodyMax }, maxArmor: { head: headMax, body: bodyMax },
+      hp: s.hp, maxHp: s.hp, morale: s.morale, startMorale: s.morale,
+      maxFatigue: s.maxFatigue - weight, accuracy: s.accuracy,
+      evasion: s.evasion, initiative: s.initiative - weight,
+      deckList: buildBaseDeck(base.weapon, traits, gear)
+    };
+  }
+  function xpNeeded(lv) {
+    if (P.xpTable && P.xpTable[lv]) return P.xpTable[lv];
+    return P.xpPerLevel || 120;
+  }
+  function canLearnPerk(m, perkKey) {
+    var pk = P.perks[perkKey];
+    if (!m || !pk) return false;
+    if (pk.origin === "공용" || pk.cls === "공용") return true;
+    if (pk.origin === "직업" || pk.cls) return pk.cls === m.role;
+    if (pk.origin === "종족") return pk.req === m.race;
+    if (pk.origin === "성격") return pk.req === m.personality;
+    if (pk.origin === "성향") return pk.req === m.ethos;
+    return false;
+  }
+  function generateCampRecruits(camp) {
+    var out = [], traitKeys = Object.keys(D.traits).filter(function (k) { return !D.traits[k].enemyOnly; });
+    for (var i = 0; i < 3; i++) {
+      var isComp = i === 0;
+      var base = Object.assign({}, D.allyRoster[Math.floor(rand(camp) * D.allyRoster.length)]);
+      base.tier = isComp ? "companion" : "troop";
+      var name = D.allyEpithets[Math.floor(rand(camp) * D.allyEpithets.length)] + " " + D.allyNames[Math.floor(rand(camp) * D.allyNames.length)];
+      var tr = base.baseTrait ? [base.baseTrait] : [];
+      if (isComp || rand(camp) < D.allyTraitChance) {
+        var extra = traitKeys.filter(function (k) { return tr.indexOf(k) < 0; });
+        if (extra.length) tr.push(extra[Math.floor(rand(camp) * extra.length)]);
+      }
+      var m = makeMerc(camp, base, name, tr);
+      out.push({ merc: m, cost: isComp ? EX.campCosts.recruitCompanion : EX.campCosts.recruit, isCompanion: isComp });
+    }
+    return out;
+  }
+  function generateCardDrafts(camp) {
+    var pool = Object.keys(D.cards).filter(function (k) { return D.cards[k].draft; });
+    shuffle(camp, pool);
+    return pool.slice(0, 3);
+  }
+  function createCampaign(opts) {
+    opts = opts || {};
+    var seed = (opts.seed == null ? Math.floor(Math.random() * 1e9) : opts.seed) >>> 0;
+    var camp = {
+      seed: seed, rng: seed, crowns: EX.startCrowns, stageIndex: 0, nextMercId: 0,
+      corruption: 0, nextDmgBonus: 0, seenEvents: [], seenWhispers: [],
+      currentEvent: null, eventResult: null, currentWhisper: null, whisperResult: null,
+      inventory: ["scaleArmor", "wardenHood", "wolfFang", "dawnBrooch"], shop: [],
+      cardDrafts: [], recruits: [],
+      roster: [], fallen: [], status: "battle", lastSummary: null
+    };
+    var names = shuffle(camp, D.allyNames.slice()), epis = shuffle(camp, D.allyEpithets.slice());
+    var traitKeys = Object.keys(D.traits).filter(function (k) { return !D.traits[k].enemyOnly; });
+    for (var i = 0; i < D.allyRoster.length; i++) {
+      var tr = D.allyRoster[i].baseTrait ? [D.allyRoster[i].baseTrait] : [];
+      if (rand(camp) < D.allyTraitChance) {
+        var extra = traitKeys.filter(function (k) { return tr.indexOf(k) < 0; });
+        if (extra.length) tr.push(extra[Math.floor(rand(camp) * extra.length)]);
+      }
+      camp.roster.push(makeMerc(camp, D.allyRoster[i], epis[i % epis.length] + " " + names[i], tr));
+    }
+    return camp;
+  }
+  function startStageBattle(camp, opts) {
+    opts = opts || {};
+    var stage = EX.stages[camp.stageIndex];
+    if (!stage) throw new Error("진행할 원정 단계가 없음: " + camp.stageIndex);
+    var battleSeed = ((camp.seed * 31 + camp.stageIndex * 997 + 17) >>> 0);
+    camp.status = "battle";
+    var st = createBattle({
+      seed: battleSeed, control: opts.control, allyMercs: camp.roster,
+      enemyGroup: stage.enemyGroup, leaderBonusHp: stage.leaderBonusHp || 0, stageName: stage.name
+    });
+    if (camp.nextDmgBonus > 0) {
+      st.units.forEach(function (u) { if (u.side === "ally") u.nextDmg = Math.max(u.nextDmg, 1 + camp.nextDmgBonus); });
+      camp.nextDmgBonus = 0;
+    }
+    return st;
+  }
+  function rollLevelUp(camp, m) {
+    var rolls = {};
+    P.statKeys.forEach(function (k) {
+      var stars = m.talents[k] || 0;
+      rolls[k] = rRange(camp, P.statRolls[k][stars]);
+    });
+    var classPerks = Object.keys(P.perks).filter(function (pk) { return m.perks.indexOf(pk) < 0 && P.perks[pk].cls === m.role; });
+    var commonPerks = Object.keys(P.perks).filter(function (pk) { return m.perks.indexOf(pk) < 0 && P.perks[pk].cls === "공용"; });
+    shuffle(camp, classPerks); shuffle(camp, commonPerks);
+    var opts = classPerks.slice(0, 2).concat(commonPerks.slice(0, 2)).slice(0, P.perkChoices);
+    if (opts.length < P.perkChoices) {
+      var rest = classPerks.slice(2).concat(commonPerks.slice(2));
+      while (opts.length < P.perkChoices && rest.length) opts.push(rest.shift());
+    }
+    m.pendingLevelUp = { rolls: rolls, perkOptions: opts };
+    return m.pendingLevelUp;
+  }
+  function finishStageBattle(camp, battleState) {
+    if (!battleState.over) throw new Error("전투가 끝나지 않음");
+    var stage = EX.stages[camp.stageIndex];
+    var survived = [], diedNow = [], fledNow = [], levelUps = 0;
+    camp.roster.forEach(function (m) {
+      var u = battleState.units.find(function (x) { return x.mercId === m.id; });
+      if (!u) return;
+      m.kills += u.kills; m.dmgDealt = (m.dmgDealt || 0) + (u.dmgDealt || 0); m.battles++;
+      if (!u.alive) {
+        m.hp = 0; diedNow.push(m); camp.fallen.push({ name: m.name, role: m.role, level: m.level, kills: m.kills, stage: stage.name });
+        return;
+      }
+      m.hp = Math.max(1, u.hp);
+      m.armor.head = u.armor.head; m.armor.body = u.armor.body;
+      m.deckList = u.deck.draw.concat(u.deck.hand, u.deck.discard);
+      if (u.escaped) { m.morale = Math.max(35, m.startMorale - 15); fledNow.push(m.name); }
+      else m.morale = m.startMorale;
+      survived.push(m);
+    });
+    camp.roster = survived;
+    var crownsGain = 0;
+    if (battleState.winner === "ally" && camp.roster.length > 0) {
+      crownsGain = stage.crowns; camp.crowns += crownsGain;
+      camp.roster.forEach(function (m) {
+        var u = battleState.units.find(function (x) { return x.mercId === m.id; });
+        m.xp += stage.xp + (u ? u.kills * P.killXp : 0);
+        m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp * EX.campHealRatio));
+        if (m.xp >= xpNeeded(m.level) && m.level < P.maxLevel && !m.pendingLevelUp) { rollLevelUp(camp, m); levelUps++; }
+      });
+      camp.stageIndex++;
+      camp.status = camp.stageIndex >= EX.stages.length ? "victory" : "camp";
+      if (camp.status === "camp") {
+        // 야영지 모닥불 사건 & 심장의 속삭임 1건씩 시드로 추첨
+        var evPool = (D.campEvents || []).filter(function (e) { return camp.seenEvents.indexOf(e.id) < 0; });
+        if (!evPool.length) evPool = D.campEvents || [];
+        camp.currentEvent = evPool.length ? evPool[Math.floor(rand(camp) * evPool.length)] : null;
+        if (camp.currentEvent) camp.seenEvents.push(camp.currentEvent.id);
+        camp.eventResult = null;
+        var whPool = (D.whispers || []).filter(function (w) { return camp.seenWhispers.indexOf(w.id) < 0; });
+        if (!whPool.length) whPool = D.whispers || [];
+        camp.currentWhisper = whPool.length ? whPool[Math.floor(rand(camp) * whPool.length)] : null;
+        if (camp.currentWhisper) camp.seenWhispers.push(camp.currentWhisper.id);
+        camp.whisperResult = null;
+        // 야영지 대장간 상점 4종 + 슬더스식 심화 카드 보상 3지선다 + 선술집 영입 후보 3명
+        var shopPool = Object.keys(D.items).filter(function (k) { return D.items[k].shop; });
+        shuffle(camp, shopPool);
+        camp.shop = shopPool.slice(0, 4);
+        camp.cardDrafts = generateCardDrafts(camp);
+        camp.recruits = generateCampRecruits(camp);
+      }
+    } else {
+      camp.status = "defeat";
+    }
+    camp.lastSummary = { stage: stage.name, winner: battleState.winner, crownsGain: crownsGain, died: diedNow.map(function (x) { return x.name; }), fled: fledNow, levelUps: levelUps };
+    return camp.lastSummary;
+  }
+  function applyLevelUp(camp, mercId, choice) {
+    var m = camp.roster.find(function (x) { return x.id === mercId; });
+    if (!m || !m.pendingLevelUp) throw new Error("레벨업 대기 중인 용병이 아님: " + mercId);
+    var pend = m.pendingLevelUp;
+    var stats = choice.stats || [];
+    if (stats.length !== P.statChoices) throw new Error("능력치는 " + P.statChoices + "개 골라야 함");
+    var seen = {};
+    stats.forEach(function (k) {
+      if (seen[k] || pend.rolls[k] == null) throw new Error("잘못된 능력치 선택: " + k);
+      seen[k] = true;
+      var inc = pend.rolls[k];
+      m[k] += inc;
+      if (k === "maxHp") m.hp = Math.min(m.maxHp, m.hp + inc);
+      if (k === "morale") m.startMorale = Math.min(100, m.startMorale + inc);
+    });
+    m.perkPoints = (m.perkPoints || 0) + (P.perksPerLevel || 3);
+    if (pend.perkOptions.length && choice.perk) {
+      if (pend.perkOptions.indexOf(choice.perk) < 0) throw new Error("잘못된 퍽 선택: " + choice.perk);
+      if (canLearnPerk(m, choice.perk) && m.perks.indexOf(choice.perk) < 0) {
+        var pk0 = P.perks[choice.perk];
+        if (m.perks.length >= ((pk0.tier || 1) - 1) * 3) unlockPerk(camp, mercId, choice.perk);
+      }
+    }
+    if (choice.cardAction) {
+      var ca = choice.cardAction, idx = ca.index;
+      if (idx < 0 || idx >= m.deckList.length) throw new Error("잘못된 카드 인덱스: " + idx);
+      if (ca.type === "upgrade") {
+        var ck = m.deckList[idx], cd = cardDef(ck);
+        if (!cd || cd.kind === "curse" || cd.upgraded) throw new Error("강화할 수 없는 카드: " + ck);
+        m.deckList[idx] = ck + "+";
+      } else if (ca.type === "remove") {
+        if (m.deckList.length <= 4) throw new Error("덱은 최소 4장 이상 유지해야 함");
+        m.deckList.splice(idx, 1);
+      }
+    }
+    var reqXp = xpNeeded(m.level);
+    m.level++; m.xp = Math.max(0, m.xp - reqXp); m.pendingLevelUp = null;
+    if (m.xp >= xpNeeded(m.level) && m.level < P.maxLevel) rollLevelUp(camp, m);
+    return m;
+  }
+  function campAction(camp, action) {
+    if (camp.status !== "camp") throw new Error("야영지 상태가 아님");
+    var cost = EX.campCosts[action.type];
+    if (cost == null) throw new Error("알 수 없는 야영지 행동: " + action.type);
+    if (camp.crowns < cost) throw new Error("크라운 부족");
+    if (action.type === "repair") {
+      camp.crowns -= cost;
+      camp.roster.forEach(function (m) { m.armor.head = m.maxArmor.head; m.armor.body = m.maxArmor.body; });
+    } else if (action.type === "heal") {
+      camp.crowns -= cost;
+      camp.roster.forEach(function (m) { m.hp = m.maxHp; });
+    } else if (action.type === "cleanse") {
+      var m = camp.roster.find(function (x) { return x.id === action.mercId; });
+      if (!m) throw new Error("용병 없음");
+      var ci = m.deckList.findIndex(function (k) { return cardDef(k).kind === "curse"; });
+      if (ci < 0) throw new Error("제거할 저주 카드가 없음");
+      camp.crowns -= cost; m.deckList.splice(ci, 1);
+    } else if (action.type === "recruit") {
+      if (camp.roster.length >= (EX.maxRoster || 10)) throw new Error("정원이 가득 찼음");
+      camp.crowns -= cost;
+      var base = Object.assign({}, D.allyRoster[Math.floor(rand(camp) * D.allyRoster.length)], { tier: "troop" });
+      var name = D.allyEpithets[Math.floor(rand(camp) * D.allyEpithets.length)] + " " + D.allyNames[Math.floor(rand(camp) * D.allyNames.length)];
+      var traitKeys = Object.keys(D.traits).filter(function (k) { return !D.traits[k].enemyOnly; });
+      var tr = rand(camp) < D.allyTraitChance ? [traitKeys[Math.floor(rand(camp) * traitKeys.length)]] : [];
+      camp.roster.push(makeMerc(camp, base, name, tr));
+    }
+    return camp;
+  }
+  function recruitCandidate(camp, idx) {
+    if (camp.status !== "camp") throw new Error("야영지 상태가 아님");
+    var cand = camp.recruits && camp.recruits[idx];
+    if (!cand) throw new Error("영입 후보 없음");
+    if (camp.roster.length >= (EX.maxRoster || 10)) throw new Error("용병단 최대 정원(" + (EX.maxRoster || 10) + "명) 도달");
+    if (camp.crowns < cand.cost) throw new Error("크라운 부족");
+    camp.crowns -= cand.cost;
+    camp.roster.push(cand.merc);
+    camp.recruits.splice(idx, 1);
+    return cand.merc;
+  }
+  function draftCard(camp, mercId, cardKey) {
+    if (camp.status !== "camp") throw new Error("야영지 상태가 아님");
+    if (!camp.cardDrafts || camp.cardDrafts.indexOf(cardKey) < 0) throw new Error("보상 카드 목록에 없음: " + cardKey);
+    var m = camp.roster.find(function (x) { return x.id === mercId; });
+    if (!m) throw new Error("용병 없음: " + mercId);
+    m.deckList.push(cardKey);
+    camp.cardDrafts = [];
+    return m;
+  }
+  function resolveCampEvent(camp, choiceIdx) {
+    if (!camp.currentEvent || camp.eventResult) return camp;
+    var ch = camp.currentEvent.choices[choiceIdx];
+    if (!ch) return camp;
+    var ef = ch.effects || {};
+    if (ef.crowns) camp.crowns = Math.max(0, camp.crowns + ef.crowns);
+    camp.roster.forEach(function (m) {
+      if (ef.moraleAll) m.morale = Math.max(10, Math.min(100, m.morale + ef.moraleAll));
+      if (ef.healAll) m.hp = Math.max(1, Math.min(m.maxHp, m.hp + ef.healAll));
+    });
+    if (ef.addCurse && camp.roster.length) {
+      var target = camp.roster[Math.floor(rand(camp) * camp.roster.length)];
+      target.deckList.push("hymnEcho");
+    }
+    camp.eventResult = { title: camp.currentEvent.title, label: ch.label, text: ch.resultText };
+    return camp;
+  }
+  function resolveWhisper(camp, accept) {
+    if (!camp.currentWhisper || camp.whisperResult) return camp;
+    var w = camp.currentWhisper, branch = accept ? w.accept : w.reject;
+    if (branch.corruption) camp.corruption += branch.corruption;
+    if (branch.dmgBonus) camp.nextDmgBonus = Math.max(camp.nextDmgBonus, branch.dmgBonus);
+    if (branch.morale) camp.roster.forEach(function (m) { m.morale = Math.max(10, Math.min(100, m.morale + branch.morale)); });
+    if (accept && branch.corruption > 0 && camp.corruption >= 2 && camp.roster.length) {
+      camp.roster[0].deckList.push("hymnEcho");
+    }
+    camp.whisperResult = { voice: w.voice, accepted: accept, label: branch.label, effect: branch.effect };
+    return camp;
+  }
+
+  function buyItem(camp, shopIdx) {
+    var key = camp.shop[shopIdx];
+    if (!key || !D.items[key]) throw new Error("상점에 없는 아이템");
+    var price = D.items[key].price || 50;
+    if (camp.crowns < price) throw new Error("크라운 부족");
+    camp.crowns -= price;
+    camp.inventory.push(key);
+    camp.shop.splice(shopIdx, 1);
+    return camp;
+  }
+  function equipItem(camp, mercId, invIdx) {
+    var m = camp.roster.find(function (x) { return x.id === mercId; });
+    var key = camp.inventory[invIdx];
+    if (!m || !key || !D.items[key]) throw new Error("장착 불가");
+    var it = D.items[key], slot = it.slot;
+    if (slot === "offhand" && !D.weapons[m.weapon].shield) throw new Error("양손 무기는 방패 장착 불가");
+    var oldKey = m.gear[slot];
+    var oldW = m.weight;
+    m.gear[slot] = key;
+    camp.inventory.splice(invIdx, 1);
+    if (oldKey) camp.inventory.push(oldKey);
+    var newW = gearWeight(m.gear);
+    if (hasPerk(m, "brawny")) newW = Math.round(newW * 0.6);
+    var dw = newW - oldW;
+    m.weight = newW; m.maxFatigue -= dw; m.initiative -= dw;
+    if (slot === "body" || slot === "head") { m.maxArmor[slot] = it.armor; m.armor[slot] = it.armor; }
+    if (slot === "offhand") {
+      // 이전 방패 카드 제거 후 새 방패 카드 추가
+      if (oldKey && D.items[oldKey] && D.items[oldKey].cards) {
+        Object.keys(D.items[oldKey].cards).forEach(function (ck) {
+          for (var n = 0; n < D.items[oldKey].cards[ck]; n++) {
+            var idx = m.deckList.indexOf(ck); if (idx >= 0) m.deckList.splice(idx, 1);
+          }
+        });
+      }
+      if (it.cards) Object.keys(it.cards).forEach(function (ck) { for (var n = 0; n < it.cards[ck]; n++) m.deckList.push(ck); });
+    }
+    return m;
+  }
+
+  function unlockPerk(camp, mercId, perkKey) {
+    var m = camp.roster.find(function (x) { return x.id === mercId; });
+    var pk = P.perks[perkKey];
+    if (!m || !pk) throw new Error("잘못된 퍽: " + perkKey);
+    if (!canLearnPerk(m, perkKey)) throw new Error("이 용병이 배울 수 없는 퍽: " + perkKey);
+    if (m.perks.indexOf(perkKey) >= 0) throw new Error("이미 배운 퍽: " + perkKey);
+    if ((m.perkPoints || 0) < 1) throw new Error("퍽 포인트 부족");
+    var needPerks = ((pk.tier || 1) - 1) * 3;
+    if (m.perks.length < needPerks) throw new Error("티어 " + pk.tier + " 해금 조건 미달 (퍽 " + needPerks + "개 필요)");
+    m.perkPoints--;
+    m.perks.push(perkKey);
+    if (pk.stat) {
+      Object.keys(pk.stat).forEach(function (sk) {
+        var v = pk.stat[sk];
+        if (sk === "maxHp") { m.maxHp += v; m.hp += v; }
+        else if (sk === "morale") { m.startMorale = Math.min(100, m.startMorale + v); m.morale = Math.min(100, m.morale + v); }
+        else if (m[sk] != null) m[sk] += v;
+      });
+    }
+    if (perkKey === "brawny") {
+      var save = Math.round(m.weight * 0.25);
+      m.weight = Math.max(0, m.weight - save);
+      m.maxFatigue += save; m.initiative += save;
+    }
+    if (pk.card) m.deckList.push(pk.card);
+    return m;
+  }
+  function unequipItem(camp, mercId, slot) {
+    var m = camp.roster.find(function (x) { return x.id === mercId; });
+    if (!m || !m.gear || !m.gear[slot]) return m;
+    var oldKey = m.gear[slot], it = D.items[oldKey];
+    m.gear[slot] = null;
+    camp.inventory.push(oldKey);
+    var oldW = m.weight, newW = gearWeight(m.gear);
+    if (hasPerk(m, "brawny")) newW = Math.round(newW * 0.75);
+    var dw = newW - oldW;
+    m.weight = newW; m.maxFatigue -= dw; m.initiative -= dw;
+    if (slot === "body" || slot === "head") { m.maxArmor[slot] = 0; m.armor[slot] = 0; }
+    if (slot === "offhand" && it && it.cards) {
+      Object.keys(it.cards).forEach(function (ck) {
+        for (var n = 0; n < it.cards[ck]; n++) { var idx = m.deckList.indexOf(ck); if (idx >= 0) m.deckList.splice(idx, 1); }
+      });
+    }
+    return m;
+  }
+
+  // ---------- 100노드 방사형 성좌 퍽 트리 (중앙 기원 n0 → 인접 노드 해금 → 외곽 키스톤 10종) ----------
+  var SECTOR_MICRO = [
+    // 0: 직업 (공격·전투 숙련)
+    [
+      { name: "무기 숙련", stat: { accuracy: 2 }, desc: "적중력 +2" },
+      { name: "날카로운 일격", critBonus: 2, desc: "치명타 +2%" },
+      { name: "전투 감각", dmgPct: 3, desc: "공격 피해 +3%" },
+      { name: "균형 감각", stat: { evasion: 1, accuracy: 1 }, desc: "적중 +1, 회피 +1" },
+      { name: "강인한 손목", stat: { maxFatigue: 4 }, desc: "최대 피로 +4" },
+      { name: "호전성", dmgPct: 3, critBonus: 1, desc: "피해 +3%, 치명타 +1%" }
+    ],
+    // 1: 종족 (신체·혈통)
+    [
+      { name: "혈통의 강인함", stat: { maxHp: 3 }, desc: "최대 체력 +3" },
+      { name: "타고난 방호", defBonus: 1, desc: "비투자 방어력 +1" },
+      { name: "야생의 지구력", stat: { maxFatigue: 5 }, desc: "최대 피로 +5" },
+      { name: "기민한 반사", stat: { initiative: 4 }, desc: "주도권 +4" },
+      { name: "강인한 피부", stat: { maxHp: 2 }, defBonus: 1, desc: "최대 체력 +2, 방어력 +1" },
+      { name: "선조의 감각", stat: { evasion: 2 }, desc: "회피 +2" }
+    ],
+    // 2: 성격 (심리·기세)
+    [
+      { name: "흔들리지 않는 기세", stat: { morale: 4 }, desc: "시작 사기 +4" },
+      { name: "순간 판단", stat: { initiative: 4 }, desc: "주도권 +4" },
+      { name: "집중력", stat: { accuracy: 2 }, desc: "적중력 +2" },
+      { name: "위기 대처", stat: { evasion: 2 }, desc: "회피 +2" },
+      { name: "대담한 일격", critBonus: 2, desc: "치명타 +2%" },
+      { name: "끈기", stat: { maxHp: 3, morale: 2 }, desc: "체력 +3, 사기 +2" }
+    ],
+    // 3: 성향 (신념·대의)
+    [
+      { name: "서약의 힘", dmgPct: 3, desc: "공격 피해 +3%" },
+      { name: "신념의 방패", defBonus: 1, desc: "비투자 방어력 +1" },
+      { name: "결의", stat: { morale: 4 }, desc: "시작 사기 +4" },
+      { name: "의지의 발걸음", stat: { maxFatigue: 4, initiative: 2 }, desc: "피로 +4, 주도권 +2" },
+      { name: "필사의 일격", critBonus: 2, dmgPct: 2, desc: "피해 +2%, 치명타 +2%" },
+      { name: "불굴의 맹세", stat: { maxHp: 4 }, desc: "최대 체력 +4" }
+    ],
+    // 4: 공용 (전술·생존)
+    [
+      { name: "기초 체력 단련", stat: { maxHp: 3 }, desc: "최대 체력 +3" },
+      { name: "전술적 호흡", stat: { maxFatigue: 5 }, desc: "최대 피로 +5" },
+      { name: "발놀림 교정", stat: { evasion: 2 }, desc: "회피 +2" },
+      { name: "조준 훈련", stat: { accuracy: 2 }, desc: "적중력 +2" },
+      { name: "갑옷 적응", defBonus: 1, desc: "비투자 방어력 +1" },
+      { name: "선제 대응", stat: { initiative: 4 }, desc: "주도권 +4" }
+    ]
+  ];
+  var SECTOR_KEYSTONES = [
+    // 0: 직업 키스톤 2종 (fallback if class tier-3 perk used)
+    [
+      { name: "전장의 화신", dmgPct: 10, critBonus: 5, desc: "[키스톤] 공격 피해 +10%, 치명타 +5%." },
+      { name: "절대 무예", accBonus: 6, defBonus: 2, stat: { maxHp: 6 }, desc: "[키스톤] 적중 +6%, 방어력 +2, 최대 체력 +6." }
+    ],
+    // 1: 종족 키스톤 2종
+    [
+      { name: "고대 혈통의 각성", stat: { maxHp: 10 }, defBonus: 2, desc: "[키스톤] 최대 체력 +10, 방어력 +2." },
+      { name: "시조의 축복", dmgPct: 8, stat: { maxFatigue: 12, initiative: 8 }, desc: "[키스톤] 피해 +8%, 최대 피로 +12, 주도권 +8." }
+    ],
+    // 2: 성격 키스톤 2종
+    [
+      { name: "극한의 자아", critBonus: 8, stat: { morale: 10 }, desc: "[키스톤] 치명타 +8%, 시작 사기 +10." },
+      { name: "불패의 심성", stat: { evasion: 5, accuracy: 5 }, desc: "[키스톤] 회피 +5, 적중력 +5." }
+    ],
+    // 3: 성향 키스톤 2종
+    [
+      { name: "심장의 서약", dmgPct: 12, stat: { morale: 8 }, desc: "[키스톤] 공격 피해 +12%, 시작 사기 +8." },
+      { name: "불멸의 신념", defBonus: 3, stat: { maxHp: 8 }, desc: "[키스톤] 방어력 +3, 최대 체력 +8." }
+    ],
+    // 4: 공용 키스톤 2종
+    [
+      { name: "백전노장의 직감", accBonus: 6, critBonus: 6, stat: { initiative: 8 }, desc: "[키스톤] 적중 +6%, 치명타 +6%, 주도권 +8." },
+      { name: "강철의 요새", defBonus: 3, stat: { maxHp: 8, maxFatigue: 10 }, desc: "[키스톤] 방어력 +3, 최대 체력 +8, 최대 피로 +10." }
+    ]
+  ];
+
+  function buildPerkWeb(m) {
+    var sectors = [
+      { idx: 0, origin: "직업", label: m.role, color: "#e6b85c", baseDeg: -90 },
+      { idx: 1, origin: "종족", label: m.race || "인간", color: "#62c98e", baseDeg: -18 },
+      { idx: 2, origin: "성격", label: m.personality || "냉정", color: "#a884f5", baseDeg: 54 },
+      { idx: 3, origin: "성향", label: m.ethos || "여명", color: "#e66a6a", baseDeg: 126 },
+      { idx: 4, origin: "공용", label: "전술·공용", color: "#6cb4e6", baseDeg: 198 }
+    ];
+    // 각 원천별 기존 핵심 퍽 풀 (중핵/키스톤 슬롯에 배치해 카드·특수효과 연계)
+    var pools = sectors.map(function (sec) {
+      return Object.keys(P.perks).filter(function (pk) {
+        var p = P.perks[pk];
+        if (sec.origin === "공용") return p.origin === "공용";
+        if (sec.origin === "직업") return p.origin === "직업" && p.cls === m.role;
+        if (sec.origin === "종족") return p.origin === "종족" && p.req === m.race;
+        if (sec.origin === "성격") return p.origin === "성격" && p.req === m.personality;
+        if (sec.origin === "성향") return p.origin === "성향" && p.req === m.ethos;
+        return false;
+      });
+    });
+
+    var nodes = [], byId = {}, edges = [];
+    function addNode(n) { n.links = []; nodes.push(n); byId[n.id] = n; return n; }
+    function link(aId, bId) {
+      var a = byId[aId], b = byId[bId];
+      if (!a || !b || a.links.indexOf(bId) >= 0) return;
+      a.links.push(bId); b.links.push(aId);
+      edges.push([aId, bId]);
+    }
+    function polar(r, deg) {
+      var rad = deg * Math.PI / 180;
+      return { x: Math.round(r * Math.cos(rad)), y: Math.round(r * Math.sin(rad)) };
+    }
+    function fromPerkOrTemplate(id, sec, ring, kind, pt, pkKey, tpl) {
+      if (pkKey && P.perks[pkKey]) {
+        var p = P.perks[pkKey];
+        return addNode({
+          id: id, sector: sec.idx, origin: sec.origin, originLabel: sec.label, color: sec.color,
+          ring: ring, kind: kind, x: pt.x, y: pt.y,
+          perkKey: pkKey, name: p.name, desc: p.desc,
+          stat: p.stat || null, defBonus: p.defBonus || 0, accBonus: p.accBonus || 0,
+          critBonus: p.critBonus || 0, dmgPct: p.dmgPct || 0, card: p.card || null
+        });
+      }
+      return addNode({
+        id: id, sector: sec.idx, origin: sec.origin, originLabel: sec.label, color: sec.color,
+        ring: ring, kind: kind, x: pt.x, y: pt.y,
+        perkKey: null, name: tpl.name, desc: tpl.desc,
+        stat: tpl.stat || null, defBonus: tpl.defBonus || 0, accBonus: tpl.accBonus || 0,
+        critBonus: tpl.critBonus || 0, dmgPct: tpl.dmgPct || 0, card: tpl.card || null
+      });
+    }
+
+    // 중앙 기원 노드 (무료 해금)
+    addNode({
+      id: "n0", sector: -1, origin: "기원", originLabel: "중앙 기원", color: "#ffe29a",
+      ring: 0, kind: "origin", x: 0, y: 0, perkKey: null,
+      name: "심장의 기원", desc: "성좌 트리의 출발점. 인접한 5개 원천(직업·종족·성격·성향·공용)으로 뻗어 나가 외곽 키스톤을 해금하세요."
+    });
+
+    var ringSpecs = [
+      { ring: 1, r: 68,  degs: [-15, 15] },
+      { ring: 2, r: 132, degs: [-24, -8, 8, 24] },
+      { ring: 3, r: 200, degs: [-28, -17, -6, 6, 17, 28] },
+      { ring: 4, r: 266, degs: [-27, -16, -5, 5, 16, 27] },
+      { ring: 5, r: 335, degs: [-16, 16] }
+    ];
+
+    sectors.forEach(function (sec) {
+      var pool = pools[sec.idx].slice();
+      var notables = pool.filter(function (k) { return (P.perks[k].tier || 1) <= 2; });
+      var capstones = pool.filter(function (k) { return (P.perks[k].tier || 1) === 3; });
+      var micro = SECTOR_MICRO[sec.idx], mIdx = 0;
+
+      ringSpecs.forEach(function (rs) {
+        rs.degs.forEach(function (off, i) {
+          var id = "s" + sec.idx + "_r" + rs.ring + "_" + i;
+          var pt = polar(rs.r, sec.baseDeg + off);
+          var kind = rs.ring === 5 ? "keystone" : (rs.ring === 3 && (i === 1 || i === 4)) ? "notable" : "small";
+          var pkKey = null, tpl = null;
+          if (kind === "keystone") {
+            pkKey = capstones.shift() || null;
+            tpl = SECTOR_KEYSTONES[sec.idx][i % 2];
+          } else if (kind === "notable") {
+            pkKey = notables.shift() || null;
+            tpl = micro[(mIdx++) % micro.length];
+          } else {
+            tpl = micro[(mIdx++) % micro.length];
+          }
+          fromPerkOrTemplate(id, sec, rs.ring, kind, pt, pkKey, tpl);
+        });
+      });
+    });
+
+    // 방사형 연결 + 섹터 간 연결 다리 (Ring 1, Ring 3)
+    sectors.forEach(function (sec) {
+      var s = sec.idx, ns = (s + 1) % 5;
+      // Center → Ring 1
+      link("n0", "s" + s + "_r1_0");
+      link("n0", "s" + s + "_r1_1");
+      link("s" + s + "_r1_0", "s" + s + "_r1_1");
+      link("s" + s + "_r1_1", "s" + ns + "_r1_0");
+      // Ring 1 → Ring 2
+      link("s" + s + "_r1_0", "s" + s + "_r2_0");
+      link("s" + s + "_r1_0", "s" + s + "_r2_1");
+      link("s" + s + "_r1_1", "s" + s + "_r2_2");
+      link("s" + s + "_r1_1", "s" + s + "_r2_3");
+      link("s" + s + "_r2_1", "s" + s + "_r2_2");
+      // Ring 2 → Ring 3
+      link("s" + s + "_r2_0", "s" + s + "_r3_0");
+      link("s" + s + "_r2_0", "s" + s + "_r3_1");
+      link("s" + s + "_r2_1", "s" + s + "_r3_1");
+      link("s" + s + "_r2_1", "s" + s + "_r3_2");
+      link("s" + s + "_r2_2", "s" + s + "_r3_3");
+      link("s" + s + "_r2_2", "s" + s + "_r3_4");
+      link("s" + s + "_r2_3", "s" + s + "_r3_4");
+      link("s" + s + "_r2_3", "s" + s + "_r3_5");
+      link("s" + s + "_r3_5", "s" + ns + "_r3_0");
+      // Ring 3 → Ring 4
+      for (var i = 0; i < 6; i++) link("s" + s + "_r3_" + i, "s" + s + "_r4_" + i);
+      link("s" + s + "_r4_0", "s" + s + "_r4_1");
+      link("s" + s + "_r4_2", "s" + s + "_r4_3");
+      link("s" + s + "_r4_4", "s" + s + "_r4_5");
+      // Ring 4 → Ring 5 (Keystones)
+      link("s" + s + "_r4_0", "s" + s + "_r5_0");
+      link("s" + s + "_r4_1", "s" + s + "_r5_0");
+      link("s" + s + "_r4_2", "s" + s + "_r5_0");
+      link("s" + s + "_r4_3", "s" + s + "_r5_1");
+      link("s" + s + "_r4_4", "s" + s + "_r5_1");
+      link("s" + s + "_r4_5", "s" + s + "_r5_1");
+    });
+
+    return { sectors: sectors, nodes: nodes, edges: edges, byId: byId };
+  }
+
+  function canUnlockNode(m, nodeId, web) {
+    if (!m || !nodeId) return false;
+    var owned = m.perkNodes || ["n0"];
+    if (owned.indexOf(nodeId) >= 0) return false;
+    if ((m.perkPoints || 0) < 1) return false;
+    web = web || buildPerkWeb(m);
+    var node = web.byId[nodeId];
+    if (!node) return false;
+    return node.links.some(function (nb) { return owned.indexOf(nb) >= 0; });
+  }
+
+  function unlockNode(camp, mercId, nodeId) {
+    var m = camp.roster.find(function (x) { return x.id === mercId; });
+    if (!m) throw new Error("용병 없음: " + mercId);
+    if (!m.perkNodes) m.perkNodes = ["n0"];
+    if (!m.nodeBonuses) m.nodeBonuses = { defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 };
+    var web = buildPerkWeb(m), node = web.byId[nodeId];
+    if (!node) throw new Error("없는 퍽 노드: " + nodeId);
+    if (m.perkNodes.indexOf(nodeId) >= 0) throw new Error("이미 해금한 노드: " + nodeId);
+    if ((m.perkPoints || 0) < 1) throw new Error("퍽 포인트 부족");
+    if (!node.links.some(function (nb) { return m.perkNodes.indexOf(nb) >= 0; })) {
+      throw new Error("인접한 노드가 해금되어 있지 않음: " + nodeId);
+    }
+    m.perkPoints--;
+    m.perkNodes.push(nodeId);
+    if (node.perkKey && m.perks.indexOf(node.perkKey) < 0) {
+      m.perks.push(node.perkKey);
+      if (node.perkKey === "brawny") {
+        var save = Math.round(m.weight * 0.25);
+        m.weight = Math.max(0, m.weight - save);
+        m.maxFatigue += save; m.initiative += save;
+      }
+    } else {
+      if (node.defBonus) m.nodeBonuses.defBonus += node.defBonus;
+      if (node.accBonus) m.nodeBonuses.accBonus += node.accBonus;
+      if (node.critBonus) m.nodeBonuses.critBonus += node.critBonus;
+      if (node.dmgPct) m.nodeBonuses.dmgPct += node.dmgPct;
+    }
+    if (node.stat) {
+      Object.keys(node.stat).forEach(function (sk) {
+        var v = node.stat[sk];
+        if (sk === "maxHp") { m.maxHp += v; m.hp += v; }
+        else if (sk === "morale") { m.startMorale = Math.min(100, m.startMorale + v); m.morale = Math.min(100, m.morale + v); }
+        else if (m[sk] != null) m[sk] += v;
+      });
+    }
+    if (node.card) m.deckList.push(node.card);
+    return m;
+  }
+
+  root.Engine = {
+    createBattle: createBattle, applyAction: applyAction, aiPlan: aiPlan, runAutoBattle: runAutoBattle,
+    createCampaign: createCampaign, startStageBattle: startStageBattle, finishStageBattle: finishStageBattle,
+    rollLevelUp: rollLevelUp, applyLevelUp: applyLevelUp, campAction: campAction,
+    recruitCandidate: recruitCandidate, draftCard: draftCard,
+    resolveCampEvent: resolveCampEvent, resolveWhisper: resolveWhisper, buyItem: buyItem, equipItem: equipItem, unequipItem: unequipItem, unlockPerk: unlockPerk,
+    buildPerkWeb: buildPerkWeb, canUnlockNode: canUnlockNode, unlockNode: unlockNode,
+    canClassAction: canClassAction, canCommandSkill: canCommandSkill, canLearnPerk: canLearnPerk, xpNeeded: xpNeeded, perkSum: perkSum,
+    aoeHexes: aoeHexes, aoeTargets: aoeTargets,
+    cardDef: cardDef, hasPerk: hasPerk, effectiveDefense: effectiveDefense, effectiveEvasion: effectiveEvasion, statValue: statValue, computeUnitSynergies: computeUnitSynergies,
+    reachable: reachable, pathTo: pathTo, attackInfo: attackInfo, canAttack: canAttack, targetsInRange: targetsInRange,
+    unitById: unitById, unitAt: unitAt, active: active, onField: onField, moraleBand: moraleBand, isTired: isTired,
+    isAIControlled: isAIControlled, effInitiative: effInitiative, hexDist: hexDist, neighbors: neighbors,
+    terrainAt: terrainAt, inZoC: inZoC, key: key, canPlayBuff: canPlayBuff, canDiscardCurse: canDiscardCurse, splitDamage: splitDamage, _rand: rand
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+})(_scope);
+
+// 난이도 보정 래퍼 (createCampaign / startStageBattle 지원)
+const BaseEngine = _scope.Engine;
+const origCreateCamp = BaseEngine.createCampaign;
+const origStartStage = BaseEngine.startStageBattle;
+
+BaseEngine.createCampaign = function (opts) {
+  const camp = origCreateCamp(opts);
+  camp.difficulty = (opts && opts.difficulty && GAME_DATA.difficulties[opts.difficulty]) ? opts.difficulty : "normal";
+  return camp;
+};
+
+BaseEngine.startStageBattle = function (camp, opts) {
+  const st = origStartStage(camp, opts);
+  const diff = GAME_DATA.difficulties[(camp && camp.difficulty) || "normal"] || GAME_DATA.difficulties.normal;
+  if (diff && diff.key !== "normal") {
+    st.difficulty = diff.key;
+    st.units.forEach((u) => {
+      if (u.side === "enemy") {
+        u.maxHp = Math.round(u.maxHp * diff.hpMult);
+        u.hp = u.maxHp;
+        u.accuracy += diff.accAdd;
+        if (diff.defAdd) {
+          u.nodeBonuses = Object.assign({ defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 }, u.nodeBonuses || {});
+          u.nodeBonuses.defBonus += diff.defAdd;
+        }
+      }
+    });
+  }
+  return st;
+};
+
+export const Engine = BaseEngine;
+export default Engine;
