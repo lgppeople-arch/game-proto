@@ -50,6 +50,8 @@ const WEAPON_GLYPH = {
   staff: "❖",
 };
 
+const PORTRAIT_KEYS = ["knight", "axe", "spear", "bow", "cleric", "mage", "bandit", "undead", "mutant", "demon"];
+
 export default function PixiBattlefield({
   battleState,
   version,
@@ -80,6 +82,7 @@ export default function PixiBattlefield({
       unitLayer: new PIXI.Container(),
       vfxLayer: new PIXI.Container(),
       unitNodes: new Map(),
+      portraits: new Map(),
       vfxItems: [],
       mapKey: "",
       cam: { x: 0, y: 0, scale: 1, userMoved: false },
@@ -111,6 +114,17 @@ export default function PixiBattlefield({
         state.ready = true;
         pixiRef.current = state;
 
+        // Preload dark-fantasy portraits in background (graceful fallback if any missing)
+        Promise.allSettled(
+          PORTRAIT_KEYS.map((pk) =>
+            PIXI.Assets.load(`./portraits/${pk}.jpg`).then((tex) => {
+              if (!destroyed && tex) state.portraits.set(pk, tex);
+            })
+          )
+        ).then(() => {
+          if (!destroyed && state.ready) drawAll(state);
+        });
+
         // 60fps animation ticker: smooth unit lerping + VFX shockwaves + floating text
         app.ticker.add((ticker) => {
           const dt = ticker.deltaMS / 1000;
@@ -127,6 +141,9 @@ export default function PixiBattlefield({
                 node.halo.scale.set(s);
                 node.halo.alpha = 0.65 + Math.sin(tNow * 5) * 0.25;
               }
+            }
+            if (node.eliteRing) {
+              node.eliteRing.alpha = 0.55 + Math.sin(tNow * 3.8) * 0.3;
             }
           });
 
@@ -381,11 +398,27 @@ export default function PixiBattlefield({
         halo.circle(0, 0, 21.5).stroke({ color: 0xf7d683, width: 2.2 });
         halo.visible = false;
 
-        const body = new PIXI.Graphics();
         const isAlly = u.side === "ally";
-        const outerColor = u.tier === "hero" ? 0xf7d683 : u.tier === "companion" ? 0xa888ff : isAlly ? 0xcab998 : 0xe34c44;
-        body.circle(0, 0, 17.5).fill({ color: isAlly ? 0x2c2319 : 0x3b1014 }).stroke({ color: outerColor, width: u.tier === "hero" || u.leader ? 2.8 : 2 });
-        body.circle(0, 0, 13.5).stroke({ color: 0x000000, alpha: 0.45, width: 1.2 });
+        const isElite = !isAlly && u.eliteAffixes && u.eliteAffixes.length > 0;
+        let eliteRing = null;
+        if (isElite) {
+          eliteRing = new PIXI.Graphics();
+          eliteRing.circle(0, 0, 20.5).stroke({ color: u.leader ? 0xf5b841 : 0xb370f2, width: 2.6 });
+          container.addChild(eliteRing);
+        }
+
+        const body = new PIXI.Graphics();
+        const outerColor = u.tier === "hero" ? 0xf7d683 : u.tier === "companion" ? 0xa888ff : isElite ? 0xc882ff : isAlly ? 0xcab998 : 0xe34c44;
+        body.circle(0, 0, 17.5).fill({ color: isAlly ? 0x2c2319 : 0x3b1014 });
+
+        const portraitWrap = new PIXI.Container();
+        const pMask = new PIXI.Graphics().circle(0, 0, 15.8).fill({ color: 0xffffff });
+        portraitWrap.addChild(pMask);
+        portraitWrap.mask = pMask;
+
+        const frame = new PIXI.Graphics();
+        frame.circle(0, 0, 17.5).stroke({ color: outerColor, width: u.tier === "hero" || u.leader || isElite ? 2.8 : 2 });
+        frame.circle(0, 0, 15.4).stroke({ color: 0x000000, alpha: 0.55, width: 1.2 });
 
         const glyph = new PIXI.Text({
           text: WEAPON_GLYPH[u.weapon] || "⚔",
@@ -394,11 +427,18 @@ export default function PixiBattlefield({
         glyph.anchor.set(0.5);
 
         const crown = new PIXI.Text({
-          text: u.leader || u.tier === "hero" ? "♛" : u.tier === "companion" ? "★" : "",
-          style: { fontSize: 11, fill: u.tier === "companion" ? 0xd5c4ff : 0xffdf78, fontWeight: "800", stroke: { color: 0x000000, width: 3 } },
+          text: u.leader || u.tier === "hero" ? "♛" : u.tier === "companion" ? "★" : isElite ? "◆" : "",
+          style: { fontSize: 11, fill: u.tier === "companion" ? 0xd5c4ff : isElite && !u.leader ? 0xd79cff : 0xffdf78, fontWeight: "800", stroke: { color: 0x000000, width: 3 } },
         });
         crown.anchor.set(0.5);
         crown.y = -21;
+
+        const intentTxt = new PIXI.Text({
+          text: "",
+          style: { fontSize: 11, fill: 0xffffff, fontWeight: "800", stroke: { color: 0x000000, width: 3.2 } },
+        });
+        intentTxt.anchor.set(0.5);
+        intentTxt.position.set(16, -15);
 
         const bars = new PIXI.Graphics();
         const tag = new PIXI.Text({
@@ -408,16 +448,33 @@ export default function PixiBattlefield({
         tag.anchor.set(0.5);
         tag.y = -29;
 
-        container.addChild(halo, body, glyph, crown, bars, tag);
+        container.addChild(halo, body, portraitWrap, glyph, frame, crown, intentTxt, bars, tag);
         st.unitLayer.addChild(container);
-        node = { container, halo, bars, tag, tx: p.x, ty: p.y };
+        node = { container, halo, eliteRing, portraitWrap, portraitSprite: null, glyph, intentTxt, bars, tag, tx: p.x, ty: p.y };
         st.unitNodes.set(u.id, node);
+      }
+
+      // Attach dark-fantasy portrait sprite once texture is loaded
+      if (!node.portraitSprite) {
+        const pk = Engine.getPortraitKey(u);
+        const tex = st.portraits.get(pk);
+        if (tex) {
+          const sp = new PIXI.Sprite(tex);
+          sp.anchor.set(0.5);
+          sp.width = 33;
+          sp.height = 33;
+          node.portraitWrap.addChild(sp);
+          node.portraitSprite = sp;
+          node.glyph.visible = false;
+        }
       }
 
       node.tx = p.x;
       node.ty = p.y;
       node.container.visible = Engine.onField(u);
       node.container.alpha = u.status === "fleeing" ? 0.72 : 1;
+      const intent = u.side === "enemy" ? Engine.unitIntent(S, u) : null;
+      node.intentTxt.text = intent ? intent.icon : "";
 
       // Update HP / Armor / Morale bars
       const bw = 28;
@@ -523,7 +580,9 @@ export default function PixiBattlefield({
         addFloat(ev.outcome === "fumble" ? a : d, lbl, col, 0, ev.outcome === "crit");
         if (ev.armorDmg > 0) addFloat(d, `갑옷 -${ev.armorDmg}`, 0xa9c6e0, -16, false);
       } else if (ev.t === "heal") {
-        addFloat(Engine.unitById(S, ev.u), `+${ev.heal}`, 0x76e393, -12, false);
+        addFloat(Engine.unitById(S, ev.u), `+${ev.heal}`, ev.affix === "vampiric" ? 0xff7096 : 0x76e393, -12, false);
+      } else if (ev.t === "affixDmg") {
+        addFloat(Engine.unitById(S, ev.u), `${ev.affix === "fireEnchanted" ? "🔥" : "🌵"}-${ev.dmg}`, 0xff9c42, -16, false);
       } else if (ev.t === "command") {
         addRing(Engine.unitById(S, ev.target || ev.u), 0x7be8ff);
       } else if (ev.t === "armorBreak") {

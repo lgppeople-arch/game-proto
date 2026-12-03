@@ -24,7 +24,8 @@ function formatEventLine(S, ev) {
     const out = { crit: "치명타!", hit: "명중", graze: "스침", miss: "빗나감", fumble: "대실패" }[ev.outcome];
     return { cls: ev.outcome === "crit" ? "crit" : "", text: `${nm(ev.a)} → ${nm(ev.d)} ${cName}${out} (-${ev.hpDmg}${ev.armorDmg ? `/갑옷-${ev.armorDmg}` : ""})` };
   }
-  if (ev.t === "heal") return { cls: "sys", text: `${nm(ev.u)} 체력 +${ev.heal} 회복` };
+  if (ev.t === "heal") return { cls: "sys", text: `${nm(ev.u)} ${ev.affix === "vampiric" ? "[흡혈] " : ""}체력 +${ev.heal} 회복` };
+  if (ev.t === "affixDmg") return { cls: "break", text: `[${ev.affix === "fireEnchanted" ? "화염강화" : "가시 반사"}] ${nm(ev.u)} 피해 -${ev.dmg}` };
   if (ev.t === "death") return { cls: "break", text: `${nm(ev.u)} 쓰러짐!` };
   if (ev.t === "leaderDown") return { cls: "break", text: `지휘관 격파! 적 진영 대동요!` };
   if (ev.t === "break") return { cls: "break", text: `${nm(ev.u)} 사기 붕괴 [${ev.status === "frenzy" ? "광란" : "도주"}]` };
@@ -82,6 +83,7 @@ export default function App() {
   const handleContinue = () => {
     if (!saved?.camp) return;
     const c = saved.camp;
+    Engine.hydrateCustomItems(c);
     setCamp(c);
     setScreen("battle");
     if (c.status === "camp") {
@@ -349,16 +351,37 @@ export default function App() {
             <div className="card">
               <h2>{shownU.id === battle?.activeId ? "행동 중인 유닛" : "유닛 정보"}</h2>
               <div className="uhead">
-                <div className={`badge ${shownU.side}`}>{shownU.side === "ally" ? shownU.name.split(" ").pop()[0] : shownU.role[0]}</div>
+                <div className={`badge ${shownU.side} ${shownU.eliteAffixes?.length ? "elite" : ""}`}>
+                  <img
+                    className="portrait-img"
+                    src={`./portraits/${Engine.getPortraitKey(shownU)}.jpg`}
+                    alt={shownU.role}
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  />
+                </div>
                 <div>
                   <div className="uname">{shownU.name} {shownU.side === "ally" && <small style={{ color: "var(--gold2)" }}>Lv.{shownU.level}</small>}</div>
-                  <div className="urole">{shownU.role} {shownU.race ? `· ${shownU.race}/${shownU.personality}` : ""}</div>
+                  <div className="urole">
+                    {shownU.role} {shownU.race ? `· ${shownU.race}/${shownU.personality}` : ""}
+                    {shownU.side === "enemy" && Engine.unitIntent(battle, shownU) && (
+                      <span className="intent-pill"> {Engine.unitIntent(battle, shownU).icon} {Engine.unitIntent(battle, shownU).label}</span>
+                    )}
+                  </div>
                 </div>
               </div>
               <div className="traits">
                 {shownU.side === "ally" && GAME_DATA.classPassives?.[shownU.role] && (
                   <span className="trait passive" title={GAME_DATA.classPassives[shownU.role].desc}>◈ {GAME_DATA.classPassives[shownU.role].name}</span>
                 )}
+                {(shownU.eliteAffixes || []).map((ak) => {
+                  const af = GAME_DATA.eliteAffixes?.[ak];
+                  if (!af) return null;
+                  return (
+                    <span className="trait elite-affix" key={ak} title={af.desc} style={{ borderColor: af.color, color: af.color }}>
+                      {af.icon} {af.name}
+                    </span>
+                  );
+                })}
                 {(shownU.synergy?.list || []).map((sy) => (
                   <span className="trait syn" key={sy.id || sy.name} title={sy.desc}>✦ {sy.name}</span>
                 ))}
@@ -502,10 +525,21 @@ export default function App() {
           <div className="modal">
             <h2>{camp?.status === "victory" ? "북부 변경 원정 완료!" : battle.winner === "ally" ? `${battle.stageName} 승리!` : "패배"}</h2>
             <p style={{ color: "var(--muted)" }}>
-              {camp?.status === "camp" && camp.lastSummary
+              {camp?.lastSummary
                 ? `보상 +${camp.lastSummary.crownsGain} 크라운 · 레벨업 가능 ${camp.lastSummary.levelUps}명`
                 : "전투가 종료되었습니다."}
             </p>
+            {camp?.lastSummary?.loot?.length > 0 && (
+              <div className="loot-drop-box">
+                <div className="loot-title">✦ 전리품 획득 (보관함에 자동 저장됨)</div>
+                {camp.lastSummary.loot.map((it) => (
+                  <div key={it.id} className={`loot-row ${it.rarity}`}>
+                    <b>{it.rarity === "unique" ? "★ " : "◆ "}{it.name}</b>
+                    <span>{it.desc}</span>
+                  </div>
+                ))}
+              </div>
+            )}
             <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
               {camp?.status === "camp" ? (
                 <button className="btn primary" onClick={() => setModal({ type: "camp" })}>야영지로 이동 (정비·카드 보상·영입)</button>

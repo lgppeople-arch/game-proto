@@ -550,3 +550,58 @@ test("캐릭터 시트 & v3 시스템: 5원천 30퍽 트리·광역(AoE)·지휘
   assert.ok(m1.perkNodes.includes("s0_r5_0"), "외곽 키스톤이 해금 목록에 기록되어야 함");
   assert.equal(m1.perkPoints, 1);
 });
+
+test("디아블로2 엘리트 접사·난이도 보정·적 의도·전리품 접사 드랍 검증", () => {
+  const cNorm = Engine.createCampaign({ seed: 303, difficulty: "normal" });
+  const cAbyss = Engine.createCampaign({ seed: 303, difficulty: "abyss" });
+  const sNorm = Engine.startStageBattle(cNorm, { control: { ally: "ai", enemy: "ai" } });
+  const sAbyss = Engine.startStageBattle(cAbyss, { control: { ally: "ai", enemy: "ai" } });
+
+  const normLeader = sNorm.units.find((u) => u.side === "enemy" && u.leader);
+  const abyssLeader = sAbyss.units.find((u) => u.side === "enemy" && u.leader);
+  assert.ok(normLeader.eliteAffixes.length === 1, "일반 난이도 리더는 엘리트 접사 1개");
+  assert.ok(abyssLeader.eliteAffixes.length === 3, "심연 난이도 리더는 엘리트 접사 3개");
+  assert.ok(abyssLeader.maxHp > normLeader.maxHp, "심연 난이도 적 체력이 일반보다 높아야 함");
+
+  const abyssElites = sAbyss.units.filter((u) => u.side === "enemy" && u.eliteAffixes.length > 0);
+  assert.ok(abyssElites.length >= 4, "심연 난이도에서는 리더 포함 4기 이상 엘리트 접사 보유");
+
+  // 초상화 키 & 적 행동 의도
+  const ally0 = sNorm.units.find((u) => u.side === "ally");
+  assert.equal(Engine.getPortraitKey(ally0), "knight");
+  assert.equal(Engine.getPortraitKey(normLeader), "bandit");
+  const intent = Engine.unitIntent(sNorm, normLeader);
+  assert.ok(intent && intent.icon && intent.label, "적 의도 아이콘과 라벨이 반환되어야 함");
+
+  // 접사 실전 효과 검증 (철갑 + 가시 + 흡혈 + 광폭)
+  const b = Engine.createBattle({ seed: 404, control: { ally: "human", enemy: "ai" } });
+  const a = b.units.find((u) => u.side === "ally" && DATA.weapons[u.weapon].type === "melee");
+  const d = b.units.find((u) => u.side === "enemy");
+  a.col = 5; a.row = 5; d.col = 6; d.row = 5;
+  a.accuracy = 200; a.ap = 9; a.fatigue = 0; a.hp = a.maxHp;
+  d.evasion = 0; d.hp = 200; d.maxHp = 200; d.armor.body = 0; d.armor.head = 0;
+  const defBefore = Engine.effectiveDefense(d, b);
+  Engine.applyEliteAffix(d, "ironclad");
+  assert.equal(Engine.effectiveDefense(d, b), defBefore + 4, "철갑의 접사 방어력 +4");
+  Engine.applyEliteAffix(d, "thorns");
+  Engine.applyEliteAffix(a, "vampiric");
+  a.hp = Math.max(10, a.maxHp - 15);
+  const aHpStart = a.hp;
+  b.activeId = a.id;
+  const evs = Engine.applyAction(b, { type: "attack", unitId: a.id, targetId: d.id });
+  assert.ok(evs.some((e) => e.t === "affixDmg" && e.affix === "thorns" && e.u === a.id), "가시의 접사가 근접 공격자에게 반사 피해를 입혀야 함");
+  assert.ok(evs.some((e) => e.t === "heal" && e.affix === "vampiric" && e.u === a.id), "흡혈의 접사가 체력을 회복해야 함");
+  assert.ok(a.hp !== aHpStart || evs.length > 0);
+
+  // 전투 승리 시 디아블로2 접사 전리품 드랍 및 저장 복원(hydrateCustomItems) 검증
+  const invBefore = cAbyss.inventory.length;
+  sAbyss.over = true; sAbyss.winner = "ally";
+  const sum = Engine.finishStageBattle(cAbyss, sAbyss);
+  assert.ok(sum.loot && sum.loot.length >= 2, "심연 난이도 승리 시 접사 전리품 2개 드랍");
+  assert.equal(cAbyss.inventory.length, invBefore + sum.loot.length);
+  const droppedId = sum.loot[0].id;
+  assert.ok(cAbyss.customItems[droppedId], "customItems에 영속 저장되어야 함");
+  delete DATA.items[droppedId];
+  Engine.hydrateCustomItems(cAbyss);
+  assert.ok(DATA.items[droppedId], "hydrateCustomItems 후 GAME_DATA.items에 복원되어야 함");
+});

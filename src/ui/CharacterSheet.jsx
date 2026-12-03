@@ -98,12 +98,20 @@ export default function CharacterSheet({ camp, initialMercId, initialTab = "worl
 
           <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, background: "linear-gradient(135deg,#221926,#141018)", border: "1px solid #4f3f36", borderRadius: 9, padding: "10px 14px" }}>
-              <div>
-                <div style={{ font: "800 19px var(--font-title)", color: "var(--gold2)" }}>
-                  {m.name} <small style={{ fontSize: 12, color: "var(--muted)" }}>{TIER_ICONS[m.tier]}</small>
-                </div>
-                <div style={{ fontSize: 12, color: "var(--muted)" }}>
-                  Lv.{m.level}/{P.maxLevel} {m.role} · 무기 {w.name} · XP {m.xp}/{Engine.xpNeeded(m.level)} · <b>{m.race}</b> · <b>{m.personality}</b> · <b>{m.ethos}</b>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <img
+                  className="portrait-md"
+                  src={`./portraits/${Engine.getPortraitKey(m)}.jpg`}
+                  alt={m.role}
+                  onError={(e) => { e.currentTarget.style.display = "none"; }}
+                />
+                <div>
+                  <div style={{ font: "800 19px var(--font-title)", color: "var(--gold2)" }}>
+                    {m.name} <small style={{ fontSize: 12, color: "var(--muted)" }}>{TIER_ICONS[m.tier]}</small>
+                  </div>
+                  <div style={{ fontSize: 12, color: "var(--muted)" }}>
+                    Lv.{m.level}/{P.maxLevel} {m.role} · 무기 {w.name} · XP {m.xp}/{Engine.xpNeeded(m.level)} · <b>{m.race}</b> · <b>{m.personality}</b> · <b>{m.ethos}</b>
+                  </div>
                 </div>
               </div>
               <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
