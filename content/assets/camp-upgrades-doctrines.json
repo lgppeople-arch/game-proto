@@ -1,0 +1,5219 @@
+{
+  "category": "야영지 시설 업그레이드 & 용병단 교리",
+  "total": 521,
+  "items": [
+    {
+      "id": "camp_0001",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "잿불 대장간",
+      "cost": 120,
+      "benefit": "무기 강화 비용 -15%, 근접 무기 내구도 최대치 +10%",
+      "drawback": "없음",
+      "upgradePath": "2단계: 강화 비용 -25%, 내구도 +20%, 화상 저항 +10%"
+    },
+    {
+      "id": "camp_0002",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "숯가죽 풀무",
+      "cost": 90,
+      "benefit": "대장간 강화 실패 시 재료 50% 환급, 강화 성공률 +5%",
+      "drawback": "야영지 식량 소비 +1/일",
+      "upgradePath": "2단계: 성공률 +10%, 환급 75%"
+    },
+    {
+      "id": "camp_0003",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "모루의 서약",
+      "cost": 160,
+      "benefit": "대장간에서 만든 장비 1점당 용병단 사기 +2 (최대 +10)",
+      "drawback": "장비 판매가 -20%",
+      "upgradePath": "2단계: 사기 최대 +16, 판매가 -10%"
+    },
+    {
+      "id": "camp_0004",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "녹슨 무사의 작업대",
+      "cost": 140,
+      "benefit": "망자 계열 적 처치 시 5% 확률로 '옛 쇠붙이' 드롭 (강화 재료)",
+      "drawback": "제작 속도 -10%",
+      "upgradePath": "2단계: 드롭률 10%, 제작 속도 패널티 소멸"
+    },
+    {
+      "id": "camp_0005",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "병기고 선반",
+      "cost": 100,
+      "benefit": "장비 보관 슬롯 +8, 전투 전 장비 교체 행동력 0",
+      "drawback": "없음",
+      "upgradePath": "2단계: 슬롯 +16, 교체 시 사기 +3"
+    },
+    {
+      "id": "camp_0006",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "기름먹인 가죽걸이",
+      "cost": 80,
+      "benefit": "방어구 내구도 감소 -30%, 야영지 휴식 시 방어구 자동 수리 1회",
+      "drawback": "가죽 계열 방어구만 적용",
+      "upgradePath": "2단계: 모든 방어구 적용, 수리 2회"
+    },
+    {
+      "id": "camp_0007",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "전리품 창고",
+      "cost": 130,
+      "benefit": "전투 후 획득 장비 판매가 +15%, 장비 감정 비용 무료",
+      "drawback": "창고 슬롯 초과 시 하루 -1 사기",
+      "upgradePath": "2단계: 판매가 +25%, 초과 패널티 소멸"
+    },
+    {
+      "id": "camp_0008",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 새김 작업대",
+      "cost": 180,
+      "benefit": "룬 각인 성공률 +10%, 각인 비용 -10%",
+      "drawback": "각인 실패 시 룬 파괴 확률 20%",
+      "upgradePath": "2단계: 성공률 +20%, 파괴 확률 10%"
+    },
+    {
+      "id": "camp_0009",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "왕들의 룬 해독대",
+      "cost": 200,
+      "benefit": "'왕들의 합창' 저주 카드 덱 제거 비용 -50%, 룬 효과 +1턴 지속",
+      "drawback": "해독 시 용병단 사기 -3",
+      "upgradePath": "2단계: 제거 비용 -75%, 사기 패널티 소멸"
+    },
+    {
+      "id": "camp_0010",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "심연 룬 용광로",
+      "cost": 240,
+      "benefit": "룬 2개 합성 가능, 합성 시 상위 룬 획득 확률 +15%",
+      "drawback": "합성 시 심장 속삭임 게이지 +5",
+      "upgradePath": "2단계: 3개 합성, 확률 +25%, 게이지 +3"
+    },
+    {
+      "id": "camp_0011",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "카르나스의 메아리 모루",
+      "cost": 260,
+      "benefit": "무기 1점을 '반역자 각인'으로 강화 — 명중 +5, 심장 속삭임 저항 +10",
+      "drawback": "각인 무기 장착 시 야영지 휴식 회복량 -20%",
+      "upgradePath": "2단계: 명중 +8, 저항 +15, 회복량 패널티 -10%"
+    },
+    {
+      "id": "camp_0012",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "은빛 못 상자",
+      "cost": 110,
+      "benefit": "언데드·마족 계열 적에게 주는 피해 +10%",
+      "drawback": "인간 계열 적에게 주는 피해 -5%",
+      "upgradePath": "2단계: 언데드 +18%, 인간 패널티 소멸"
+    },
+    {
+      "id": "camp_0013",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "방울 대장간",
+      "cost": 150,
+      "benefit": "방울잡이 처치 시 아군 전원 사기 +15, 드롭 재료 2배",
+      "drawback": "방울잡이 조우 확률 +10%",
+      "upgradePath": "2단계: 사기 +25, 조우 확률 패널티 소멸"
+    },
+    {
+      "id": "camp_0014",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "누더기 수선 공방",
+      "cost": 70,
+      "benefit": "전투 후 방어구 1점 자동 수선, 경갑 착용 시 회피 +3",
+      "drawback": "중갑 착용 시 효과 없음",
+      "upgradePath": "2단계: 수선 2점, 회피 +5"
+    },
+    {
+      "id": "camp_0015",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "이름 잃은 왕의 화로",
+      "cost": 220,
+      "benefit": "강화 시 10% 확률로 '왕의 파편' 획득 — 장비 1점을 무작위 상위 등급으로 재련",
+      "drawback": "재련 실패 시 장비 파괴, 심장 속삭임 게이지 +8",
+      "upgradePath": "2단계: 확률 18%, 파괴 시 재료 50% 환급"
+    },
+    {
+      "id": "camp_0016",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "교리 — 쇠의 맹세",
+      "cost": 140,
+      "benefit": "무기 강화 단계당 용병단 사기 +2, 대장간 작업 속도 +20%",
+      "drawback": "방어구 강화 비용 +25%",
+      "upgradePath": "2단계: 사기 +4, 속도 +35%, 방어구 패널티 +10%"
+    },
+    {
+      "id": "camp_0017",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "교리 — 녹슨 맹세",
+      "cost": 120,
+      "benefit": "망자 계열 적에게 주는 피해 +15%, '옛 싸움의 버릇' 관통",
+      "drawback": "신마족 계열 적에게 주는 피해 -10%",
+      "upgradePath": "2단계: 망자 피해 +25%, 신마족 패널티 -5%"
+    },
+    {
+      "id": "camp_0018",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "교리 — 룬의 침묵",
+      "cost": 170,
+      "benefit": "룬 각인 성공률 +15%, 룬 효과 발동 시 심장 속삭임 게이지 -2",
+      "drawback": "룬 슬롯 -1",
+      "upgradePath": "2단계: 성공률 +25%, 게이지 -4, 슬롯 패널티 소멸"
+    },
+    {
+      "id": "camp_0019",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "교리 — 검은 핏줄 봉인",
+      "cost": 190,
+      "benefit": "역병 저항 +20%, 나흐마의 역병체 '검은 핏줄' 재생량 -50%",
+      "drawback": "야영지 내 회복 속도 -20%",
+      "upgradePath": "2단계: 저항 +30%, 재생 -75%, 회복 패널티 -10%"
+    },
+    {
+      "id": "camp_0020",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "교리 — 반역자의 불씨",
+      "cost": 230,
+      "benefit": "전투 시작 시 아군 전원 명중 +5, 심장 속삭임 저항 +15",
+      "drawback": "매 전투 종료 시 용병단 사기 -3",
+      "upgradePath": "2단계: 명중 +8, 저항 +25, 사기 패널티 -1"
+    },
+    {
+      "id": "camp_0021",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "의무막사",
+      "cost": 100,
+      "benefit": "전투 중 부상 회복 속도 20% 증가",
+      "drawback": "건물 내 용병 체력 -2%",
+      "upgradePath": "회복 속도 40% 증가"
+    },
+    {
+      "id": "camp_0022",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "성소",
+      "cost": 150,
+      "benefit": "사기 회복량이 2배로 증가",
+      "drawback": "휴식 중 에너지를 10% 소모",
+      "upgradePath": "사기 회복량이 3배로 증가"
+    },
+    {
+      "id": "camp_0023",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "훈련장",
+      "cost": 120,
+      "benefit": "훈련 시 경험치 10% 증가",
+      "drawback": "주간 훈련소요 시간 1일 증가",
+      "upgradePath": "훈련 시 경험치 20% 증가"
+    },
+    {
+      "id": "camp_0024",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "감시탑",
+      "cost": 130,
+      "benefit": "적의 접근을 1일 일찍 감지",
+      "drawback": "긴장으로 인해 용병 사기 -1%",
+      "upgradePath": "적의 접근을 2일 일찍 감지"
+    },
+    {
+      "id": "camp_0025",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "전투 훈련소",
+      "cost": 140,
+      "benefit": "전투 연습으로 공격력 5% 증가",
+      "drawback": "에너지 소모 증가 10%",
+      "upgradePath": "전투 연습으로 공격력 10% 증가"
+    },
+    {
+      "id": "camp_0026",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "심리 상담소",
+      "cost": 90,
+      "benefit": "사기 저하 효과 감소 15%",
+      "drawback": "행동력 소모 5% 증가",
+      "upgradePath": "사기 저하 효과 감소 30%"
+    },
+    {
+      "id": "camp_0027",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "장비 수리소",
+      "cost": 80,
+      "benefit": "장비 내구도 소모 감소 20%",
+      "drawback": "유지비 증가 5%",
+      "upgradePath": "장비 내구도 소모 감소 40%"
+    },
+    {
+      "id": "camp_0028",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "약초원",
+      "cost": 70,
+      "benefit": "전투 후 체력 회복량 +5",
+      "drawback": "부상 확률 10% 증가",
+      "upgradePath": "전투 후 체력 회복량 +10"
+    },
+    {
+      "id": "camp_0029",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "전술 회의실",
+      "cost": 110,
+      "benefit": "전투 준비 시 용병 전체 사기 +5",
+      "drawback": "회의 자원 소모 증가 15%",
+      "upgradePath": "전투 준비 시 용병 전체 사기 +10"
+    },
+    {
+      "id": "camp_0030",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "탈의실",
+      "cost": 60,
+      "benefit": "전투 후 체력 회복 감소 5%",
+      "drawback": "회복 속도 감소 10%",
+      "upgradePath": "전투 후 체력 회복 감소 10%"
+    },
+    {
+      "id": "camp_0031",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "식당",
+      "cost": 75,
+      "benefit": "주간 식량 소비량 -10%",
+      "drawback": "식량 저장 감소 20%",
+      "upgradePath": "주간 식량 소비량 -20%"
+    },
+    {
+      "id": "camp_0032",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "전투 의무실",
+      "cost": 130,
+      "benefit": "전투 부상 치료 시간 감소 25%",
+      "drawback": "장기 부상 회복 속도 감소 15%",
+      "upgradePath": "전투 부상 치료 시간 감소 50%"
+    },
+    {
+      "id": "camp_0033",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "순찰대",
+      "cost": 100,
+      "benefit": "야간 적의 공격 가능성 감소 15%",
+      "drawback": "순찰 자원 소모 증가 10%",
+      "upgradePath": "야간 적의 공격 가능성 감소 30%"
+    },
+    {
+      "id": "camp_0034",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "훈련 캠프",
+      "cost": 110,
+      "benefit": "주간 경험치 얻기 쉬움 +5",
+      "drawback": "훈련 자원 소모 증가 20%",
+      "upgradePath": "주간 경험치 얻기 쉬움 +10"
+    },
+    {
+      "id": "camp_0035",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "전략 회의실",
+      "cost": 140,
+      "benefit": "전략 회의 시 사기 +10",
+      "drawback": "자원 소비 증가 15%",
+      "upgradePath": "전략 회의 시 사기 +20"
+    },
+    {
+      "id": "camp_0036",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "훈련소",
+      "cost": 90,
+      "benefit": "일일 훈련 경험치 +10%",
+      "drawback": "훈련 소모 자원 증가 5%",
+      "upgradePath": "일일 훈련 경험치 +20%"
+    },
+    {
+      "id": "camp_0037",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "정보 센터",
+      "cost": 130,
+      "benefit": "적 군세 정보 수집 +5%",
+      "drawback": "정보 수집 소모 감소 10%",
+      "upgradePath": "적 군세 정보 수집 +10%"
+    },
+    {
+      "id": "camp_0038",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "치유의 성소",
+      "cost": 160,
+      "benefit": "전투 후 전체 체력 회복량 +15",
+      "drawback": "자원 소비량 10% 증가",
+      "upgradePath": "전투 후 전체 체력 회복량 +30"
+    },
+    {
+      "id": "camp_0039",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "전술 훈련소",
+      "cost": 150,
+      "benefit": "전투 기술 배우기 +5%",
+      "drawback": "훈련 소요 시간 1일 증가",
+      "upgradePath": "전투 기술 배우기 +10%"
+    },
+    {
+      "id": "camp_0040",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "역병 치료소",
+      "cost": 175,
+      "benefit": "역병 감염 치료 효과 25% 증가",
+      "drawback": "아픈 용병 사기 -5%",
+      "upgradePath": "역병 감염 치료 효과 50% 증가"
+    },
+    {
+      "id": "camp_0041",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "선제 타격",
+      "cost": 120,
+      "benefit": "전투 첫 턴 동안 모든 아군의 명중 +10, 치명타 확률 +5%.",
+      "drawback": "첫 턴 이후 명중 -5, 치명타 확률 -3% (전투 종료까지).",
+      "upgradePath": "첫 턴 명중 +15, 치명타 확률 +10%; 이후 페널티 동일."
+    },
+    {
+      "id": "camp_0042",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈자의 본능",
+      "cost": 150,
+      "benefit": "전투 승리 시 획득하는 크라운 +25%, 실링 +15%.",
+      "drawback": "용병단 평판 -1 (최소 0).",
+      "upgradePath": "크라운 +40%, 실링 +25%; 평판 -2."
+    },
+    {
+      "id": "camp_0043",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "기동 타격",
+      "cost": 100,
+      "benefit": "모든 아군의 이동력 +1, 회피 +5%.",
+      "drawback": "방어력 -1, 최대 체력 -5%.",
+      "upgradePath": "이동력 +2, 회피 +10%; 방어력 -2, 최대 체력 -10%."
+    },
+    {
+      "id": "camp_0044",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전리품 사냥꾼",
+      "cost": 180,
+      "benefit": "적 처치 시 20% 확률로 추가 전리품(아이템) 획득.",
+      "drawback": "용병단 소지품 무게 한도 -10%.",
+      "upgradePath": "추가 전리품 확률 35%; 무게 한도 -15%."
+    },
+    {
+      "id": "camp_0045",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "흉포한 돌격",
+      "cost": 130,
+      "benefit": "돌격(차지) 공격 시 피해 +30%, 적 넉백 확률 +20%.",
+      "drawback": "돌격 후 아군의 방어력 -2 (1턴).",
+      "upgradePath": "돌격 피해 +50%, 넉백 확률 +35%; 방어력 -3 (1턴)."
+    },
+    {
+      "id": "camp_0046",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "속도의 악마",
+      "cost": 160,
+      "benefit": "선제권(이니셔티브) +3, 전투 시작 시 1회 추가 이동.",
+      "drawback": "매 턴 시작 시 체력 2% 감소 (최소 1).",
+      "upgradePath": "선제권 +5, 추가 이동 2회; 체력 감소 3%."
+    },
+    {
+      "id": "camp_0047",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "노련한 약탈자",
+      "cost": 200,
+      "benefit": "적의 방어구를 무시하는 피해 +15% (방어력 50% 무시).",
+      "drawback": "아군의 방어구 내구도 감소 속도 2배.",
+      "upgradePath": "방어구 무시 피해 +25%; 내구도 감소 3배."
+    },
+    {
+      "id": "camp_0048",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전장의 약탈자",
+      "cost": 140,
+      "benefit": "전투 중 적 처치 시 10% 확률로 크라운 5~15 즉시 획득.",
+      "drawback": "획득한 크라운의 10%를 교회에 세금으로 상납 (평판 +1 대신).",
+      "upgradePath": "즉시 획득 확률 20%, 크라운 10~25; 세금 15%."
+    },
+    {
+      "id": "camp_0049",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "그림자 보법",
+      "cost": 170,
+      "benefit": "적의 기회 공격 회피 +30%, 측면 공격 시 피해 +20%.",
+      "drawback": "정면 공격 시 명중 -10.",
+      "upgradePath": "기회 공격 회피 +50%, 측면 피해 +35%; 정면 명중 -15."
+    },
+    {
+      "id": "camp_0050",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "피의 갈증",
+      "cost": 190,
+      "benefit": "적에게 피해를 줄 때마다 아군 체력 1% 회복 (최대 10% per 턴).",
+      "drawback": "회복량의 50%만큼 매 턴 사기 -1.",
+      "upgradePath": "피해당 체력 2% 회복 (최대 20%); 사기 -2."
+    },
+    {
+      "id": "camp_0051",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "번개 같은 습격",
+      "cost": 220,
+      "benefit": "전투 첫 2턴 동안 아군의 행동력 +1.",
+      "drawback": "전투 첫 2턴 동안 아군의 방어력 -3.",
+      "upgradePath": "첫 3턴 행동력 +1; 방어력 -4."
+    },
+    {
+      "id": "camp_0052",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "잔혹한 효율",
+      "cost": 250,
+      "benefit": "적을 처치할 때마다 아군 전체 사기 +5 (중첩 가능, 최대 +15).",
+      "drawback": "아군이 쓰러질 때 사기 -10 (기본 -5에서 증가).",
+      "upgradePath": "처치 시 사기 +8 (최대 +25); 쓰러질 때 -15."
+    },
+    {
+      "id": "camp_0053",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전리품 분배",
+      "cost": 120,
+      "benefit": "전투 후 아이템 판매 가격 +20%.",
+      "drawback": "용병단 급여 비용 +10%.",
+      "upgradePath": "판매 가격 +35%; 급여 비용 +15%."
+    },
+    {
+      "id": "camp_0054",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "빠른 발놀림",
+      "cost": 110,
+      "benefit": "아군의 회피 +10%, 적의 원거리 공격 피해 -15%.",
+      "drawback": "아군의 근접 공격 피해 -10%.",
+      "upgradePath": "회피 +15%, 원거리 피해 -25%; 근접 피해 -15%."
+    },
+    {
+      "id": "camp_0055",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈자의 지도",
+      "cost": 160,
+      "benefit": "탐험 시 숨겨진 전리품 발견 확률 +30%.",
+      "drawback": "탐험 이동 속도 -10%.",
+      "upgradePath": "발견 확률 +50%; 이동 속도 -15%."
+    },
+    {
+      "id": "camp_0056",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전투의 함성",
+      "cost": 140,
+      "benefit": "전투 시작 시 아군 전체 사기 +10 (1회).",
+      "drawback": "전투 중 사기 회복 효과 -50%.",
+      "upgradePath": "시작 사기 +15; 사기 회복 -75%."
+    },
+    {
+      "id": "camp_0057",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "잔인한 일격",
+      "cost": 180,
+      "benefit": "치명타 피해 +25%.",
+      "drawback": "치명타 확률 -5%.",
+      "upgradePath": "치명타 피해 +40%; 치명타 확률 -10%."
+    },
+    {
+      "id": "camp_0058",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "빠른 손놀림",
+      "cost": 130,
+      "benefit": "아이템 사용 속도 +50% (행동력 소모 감소).",
+      "drawback": "아이템 사용 시 5% 확률로 실패 (효과 없음).",
+      "upgradePath": "사용 속도 +100%; 실패 확률 10%."
+    },
+    {
+      "id": "camp_0059",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈자의 계약",
+      "cost": 200,
+      "benefit": "의뢰 완료 시 추가 보상 20% 크라운.",
+      "drawback": "의뢰 실패 시 위약금 50% 추가.",
+      "upgradePath": "추가 보상 35%; 위약금 75%."
+    },
+    {
+      "id": "camp_0060",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "그림자 약탈",
+      "cost": 240,
+      "benefit": "야간 또는 어둠 속에서 아군의 명중 +15, 적의 명중 -10.",
+      "drawback": "낮에는 아군의 명중 -5.",
+      "upgradePath": "야간 명중 +25, 적 명중 -15; 낮 명중 -10."
+    },
+    {
+      "id": "camp_0061",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "강철의 방어",
+      "cost": 120,
+      "benefit": "모든 용병의 방어력이 10% 증가합니다.",
+      "drawback": "공격력이 5% 감소합니다.",
+      "upgradePath": "방어력 15% 증가."
+    },
+    {
+      "id": "camp_0062",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "절박한 생존",
+      "cost": 100,
+      "benefit": "부상당한 용병의 회복 속도가 20% 증가합니다.",
+      "drawback": "전투 시 체력이 5% 감소합니다.",
+      "upgradePath": "부상 중인 용병의 회복 속도 30% 증가."
+    },
+    {
+      "id": "camp_0063",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전투의 기백",
+      "cost": 140,
+      "benefit": "모든 용병의 사기가 15% 증가합니다.",
+      "drawback": "전투 이탈 시 사기 하락이 10% 더 큽니다.",
+      "upgradePath": "사기 20% 증가."
+    },
+    {
+      "id": "camp_0064",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "자원의 집결",
+      "cost": 150,
+      "benefit": "모든 전투에서 얻는 보상이 10% 증가합니다.",
+      "drawback": "유지 비용이 5% 증가합니다.",
+      "upgradePath": "보상 15% 증가."
+    },
+    {
+      "id": "camp_0065",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전략적 후퇴",
+      "cost": 130,
+      "benefit": "후퇴 시 모든 용병의 생존율이 25% 증가합니다.",
+      "drawback": "회복 효과가 10% 감소합니다.",
+      "upgradePath": "후퇴 시 생존율 35% 증가."
+    },
+    {
+      "id": "camp_0066",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전열의 최후",
+      "cost": 160,
+      "benefit": "동료 용병이 처치될 경우 주변 용병의 사기 상승 효과가 20% 증가합니다.",
+      "drawback": "전투 개시 시 전체 용병 사기 10% 감소.",
+      "upgradePath": "사기 상승 효과 30% 증가."
+    },
+    {
+      "id": "camp_0067",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "임전의 용기",
+      "cost": 150,
+      "benefit": "전투 중 사기가 20% 이상일 때 공격력이 10% 증가합니다.",
+      "drawback": "사기가 하락할 경우 추가 5% 손실.",
+      "upgradePath": "사기 25% 이상일 때 공격력 15% 증가."
+    },
+    {
+      "id": "camp_0068",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "신속한 지원",
+      "cost": 140,
+      "benefit": "부상 용병이 즉시 회복할 수 있는 내기적 기회가 1회 제공됩니다.",
+      "drawback": "재사용 대기 시간이 3턴 증가합니다.",
+      "upgradePath": "부상 치료 기회 추가 1회 제공."
+    },
+    {
+      "id": "camp_0069",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "자원의 최소화",
+      "cost": 100,
+      "benefit": "모든 용병의 유지 비용이 10% 감소합니다.",
+      "drawback": "전투 간 얻는 경험치가 5% 감소합니다.",
+      "upgradePath": "유지 비용 15% 감소."
+    },
+    {
+      "id": "camp_0070",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전투 통솔",
+      "cost": 130,
+      "benefit": "전투 시 사기의 상승 효과가 15% 증가합니다.",
+      "drawback": "사기 회복이 5% 감소합니다.",
+      "upgradePath": "사기 상승 효과 20% 증가."
+    },
+    {
+      "id": "camp_0071",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "체력의 뒷받침",
+      "cost": 120,
+      "benefit": "모든 용병의 최대 체력이 5% 증가합니다.",
+      "drawback": "체력 회복이 5% 감소합니다.",
+      "upgradePath": "최대 체력 10% 증가."
+    },
+    {
+      "id": "camp_0072",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "자원의 조화",
+      "cost": 150,
+      "benefit": "전투에서 자원 회복 효과가 20% 증가합니다.",
+      "drawback": "유지 비용이 10% 증가합니다.",
+      "upgradePath": "자원 회복 효과 30% 증가."
+    },
+    {
+      "id": "camp_0073",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "기백의 전술",
+      "cost": 140,
+      "benefit": "사기가 높을수록 공격력이 증가하는 비율이 5% 증가합니다.",
+      "drawback": "사기 감소 시 공격력 하락 비율이 5% 증가합니다.",
+      "upgradePath": "비율 10% 증가."
+    },
+    {
+      "id": "camp_0074",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "신속한 이동",
+      "cost": 130,
+      "benefit": "모든 용병의 이동 속도가 10% 증가합니다.",
+      "drawback": "전투 중 방어력이 5% 감소합니다.",
+      "upgradePath": "이동 속도 15% 증가."
+    },
+    {
+      "id": "camp_0075",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "효율적인 훈련",
+      "cost": 120,
+      "benefit": "훈련 효과가 15% 증가합니다.",
+      "drawback": "자원 소모가 10% 증가합니다.",
+      "upgradePath": "훈련 효과 20% 증가."
+    },
+    {
+      "id": "camp_0076",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "연합의 강화",
+      "cost": 150,
+      "benefit": "동료 용병 간의 협동 효과가 20% 증가합니다.",
+      "drawback": "협동 실패 시 부정적 효과가 큰 영향을 미칩니다.",
+      "upgradePath": "협동 효과 30% 증가."
+    },
+    {
+      "id": "camp_0077",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "강한 의지",
+      "cost": 140,
+      "benefit": "사기가 높을 경우 마법 저항력이 10% 증가합니다.",
+      "drawback": "사기 감소 시 마법 저항력이 5% 감소합니다.",
+      "upgradePath": "저항력 15% 증가."
+    },
+    {
+      "id": "camp_0078",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "체계적인 방어",
+      "cost": 160,
+      "benefit": "집중 방어 시 모든 용병의 방어력 15% 증가.",
+      "drawback": "공격력이 10% 감소합니다.",
+      "upgradePath": "방어력 추가 20% 증가."
+    },
+    {
+      "id": "camp_0079",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "지속적인 회복",
+      "cost": 100,
+      "benefit": "턴마다 모든 용병의 체력이 2% 회복됩니다.",
+      "drawback": "전투 중 회복 효과가 줄어듭니다.",
+      "upgradePath": "턴당 회복 3% 증가."
+    },
+    {
+      "id": "camp_0080",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "상황별 적응",
+      "cost": 120,
+      "benefit": "전투 중 상황에 따라 10%의 추가 방어력을 얻습니다.",
+      "drawback": "이동 시 방어력 감소 효과 발생.",
+      "upgradePath": "추가 방어력 15% 증가."
+    },
+    {
+      "id": "camp_0081",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "잿불 모루",
+      "cost": 120,
+      "benefit": "무기 강화 비용 -15%, 강화 실패 시 재료 50% 반환",
+      "drawback": "없음",
+      "upgradePath": "강화 성공률 +10%, 2회 강화 시 1회 무료"
+    },
+    {
+      "id": "camp_0082",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "녹슨 뼈의 숯가마",
+      "cost": 90,
+      "benefit": "대장간 작업 시 소모되는 숯 1개당 추가 열량으로 인해 장비 내구도 +20% 회복",
+      "drawback": "숯 소비량 2배",
+      "upgradePath": "숯 대신 뼛가루 사용 가능, 내구도 회복량 +30%"
+    },
+    {
+      "id": "camp_0083",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "서리 고원의 담금질 구덩이",
+      "cost": 150,
+      "benefit": "냉기 속성 무기 제작 가능, 제작 시 10% 확률로 '서리 투영' 부여",
+      "drawback": "제작 시간 30% 증가",
+      "upgradePath": "서리 투영 확률 20%, 냉기 저항 +15%"
+    },
+    {
+      "id": "camp_0084",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "심연의 잉걸불 화로",
+      "cost": 200,
+      "benefit": "모든 대장간 작업 속도 +25%, 화염 피해 +10%",
+      "drawback": "주변 온도 상승으로 인해 야영지 식량 소비 +10%",
+      "upgradePath": "작업 속도 +40%, 화염 피해 +20%"
+    },
+    {
+      "id": "camp_0085",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "몰이꾼의 망치 받침대",
+      "cost": 80,
+      "benefit": "둔기류 무기 제작 시 20% 확률로 '골절' 속성 부여",
+      "drawback": "제작 비용 10% 증가",
+      "upgradePath": "골절 확률 35%, 둔기 피해 +15%"
+    },
+    {
+      "id": "camp_0086",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "녹슨 무사의 폐철 재활용로",
+      "cost": 110,
+      "benefit": "전리품 철제 장비 분해 시 재료 20% 추가 획득",
+      "drawback": "분해 시간 50% 증가",
+      "upgradePath": "재료 40% 추가, 가끔 희귀 재료 획득"
+    },
+    {
+      "id": "camp_0087",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "뼈족의 활시위 작업대",
+      "cost": 130,
+      "benefit": "원거리 무기 제작 시 사거리 +1, 명중 +5%",
+      "drawback": "제작 시 뼈 재료 2배 소모",
+      "upgradePath": "사거리 +2, 명중 +10%"
+    },
+    {
+      "id": "camp_0088",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "역병의 독액 도금조",
+      "cost": 180,
+      "benefit": "무기에 독 피해 +2 부여, 10% 확률로 중독",
+      "drawback": "제작 시 역병 저항 -10%",
+      "upgradePath": "독 피해 +4, 중독 확률 20%"
+    },
+    {
+      "id": "camp_0089",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "심장의 메아리 룬 작업대",
+      "cost": 220,
+      "benefit": "룬 각인 성공률 +15%, 각인 시 소모 룬 1개 절약",
+      "drawback": "각인 실패 시 룬 대신 체력 10% 소모",
+      "upgradePath": "성공률 +25%, 룬 2개 절약"
+    },
+    {
+      "id": "camp_0090",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "왕들의 합창 룬 새김판",
+      "cost": 250,
+      "benefit": "저주 룬 각인 가능, 각인된 장비는 사기 -5 대신 공격력 +10%",
+      "drawback": "각인 시 10% 확률로 '떨리는 왼손' 저주 카드 획득",
+      "upgradePath": "공격력 +20%, 저주 카드 확률 5%"
+    },
+    {
+      "id": "camp_0091",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "카르나스의 투기장 룬",
+      "cost": 200,
+      "benefit": "전투 승리 시 10% 확률로 룬 조각 획득",
+      "drawback": "패배 시 룬 조각 1개 손실",
+      "upgradePath": "승리 시 20% 확률, 패배 시 손실 없음"
+    },
+    {
+      "id": "camp_0092",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "거울호의 반사 룬 제련소",
+      "cost": 190,
+      "benefit": "반사 룬 제작 가능, 피격 시 5% 데미지 반사",
+      "drawback": "제작 시 거울 조각 2개 소모",
+      "upgradePath": "반사 데미지 10%, 거울 조각 1개 소모"
+    },
+    {
+      "id": "camp_0093",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "잿빛 초원의 주술 룬 가마",
+      "cost": 210,
+      "benefit": "주술 룬 각인 시 10% 확률로 추가 속성 부여",
+      "drawback": "각인 비용 20% 증가",
+      "upgradePath": "추가 속성 확률 20%, 비용 증가 없음"
+    },
+    {
+      "id": "camp_0094",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "돌망치의 룬 조각 작업대",
+      "cost": 160,
+      "benefit": "룬 조각 3개를 1개로 합성 가능, 10% 확률로 상위 룬 획득",
+      "drawback": "합성 실패 시 조각 2개 소모",
+      "upgradePath": "상위 룬 확률 20%, 실패 시 1개 소모"
+    },
+    {
+      "id": "camp_0095",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "구마족의 뼈 룬 조각술",
+      "cost": 170,
+      "benefit": "뼈 재료로 룬 제작 가능, 제작 시 5% 확률로 '원시 룬' 획득",
+      "drawback": "뼈 재료 소모 2배",
+      "upgradePath": "원시 룬 확률 10%, 뼈 재료 소모 1.5배"
+    },
+    {
+      "id": "camp_0096",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "성도 아르센의 성수 담금질",
+      "cost": 140,
+      "benefit": "무기 제작 시 10% 확률로 '신성' 속성 부여",
+      "drawback": "제작 시 성수 1개 소모",
+      "upgradePath": "신성 확률 20%, 성수 소모 1개 유지"
+    },
+    {
+      "id": "camp_0097",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "실바렌의 덩굴 룬 각인기",
+      "cost": 180,
+      "benefit": "자연 속성 룬 각인 시 15% 확률로 '재생' 부여",
+      "drawback": "각인 시 덩굴 2개 소모",
+      "upgradePath": "재생 확률 25%, 덩굴 1개 소모"
+    },
+    {
+      "id": "camp_0098",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "녹셀의 그림자 모루",
+      "cost": 200,
+      "benefit": "그림자 속성 무기 제작 가능, 은신 시 공격력 +20%",
+      "drawback": "제작 시 그림자 정수 1개 소모",
+      "upgradePath": "공격력 +30%, 그림자 정수 2개 소모"
+    },
+    {
+      "id": "camp_0099",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "메르카의 유리 룬 연마대",
+      "cost": 160,
+      "benefit": "룬 연마 시 10% 확률로 룬 효과 2배",
+      "drawback": "연마 실패 시 룬 파괴",
+      "upgradePath": "2배 확률 20%, 실패 시 룬 유지"
+    },
+    {
+      "id": "camp_0100",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "세레스의 해류 룬 세공소",
+      "cost": 190,
+      "benefit": "물 속성 룬 각인 시 10% 확률로 '정화' 부여",
+      "drawback": "각인 시 해류석 1개 소모",
+      "upgradePath": "정화 확률 20%, 해류석 소모 없음"
+    },
+    {
+      "id": "camp_0101",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "냉기 방벽",
+      "cost": 100,
+      "benefit": "적의 공격력 5% 감소",
+      "drawback": "내부 사기 -2",
+      "upgradePath": "적의 공격력 10% 감소, 내부 사기 +2"
+    },
+    {
+      "id": "camp_0102",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "잃어버린 시간의 성소",
+      "cost": 150,
+      "benefit": "휴식 시 체력 회복 +10%",
+      "drawback": "추가 비용 필요(1회 20 크라운)",
+      "upgradePath": "휴식 시 체력 회복 +20%"
+    },
+    {
+      "id": "camp_0103",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "험한 길의 바닥",
+      "cost": 80,
+      "benefit": "지형 지식 증가, 탐험 성공률 +5%",
+      "drawback": "일부 지역 탐험 불가",
+      "upgradePath": "탐험 성공률 +10%"
+    },
+    {
+      "id": "camp_0104",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "빛을 감춘 수도",
+      "cost": 120,
+      "benefit": "어둠 속에서 적 발견 확률 15% 증가",
+      "drawback": "아군 시야 -2",
+      "upgradePath": "어둠 속에서 적 발견 확률 25% 증가"
+    },
+    {
+      "id": "camp_0105",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "혼돈의 연못",
+      "cost": 130,
+      "benefit": "전투 중 능력치 1회 재설정 기회 제공",
+      "drawback": "재설정 비용 10% 증가",
+      "upgradePath": "능력치 1회 재설정 기회 제공 +2회"
+    },
+    {
+      "id": "camp_0106",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "고독한 수련소",
+      "cost": 110,
+      "benefit": "훈련 효과 20% 증가",
+      "drawback": "훈련한 용병의 사기 -5",
+      "upgradePath": "훈련 효과 30% 증가, 사기 회복 +5"
+    },
+    {
+      "id": "camp_0107",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "왜곡된 감시탑",
+      "cost": 90,
+      "benefit": "적의 기습 공격 감지 가능",
+      "drawback": "아군의 감지 능력 -3",
+      "upgradePath": "기습 공격 감지 가능 +2회"
+    },
+    {
+      "id": "camp_0108",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "재의 평화의 회관",
+      "cost": 140,
+      "benefit": "전투 후 사기 증가 +10",
+      "drawback": "1회 사용 시 비용 15 크라운",
+      "upgradePath": "전투 후 사기 증가 +20"
+    },
+    {
+      "id": "camp_0109",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "침묵의 대화실",
+      "cost": 125,
+      "benefit": "전투 전 전략 회의 시 능력치 강화 +10%",
+      "drawback": "전략 회의 종료 시 체력 -5",
+      "upgradePath": "능력치 강화 +20%"
+    },
+    {
+      "id": "camp_0110",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "망각의 구덩이",
+      "cost": 100,
+      "benefit": "타락한 기억 복구 시도 가능",
+      "drawback": "재시도 시 비용 25 크라운",
+      "upgradePath": "타락한 기억 복구 가능 횟수 +2"
+    },
+    {
+      "id": "camp_0111",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "흑연의 고백관",
+      "cost": 115,
+      "benefit": "전투 중 버팀목 효과 발생",
+      "drawback": "버팀목 효과 사용 후 사기 -3",
+      "upgradePath": "버팀목 효과 범위 확대"
+    },
+    {
+      "id": "camp_0112",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "어두운 연주소",
+      "cost": 130,
+      "benefit": "추가 전투에서 능력치 커멘드 +1",
+      "drawback": "패널티를 감수해야함",
+      "upgradePath": "추가 능력치 커멘드 +2"
+    },
+    {
+      "id": "camp_0113",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "시간을 멈춘 훈련장",
+      "cost": 125,
+      "benefit": "훈련 시 경험치 +15%",
+      "drawback": "훈련 전 사기 -4",
+      "upgradePath": "훈련 시 경험치 +25%"
+    },
+    {
+      "id": "camp_0114",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "희망의 둥지",
+      "cost": 140,
+      "benefit": "사기 회복 +15%",
+      "drawback": "사기 회복 소모 자원 10% 증가",
+      "upgradePath": "사기 회복 +25%"
+    },
+    {
+      "id": "camp_0115",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "망각의 구슬",
+      "cost": 110,
+      "benefit": "심리적 트라우마 완화 가능",
+      "drawback": "사기 회복 시 동시 타격 -3",
+      "upgradePath": "심리적 트라우마 완화 +2회"
+    },
+    {
+      "id": "camp_0116",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "기억의 틈",
+      "cost": 135,
+      "benefit": "사기 회복 옵션 추가",
+      "drawback": "회복 시 체력 손실 -5",
+      "upgradePath": "사기 회복 옵션 +2"
+    },
+    {
+      "id": "camp_0117",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "수호자의 성소",
+      "cost": 120,
+      "benefit": "임시 방어 버프 제공",
+      "drawback": "버프 사용 후 체력 -10%",
+      "upgradePath": "임시 방어 버프 지속 시간 증가"
+    },
+    {
+      "id": "camp_0118",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "침묵의 고문관",
+      "cost": 110,
+      "benefit": "정신적 피로 회복 기회 제공",
+      "drawback": "추가 비용 소모(10 크라운)",
+      "upgradePath": "정신적 피로 회복 기회 제공 +2회"
+    },
+    {
+      "id": "camp_0119",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "환상의 탑",
+      "cost": 125,
+      "benefit": "전투 중 환상 효과 제공",
+      "drawback": "환상 효과 후 체력 -5",
+      "upgradePath": "환상 효과 강화"
+    },
+    {
+      "id": "camp_0120",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "타락한 바람의 경계",
+      "cost": 145,
+      "benefit": "적의 공격 성공률 -10%",
+      "drawback": "아군 능력치 -5%",
+      "upgradePath": "적의 공격 성공률 -15%"
+    },
+    {
+      "id": "camp_0121",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "선혈의 몰이법",
+      "cost": 140,
+      "benefit": "첫 턴 아군 전원 이동 +1, 첫 근접 공격 피해 +15%",
+      "drawback": "첫 턴에 가한 피해만큼 아군 전원 사기 -3",
+      "upgradePath": "2단계: 첫 턴 이동 +2, 첫 공격 피해 +25%, 사기 페널티 -2로 완화"
+    },
+    {
+      "id": "camp_0122",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "깨진 북의 행진곡",
+      "cost": 180,
+      "benefit": "3칸 이상 연속 이동한 유닛의 다음 공격이 방어력 30% 무시",
+      "drawback": "연속 이동 중 피격 시 받는 피해 +20%",
+      "upgradePath": "2단계: 방어력 45% 무시, 피격 페널티 +15%로 감소"
+    },
+    {
+      "id": "camp_0123",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈자의 눈금",
+      "cost": 160,
+      "benefit": "적 처치 시 35% 확률로 실링 3 획득, 전투 종료 시 추가 전리품 1회 판정",
+      "drawback": "전리품 판정 실패 시 아군 전원 사기 -2",
+      "upgradePath": "2단계: 실링 5 획득, 추가 전리품 2회 판정, 실패 페널티 -1"
+    },
+    {
+      "id": "camp_0124",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "그림자 발놀림",
+      "cost": 200,
+      "benefit": "아군 전원 회피 +8, 측면 공격 시 치명타 확률 +10%",
+      "drawback": "정면 공격 피해 -10%",
+      "upgradePath": "2단계: 회피 +12, 측면 치명타 +18%, 정면 피해 -5%"
+    },
+    {
+      "id": "camp_0125",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "탐욕의 갈고리",
+      "cost": 220,
+      "benefit": "전투 승리 시 크라운 1 획득 확률 30%, 적 장비 파괴 시 실링 2 추가",
+      "drawback": "파괴한 장비의 판매 가치 50% 감소",
+      "upgradePath": "2단계: 크라운 확률 45%, 실링 4 추가, 판매 가치 40% 감소로 완화"
+    },
+    {
+      "id": "camp_0126",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "피 묻은 질주",
+      "cost": 240,
+      "benefit": "이동 후 공격 시 피해 +20%, 적 사망 시 인접 아군 이동력 +1 회복",
+      "drawback": "이동 후 공격한 유닛의 방어력 -15 (1턴)",
+      "upgradePath": "2단계: 피해 +30%, 이동력 +2 회복, 방어력 -10으로 완화"
+    },
+    {
+      "id": "camp_0127",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전리품 사냥개의 본능",
+      "cost": 260,
+      "benefit": "적 처치 시 25% 확률로 소모품 1개 획득, 사냥개 은신처 해금",
+      "drawback": "소모품 인벤토리 초과 시 즉시 사용 강제",
+      "upgradePath": "2단계: 획득 확률 40%, 희귀 소모품 판정 추가, 초과 시 선택 사용"
+    },
+    {
+      "id": "camp_0128",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "도살자의 박자",
+      "cost": 280,
+      "benefit": "연속 3회 명중 시 다음 공격 피해 +40%",
+      "drawback": "연속 명중이 끊기면 사기 -4",
+      "upgradePath": "2단계: 피해 +55%, 끊김 페널티 -3으로 완화"
+    },
+    {
+      "id": "camp_0129",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈 행진의 깃발",
+      "cost": 300,
+      "benefit": "아군 전원 이동 +1, 전투 종료 시 생존 아군 1명당 실링 1 획득",
+      "drawback": "야영지 식량 소모 +20%",
+      "upgradePath": "2단계: 이동 +2, 실링 2 획득, 식량 소모 +15%로 완화"
+    },
+    {
+      "id": "camp_0130",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "굶주린 추격",
+      "cost": 320,
+      "benefit": "도주하는 적에게 가하는 피해 +30%, 추격 중 이동력 +2",
+      "drawback": "추격 중 아군 방어력 -20",
+      "upgradePath": "2단계: 피해 +45%, 이동력 +3, 방어력 -12로 완화"
+    },
+    {
+      "id": "camp_0131",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "칼날의 세례",
+      "cost": 340,
+      "benefit": "새로 고용된 용병의 첫 전투 공격력 +25%, 경험치 +15%",
+      "drawback": "첫 전투에서 부상 시 회복 기간 +1일",
+      "upgradePath": "2단계: 공격력 +35%, 경험치 +25%, 회복 기간 +0일"
+    },
+    {
+      "id": "camp_0132",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "부러진 사슬의 진군",
+      "cost": 360,
+      "benefit": "적을 밀어내는 공격 시 추가 피해 +15%, 밀려난 적 1칸당 실링 1",
+      "drawback": "밀어내기 실패 시 아군 행동력 -1",
+      "upgradePath": "2단계: 추가 피해 +25%, 실링 2, 실패 시 행동력 -1 유지"
+    },
+    {
+      "id": "camp_0133",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "매복의 계절",
+      "cost": 380,
+      "benefit": "전투 시작 시 아군 전원 1턴 은신, 은신 해제 공격 피해 +35%",
+      "drawback": "은신 중 이동력 -2",
+      "upgradePath": "2단계: 은신 해제 피해 +50%, 이동력 -1로 완화"
+    },
+    {
+      "id": "camp_0134",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전쟁의 이자 계산",
+      "cost": 400,
+      "benefit": "전투 승리 시 획득 실링 +30%, 크라운 획득 확률 +10%",
+      "drawback": "패배 시 잃는 실링 +50%",
+      "upgradePath": "2단계: 실링 +45%, 크라운 +18%, 패배 손실 +35%"
+    },
+    {
+      "id": "camp_0135",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "핏기 서린 공세",
+      "cost": 420,
+      "benefit": "아군 전원 공격력 +12%, 적 처치 시 25% 확률로 행동력 +1",
+      "drawback": "아군 전원 최대 체력 -8%",
+      "upgradePath": "2단계: 공격력 +20%, 행동력 확률 35%, 최대 체력 -5%로 완화"
+    },
+    {
+      "id": "camp_0136",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "철갑 파쇄 교리",
+      "cost": 460,
+      "benefit": "방어력 10 이상 적에게 피해 +25%, 갑옷 파괴 확률 +20%",
+      "drawback": "방어력 10 미만 적에게 피해 -10%",
+      "upgradePath": "2단계: 피해 +35%, 파괴 확률 +30%, 경갑 피해 -5%"
+    },
+    {
+      "id": "camp_0137",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "새벽 습격의 맹세",
+      "cost": 480,
+      "benefit": "첫 3턴 동안 아군 전원 치명타 확률 +15%, 치명타 피해 +20%",
+      "drawback": "4턴 이후 아군 전원 명중 -8",
+      "upgradePath": "2단계: 4턴 지속, 치명타 +22%, 명중 페널티 -5"
+    },
+    {
+      "id": "camp_0138",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전리품 분배의 법",
+      "cost": 500,
+      "benefit": "전투 후 전리품 2회 추가 판정, 희귀 장비 확률 +15%",
+      "drawback": "전리품 분배 중 아군 1명 사기 -5 (무작위)",
+      "upgradePath": "2단계: 3회 판정, 희귀 +25%, 사기 페널티 -3"
+    },
+    {
+      "id": "camp_0139",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "심장을 향한 질주",
+      "cost": 520,
+      "benefit": "아군 전원 이동 +2, 이동 후 첫 공격 피해 +30%, 전투 승리 시 크라운 1 확정",
+      "drawback": "매 턴 종료 시 아군 전원 체력 -2",
+      "upgradePath": "2단계: 이동 +3, 피해 +45%, 크라운 2 확정, 체력 소모 -1"
+    },
+    {
+      "id": "camp_0140",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "어둠 속의 방패",
+      "cost": 150,
+      "benefit": "아군이 전투 중 받는 피해 10% 감소",
+      "drawback": "사기 소모가 5 증가",
+      "upgradePath": "피해 감소 효과가 15%로 증가"
+    },
+    {
+      "id": "camp_0141",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "굳건한 의지",
+      "cost": 180,
+      "benefit": "전투 시작 시 아군의 사기 15% 증가",
+      "drawback": "체력 회복이 20% 감소",
+      "upgradePath": "사기 증가 효과가 25%로 증가"
+    },
+    {
+      "id": "camp_0142",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "위기 속의 기회",
+      "cost": 130,
+      "benefit": "적 체력이 50% 이하일 때 아군 공격력 10% 증가",
+      "drawback": "사기가 10 감소",
+      "upgradePath": "공격력 증가 효과가 15%로 증가"
+    },
+    {
+      "id": "camp_0143",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "지속 가능한 여명",
+      "cost": 200,
+      "benefit": "전투 후 아군 체력 10% 재생",
+      "drawback": "치유 연속 적용 불가",
+      "upgradePath": "재생 효과가 15%로 증가"
+    },
+    {
+      "id": "camp_0144",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "진홍의 계약",
+      "cost": 170,
+      "benefit": "적을 처치할 때마다 아군의 사기 5% 증가",
+      "drawback": "이 효과는 사기 최대치에 제한됨",
+      "upgradePath": "사기 증가 효과가 10%로 증가, 최대치 해제"
+    },
+    {
+      "id": "camp_0145",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "차가운 결단",
+      "cost": 140,
+      "benefit": "전투 중 적의 공격력 10% 감소",
+      "drawback": "주간 수입 5% 감소",
+      "upgradePath": "적 공격력 감소 효과가 15%로 증가"
+    },
+    {
+      "id": "camp_0146",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "효율적인 사고",
+      "cost": 160,
+      "benefit": "재료 소비 10% 감소",
+      "drawback": "내구도 감소 속도 5% 증가",
+      "upgradePath": "재료 소비 감소 효과가 15%로 증가"
+    },
+    {
+      "id": "camp_0147",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "각성의 불꽃",
+      "cost": 190,
+      "benefit": "사기 중간치 상승으로 다음 공격 시 5% 추가 피해",
+      "drawback": "사기 감소 시 발동 실패",
+      "upgradePath": "추가 피해가 10%로 증가"
+    },
+    {
+      "id": "camp_0148",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "연합의 다짐",
+      "cost": 210,
+      "benefit": "아군의 상처 회복률 15% 증가",
+      "drawback": "매주 훈련 비용 10% 증가",
+      "upgradePath": "상처 회복률 증가 효과가 20%로 증가"
+    },
+    {
+      "id": "camp_0149",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "미련의 가교",
+      "cost": 220,
+      "benefit": "전투 종료 후 잔여 사기 10% 유지",
+      "drawback": "다음 전투에서 적의 집중 공격 대상이 됨",
+      "upgradePath": "잔여 사기 유지 효과가 15%로 증가"
+    },
+    {
+      "id": "camp_0150",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "묵직한 기둥",
+      "cost": 200,
+      "benefit": "아군의 막기 확률 10% 증가",
+      "drawback": "공격력 5% 감소",
+      "upgradePath": "막기 확률이 15%로 증가"
+    },
+    {
+      "id": "camp_0151",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "드높은 기원",
+      "cost": 185,
+      "benefit": "아군의 사기 회복 속도 5% 증가",
+      "drawback": "공격력 효과 시간 지연",
+      "upgradePath": "사기 회복 속도 증가 효과가 10%로 증가"
+    },
+    {
+      "id": "camp_0152",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "결단의 율법",
+      "cost": 175,
+      "benefit": "전투 중 방어구 내구도 소모 15% 감소",
+      "drawback": "기타 내구도 소모량 증가",
+      "upgradePath": "방어구 내구도 감소 효과가 20%로 증가"
+    },
+    {
+      "id": "camp_0153",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "유서 깊은 축복",
+      "cost": 230,
+      "benefit": "전투 중 얻는 경험치 15% 증가",
+      "drawback": "전투 후 체력 회복률 감소",
+      "upgradePath": "경험치 증가 효과가 20%로 증가"
+    },
+    {
+      "id": "camp_0154",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "정신적 결속",
+      "cost": 160,
+      "benefit": "아군의 완전한 회복 시 사기 20% 추가 증가",
+      "drawback": "사기 영향이 일정시간 후 사라짐",
+      "upgradePath": "추가 사기 효과가 30%로 증가"
+    },
+    {
+      "id": "camp_0155",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "무한의 재능",
+      "cost": 190,
+      "benefit": "전투 중 적에게 주는 피해 10% 증가",
+      "drawback": "방어력 감소 효과 발생",
+      "upgradePath": "피해 증가 효과가 15%로 증가"
+    },
+    {
+      "id": "camp_0156",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "침묵의 추적자",
+      "cost": 175,
+      "benefit": "적의 시야에서 숨겨진 아군의 피해 10% 증가",
+      "drawback": "전투 종료 후 사기 소모 5 증가",
+      "upgradePath": "피해 증가 효과가 15%로 증가"
+    },
+    {
+      "id": "camp_0157",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "우연의 교훈",
+      "cost": 210,
+      "benefit": "전투에서 1회 추가 행동 기회 제공",
+      "drawback": "안전 보장 없음",
+      "upgradePath": "추가 행동 기회가 2회로 증가"
+    },
+    {
+      "id": "camp_0158",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "목적의 이유",
+      "cost": 160,
+      "benefit": "목표 적 처치 시 아군의 사기 15% 증가",
+      "drawback": "사기 회복 효과 감소",
+      "upgradePath": "사기 증가 효과가 20%로 증가"
+    },
+    {
+      "id": "camp_0159",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "잿더미 위의 새벽",
+      "cost": 245,
+      "benefit": "아군의 매 전투 후 경험치 10% 증가",
+      "drawback": "전투 빈도가 감소",
+      "upgradePath": "경험치 증가 효과가 15%로 증가"
+    },
+    {
+      "id": "camp_0160",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "숯검은 풀무",
+      "cost": 90,
+      "benefit": "방어구 내구도 회복량 +25%, 수리 비용 -15%",
+      "drawback": "야영지 사기 -2 (매연으로 숨이 막힌다)",
+      "upgradePath": "2단계: 회복량 +45%, 사기 -1로 감소"
+    },
+    {
+      "id": "camp_0161",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "녹슨 무사의 버릇",
+      "cost": 150,
+      "benefit": "녹슨 무사·망자 계열 처치 시 20% 확률로 '옛 쇠' 획득",
+      "drawdown": "적 처치 사기 상승 효과가 50%로 감소",
+      "drawback": "적 처치 사기 상승 효과가 50%로 감소",
+      "upgradePath": "2단계: 옛 쇠 획득률 35%, 사기 감소 25%로 완화"
+    },
+    {
+      "id": "camp_0162",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "뼈족 깎이 작업대",
+      "cost": 200,
+      "benefit": "원거리 무기 제작 시 명중 +3, 사거리 +1",
+      "drawback": "제작 1회당 아군 1명 체력 -3 (뼈가루 흡입)",
+      "upgradePath": "2단계: 명중 +5, 사거리 +2, 체력 소모 -1"
+    },
+    {
+      "id": "camp_0163",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "벼림 못 상자",
+      "cost": 75,
+      "benefit": "장비 강화 시 '벼림 못' 1개로 내구도 손실 없이 1회 재시도",
+      "drawback": "못은 상점에서만 구매 가능(개당 15실링)",
+      "upgradePath": "2단계: 재시도 2회, 못 개당 10실링"
+    },
+    {
+      "id": "camp_0164",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "회색 다리 잔해 용광로",
+      "cost": 260,
+      "benefit": "전리품 장비 분해 시 룬 파편 +1 추가 획득",
+      "drawback": "분해 시 10% 확률로 장비 완전 소실",
+      "upgradePath": "2단계: 룬 파편 +2, 소실 확률 5%"
+    },
+    {
+      "id": "camp_0165",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "장단 끊는 망치",
+      "cost": 180,
+      "benefit": "전투 중 적 리더 처치 시 아군 전원 사기 +10",
+      "drawback": "리더 처치 전까지 아군 사기 -5 유지",
+      "upgradePath": "2단계: 사기 +15, 유지 페널티 -3"
+    },
+    {
+      "id": "camp_0166",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "누빔 갑 재단대",
+      "cost": 110,
+      "benefit": "경갑 장비 제작 비용 -20%, 제작 시간 하루 단축",
+      "drawback": "중갑 제작 불가(해당 슬롯 잠금)",
+      "upgradePath": "2단계: 경갑 -35%, 중갑은 -10%로 해금"
+    },
+    {
+      "id": "camp_0167",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "검은 핏줄 도가니",
+      "cost": 220,
+      "benefit": "독·역병 저항 장비 제작 시 저항 +15%",
+      "drawback": "제작 시 아군 1명 '검은 핏줄' 3일 부여(체력 +2 재생, 사기 -3)",
+      "upgradePath": "2단계: 저항 +25%, 부여 기간 1일"
+    },
+    {
+      "id": "camp_0168",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "뼈 방울 달린 숫돌",
+      "cost": 140,
+      "benefit": "전투 시작 시 아군 1명에게 '날 선 첫 일격' 부여(첫 공격 명중 +15)",
+      "drawdown": "부여 대상은 매 전투 무작위",
+      "drawback": "부여 대상은 매 전투 무작위",
+      "upgradePath": "2단계: 2명 부여, 명중 +20"
+    },
+    {
+      "id": "camp_0169",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "대장장이의 맹세",
+      "cost": 100,
+      "benefit": "모든 장비 강화 비용 -20%, 강화 실패 시 재료 1개 보존",
+      "drawback": "강화 성공률 -5% (신중한 벼림)",
+      "upgradePath": "2단계: 비용 -30%, 성공률 -3%"
+    },
+    {
+      "id": "camp_0170",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "몰이 장단의 거푸집",
+      "cost": 160,
+      "benefit": "망자 계열 상대 장비 제작 시 공격력 +10%",
+      "drawback": "신마족 비(非)망자 상대 시 공격력 -5%",
+      "upgradePath": "2단계: 망자 +18%, 비망자 -3%"
+    },
+    {
+      "id": "camp_0171",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "심연의 룬 각인",
+      "cost": 240,
+      "benefit": "룬 장착 슬롯 +1 (모든 용병)",
+      "drawback": "룬 작업대 유지비 매 전투 5실링",
+      "upgradePath": "2단계: 슬롯 +2, 유지비 3실링"
+    },
+    {
+      "id": "camp_0172",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "작은 깃발의 벼림",
+      "cost": 80,
+      "benefit": "용병 1명을 '단련'으로 지정, 해당 용병 장비 효과 +15%",
+      "drawback": "다른 용병 장비 효과 -5%",
+      "upgradePath": "2단계: 단련 +25%, 비단련 -3%"
+    },
+    {
+      "id": "camp_0173",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "겨울 벼림 교리",
+      "cost": 130,
+      "benefit": "겨울철 장비 내구도 감소 무시, 제작 시 재료 -10%",
+      "drawback": "봄·여름 제작 비용 +10%",
+      "upgradePath": "2단계: 겨울 재료 -20%, 비겨울 +5%"
+    },
+    {
+      "id": "camp_0174",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "장단의 쇠",
+      "cost": 190,
+      "benefit": "전투 시작 시 아군 전원 내구도 +10, 3라운드까지 유지",
+      "drawback": "전투 종료 후 내구도 -5",
+      "upgradePath": "2단계: 내구도 +18, 종료 시 -3"
+    },
+    {
+      "id": "camp_0175",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "카르나스의 잔불",
+      "cost": 300,
+      "benefit": "장비에 '심연 불꽃' 부여: 공격 시 10% 확률로 화상(2라운드, 4피해)",
+      "drawback": "부여 장비 1개당 사기 상한 -3",
+      "upgradePath": "2단계: 15% 확률, 화상 6피해, 사기 상한 -2"
+    },
+    {
+      "id": "camp_0176",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "왕들의 합창 저지",
+      "cost": 170,
+      "benefit": "저주 카드 '떨리는 왼손'·'왕들의 합창' 덱 유입 확률 30% 감소",
+      "drawback": "대장간 작업 시 아군 사기 -2 (속삭임 노출)",
+      "upgradePath": "2단계: 유입 50% 감소, 사기 -1"
+    },
+    {
+      "id": "camp_0177",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "진흙과 빵의 공방",
+      "cost": 60,
+      "benefit": "제작·수리 시 식량 1 소모로 작업 시간 절반",
+      "drawback": "식량 0 시 제작 불가",
+      "upgradePath": "2단계: 식량 1로 작업 2회 가능"
+    },
+    {
+      "id": "camp_0178",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "여명력 360년의 못",
+      "cost": 210,
+      "benefit": "장비 강화 최대 단계 +1 해금(기존 상한 초과)",
+      "drawback": "최대 단계 도달 시 장비 파괴 확률 15%",
+      "upgradePath": "2단계: +2 해금, 파괴 확률 10%"
+    },
+    {
+      "id": "camp_0179",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "피와 실의 막사",
+      "cost": 120,
+      "benefit": "전투 후 부상자 치유 속도 +25%",
+      "drawback": "없음",
+      "upgradePath": "2단계: 치유 속도 +50%, 부상으로 인한 사기 저하 50% 감소"
+    },
+    {
+      "id": "camp_0180",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "해진 붕대의 집",
+      "cost": 180,
+      "benefit": "용병 부상 시 최대 체력 10% 회복 (전투당 1회)",
+      "drawback": "식량 소모 10% 증가",
+      "upgradePath": "2단계: 최대 체력 20% 회복, 식량 소모 15% 증가"
+    },
+    {
+      "id": "camp_0181",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "역병 의사의 오두막",
+      "cost": 250,
+      "benefit": "질병 저항력 +30%, 질병으로 인한 능력치 감소 무효",
+      "drawback": "질병 치료 시 10% 확률로 용병이 광란 상태 (1턴 공격 무시)",
+      "upgradePath": "2단계: 질병 저항력 +50%, 광란 확률 5%로 감소"
+    },
+    {
+      "id": "camp_0182",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "뼈를 잇는 자의 작업대",
+      "cost": 300,
+      "benefit": "부상으로 인한 능력치 페널티 50% 감소",
+      "drawback": "치유 중 용병은 1일간 행동 불가",
+      "upgradePath": "2단계: 페널티 75% 감소, 행동 불가 0.5일로 단축"
+    },
+    {
+      "id": "camp_0183",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "고름 흘리는 성소",
+      "cost": 200,
+      "benefit": "전투 중 아군 하나가 사망 시, 30% 확률로 체력 1로 부활",
+      "drawback": "부활 시 용병 최대 체력 10% 영구 감소",
+      "upgradePath": "2단계: 부활 확률 50%, 최대 체력 감소 5%"
+    },
+    {
+      "id": "camp_0184",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "속삭이는 제단",
+      "cost": 220,
+      "benefit": "모든 용병의 사기 최대치 +10",
+      "drawback": "야영지에서 하루에 한 번, 무작위 용병이 악몽에 시달려 사기 -5 (영구)",
+      "upgradePath": "2단계: 사기 최대치 +20, 악몽 확률 50% 감소"
+    },
+    {
+      "id": "camp_0185",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "타락한 성배",
+      "cost": 280,
+      "benefit": "전투 시작 시 모든 적에게 공포 1 부여 (사기 -5)",
+      "drawback": "아군도 전투 시작 시 사기 -3",
+      "upgradePath": "2단계: 적 공포 2 부여, 아군 사기 -1"
+    },
+    {
+      "id": "camp_0186",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "가시 면류관 예배당",
+      "cost": 350,
+      "benefit": "용병이 받는 모든 저주 효과 지속시간 50% 감소",
+      "drawback": "축복 효과 지속시간도 25% 감소",
+      "upgradePath": "2단계: 저주 75% 감소, 축복 15% 감소"
+    },
+    {
+      "id": "camp_0187",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "핏빛 훈련장",
+      "cost": 150,
+      "benefit": "전투 경험치 획득량 +20%",
+      "drawback": "훈련 중 5% 확률로 용병 부상 (체력 10% 감소)",
+      "upgradePath": "2단계: 경험치 +40%, 부상 확률 3%"
+    },
+    {
+      "id": "camp_0188",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "부서진 방패의 훈련장",
+      "cost": 200,
+      "benefit": "방어 스킬 사용 시 10% 확률로 적 공격 반사 (피해 50%)",
+      "drawback": "반사 시 용병 방어력 1 감소 (전투 종료까지)",
+      "upgradePath": "2단계: 반사 확률 20%, 방어력 감소 없음"
+    },
+    {
+      "id": "camp_0189",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "그림자 사격장",
+      "cost": 240,
+      "benefit": "원거리 공격 명중률 +15%",
+      "drawback": "근접 공격 명중률 -5%",
+      "upgradePath": "2단계: 원거리 명중률 +25%, 근접 명중률 -3%"
+    },
+    {
+      "id": "camp_0190",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "잔혹한 검술 교습소",
+      "cost": 260,
+      "benefit": "치명타 확률 +10%",
+      "drawback": "치명타 발생 시 용병이 5의 피해를 입음 (자해)",
+      "upgradePath": "2단계: 치명타 확률 +20%, 자해 피해 3"
+    },
+    {
+      "id": "camp_0191",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "망자의 전술 교범",
+      "cost": 300,
+      "benefit": "모든 용병의 행동력 +1 (최대 5)",
+      "drawback": "용병 최대 체력 10% 감소",
+      "upgradePath": "2단계: 행동력 +1, 최대 체력 감소 5%"
+    },
+    {
+      "id": "camp_0192",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "피의 맹세 훈련",
+      "cost": 350,
+      "benefit": "전투 중 아군이 쓰러질 때마다 남은 아군의 공격력 +10% (중첩)",
+      "drawback": "쓰러진 아군은 부활 불가 (전투 종료까지)",
+      "upgradePath": "2단계: 공격력 +15% 중첩, 부활 불가 유지"
+    },
+    {
+      "id": "camp_0193",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "까마귀 둥지 감시탑",
+      "cost": 180,
+      "benefit": "야영지 습격 경보 1턴 전에 발동, 적 위치 3칸 내 표시",
+      "drawback": "없음",
+      "upgradePath": "2단계: 경보 2턴 전, 적 위치 5칸 내 표시"
+    },
+    {
+      "id": "camp_0194",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "안개 응시자의 망루",
+      "cost": 220,
+      "benefit": "적의 은신 및 투명 감지, 원거리 공격 사거리 +1",
+      "drawback": "야영지 주변 시야 -1 (습격 경보 늦어짐)",
+      "upgradePath": "2단계: 감지 및 사거리 +2, 시야 -1 유지"
+    },
+    {
+      "id": "camp_0195",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "속삭임 도청탑",
+      "cost": 260,
+      "benefit": "인접 지역의 적 정보 (유닛 구성, 약점) 미리 확인",
+      "drawback": "정보 확인 시 10% 확률로 적에게 위치 노출 (습격 확률 증가)",
+      "upgradePath": "2단계: 정보 확인 정확도 100%, 노출 확률 5%"
+    },
+    {
+      "id": "camp_0196",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "뼈 피리 신호탑",
+      "cost": 300,
+      "benefit": "야영지 습격 시 아군 전원 즉시 전투 준비 (첫 턴 행동력 +1)",
+      "drawback": "습격이 아닐 때도 하루 1회 무작위 용병 사기 -3 (긴장)",
+      "upgradePath": "2단계: 첫 턴 행동력 +2, 사기 -1"
+    },
+    {
+      "id": "camp_0197",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "교리: 피로 씻은 맹세",
+      "cost": 200,
+      "benefit": "모든 용병의 사기 최대치 +15, 사기 저하 저항 +20%",
+      "drawback": "용병 사망 시 다른 용병의 사기 -10 (더 큰 타격)",
+      "upgradePath": "2단계: 사기 최대치 +25, 저항 +30%, 사망 시 사기 -15"
+    },
+    {
+      "id": "camp_0198",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "교리: 심장의 침묵",
+      "cost": 400,
+      "benefit": "모든 저주 카드 획득 확률 50% 감소, 심장의 속삭임 효과 무효",
+      "drawback": "가호의 축복 효과도 50% 감소",
+      "upgradePath": "2단계: 저주 75% 감소, 축복 30% 감소"
+    },
+    {
+      "id": "camp_0199",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "선혈의 선봉장",
+      "cost": 140,
+      "benefit": "첫 턴 아군 전원 이동 +1, 첫 근접 공격 피해 +15%",
+      "drawback": "첫 턴에 적을 처치하지 못하면 아군 전원 사기 -4",
+      "upgradePath": "2단계: 첫 처치 시 해당 유닛 행동력 +1 즉시 회복, 3단계: 첫 턴 처치마다 아군 전체 사기 +3"
+    },
+    {
+      "id": "camp_0200",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "안개 추적 보법",
+      "cost": 130,
+      "benefit": "아군 전원 회피 +8, 후퇴 시 이동력 소모 없음",
+      "drawback": "방어력 -3, 화염 피해 +10%",
+      "upgradePath": "2단계: 회피 +5 추가 및 후퇴 시 적 사기 -5, 3단계: 안개 속 첫 공격 명중 +10"
+    },
+    {
+      "id": "camp_0201",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "쐐기 대형 교범",
+      "cost": 150,
+      "benefit": "밀집 대형 시 아군 전원 명중 +6, 돌파 공격 피해 +20%",
+      "drawback": "광역 공격 피해 +15%",
+      "upgradePath": "2단계: 돌파 시 적 1칸 밀어내기, 3단계: 쐐기 유지 시 아군 방어 +4"
+    },
+    {
+      "id": "camp_0202",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전리품 분배 규약",
+      "cost": 100,
+      "benefit": "장비 판매가 +25%, 용병 급여 -10%",
+      "drawback": "용병 충성도 최대치 -5",
+      "upgradePath": "2단계: 급여 -15% 및 충성도 회복 +1/일, 3단계: 판매가 +40%"
+    },
+    {
+      "id": "camp_0203",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "밤그늘 습격",
+      "cost": 160,
+      "benefit": "야간 전투 시 아군 명중 +10, 적 명중 -8",
+      "drawback": "야간 전투 후 아군 피로 +10",
+      "upgradePath": "2단계: 야간 첫 공격 치명타 확률 +15%, 3단계: 야간 사기 감소 면역"
+    },
+    {
+      "id": "camp_0204",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "피 묻은 발자국",
+      "cost": 120,
+      "benefit": "적 처치 시 아군 이동력 +1(턴당 최대 3회)",
+      "drawback": "처치 없던 턴 종료 시 아군 사기 -3",
+      "upgradePath": "2단계: 처치 시 행동력 1 회복, 3단계: 처치마다 아군 전체 사기 +2"
+    },
+    {
+      "id": "camp_0205",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "잔혹한 속도전",
+      "cost": 170,
+      "benefit": "전투 6턴 이내 종료 시 추가 크라운 +30%, 아군 행동력 +1",
+      "drawback": "전투 8턴 초과 시 아군 전원 사기 -10",
+      "upgradePath": "2단계: 4턴 이내 종료 시 추가 보너스, 3단계: 속도전 중 아군 피해 +10%"
+    },
+    {
+      "id": "camp_0206",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "탈영병 사냥 규약",
+      "cost": 130,
+      "benefit": "도주하는 적 처치 시 크라운 +15, 아군 사기 +5",
+      "drawback": "적 처치 불가 시 아군 충성도 -3",
+      "upgradePath": "2단계: 도주 적 명중 +10, 3단계: 전투 승리 시 포로 약탈 추가"
+    },
+    {
+      "id": "camp_0207",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "노련한 보급선",
+      "cost": 150,
+      "benefit": "야영지 식량 소모 -20%, 이동 중 식량 소모 -10%",
+      "drawback": "전투 중 아군 회복량 -10%",
+      "upgradePath": "2단계: 보급선 습격 방어 +15%, 3단계: 식량 소모 -30% 및 크라운 +10%"
+    },
+    {
+      "id": "camp_0208",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "폭풍의 측면 기동",
+      "cost": 140,
+      "benefit": "측면 공격 시 피해 +25%, 측면 공격 후 아군 이동력 +2",
+      "drawback": "측면 공격 실패 시 아군 사기 -5",
+      "upgradePath": "2단계: 측면 공격 시 적 방어 무시 10%, 3단계: 측면 공격 성공 시 아군 전체 이동 +1"
+    },
+    {
+      "id": "camp_0209",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "도살자의 몫",
+      "cost": 160,
+      "benefit": "적 처치 시 아군 체력 +2, 처치당 크라운 +5",
+      "drawback": "처치 없던 턴 종료 시 아군 체력 -2",
+      "upgradePath": "2단계: 처치 시 체력 +4 및 사기 +3, 3단계: 처치 시 크라운 +10"
+    },
+    {
+      "id": "camp_0210",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "기습의 신호탄",
+      "cost": 120,
+      "benefit": "전투 시작 시 적 1명 명중 -15(2턴), 아군 첫 공격 명중 +10",
+      "drawback": "신호탄 사용 시 크라운 -10",
+      "upgradePath": "2단계: 적 2명 명중 -15, 3단계: 첫 공격 치명타 확률 +20%"
+    },
+    {
+      "id": "camp_0211",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "야성의 돌격",
+      "cost": 150,
+      "benefit": "돌격 시 피해 +20%, 돌격 후 아군 방어 -2(1턴)",
+      "drawback": "돌격 후 아군 사기 -3",
+      "upgradePath": "2단계: 돌격 시 적 밀어내기 1칸, 3단계: 돌격 피해 +35%"
+    },
+    {
+      "id": "camp_0212",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전장의 소문",
+      "cost": 100,
+      "benefit": "전투 승리 시 아군 충성도 +6, 용병 모집 비용 -15%",
+      "drawback": "패배 시 충성도 -10",
+      "upgradePath": "2단계: 승리 시 모집 비용 -25%, 3단계: 승리 시 아군 사기 최대치 +5"
+    },
+    {
+      "id": "camp_0213",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈자 연대",
+      "cost": 140,
+      "benefit": "약탈 행동 시 아군 전원 사기 +4, 약탈 성공 시 크라운 +20%",
+      "drawback": "약탈 불가 시 아군 사기 -4",
+      "upgradePath": "2단계: 약탈 시 실링 +30%, 3단계: 약탈 성공 시 아군 체력 +3"
+    },
+    {
+      "id": "camp_0214",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "그림자 행군",
+      "cost": 130,
+      "benefit": "이동 중 조우 확률 -20%, 이동력 +1",
+      "drawback": "전투 시작 시 아군 첫 턴 명중 -5",
+      "upgradePath": "2단계: 조우 회피 시 크라운 +10, 3단계: 이동력 +2 및 조우 확률 -30%"
+    },
+    {
+      "id": "camp_0215",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "포위망 돌파",
+      "cost": 160,
+      "benefit": "포위된 아군 이동력 +2, 포위 돌파 시 적 사기 -10",
+      "drawback": "포위 시 아군 방어 -4",
+      "upgradePath": "2단계: 돌파 시 아군 사기 +6, 3단계: 돌파 후 적 1명 기절 1턴"
+    },
+    {
+      "id": "camp_0216",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "불타는 약탈",
+      "cost": 170,
+      "benefit": "약탈 시 화염 피해 10, 적 전원 사기 -5",
+      "drawback": "약탈 후 야영지 식량 -10",
+      "upgradePath": "2단계: 화염 피해 20 및 적 사기 -8, 3단계: 약탈 후 크라운 +25%"
+    },
+    {
+      "id": "camp_0217",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전리품 뒤의 칼날",
+      "cost": 150,
+      "benefit": "장비 획득 시 아군 명중 +5(전투 종료까지 누적 최대 +15)",
+      "drawback": "장비 획득 없던 전투 종료 시 아군 사기 -5",
+      "upgradePath": "2단계: 누적 최대 +20 및 크라운 +10%, 3단계: 장비 획득 시 아군 방어 +3"
+    },
+    {
+      "id": "camp_0218",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "진흙벽의 맹세",
+      "cost": 150,
+      "benefit": "아군 전원 방어력 +3, 진영 내 아군이 받는 원거리 피해 10% 감소",
+      "drawback": "이동력 -1, 회피율 -5%",
+      "upgradePath": "방어력 +6, 원거리 피해 20% 감소, 이동력 -2, 회피율 -10%"
+    },
+    {
+      "id": "camp_0219",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "모닥불의 온기",
+      "cost": 200,
+      "benefit": "야영지 휴식 시 아군 전원 체력 회복량 +30%, 사기 회복 +10",
+      "drawback": "휴식 중 식량 소모 20% 증가",
+      "upgradePath": "체력 회복량 +60%, 사기 회복 +20, 식량 소모 40% 증가"
+    },
+    {
+      "id": "camp_0220",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "빈 깡통의 노래",
+      "cost": 180,
+      "benefit": "아군 전원 사기 최대치 +15, 사기 저하 저항 +20%",
+      "drawback": "사기 회복 속도 -20%",
+      "upgradePath": "사기 최대치 +30, 저항 +40%, 회복 속도 -40%"
+    },
+    {
+      "id": "camp_0221",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "녹슨 못의 수집",
+      "cost": 120,
+      "benefit": "전리품 판매 시 획득 크라운 +15%, 장비 수리 비용 -20%",
+      "drawback": "전투 승리 시 명성 획득 -10%",
+      "upgradePath": "판매 +30%, 수리 -40%, 명성 -20%"
+    },
+    {
+      "id": "camp_0222",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "회색 다리의 수호",
+      "cost": 250,
+      "benefit": "아군이 방어 태세를 취할 때 받는 피해 25% 추가 감소, 반격 피해 +50%",
+      "drawback": "방어 태세 중 행동력 -1",
+      "upgradePath": "피해 50% 감소, 반격 +100%, 행동력 -2"
+    },
+    {
+      "id": "camp_0223",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "굶주린 자의 몫",
+      "cost": 160,
+      "benefit": "식량 소모 25% 감소, 굶주림으로 인한 사기 저하 면제",
+      "drawback": "체력 회복량 -15%",
+      "upgradePath": "식량 소모 50% 감소, 체력 회복량 -30%"
+    },
+    {
+      "id": "camp_0224",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "떨리는 왼손의 역설",
+      "cost": 220,
+      "benefit": "저주 카드 '떨리는 왼손'이 덱에 있을 때 아군 전원 명중 +3, 사기 +5",
+      "drawback": "저주 카드가 없으면 효과 없음, 저주 카드 제거 불가",
+      "upgradePath": "명중 +6, 사기 +10, 추가로 저주 카드 1장당 방어력 +2"
+    },
+    {
+      "id": "camp_0225",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "왕들의 합창의 메아리",
+      "cost": 280,
+      "benefit": "적 처치 시 20% 확률로 아군 전원 사기 +5, 중첩 가능",
+      "drawback": "턴 종료 시 10% 확률로 아군 1명 사기 -10",
+      "upgradePath": "확률 40%, 사기 +10, 턴 종료 확률 20%, 사기 -15"
+    },
+    {
+      "id": "camp_0226",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "뼈 방울의 침묵",
+      "cost": 300,
+      "benefit": "적의 사기 공격 효과 30% 감소, 아군이 받는 사기 피해 25% 감소",
+      "drawback": "아군의 사기 공격 효과 20% 감소",
+      "upgradePath": "적 사기 공격 60% 감소, 아군 피해 50% 감소, 아군 공격 40% 감소"
+    },
+    {
+      "id": "camp_0227",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "누더기 깃발의 결속",
+      "cost": 190,
+      "benefit": "아군이 2명 이상 인접 시 방어력 +2, 사기 +5",
+      "drawback": "고립 시 방어력 -3, 사기 -5",
+      "upgradePath": "인접 시 방어력 +4, 사기 +10, 고립 시 방어력 -6, 사기 -10"
+    },
+    {
+      "id": "camp_0228",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "서리 고원의 인내",
+      "cost": 210,
+      "benefit": "추위·동상 피해 면역, 체력 재생 +2/턴",
+      "drawback": "더위·화염 피해 +20%",
+      "upgradePath": "체력 재생 +4/턴, 화염 피해 +40%"
+    },
+    {
+      "id": "camp_0229",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "실링의 무게",
+      "cost": 140,
+      "benefit": "용병 고용 비용 -20%, 일당 -10%",
+      "drawback": "용병 충성도 -5, 이탈 확률 +5%",
+      "upgradePath": "고용 -40%, 일당 -20%, 충성도 -10, 이탈 +10%"
+    },
+    {
+      "id": "camp_0230",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "역병의 문지방",
+      "cost": 260,
+      "benefit": "역병·독 피해 50% 감소, 역병 저항 +30%",
+      "drawback": "신성 피해 +25%",
+      "upgradePath": "역병·독 피해 75% 감소, 저항 +60%, 신성 피해 +50%"
+    },
+    {
+      "id": "camp_0231",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "돌망치의 계약",
+      "cost": 230,
+      "benefit": "장비 내구도 소모 -30%, 수리 비용 -30%",
+      "drawback": "장비 판매가 -20%",
+      "upgradePath": "내구도 -60%, 수리 -60%, 판매가 -40%"
+    },
+    {
+      "id": "camp_0232",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "유리탑의 회계",
+      "cost": 170,
+      "benefit": "모든 상점 가격 -15%, 퀘스트 보상 +10%",
+      "drawback": "전투 승리 시 전리품 획득 -10%",
+      "upgradePath": "상점 -30%, 퀘스트 +20%, 전리품 -20%"
+    },
+    {
+      "id": "camp_0233",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "잿빛 초원의 은신",
+      "cost": 200,
+      "benefit": "아군이 받는 첫 공격 피해 50% 감소, 은신 시 사기 +10",
+      "drawback": "은신 중 이동력 -2",
+      "upgradePath": "첫 공격 피해 75% 감소, 은신 사기 +20, 이동력 -3"
+    },
+    {
+      "id": "camp_0234",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "구마족의 속삭임",
+      "cost": 240,
+      "benefit": "적의 공포 효과 50% 감소, 아군 공포 저항 +30%",
+      "drawback": "아군의 공포 공격 효과 -30%",
+      "upgradePath": "적 공포 75% 감소, 저항 +60%, 아군 공포 공격 -60%"
+    },
+    {
+      "id": "camp_0235",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "엘프의 활시위",
+      "cost": 210,
+      "benefit": "원거리 공격 사거리 +1, 원거리 명중 +10%",
+      "drawback": "근접 공격력 -15%",
+      "upgradePath": "사거리 +2, 명중 +20%, 근접 공격력 -30%"
+    },
+    {
+      "id": "camp_0236",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "오크의 투혼",
+      "cost": 250,
+      "benefit": "체력 50% 이하 시 공격력 +20%, 사기 저하 면역",
+      "drawback": "체력 회복량 -30%",
+      "upgradePath": "공격력 +40%, 체력 회복량 -60%"
+    },
+    {
+      "id": "camp_0237",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "용의 비늘",
+      "cost": 350,
+      "benefit": "모든 원소 피해 30% 감소, 방어력 +5",
+      "drawback": "이동력 -2, 회피율 -10%",
+      "upgradePath": "원소 피해 60% 감소, 방어력 +10, 이동력 -3, 회피율 -20%"
+    },
+    {
+      "id": "camp_0238",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "서리 녹이는 모루",
+      "cost": 220,
+      "benefit": "동절기 동안 무기 공격력 +3, 방어구 방어력 +2",
+      "drawback": "하절기에는 효과 없음(비활성)",
+      "upgradePath": "2단계: 동절기 공격력 +5, 방어력 +4; 하절기 절반 효과"
+    },
+    {
+      "id": "camp_0239",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "뼈숯 용광로",
+      "cost": 150,
+      "benefit": "대장간 제작 속도 20% 증가, 제작 재료 1개 절약 확률 10%",
+      "drawback": "제작 시 5% 확률로 재료 1개 추가 소모",
+      "upgradePath": "2단계: 속도 30%, 절약 확률 20%; 추가 소모 확률 3%"
+    },
+    {
+      "id": "camp_0240",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "피투성이 숫돌",
+      "cost": 120,
+      "benefit": "무기 날카로움 +1 (출혈 확률 +5%)",
+      "drawback": "매 전투 후 무기 내구도 -2 추가",
+      "upgradePath": "2단계: 날카로움 +2 (출혈 +10%), 내구도 -3"
+    },
+    {
+      "id": "camp_0241",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "녹슨 사슬 작업대",
+      "cost": 200,
+      "benefit": "방어구 수리 비용 30% 감소, 수리 시 최대 내구도 5% 보존",
+      "drawback": "수리 불가능한 장비 1개 발생 확률 5%",
+      "upgradePath": "2단계: 수리 비용 50% 감소, 최대 내구도 10% 보존; 불가 확률 3%"
+    },
+    {
+      "id": "camp_0242",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "전리품 분해대",
+      "cost": 160,
+      "benefit": "불필요한 장비 분해 시 재료 2배 획득",
+      "drawback": "분해 시 10% 확률로 장비 소멸(재료 없음)",
+      "upgradePath": "2단계: 재료 3배, 소멸 확률 5%"
+    },
+    {
+      "id": "camp_0243",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "병기고 정리함",
+      "cost": 140,
+      "benefit": "인벤토리 슬롯 +5, 장비 교체 시 행동력 소모 없음",
+      "drawback": "무게 초과 시 이동력 -1",
+      "upgradePath": "2단계: 슬롯 +10, 교체 시 행동력 회복 1"
+    },
+    {
+      "id": "camp_0244",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "비상 무기 걸이",
+      "cost": 100,
+      "benefit": "전투 중 무기 파괴 시 즉시 대체 무기로 교체(1회/전투)",
+      "drawback": "대체 무기는 내구도 50%로 시작",
+      "upgradePath": "2단계: 교체 2회/전투, 내구도 75%"
+    },
+    {
+      "id": "camp_0245",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 각인대",
+      "cost": 250,
+      "benefit": "룬 각인 성공률 +20%, 각인 시 룬 소모 없음 확률 15%",
+      "drawback": "각인 실패 시 룬 파괴 확률 10%",
+      "upgradePath": "2단계: 성공률 +30%, 소모 없음 25%; 실패 시 파괴 5%"
+    },
+    {
+      "id": "camp_0246",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 조각 작업대",
+      "cost": 200,
+      "benefit": "룬 조각 1개당 2개로 분해 가능, 룬 합성 시 1개 절약",
+      "drawback": "분해 시 20% 확률로 룬 소멸",
+      "upgradePath": "2단계: 분해 1→3, 합성 2개 절약; 소멸 10%"
+    },
+    {
+      "id": "camp_0247",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 보관함",
+      "cost": 120,
+      "benefit": "룬 최대 보유량 +10, 룬 중첩 가능",
+      "drawback": "보관함 파괴 시 룬 50% 손실",
+      "upgradePath": "2단계: 최대 +20, 파괴 시 손실 30%"
+    },
+    {
+      "id": "camp_0248",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 새김 망치",
+      "cost": 180,
+      "benefit": "룬 제거 시 룬 보존 확률 50%",
+      "drawback": "제거 실패 시 룬 파괴",
+      "upgradePath": "2단계: 보존 확률 80%"
+    },
+    {
+      "id": "camp_0249",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "전투 야전 수리대",
+      "cost": 160,
+      "benefit": "전투 중 방어구 내구도 5 회복(1회/전투)",
+      "drawback": "수리 시 행동력 1 소모",
+      "upgradePath": "2단계: 10 회복, 행동력 소모 없음"
+    },
+    {
+      "id": "camp_0250",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "무기 연마실",
+      "cost": 140,
+      "benefit": "무기 공격력 +2 (영구), 연마 시 10% 확률로 +4",
+      "drawback": "연마 실패 시 무기 파괴",
+      "upgradePath": "2단계: +3, 20% 확률 +6; 실패 시 내구도 -50%"
+    },
+    {
+      "id": "camp_0251",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "방어구 개조대",
+      "cost": 180,
+      "benefit": "방어구 방어력 +2, 무게 -10%",
+      "drawback": "개조 시 방어구 최대 내구도 -10%",
+      "upgradePath": "2단계: 방어력 +4, 무게 -20%; 내구도 -5%"
+    },
+    {
+      "id": "camp_0252",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "폐품 재활용 작업대",
+      "cost": 130,
+      "benefit": "폐품 1개당 재료 2개 획득, 10% 확률로 추가 재료",
+      "drawback": "폐품 소모 시 5% 확률로 아무것도 획득 못함",
+      "upgradePath": "2단계: 재료 3개, 추가 확률 20%"
+    },
+    {
+      "id": "camp_0253",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "특수 합금로",
+      "cost": 350,
+      "benefit": "특수 합금 제작 가능, 합금 장비 제작 시 성공률 +25%",
+      "drawback": "제작 시 크라운 100 추가 소모",
+      "upgradePath": "2단계: 성공률 +40%, 추가 소모 50"
+    },
+    {
+      "id": "camp_0254",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 감정대",
+      "cost": 150,
+      "benefit": "미확인 룬 감정 가능, 감정 시 20% 확률로 룬 등급 상승",
+      "drawback": "감정 실패 시 룬 파괴",
+      "upgradePath": "2단계: 상승 확률 35%, 실패 시 룬 보존"
+    },
+    {
+      "id": "camp_0255",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "대장간 견습생 숙소",
+      "cost": 200,
+      "benefit": "대장간 작업 속도 +15%, 하루 1회 무료 수리",
+      "drawback": "숙소 유지비 하루 실링 10 소모",
+      "upgradePath": "2단계: 속도 +25%, 무료 수리 2회; 유지비 15"
+    },
+    {
+      "id": "camp_0256",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "피묻은 붕대 천막",
+      "cost": 90,
+      "benefit": "야영지 휴식 시 부상자 1명의 중상 1개를 경상으로 완화하고, 치료 중인 용병의 최대 체력 +5%",
+      "drawback": "치료 중인 용병은 다음 전투 첫 턴 행동력 -1(붕대에 몸이 굳음)",
+      "upgradePath": "상위: 하소연의 해부대 — 중상 2개 완화, 치료비 10% 감소"
+    },
+    {
+      "id": "camp_0257",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "하소연의 해부대",
+      "cost": 210,
+      "benefit": "부상 치료 속도 1일 단축, 중상 2개를 경상으로 완화, 치료비 10% 감소",
+      "drawback": "매 치료마다 용병 사기 -3(살점을 꿰매는 소리)",
+      "upgradePath": "상위: 뼈를 잇는 성소 — 절단 부상 1개를 영구 경상으로 회복"
+    },
+    {
+      "id": "camp_0258",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "뼈를 잇는 성소",
+      "cost": 380,
+      "benefit": "절단·영구 부상 1개를 경구 경상으로 되돌리고, 치유된 용병의 최대 체력 +10%",
+      "drawback": "성소 사용 시 크라운 60 추가 소모, 사용한 용병은 다음 2회 전투에서 심장의 속삭임 저주 카드 1장 추가",
+      "upgradePath": "상위: 회색 성수반 — 파티 전원 부상 1개씩 완화(야영 1회당)"
+    },
+    {
+      "id": "camp_0259",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "회색 성수반",
+      "cost": 520,
+      "benefit": "야영 1회당 파티 전원의 부상 1개씩 완화, 역병 저항 +15%",
+      "drawback": "성수는 매 야영마다 실링 25를 소모하며, 재고가 없으면 효과 발동 안 됨",
+      "upgradePath": "상위: 침묵의 병동 — 부상 완화 2개, 역병 면역 1회"
+    },
+    {
+      "id": "camp_0260",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "침묵의 병동",
+      "cost": 700,
+      "benefit": "파티 전원 부상 2개 완화, 역병 1회 면역, 치료 중 사기 감소 무효",
+      "drawback": "병동 가동 시 야영지 전체 사기 -5(고통의 침묵), 해산 비용 2배",
+      "upgradePath": "상위: 최종: 마지막 숨결의 방 — 전투 불능 1회를 체력 1로 부활"
+    },
+    {
+      "id": "camp_0261",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "마지막 숨결의 방",
+      "cost": 950,
+      "benefit": "전투당 1회, 쓰러진 용병 1명을 체력 1로 부활",
+      "drawback": "부활한 용병은 영구적으로 최대 체력 -15%, 부활 시 파티 사기 -10",
+      "upgradePath": "없음(최종 단계)"
+    },
+    {
+      "id": "camp_0262",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "식은 재의 제단",
+      "cost": 140,
+      "benefit": "전투 후 파티 사기 회복 +10, 심장의 속삭임 저주 카드 1장 제거(야영 1회)",
+      "drawback": "제단에 바치는 공물로 실링 20 소모, 공물 없으면 사기 회복만 적용",
+      "upgradePath": "상위: 거꾸로 된 성가대 — 저주 카드 2장 제거, 사기 회복 +15"
+    },
+    {
+      "id": "camp_0263",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "거꾸로 된 성가대",
+      "cost": 260,
+      "benefit": "야영 1회당 저주 카드 2장 제거, 사기 회복 +15, 왕들의 합창 저주 면역 1회",
+      "drawback": "성가대 사용 시 파티 전원 체력 -5(목소리가 살을 파먹음)",
+      "upgradePath": "상위: 이름 없는 왕의 성소 — 저주 카드 3장 제거, 타락 저항 +20%"
+    },
+    {
+      "id": "camp_0264",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "이름 없는 왕의 성소",
+      "cost": 420,
+      "benefit": "야영 1회당 저주 카드 3장 제거, 타락 저항 +20%, 왕들의 합창 카드 획득 확률 -50%",
+      "drawback": "성소 사용 시 파티 전원 사기 -8(이름을 잃는 의식)",
+      "upgradePath": "상위: 카르나스의 귀 — 타락 저항 +35%, 저주 카드 4장 제거"
+    },
+    {
+      "id": "camp_0265",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "카르나스의 귀",
+      "cost": 600,
+      "benefit": "타락 저항 +35%, 야영 1회당 저주 카드 4장 제거, 심장의 속삭임 이벤트에서 진실 선택지 해금",
+      "drawback": "파티 전원 최대 사기 -10, 매 야영마다 심장의 속삭임 이벤트 1회 강제 발생",
+      "upgradePath": "없음(최종 단계)"
+    },
+    {
+      "id": "camp_0266",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "진흙 허수아비 훈련장",
+      "cost": 100,
+      "benefit": "야영 1회당 용병 1명의 기본 공격 숙련도 +8%",
+      "drawback": "훈련한 용병은 다음 전투 첫 턴 명중 -3(허수아비 버릇)",
+      "upgradePath": "상위: 눈먼 사수의 과녁 — 원거리 명중 +10%, 사격 숙련 +12%"
+    },
+    {
+      "id": "camp_0267",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "눈먼 사수의 과녁",
+      "cost": 190,
+      "benefit": "야영 1회당 원거리 용병 명중 +10%, 사격 숙련 +12%",
+      "drawback": "근접 용병은 훈련 불가, 훈련 비용 실링 15 추가",
+      "upgradePath": "상위: 피 묻은 방패벽 — 방어 숙련 +15%, 반격 확률 +10%"
+    },
+    {
+      "id": "camp_0268",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "피 묻은 방패벽",
+      "cost": 300,
+      "benefit": "야영 1회당 방어 숙련 +15%, 반격 확률 +10%, 전투 첫 턴 방어 +5",
+      "drawback": "훈련한 용병은 이동력 -1(무거운 방패에 몸이 굳음)",
+      "upgradePath": "상위: 녹슨 무사의 교습장 — 옛 싸움의 버릇 습득(사기 하락 30% 감소)"
+    },
+    {
+      "id": "camp_0269",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "녹슨 무사의 교습장",
+      "cost": 450,
+      "benefit": "야영 1회당 용병 1명이 '옛 싸움의 버릇' 습득(사기 하락 30% 감소, 처치 시 사기 미상승)",
+      "drawback": "교습받은 용병은 영구적으로 사기 회복 -10%",
+      "upgradePath": "상위: 심연의 교관 — 사기 하락 50% 감소, 저주 카드 1장 면역"
+    },
+    {
+      "id": "camp_0270",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "심연의 교관",
+      "cost": 650,
+      "benefit": "야영 1회당 용병 1명이 사기 하락 50% 감소 및 저주 카드 1장 면역 습득",
+      "drawback": "교습 비용 크라운 80, 교습받은 용병은 최대 사기 -15",
+      "upgradePath": "없음(최종 단계)"
+    },
+    {
+      "id": "camp_0271",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "거울호의 눈",
+      "cost": 230,
+      "benefit": "적 매복 완전 탐지, 다음 전투 선제 공격 턴 +1, 적 지휘관 위치 노출",
+      "drawback": "유지비 실링 10/일, 감시탑에 배치된 용병 1명은 야영 중 휴식 불가",
+      "upgradePath": "상위: 잿빛 초원의 망대 — 적 증원 1턴 지연, 전장 시야 +2칸"
+    },
+    {
+      "id": "camp_0272",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "잿빛 초원의 망대",
+      "cost": 380,
+      "benefit": "적 증원 1턴 지연, 전장 시야 +2칸, 원거리 사거리 +1칸",
+      "drawback": "유지비 실링 18/일, 망대 가동 시 야영지 사기 -3(먼 곳의 비명)",
+      "upgradePath": "상위: 여섯 마왕의 첩보망 — 적 지휘관 스킬 1개 사전 노출, 전투 시작 시 적 1명 사기 -10"
+    },
+    {
+      "id": "camp_0273",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "여섯 마왕의 첩보망",
+      "cost": 580,
+      "benefit": "적 지휘관 스킬 1개 사전 노출, 전투 시작 시 적 1명 사기 -10, 적 증원 2턴 지연",
+      "drawback": "유지비 실링 30/일, 첩보원 1명이 매 3일마다 실종(해당 용병 3일간 행동 불가)",
+      "upgradePath": "없음(최종 단계)"
+    },
+    {
+      "id": "camp_0274",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "작은 깃발의 교리 — 빵을 나누는 손",
+      "cost": 160,
+      "benefit": "야영지 식량 소모 -15%, 파티 전원 사기 +5, 야영 중 동료 이벤트 발생률 +20%",
+      "drawback": "전투 승리 시 획득 크라운 -10%(나눠 주느라)",
+      "upgradePath": "상위 교리: 진흙의 성찬 — 식량 소모 -25%, 사기 +10, 부상 회복 +1일 단축"
+    },
+    {
+      "id": "camp_0275",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "칼날 선봉 교리",
+      "cost": 90,
+      "benefit": "첫 턴 아군 전원 이동 +1, 첫 공격 피해 +15%",
+      "drawback": "첫 턴 방어력 -10%",
+      "upgradePath": "2단계: 첫 턴 이동 +2, 첫 공격 피해 +25%, 방어력 -5%로 완화"
+    },
+    {
+      "id": "camp_0276",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈자의 눈",
+      "cost": 100,
+      "benefit": "전투 승리 시 크라운 +20%, 실링 +15%",
+      "drawback": "야영지 식량 소모 +20%",
+      "upgradePath": "2단계: 크라운 +35%, 실링 +25%, 식량 소모 +30%"
+    },
+    {
+      "id": "camp_0277",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "선제 포효",
+      "cost": 80,
+      "benefit": "전투 시작 시 적 전원 사기 -5",
+      "drawback": "아군 사기 +3만 회복(회복량 감소)",
+      "upgradePath": "2단계: 적 사기 -10, 아군 회복 정상"
+    },
+    {
+      "id": "camp_0278",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "굶주린 칼날",
+      "cost": 130,
+      "benefit": "체력 50% 이하 적 공격 시 피해 +25%",
+      "drawback": "체력 50% 이하 아군 공격력 -10%",
+      "upgradePath": "2단계: 피해 +40%, 아군 패널티 -5%"
+    },
+    {
+      "id": "camp_0279",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "파괴의 몰이",
+      "cost": 150,
+      "benefit": "적 무너짐 시 주변 2칸 적 사기 -8",
+      "drawback": "아군 무너짐 시 주변 아군 사기 -8",
+      "upgradePath": "2단계: 적 사기 -14, 아군 -4"
+    },
+    {
+      "id": "camp_0280",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈 행군",
+      "cost": 95,
+      "benefit": "월드맵 이동 속도 +20%",
+      "drawback": "이동 중 피로 누적 +25%",
+      "upgradePath": "2단계: 이동 +35%, 피로 +15%"
+    },
+    {
+      "id": "camp_0281",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "도살자의 리듬",
+      "cost": 160,
+      "benefit": "연속 처치 시 공격력 누적 +10%(최대 3중첩)",
+      "drawback": "피격 시 중첩 전부 소실",
+      "upgradePath": "2단계: 최대 5중첩, 피격 시 1중첩만 소실"
+    },
+    {
+      "id": "camp_0282",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "잔혹한 계약",
+      "cost": 120,
+      "benefit": "전투 승리 시 명성 +15",
+      "drawback": "패배 시 명성 -25",
+      "upgradePath": "2단계: 승리 명성 +25, 패배 -15"
+    },
+    {
+      "id": "camp_0283",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "무법의 깃발",
+      "cost": 140,
+      "benefit": "용병 고용 비용 -20%, 계약 위반 페널티 -50%",
+      "drawback": "교회 세력 평판 -15",
+      "upgradePath": "2단계: 고용 -30%, 교회 평판 -10"
+    },
+    {
+      "id": "camp_0284",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "그을린 돌격",
+      "cost": 150,
+      "benefit": "돌격 시 대상 밀쳐냄 1칸, 추가 피해 +12",
+      "drawback": "돌격 후 자신 방어력 -15%",
+      "upgradePath": "2단계: 밀쳐냄 2칸, 피해 +20, 방어 -8%"
+    },
+    {
+      "id": "camp_0285",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "사냥개의 본능",
+      "cost": 100,
+      "benefit": "도주하는 적 추격 시 이동 +2, 피해 +15%",
+      "drawback": "추격 중 회피 -10",
+      "upgradePath": "2단계: 이동 +3, 피해 +25, 회피 -5"
+    },
+    {
+      "id": "camp_0286",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전장의 이빨",
+      "cost": 170,
+      "benefit": "분쇄·출혈 피해 +40%",
+      "drawback": "분쇄·출혈 외 피해 -15%",
+      "upgradePath": "2단계: 분쇄·출혈 +60%, 외 피해 -8%"
+    },
+    {
+      "id": "camp_0287",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈의 도가니",
+      "cost": 130,
+      "benefit": "야영지에서 장비 분해 시 재료 +50%",
+      "drawback": "분해 시 실링 비용 +10",
+      "upgradePath": "2단계: 재료 +80%, 비용 +5"
+    },
+    {
+      "id": "camp_0288",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "피의 미끼",
+      "cost": 160,
+      "benefit": "아군 1명 도발 시 적 공격 유도, 반격 피해 +20%",
+      "drawback": "도발자 방어력 -20%",
+      "upgradePath": "2단계: 반격 +35%, 방어 -10%"
+    },
+    {
+      "id": "camp_0289",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "속도의 대가",
+      "cost": 180,
+      "benefit": "행동력 +1(전투당 2회)",
+      "drawback": "사용 시 체력 -10%",
+      "upgradePath": "2단계: 행동력 +1(3회), 체력 -6%"
+    },
+    {
+      "id": "camp_0290",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "검은 깃발의 몫",
+      "cost": 200,
+      "benefit": "전리품 분배 시 아군 사기 +10, 충성도 +5",
+      "drawback": "크라운 분배 -15%",
+      "upgradePath": "2단계: 사기 +15, 충성 +8, 크라운 -10%"
+    },
+    {
+      "id": "camp_0291",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "회색 성벽의 맹세",
+      "cost": 150,
+      "benefit": "모든 용병의 방어력 +15%, 진형 유지 시 받는 피해 10% 감소",
+      "drawback": "이동 속도 -10%",
+      "upgradePath": "방어력 +25%, 진형 유지 시 피해 20% 감소, 이동 속도 -5%로 완화"
+    },
+    {
+      "id": "camp_0292",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "진흙의 인내",
+      "cost": 130,
+      "benefit": "모든 용병의 최대 체력 +10%, 상태이상 저항 +15%",
+      "drawback": "민첩 -5%",
+      "upgradePath": "최대 체력 +20%, 상태이상 저항 +25%, 민첩 -3%로 완화"
+    },
+    {
+      "id": "camp_0293",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "빵과 소금의 계약",
+      "cost": 100,
+      "benefit": "식량 소비 -20%, 용병 급여 -10%",
+      "drawback": "용병 충성도 -5 (최소 0)",
+      "upgradePath": "식량 소비 -30%, 급여 -20%, 충성도 -3으로 완화"
+    },
+    {
+      "id": "camp_0294",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "망자의 몫",
+      "cost": 140,
+      "benefit": "전투 승리 시 추가 크라운 +15%, 약탈 효율 +10%",
+      "drawback": "전투 중 아군 사기 -5 (최소 0)",
+      "upgradePath": "추가 크라운 +25%, 약탈 효율 +20%, 사기 -3으로 완화"
+    },
+    {
+      "id": "camp_0295",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "어긋난 일상의 방비",
+      "cost": 160,
+      "benefit": "밤 기습 시 아군 방어력 +30%, 적 명중 -10%",
+      "drawback": "주간 이동 시 피로도 +10%",
+      "upgradePath": "밤 기습 방어력 +45%, 적 명중 -20%, 주간 피로도 +5%로 완화"
+    },
+    {
+      "id": "camp_0296",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "심장의 고요",
+      "cost": 180,
+      "benefit": "사기 붕괴 저항 +25%, 저주 카드 「떨리는 왼손」 및 「왕들의 합창」 획득 확률 -30%",
+      "drawback": "심장의 속삭임 이벤트 발생 시 선택지 1개 감소",
+      "upgradePath": "사기 붕괴 저항 +40%, 저주 카드 획득 확률 -50%, 선택지 감소 유지"
+    },
+    {
+      "id": "camp_0297",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "녹슨 나사의 맹세",
+      "cost": 110,
+      "benefit": "방어구 내구도 소모 -30%, 수리 비용 -20%",
+      "drawback": "방어구 최대 내구도 -10%",
+      "upgradePath": "내구도 소모 -50%, 수리 비용 -35%, 최대 내구도 -5%로 완화"
+    },
+    {
+      "id": "camp_0298",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "거울호의 메아리",
+      "cost": 170,
+      "benefit": "적의 사기 공격 효과 -20%, 아군 사기 회복 +10%",
+      "drawback": "아군의 사기 공격 효과 -15%",
+      "upgradePath": "적 사기 공격 -35%, 아군 사기 회복 +20%, 아군 사기 공격 -10%로 완화"
+    },
+    {
+      "id": "camp_0299",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "잿빛 초원의 은둔",
+      "cost": 150,
+      "benefit": "야영지 방어력 +25%, 적 습격 빈도 -20%",
+      "drawback": "야영지 수입 -10%",
+      "upgradePath": "야영지 방어력 +40%, 습격 빈도 -35%, 수입 -5%로 완화"
+    },
+    {
+      "id": "camp_0300",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "성벽의 그림자",
+      "cost": 140,
+      "benefit": "아군이 방어 태세 시 반격 피해 +20%, 받는 피해 -10%",
+      "drawback": "방어 태세 시 행동력 -1",
+      "upgradePath": "반격 피해 +35%, 받는 피해 -20%, 행동력 -1 유지"
+    },
+    {
+      "id": "camp_0301",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "부러진 창의 맹세",
+      "cost": 120,
+      "benefit": "아군이 사망 시 주변 아군 사기 +10, 1회에 한해 체력 5% 회복",
+      "drawback": "아군 사망 시 급여 비용 +10% (해당 전투 동안)",
+      "upgradePath": "사기 +20, 체력 10% 회복, 급여 비용 +5%로 완화"
+    },
+    {
+      "id": "camp_0302",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "왕관 바위의 서약",
+      "cost": 200,
+      "benefit": "모든 용병의 모든 저항 +10%, 저주 저항 +20%",
+      "drawback": "모든 용병의 공격력 -5%",
+      "upgradePath": "모든 저항 +20%, 저주 저항 +35%, 공격력 -3%로 완화"
+    },
+    {
+      "id": "camp_0303",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "푸른 상처의 노래",
+      "cost": 160,
+      "benefit": "전투 중 매 턴 아군 전체 체력 1% 재생, 사기 +2",
+      "drawback": "전투 시작 시 아군 전체 체력 5% 감소",
+      "upgradePath": "체력 2% 재생, 사기 +4, 시작 체력 감소 3%로 완화"
+    },
+    {
+      "id": "camp_0304",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "실바렌의 뿌리",
+      "cost": 130,
+      "benefit": "야영지에서의 자원 채집량 +25%, 식량 보존 +15%",
+      "drawback": "이동 중 자원 채집 불가",
+      "upgradePath": "자원 채집량 +40%, 식량 보존 +25%, 이동 중 채집 불가 유지"
+    },
+    {
+      "id": "camp_0305",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "메르카의 계약",
+      "cost": 150,
+      "benefit": "상점 구매 가격 -10%, 판매 가격 +10%",
+      "drawback": "용병 고용 비용 +15%",
+      "upgradePath": "구매 -20%, 판매 +20%, 고용 비용 +10%로 완화"
+    },
+    {
+      "id": "camp_0306",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "유리탑의 감시",
+      "cost": 170,
+      "benefit": "적의 은신 및 기습 탐지 확률 +40%, 아군의 은신 성공률 +10%",
+      "drawback": "아군의 이동 속도 -5%",
+      "upgradePath": "탐지 확률 +60%, 은신 성공률 +20%, 이동 속도 -3%로 완화"
+    },
+    {
+      "id": "camp_0307",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "세레스의 등대",
+      "cost": 190,
+      "benefit": "함대 이동 속도 +20%, 해상 전투 시 아군 방어력 +15%",
+      "drawback": "육상 이동 속도 -10%",
+      "upgradePath": "함대 이동 속도 +35%, 해상 방어력 +25%, 육상 이동 속도 -5%로 완화"
+    },
+    {
+      "id": "camp_0308",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "녹슨 모루",
+      "cost": 80,
+      "benefit": "무기 내구도 감소 30% 감소",
+      "drawback": "없음",
+      "upgradePath": "2단계: 무기 내구도 감소 50% 감소, 파괴된 무기 수리 가능"
+    },
+    {
+      "id": "camp_0309",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "숯가마",
+      "cost": 100,
+      "benefit": "대장간 작업 속도 20% 증가, 제작 비용 5% 감소",
+      "drawback": "없음",
+      "upgradePath": "2단계: 작업 속도 40% 증가, 제작 비용 10% 감소, 주변 시설에 열기 제공"
+    },
+    {
+      "id": "camp_0310",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "단련장",
+      "cost": 150,
+      "benefit": "무기 강화 시 10% 확률로 대성공(추가 +1)",
+      "drawback": "없음",
+      "upgradePath": "2단계: 대성공 확률 20%, 대성공 시 추가 +2"
+    },
+    {
+      "id": "camp_0311",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "병기고",
+      "cost": 200,
+      "benefit": "모든 무기와 방어구 보관 가능, 장비 교체 비용 없음",
+      "drawback": "없음",
+      "upgradePath": "2단계: 보관 용량 2배, 장비 마모도 10% 감소"
+    },
+    {
+      "id": "camp_0312",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "연마 작업대",
+      "cost": 90,
+      "benefit": "무기 정비 시 공격력 +1 (최대 +3까지 중첩)",
+      "drawback": "없음",
+      "upgradePath": "2단계: 최대 +5까지 중첩, 정비 비용 20% 감소"
+    },
+    {
+      "id": "camp_0313",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "방어구 수선소",
+      "cost": 110,
+      "benefit": "방어구 수리 비용 25% 감소, 방어구 내구도 +10%",
+      "drawback": "없음",
+      "upgradePath": "2단계: 수리 비용 40% 감소, 방어구 내구도 +20%"
+    },
+    {
+      "id": "camp_0314",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 작업대",
+      "cost": 180,
+      "benefit": "룬 각인 가능, 룬 효과 +5%",
+      "drawback": "없음",
+      "upgradePath": "2단계: 룬 효과 +10%, 룬 제작 비용 15% 감소"
+    },
+    {
+      "id": "camp_0315",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 연마기",
+      "cost": 160,
+      "benefit": "룬 각인 성공률 +10%",
+      "drawback": "없음",
+      "upgradePath": "2단계: 성공률 +20%, 실패 시 재료 50% 반환"
+    },
+    {
+      "id": "camp_0316",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "각인실",
+      "cost": 220,
+      "benefit": "장비에 룬 슬롯 1개 추가",
+      "drawback": "없음",
+      "upgradePath": "2단계: 룬 슬롯 2개 추가, 슬롯당 룬 효과 +5%"
+    },
+    {
+      "id": "camp_0317",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 보관고",
+      "cost": 130,
+      "benefit": "룬 보관 용량 2배, 룬 감정 비용 없음",
+      "drawback": "없음",
+      "upgradePath": "2단계: 보관 용량 3배, 룬 합성 가능"
+    },
+    {
+      "id": "camp_0318",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "심연 룬 제단",
+      "cost": 250,
+      "benefit": "심연 룬 제작 가능, 제작 시 5% 확률로 최상급 룬",
+      "drawback": "없음",
+      "upgradePath": "2단계: 최상급 확률 10%, 제작 비용 20% 감소"
+    },
+    {
+      "id": "camp_0319",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "폐품 재활용장",
+      "cost": 60,
+      "benefit": "불필요한 장비 분해 시 재료 25% additional 획득",
+      "drawback": "없음",
+      "upgradePath": "2단계: 추가 획득 50%, 희귀 재료 분해 가능"
+    },
+    {
+      "id": "camp_0320",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "담금질 통",
+      "cost": 100,
+      "benefit": "무기 제작 시 5% 확률로 품질 +1",
+      "drawback": "없음",
+      "upgradePath": "2단계: 확률 10%, 품질 +2까지 가능"
+    },
+    {
+      "id": "camp_0321",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "연료 저장고",
+      "cost": 50,
+      "benefit": "대장간 연료 소모 20% 감소",
+      "drawback": "없음",
+      "upgradePath": "2단계: 연료 소모 40% 감소, 연료 자동 보충"
+    },
+    {
+      "id": "camp_0322",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬의 길",
+      "cost": 200,
+      "benefit": "룬 각인 성공률 +15%, 룬 효과 +5%",
+      "drawback": "룬 제작 비용 20% 증가",
+      "upgradePath": "2단계: 성공률 +30%, 룬 효과 +10%, 제작 비용 10% 증가"
+    },
+    {
+      "id": "camp_0323",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "검은 화염의 교리",
+      "cost": 180,
+      "benefit": "무기에 화염 속성 부여 확률 +10%, 화염 피해 +2",
+      "drawback": "무기 내구도 감소 20% 증가",
+      "upgradePath": "2단계: 확률 +20%, 화염 피해 +4, 내구도 감소 10% 증가"
+    },
+    {
+      "id": "camp_0324",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "고대 룬 문자의 지혜",
+      "cost": 250,
+      "benefit": "모든 룬 효과 +15%, 룬 슬롯 1개 추가",
+      "drawback": "룬 각인 시 5% 확률로 룬 파괴",
+      "upgradePath": "2단계: 룬 효과 +30%, 룬 슬롯 2개 추가, 파괴 확률 2%"
+    },
+    {
+      "id": "camp_0325",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "의무막사 II",
+      "cost": 250,
+      "benefit": "치명상 회복 속도 +30%",
+      "drawback": "건설 시 인력 고갈",
+      "upgradePath": "치명상 회복 속도 +50%, 추가 치료 가능"
+    },
+    {
+      "id": "camp_0326",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "성소 II",
+      "cost": 200,
+      "benefit": "사기 +20, 모두의 집중력 증가",
+      "drawback": "사기 상승률 감소",
+      "upgradePath": "사기 +30, 리더의 능력치 +5%"
+    },
+    {
+      "id": "camp_0327",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "훈련장 II",
+      "cost": 300,
+      "benefit": "훈련 효과 +25%",
+      "drawback": "훈련 후 피로도 상승",
+      "upgradePath": "훈련 효과 +50%"
+    },
+    {
+      "id": "camp_0328",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "감시탑 II",
+      "cost": 220,
+      "benefit": "적의 공격 탐지 범위 증가 +3",
+      "drawback": "적의 훈련 가능성 증가",
+      "upgradePath": "탐지 범위 +6"
+    },
+    {
+      "id": "camp_0329",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "의무막사 III",
+      "cost": 400,
+      "benefit": "치명상 회복 속도 +50%",
+      "drawback": "거래 자원 부족",
+      "upgradePath": "모든 아군 치명상 회복 가능"
+    },
+    {
+      "id": "camp_0330",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "성소 III",
+      "cost": 300,
+      "benefit": "사기 +30, 모든 아군의 집중력 증가",
+      "drawback": "지속적인 심리적 부담",
+      "upgradePath": "사기 +50, 마법적 보호막 제공"
+    },
+    {
+      "id": "camp_0331",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "훈련장 III",
+      "cost": 500,
+      "benefit": "훈련 효과 +40%",
+      "drawback": "비용 증가로 인한 자원 고갈",
+      "upgradePath": "훈련 효과 +75%"
+    },
+    {
+      "id": "camp_0332",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "감시탑 III",
+      "cost": 350,
+      "benefit": "적의 공격 탐지 범위 증가 +4",
+      "drawback": "경계로 인한 지친 상태",
+      "upgradePath": "탐지 범위 +8"
+    },
+    {
+      "id": "camp_0333",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "연합의 의무",
+      "cost": 100,
+      "benefit": "전투 중 아군의 생명력 유지율 높음",
+      "drawback": "자원 소모 증가",
+      "upgradePath": "생명력 유지율 대폭 증가"
+    },
+    {
+      "id": "camp_0334",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "높은 성소",
+      "cost": 150,
+      "benefit": "신의 축복으로 전투 능력 향상",
+      "drawback": "정신적 부담 증가",
+      "upgradePath": "모든 아군 전투능력 +10%"
+    },
+    {
+      "id": "camp_0335",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "훈련의 의식",
+      "cost": 200,
+      "benefit": "훈련 효과의 지속성 증가",
+      "drawback": "진부한 훈련 내용",
+      "upgradePath": "훈련 지속성 더욱 강화"
+    },
+    {
+      "id": "camp_0336",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "경계의 수호",
+      "cost": 120,
+      "benefit": "적의 공격에 대한 대비 강화",
+      "drawback": "즉각적인 자원 소모",
+      "upgradePath": "적 공격 대비 대폭 증가"
+    },
+    {
+      "id": "camp_0337",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "전략적 의무",
+      "cost": 250,
+      "benefit": "전투 중 전략적 선택 효과 강화",
+      "drawback": "자원 조달 어려움",
+      "upgradePath": "전략적 선택 효과 확장"
+    },
+    {
+      "id": "camp_0338",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "싸움의 복음",
+      "cost": 180,
+      "benefit": "전투에서 사기 효과 강화",
+      "drawback": "심리적 요인의 부작용",
+      "upgradePath": "사기 효과 대폭 확장"
+    },
+    {
+      "id": "camp_0339",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "용기의 포즈",
+      "cost": 160,
+      "benefit": "용병단 내 용사 능력치 증가",
+      "drawback": "조직의 세부 사항 약화",
+      "upgradePath": "능력치 증가 기회 확대"
+    },
+    {
+      "id": "camp_0340",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "수호자의 신념",
+      "cost": 140,
+      "benefit": "아군의 방어력 증가",
+      "drawback": "결정적 순간의 반응력 저하",
+      "upgradePath": "방어력 대폭 증가"
+    },
+    {
+      "id": "camp_0341",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "선제 타격 교리",
+      "cost": 120,
+      "benefit": "전투 첫 턴 아군 전원 행동력 +1, 명중 +5",
+      "drawback": "첫 턴 방어력 -2",
+      "upgradePath": "2단계: 첫 턴 행동력 +2, 명중 +10, 방어력 -1"
+    },
+    {
+      "id": "camp_0342",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "신속한 발놀림",
+      "cost": 100,
+      "benefit": "아군 전원 이동력 +1, 회피 +5",
+      "drawback": "최대 체력 -5%",
+      "upgradePath": "2단계: 이동력 +2, 회피 +10, 최대 체력 -3%"
+    },
+    {
+      "id": "camp_0343",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "분쇄의 맹세",
+      "cost": 200,
+      "benefit": "아군 전원 치명타 확률 +10%, 치명타 피해 +20%",
+      "drawback": "아군 전원 명중 -5",
+      "upgradePath": "2단계: 치명타 확률 +15%, 치명타 피해 +35%, 명중 -3"
+    },
+    {
+      "id": "camp_0344",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "습격의 달인",
+      "cost": 180,
+      "benefit": "기습 공격 시(적이 아직 행동하지 않은 경우) 피해 +30%",
+      "drawback": "피격 시 받는 피해 +10%",
+      "upgradePath": "2단계: 기습 피해 +50%, 피격 피해 +15%"
+    },
+    {
+      "id": "camp_0345",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "돌격 교리",
+      "cost": 220,
+      "benefit": "돌격 시 이동 거리 1칸당 피해 +5% (최대 +25%)",
+      "drawback": "돌격 후 방어력 -3 (1턴)",
+      "upgradePath": "2단계: 이동 거리 1칸당 피해 +8% (최대 +40%), 방어력 -2"
+    },
+    {
+      "id": "camp_0346",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "속도의 우위",
+      "cost": 210,
+      "benefit": "아군 전원 선제권 +1, 적보다 먼저 행동할 확률 +20%",
+      "drawback": "아군 전원 방어력 -2",
+      "upgradePath": "2단계: 선제권 +2, 선제 확률 +35%, 방어력 -1"
+    },
+    {
+      "id": "camp_0347",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "파괴의 일격",
+      "cost": 250,
+      "benefit": "아군 전원 방어 관통 +10%",
+      "drawback": "아군 전원 공격 속도 -10%",
+      "upgradePath": "2단계: 방어 관통 +20%, 공격 속도 -5%"
+    },
+    {
+      "id": "camp_0348",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전장의 이리",
+      "cost": 230,
+      "benefit": "적을 처치하면 20% 확률로 즉시 추가 행동(1회/턴)",
+      "drawback": "추가 행동 시 체력 -5% 소모",
+      "upgradePath": "2단계: 확률 35%, 체력 소모 -3%"
+    },
+    {
+      "id": "camp_0349",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈자의 깃발",
+      "cost": 260,
+      "benefit": "전투 승리 시 획득하는 모든 자원(크라운, 실링, 재료) +15%",
+      "drawback": "전투 중 아군 사기 -10% (승리 시 회복)",
+      "upgradePath": "2단계: 자원 +30%, 사기 -5%"
+    },
+    {
+      "id": "camp_0350",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "기동 방어 교리",
+      "cost": 200,
+      "benefit": "이동 후 방어력 +2, 회피 +10% (1턴)",
+      "drawback": "이동하지 않으면 방어력 -1",
+      "upgradePath": "2단계: 이동 후 방어력 +4, 회피 +15%, 미이동 시 방어력 -0"
+    },
+    {
+      "id": "camp_0351",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "치명적인 매복",
+      "cost": 280,
+      "benefit": "매복 상태에서 공격 시 피해 +50%, 명중 +20%",
+      "drawback": "매복 해제 후 1턴 동안 행동력 -1",
+      "upgradePath": "2단계: 매복 피해 +80%, 명중 +30%, 행동력 -0"
+    },
+    {
+      "id": "camp_0352",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "속공 전술",
+      "cost": 320,
+      "benefit": "전투 시작 시 아군 전원 2칸 즉시 이동 가능",
+      "drawback": "첫 턴 동안 방어력 -4",
+      "upgradePath": "2단계: 3칸 즉시 이동, 방어력 -2"
+    },
+    {
+      "id": "camp_0353",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈의 대가",
+      "cost": 350,
+      "benefit": "적 처치 시 10% 확률로 희귀 아이템 획득, 크라운 +50%",
+      "drawback": "아군 전원 최대 체력 -10%",
+      "upgradePath": "2단계: 희귀 아이템 확률 20%, 크라운 +80%, 최대 체력 -5%"
+    },
+    {
+      "id": "camp_0354",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "최후의 약탈",
+      "cost": 400,
+      "benefit": "전투에서 승리할 때마다 아군 전원의 공격력 +1 (누적, 최대 +10), 이동력 +1 (최대 +5)",
+      "drawback": "패배 시 누적 보너스 전부 초기화",
+      "upgradePath": "2단계: 공격력 최대 +15, 이동력 최대 +8"
+    },
+    {
+      "id": "camp_0355",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "강철의 벽",
+      "cost": 120,
+      "benefit": "방어력이 20% 증가합니다.",
+      "drawback": "공격력이 10% 감소합니다.",
+      "upgradePath": "방어력이 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0356",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "생존의 미학",
+      "cost": 150,
+      "benefit": "전투 종료 후 회복력이 15% 증가합니다.",
+      "drawback": "전투 중 체력 소모가 5% 증가합니다.",
+      "upgradePath": "회복력이 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0357",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "사기의 기치",
+      "cost": 100,
+      "benefit": "용병의 사기가 25% 증가합니다.",
+      "drawback": "사기가 높아짐에 따라 과도한 위험을 감수할 수 있습니다.",
+      "upgradePath": "사기가 추가로 15% 증가합니다."
+    },
+    {
+      "id": "camp_0358",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "자원 관리의 달인",
+      "cost": 130,
+      "benefit": "자원 획득량이 20% 증가합니다.",
+      "drawback": "전투 효과가 5% 감소합니다.",
+      "upgradePath": "자원 획득량이 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0359",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전투 의지",
+      "cost": 140,
+      "benefit": "전투 중 행동력이 10% 증가합니다.",
+      "drawback": "행동력이 쉽게 소모됩니다.",
+      "upgradePath": "행동력이 추가로 5% 증가합니다."
+    },
+    {
+      "id": "camp_0360",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "신속한 대응",
+      "cost": 160,
+      "benefit": "회피율이 15% 증가합니다.",
+      "drawback": "공격 장비의 내구도가 빨리 소모됩니다.",
+      "upgradePath": "회피율이 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0361",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "영혼의 방패",
+      "cost": 180,
+      "benefit": "특정 공격에 대한 저항력이 20% 증가합니다.",
+      "drawback": "지속적인 공격으로 인해 지치기 쉬워집니다.",
+      "upgradePath": "저항력이 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0362",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "하늘의 지혜",
+      "cost": 170,
+      "benefit": "전투 시 치유 효과가 5% 증가합니다.",
+      "drawback": "치유 의존도가 높아질 수 있습니다.",
+      "upgradePath": "치유 효과가 추가로 5% 증가합니다."
+    },
+    {
+      "id": "camp_0363",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "연합의 힘",
+      "cost": 150,
+      "benefit": "팀워크 강화로 모든 용병의 공격력이 8% 증가합니다.",
+      "drawback": "각 용병의 개별 능력이 일부 희생될 수 있습니다.",
+      "upgradePath": "공격력이 추가로 4% 증가합니다."
+    },
+    {
+      "id": "camp_0364",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전략적 조정",
+      "cost": 165,
+      "benefit": "용병의 전투 배치에 따른 효과가 15% 증가합니다.",
+      "drawback": "배치 변경 시 사기가 일시적으로 하락합니다.",
+      "upgradePath": "전투 배치 효과가 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0365",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "혼란의 방지",
+      "cost": 155,
+      "benefit": "혼란 상태에서 회복 비율이 20% 증가합니다.",
+      "drawback": "혼란 발생 시, 모든 아군의 치명타 확률이 5% 감소합니다.",
+      "upgradePath": "회복 비율이 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0366",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "방어 스타트",
+      "cost": 125,
+      "benefit": "전투 개시 시 모든 용병의 방어력이 10% 증가합니다.",
+      "drawback": "전투 초기 공격력이 감소합니다.",
+      "upgradePath": "방어력이 추가로 5% 증가합니다."
+    },
+    {
+      "id": "camp_0367",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "자급 자족",
+      "cost": 140,
+      "benefit": "자원 사용 효율이 15% 증가합니다.",
+      "drawback": "전투에서 얻는 자원이 감소합니다.",
+      "upgradePath": "자원 사용 효율이 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0368",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전략적 은신",
+      "cost": 160,
+      "benefit": "은신 상태에서 공격 시 추가 피해가 15% 증가합니다.",
+      "drawback": "은신 유지에 따른 체력 소모가 증가합니다.",
+      "upgradePath": "추가 피해가 10% 증가합니다."
+    },
+    {
+      "id": "camp_0369",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "신속한 치료",
+      "cost": 130,
+      "benefit": "치료 속도가 20% 증가합니다.",
+      "drawback": "치료를 위해 소모되는 자원이 증가합니다.",
+      "upgradePath": "치료 속도가 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0370",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전투의 신념",
+      "cost": 150,
+      "benefit": "사기 상승으로 인한 추가 공격력이 5% 증가합니다.",
+      "drawback": "사기가 낮을 때 전투 효과가 감소합니다.",
+      "upgradePath": "추가 공격력이 3% 증가합니다."
+    },
+    {
+      "id": "camp_0371",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "민첩한 전술",
+      "cost": 145,
+      "benefit": "회피율이 10% 증가합니다.",
+      "drawback": "공격 시 피해가 감소할 수 있습니다.",
+      "upgradePath": "회피율이 추가로 5% 증가합니다."
+    },
+    {
+      "id": "camp_0372",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "협상의 달인",
+      "cost": 135,
+      "benefit": "자원을 할인받을 확률이 25% 증가합니다.",
+      "drawback": "자원 소모가 증가할 수 있습니다.",
+      "upgradePath": "할인 확률이 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0373",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "강타의 집중",
+      "cost": 155,
+      "benefit": "치명타 확률이 10% 증가합니다.",
+      "drawback": "기본 공격력이 감소할 수 있습니다.",
+      "upgradePath": "치명타 확률이 추가로 5% 증가합니다."
+    },
+    {
+      "id": "camp_0374",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "유연한 전술",
+      "cost": 125,
+      "benefit": "전투 상황에 따라 즉각적인 행동력을 15% 증가시킵니다.",
+      "drawback": "행동력이 소모되기 쉽습니다.",
+      "upgradePath": "즉각적인 행동력이 추가로 10% 증가합니다."
+    },
+    {
+      "id": "camp_0375",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "잿물 담금질 구덩이",
+      "cost": 150,
+      "benefit": "무기 1자루를 소모해 같은 등급의 무작위 부위 장비 1개를 '불림' 상태로 제작, 불림 장비는 공격 시 15% 확률로 방어도 2 무시",
+      "drawback": "제작한 장비는 다음 전투 종료 시 '담금 균열'이 생겨 내구도 -20",
+      "upgradePath": "2단계: 불림 장비에 '합금 기억' 부여, 전투 3회마다 방어도 무시 확률 +5% 누적(최대 30%)"
+    },
+    {
+      "id": "camp_0376",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "숯가죽 못질대",
+      "cost": 120,
+      "benefit": "경갑·중갑 각 1개를 해체해 '가죽못' 3개 획득, 가죽못으로 방어구에 '못 박기' 1회당 최대 체력 +6",
+      "drawback": "못 박기 3회 이상 시 회피 -3, 이동 -1",
+      "upgradePath": "2단계: 못을 뽑아 다른 방어구에 재사용 가능, 뽑을 때 50% 확률로 못 보존"
+    },
+    {
+      "id": "camp_0377",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "녹슬지 않는 열쇠틀",
+      "cost": 200,
+      "benefit": "전투에서 파괴된 방패를 '열쇠틀'로 재련, 방패 파괴 시 1회에 한해 피해를 20 흡수하는 '잔불 버티기' 발동",
+      "drawback": "방패를 재련할 때마다 방패 내구도 최대치 -10%",
+      "upgradePath": "2단계: 잔불 버티기 피해 흡수 35로 증가, 발동 시 주변 아군 사기 +4"
+    },
+    {
+      "id": "camp_0378",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "폐기된 도가니의 발치",
+      "cost": 180,
+      "benefit": "모든 아군 장비의 '부식' 저항 +25%, 역병·산성 피해 -2",
+      "drawback": "모든 아군의 장비 판매가 -30% (도가니가 쇠를 삼킨다)",
+      "upgradePath": "2단계: 부식 저항 +45%, 대신 야영지 식량 소비 +10%"
+    },
+    {
+      "id": "camp_0379",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "버려진 망치의 제단",
+      "cost": 90,
+      "benefit": "무기 강화 실패 시 재료 50% 환급, 강화 성공 시 '망치의 잔향'으로 다음 강화 비용 -20%",
+      "drawback": "제단에 오른 무기는 강화 3회마다 '균열' 1중첩, 3중첩 시 최대 내구도 -15",
+      "upgradePath": "2단계: 환급률 70%, 강화 성공 시 10% 확률로 '이중 벼림' 추가 옵션 1개"
+    },
+    {
+      "id": "camp_0380",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "전리품 뼈맞춤 작업대",
+      "cost": 130,
+      "benefit": "적 처치 시 10% 확률로 '뼈 파편' 획득, 뼈 파편 5개로 무작위 저주 해제 1회",
+      "drawback": "작업대에서 만든 해제는 20% 확률로 실패하고 저주가 '증폭'됨",
+      "upgradePath": "2단계: 뼈 파편 드롭 15%, 해제 실패 시에도 저주 1개만 제거"
+    },
+    {
+      "id": "camp_0381",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "담금질된 맹세의 모루",
+      "cost": 220,
+      "benefit": "파티 전원 장비 1개씩 '맹세 각인' 부여, 각인 장비는 착용자 사기 10 이상일 때 피해 +2",
+      "drawback": "사기 10 미만 시 피해 -2 (맹세가 흔들린다)",
+      "upgradePath": "2단계: 사기 20 이상일 때 피해 +4, 사기 5 미만 시 회피 -4"
+    },
+    {
+      "id": "camp_0382",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "고철 수집가의 수레",
+      "cost": 110,
+      "benefit": "야영지 귀환 시 전투에서 버린 장비 1개당 크라운 +8, 장비 5개 이상이면 '고철 더미'로 방어구 1개 제작",
+      "drawback": "수레가 무거워 귀환 이동력 -1, 야영지 습격 시 수레 파괴 확률 25%",
+      "upgradePath": "2단계: 크라운 +12, 습격 파괴 확률 10%로 감소"
+    },
+    {
+      "id": "camp_0383",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "얼음물 급랭조",
+      "cost": 160,
+      "benefit": "무기 1자루 ' 급랭' 처리, 공격 시 10% 확률로 대상 이동력 -2 (1턴)",
+      "drawdown": "급랭 무기는 사용 시 5% 확률로 '취성' 발생, 해당 전투 동안 최대 내구도 -25%",
+      "upgradePath": "2단계: 이동력 -3으로 증가, 취성 확률 3%로 감소"
+    },
+    {
+      "id": "camp_0384",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "장인의 눈금 자",
+      "cost": 140,
+      "benefit": "장비 제작 시 원하는 부위 1개를 선택 가능(무작위 2개 중 1개), 제작 비용 -10%",
+      "drawback": "선택 제작 시 10% 확률로 '눈금 오차' 발생, 제작품 품질 1단계 하락",
+      "upgradePath": "2단계: 부위 선택 2개까지 가능, 눈금 오차 5%로 감소"
+    },
+    {
+      "id": "camp_0385",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "부서진 왕관의 금고",
+      "cost": 260,
+      "benefit": "'왕관 파편' 3개를 모아 무기 1자루에 '왕의 흔적' 부여, 왕의 흔적 무기는 사기 -5마다 피해 +1(최대 +5)",
+      "drawback": "왕관 파편은 매 전투 승리 시 1개씩만 획득, 금고에 보관된 장비는 습격 시 약탈 우선순위",
+      "upgradePath": "2단계: 왕의 흔적 피해 최대 +8, 파편 획득 2개로 증가"
+    },
+    {
+      "id": "camp_0386",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 홈 파는 송곳",
+      "cost": 170,
+      "benefit": "장비 1개에 룬 홈 1개 추가(최대 2개), 룬 장착 시 룬 효과 +10%",
+      "drawback": "홈 추가 시 장비 최대 내구도 -10, 홈 2개 장비는 파괴 시 룬 손실 50%",
+      "upgradePath": "2단계: 홈 최대 3개, 룬 효과 +20%"
+    },
+    {
+      "id": "camp_0387",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "잊힌 서기의 룬 사전",
+      "cost": 210,
+      "benefit": "룬 조합 시 '실패'를 '부분 성공'으로 전환(룬 1개만 소모), 룬 제작 시간 -1일",
+      "drawback": "부분 성공 룬은 효과 70%만 발휘, 사전을 사용할수록 '서기의 망령' 출현 확률 +5%(야영지 혼란)",
+      "upgradePath": "2단계: 부분 성공 효과 85%, 망령 출현 확률 2%로 감소"
+    },
+    {
+      "id": "camp_0388",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "피로 새긴 룬 판",
+      "cost": 190,
+      "benefit": "아군 1명의 장비에 '피의 룬' 각인, 체력 30% 이하일 때 공격 시 피해 +6 및 체력 3 회복",
+      "drawback": "피의 룬은 전투마다 착용자 최대 체력 -3 누적(야영지에서만 회복)",
+      "upgradePath": "2단계: 체력 40% 이하 발동, 피해 +9 및 체력 5 회복, 최대 체력 감소 -2"
+    },
+    {
+      "id": "camp_0389",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "메아리 룬 작업대",
+      "cost": 230,
+      "benefit": "룬 1개를 '메아리'로 복제(전투 1회 한정, 복제 룬은 전투 종료 시 소멸)",
+      "drawback": "복제 룬 사용 시 원본 룬의 쿨다운 2배, 전투 중 복제 룬은 해제 불가",
+      "upgradePath": "2단계: 복제 룬 전투 2회 유지, 원본 쿨다운 1.5배"
+    },
+    {
+      "id": "camp_0390",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "저주받은 룬 감별대",
+      "cost": 200,
+      "benefit": "미확인 룬 3개를 감별해 1개를 확정 획득, 감별된 룬은 '정화'되어 저주 룬 아님",
+      "drawback": "감별 시 25% 확률로 '역류' 발생, 감별대 주변 아군 1명 사기 -5",
+      "upgradePath": "2단계: 감별 확정 2개, 역류 확률 15%"
+    },
+    {
+      "id": "camp_0391",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬 먹인 가죽끈",
+      "cost": 100,
+      "benefit": "룬을 장비에 묶는 방식으로 '탈착' 자유화, 전투 중 룬 교체 1회 가능(행동력 1)",
+      "drawback": "교체한 룬은 해당 전투 동안 효과 -15%, 가죽끈은 전투마다 1개 소모",
+      "upgradePath": "2단계: 전투 중 교체 2회, 효과 감소 -8%"
+    },
+    {
+      "id": "camp_0392",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "교리: 쇠는 피를 기억한다",
+      "cost": 240,
+      "benefit": "모든 아군 무기 피해 +3, 장비 파괴 시 주변 적 1명에게 피해 6",
+      "drawback": "아군이 입는 장비 내구도 피해 +20%, 수리 비용 +25%",
+      "upgradePath": "2단계: 무기 피해 +5, 장비 파괴 피해 10, 내구도 피해 +15%"
+    },
+    {
+      "id": "camp_0393",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "교리: 홈은 곧 상처다",
+      "cost": 260,
+      "benefit": "룬 홈 1개당 아군 최대 체력 +8, 룬 효과 +15%",
+      "drawback": "룬 홈이 파괴되면 아군 최대 체력 -8 및 사기 -10, 홈 파괴 확률 +10%",
+      "upgradePath": "2단계: 홈당 최대 체력 +12, 룬 효과 +25%, 홈 파괴 확률 +5%"
+    },
+    {
+      "id": "camp_0394",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "교리: 잿더미의 맹세",
+      "cost": 300,
+      "benefit": "전투에서 아군 2명 이상 쓰러지면 남은 아군 전원 무기 피해 +5, 방어도 +3(전투 종료까지)",
+      "drawback": "쓰러진 아군 1명당 야영지 복귀 시 크라운 -15, 교리 채택 중 아군 부활 비용 +50%",
+      "upgradePath": "2단계: 피해 +8, 방어도 +5, 크라운 -10"
+    },
+    {
+      "id": "camp_0395",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "혼돈의 구역",
+      "cost": 150,
+      "benefit": "전투 중 아군의 치유량 15% 증가.",
+      "drawback": "출입 시 10% 확률로 일시적인 혼란 효과.",
+      "upgradePath": "치유량 증가가 25%로 상승하며, 혼란 효과 해소."
+    },
+    {
+      "id": "camp_0396",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "화염의 회관",
+      "cost": 180,
+      "benefit": "단위 전투력 증가 +5% (모든 전투 시).",
+      "drawback": "제물로 주어야 하는 화염 충전 매일 1개.",
+      "upgradePath": "전투력 증가 +10%, 제물 요구량 감소."
+    },
+    {
+      "id": "camp_0397",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "밤의 성소",
+      "cost": 200,
+      "benefit": "야간 전투 시 모든 아군의 명중률 +10%.",
+      "drawback": "오전의 마법 보호 감소.",
+      "upgradePath": "명중률 증가가 +15%로 상승하고 다크 마법 면역."
+    },
+    {
+      "id": "camp_0398",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "영혼의 성역",
+      "cost": 170,
+      "benefit": "적의 사기를 5% 하락시키는 힘.",
+      "drawback": "지속적인 혼란으로 나쁜 기운 증가.",
+      "upgradePath": "사기 하락 %가 10%로 이끌고, 나쁜 기운 완화."
+    },
+    {
+      "id": "camp_0399",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "전투의 교훈",
+      "cost": 160,
+      "benefit": "모든 아군의 경험치 10% 증가.",
+      "drawback": "훈련 시 위험성 5% 증가.",
+      "upgradePath": "경험치 증가가 15%로 상승하여 위험성 감소."
+    },
+    {
+      "id": "camp_0400",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "철의 경계",
+      "cost": 190,
+      "benefit": "추가적인 방어력 5% 부여.",
+      "drawback": "지속적인 방어력 소모로 인해 후퇴 시 -1 감소.",
+      "upgradePath": "방어력 증가가 10%로 상승, 후퇴 시 감소 없음."
+    },
+    {
+      "id": "camp_0401",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "그림자의 방",
+      "cost": 140,
+      "benefit": "은신 효과 부여, 적의 탐지를 20% 감소.",
+      "drawback": "이동 속도 10% 감소.",
+      "upgradePath": "은신 효과가 증가하고 탐지율 감소가 30%로 상승."
+    },
+    {
+      "id": "camp_0402",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "하얀 심연의 공간",
+      "cost": 210,
+      "benefit": "모든 공격력 +5% 증가.",
+      "drawback": "매일 저주 카드 1개 발생.",
+      "upgradePath": "공격력 증가 +10%, 저주 카드 발생 감소."
+    },
+    {
+      "id": "camp_0403",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "야수의 소굴",
+      "cost": 165,
+      "benefit": "간단한 치유 효과 발동.",
+      "drawback": "하루에 한 번만 발동 가능.",
+      "upgradePath": "치유 효과가 강화되고 발동 빈도 증가."
+    },
+    {
+      "id": "camp_0404",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "무한의 문",
+      "cost": 220,
+      "benefit": "모든 아군의 스킬 재사용 대기 시간 -1.",
+      "drawback": "사용 후 다음 전투의 스킬 효과 -10%.",
+      "upgradePath": "재사용 시간 감소 +2, 부정 효과 감소."
+    },
+    {
+      "id": "camp_0405",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "어둠의 전당",
+      "cost": 155,
+      "benefit": "적의 마법 공격 차단 확률 +15%.",
+      "drawback": "명중률 5% 감소.",
+      "upgradePath": "차단 확률 +20%, 명중률 감소 해소."
+    },
+    {
+      "id": "camp_0406",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "정화의 회랑",
+      "cost": 195,
+      "benefit": "전투 탈출 시 20% 생존 보장.",
+      "drawback": "전투 시작 시 사기 -5.",
+      "upgradePath": "생존 보장률 30%로 상승, 사기 감소 해소."
+    },
+    {
+      "id": "camp_0407",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "별의 재단",
+      "cost": 205,
+      "benefit": "상한선 없는 체력 회복 +10.",
+      "drawback": "두 번 이상 사용 시 부작용 발생.",
+      "upgradePath": "회복량 증가 +15, 부작용 감소."
+    },
+    {
+      "id": "camp_0408",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "망자의 목소리",
+      "cost": 175,
+      "benefit": "적의 방어력 일시적으로 감소 (-10%).",
+      "drawback": "전투 중 아군의 사기 감소.",
+      "upgradePath": "방어력 감소 효과 증가, 사기 감소 효과 완화."
+    },
+    {
+      "id": "camp_0409",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "법의 장막",
+      "cost": 190,
+      "benefit": "적의 기습 공격 무효화.",
+      "drawback": "전투 중 방해 요소 증가.",
+      "upgradePath": "무효화 확률 증가, 방해 요소 감소."
+    },
+    {
+      "id": "camp_0410",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "구원의 서약",
+      "cost": 165,
+      "benefit": "전투 시 아군의 체력 회복 +5.",
+      "drawback": "과도한 사용 피로도 증가.",
+      "upgradePath": "회복량 증가 +10, 피로도 감소."
+    },
+    {
+      "id": "camp_0411",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "침묵의 감시자",
+      "cost": 160,
+      "benefit": "전투 시 적의 소음 차단.",
+      "drawback": "아군의 명중률 감소.",
+      "upgradePath": "차단 효과 강화, 명중률 감소 해소."
+    },
+    {
+      "id": "camp_0412",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "부름의 통로",
+      "cost": 215,
+      "benefit": "전투 시작 시 아군의 스킬 사용 가능.",
+      "drawback": "연속 사용 시 기술력 강등.",
+      "upgradePath": "스킬 사용 가능 횟수 증가, 기술력 강등 해소."
+    },
+    {
+      "id": "camp_0413",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "정복자의 전당",
+      "cost": 230,
+      "benefit": "전투 승리 시 획득할 수 있는 자원 +5%.",
+      "drawback": "패배 시 자원 감손.",
+      "upgradePath": "자원 증가 +10%, 패배 시 감손 감소."
+    },
+    {
+      "id": "camp_0414",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "근원의 연못",
+      "cost": 175,
+      "benefit": "매일 1회 체력 5 회복.",
+      "drawback": "사전 제물을 요구.",
+      "upgradePath": "체력 회복량이 8로 증가, 제물 요구량 감소."
+    },
+    {
+      "id": "camp_0415",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "선제의 파수꾼",
+      "cost": 120,
+      "benefit": "전투 시작 시 아군 전원이 1칸 이동한다.",
+      "drawback": "이동 후 첫 턴에 받는 피해 +10%",
+      "upgradePath": "전투 시작 시 2칸 이동, 피해 증가 5%로 감소"
+    },
+    {
+      "id": "camp_0416",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "돌격의 함성",
+      "cost": 180,
+      "benefit": "첫 턴에 공격력 +25%",
+      "drawback": "첫 턴 방어력 -20%",
+      "upgradePath": "첫 턴 공격력 +40%, 방어력 -10%"
+    },
+    {
+      "id": "camp_0417",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "발밑의 그림자",
+      "cost": 130,
+      "benefit": "적의 측면 공격 시 명중 +15%",
+      "drawback": "정면 공격 시 명중 -5%",
+      "upgradePath": "측면 공격 명중 +25%, 정면 공격 명중 -3%"
+    },
+    {
+      "id": "camp_0418",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "바람의 가호",
+      "cost": 140,
+      "benefit": "아군 전원의 기동력 +1",
+      "drawback": "방어력 -10%",
+      "upgradePath": "기동력 +2, 방어력 -5%"
+    },
+    {
+      "id": "camp_0419",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈의 미학",
+      "cost": 170,
+      "benefit": "전투 중 적 처치 시 30% 확률로 실링 획득",
+      "drawback": "획득한 실링의 10%를 교회에 헌납",
+      "upgradePath": "실링 획득 확률 50%, 헌납 5%"
+    },
+    {
+      "id": "camp_0420",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "그림자 도약",
+      "cost": 190,
+      "benefit": "기동 시 1칸 추가 이동",
+      "drawback": "기동 후 사기 -5",
+      "upgradePath": "2칸 추가 이동, 사기 -3"
+    },
+    {
+      "id": "camp_0421",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "신속한 손놀림",
+      "cost": 150,
+      "benefit": "아이템 사용 시 소모 행동력 -1",
+      "drawback": "아이템 사용 후 다음 턴 행동력 -1",
+      "upgradePath": "행동력 소모 없음, 다음 턴 행동력 -1 유지"
+    },
+    {
+      "id": "camp_0422",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈의 함성",
+      "cost": 180,
+      "benefit": "적 처치 시 주변 아군 사기 +5",
+      "drawback": "아군 사기 회복량 -10%",
+      "upgradePath": "사기 +8, 회복량 -5%"
+    },
+    {
+      "id": "camp_0423",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "바람의 칼날",
+      "cost": 220,
+      "benefit": "기동 후 첫 공격 피해 +30%",
+      "drawback": "기동 후 첫 공격 명중 -10%",
+      "upgradePath": "피해 +45%, 명중 -5%"
+    },
+    {
+      "id": "camp_0424",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전리품 감정",
+      "cost": 130,
+      "benefit": "획득한 아이템의 가치 +15%",
+      "drawback": "아이템 판매 시 10% 손실",
+      "upgradePath": "가치 +25%, 판매 손실 5%"
+    },
+    {
+      "id": "camp_0425",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "돌풍의 일격",
+      "cost": 190,
+      "benefit": "연속 공격 시 두 번째 공격 피해 +25%",
+      "drawback": "연속 공격 시 명중 -10%",
+      "upgradePath": "피해 +40%, 명중 -5%"
+    },
+    {
+      "id": "camp_0426",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈자의 직감",
+      "cost": 160,
+      "benefit": "함정 발견 확률 +20%",
+      "drawback": "함정 해제 실패 시 피해 2배",
+      "upgradePath": "발견 확률 +35%, 실패 피해 1.5배"
+    },
+    {
+      "id": "camp_0427",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전장의 그림자",
+      "cost": 250,
+      "benefit": "적의 시야 밖에서 공격 시 피해 +30%",
+      "drawback": "아군의 시야 -1",
+      "upgradePath": "피해 +50%, 시야 -1 유지"
+    },
+    {
+      "id": "camp_0428",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "휘몰아치는 방패",
+      "cost": 150,
+      "benefit": "아군의 방어력이 10% 증가한다.",
+      "drawback": "사기 수치가 5% 감소한다.",
+      "upgradePath": "방어력이 추가로 5% 증가하며, 방어 포화 상태에서 적의 공격력이 10% 감소한다."
+    },
+    {
+      "id": "camp_0429",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "살아남은 자의 울림",
+      "cost": 180,
+      "benefit": "전투 후 생존 용병의 체력 회복량이 15% 증가한다.",
+      "drawback": "사기 감소 상태일 때 회복 효과가 반으로 줄어든다.",
+      "upgradePath": "정기적으로 사기가 회복되어, 전체 용병 사기 +8 증가."
+    },
+    {
+      "id": "camp_0430",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "밑바닥의 결단",
+      "cost": 130,
+      "benefit": "경제 자원 수확량이 10% 증가한다.",
+      "drawback": "전투 중 방어력이 5% 감소한다.",
+      "upgradePath": "경제 자원 수확량이 추가로 20% 증가하며, 자원 거래 시 가격이 5% 하락."
+    },
+    {
+      "id": "camp_0431",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "세심한 감시자",
+      "cost": 160,
+      "benefit": "적의 기습 공격에 대한 회피율이 15% 증가한다.",
+      "drawback": "사기 상태가 불리할 경우 회피율이 5% 감소한다.",
+      "upgradePath": "회피율이 추가로 10% 증가하며, 기습 공격을 시도할 경우 적의 사기 -10."
+    },
+    {
+      "id": "camp_0432",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "얽힌 초승달",
+      "cost": 145,
+      "benefit": "생존 용병의 방어력 저항력이 5 증가한다.",
+      "drawback": "공격력이 3% 감소한다.",
+      "upgradePath": "방어력 저항력이 추가로 10 증가하며, 저항력 활성화 시 공격력이 5% 증가."
+    },
+    {
+      "id": "camp_0433",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "불굴의 생명력",
+      "cost": 170,
+      "benefit": "체력이 10% 이하로 떨어질 경우 1회 자동 회복 효과가 발생한다.",
+      "drawback": "사용 후 3턴간 사기 -10.",
+      "upgradePath": "자동 회복량이 20% 증가하며 회복 후 즉시 사기 +5."
+    },
+    {
+      "id": "camp_0434",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "노련한 거래",
+      "cost": 155,
+      "benefit": "자원 거래 시 비율이 10% 증가한다.",
+      "drawback": "전투 중 경제 자원 소모량이 5% 증가한다.",
+      "upgradePath": "거래 비율이 추가로 15% 증가하며, 거래 후 1회 무료 재고 확인 가능."
+    },
+    {
+      "id": "camp_0435",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "자연의 수호자",
+      "cost": 140,
+      "benefit": "전투 중 자연의 힘을 받아 공격 피해의 5%를 회복한다.",
+      "drawback": "자연의 힘이 부족할 경우 회복 효과가 없어진다.",
+      "upgradePath": "회복 피해가 10%로 증가하며, 자연에서의 전투 시 추가 피해 +5."
+    },
+    {
+      "id": "camp_0436",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "신비한 불꽃",
+      "cost": 165,
+      "benefit": "전투 중 적에게 화상 피해를 주는 확률이 10% 증가한다.",
+      "drawback": "자신의 방어력이 5 감소한다.",
+      "upgradePath": "화상 확률이 추가로 15% 증가하며, 화상 피해가 10% 추가된다."
+    },
+    {
+      "id": "camp_0437",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "침묵의 지팡이",
+      "cost": 175,
+      "benefit": "적의 사기 저하 효과가 15% 증가한다.",
+      "drawback": "아군의 사기도 함께 저하될 위험이 5% 있다.",
+      "upgradePath": "사기 저하 효과가 추가로 20% 증가하며, 적의 행동력이 1 턴 감소."
+    },
+    {
+      "id": "camp_0438",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "무구의 힘",
+      "cost": 200,
+      "benefit": "특정 마물에 대한 피해가 20% 증가한다.",
+      "drawback": "기타 마물에 대한 피해가 5% 감소한다.",
+      "upgradePath": "특정 마물에 대한 피해가 추가로 10% 증가하며, 아군 피해량 감소가 누적되지 않는다."
+    },
+    {
+      "id": "camp_0439",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "희망의 끈",
+      "cost": 160,
+      "benefit": "아군의 사기가 5% 늘어난다.",
+      "drawback": "적군의 사기도 증가할 위험이 존재한다.",
+      "upgradePath": "사기 증가량이 추가로 10% 증가하며, 사기 손실 회복 효과 활성화."
+    },
+    {
+      "id": "camp_0440",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "감시의 눈",
+      "cost": 185,
+      "benefit": "적의 기습 공격에 대한 회피율이 20% 증가한다.",
+      "drawback": "아군의 방어력 -3.",
+      "upgradePath": "회피율이 추가로 15% 증가하며 기습 성공 시 적의 사기 -15."
+    },
+    {
+      "id": "camp_0441",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "어둠의 중재자",
+      "cost": 210,
+      "benefit": "아군의 사기가 15 증가하며, 적의 사기는 -10.",
+      "drawback": "상황에 따라 효과가 감소할 수 있다.",
+      "upgradePath": "사기가 추가로 15 증가하며, 적의 행동력 -2."
+    },
+    {
+      "id": "camp_0442",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "고통의 유산",
+      "cost": 175,
+      "benefit": "체력 회복 시 추가로 5%의 보호막을 생성한다.",
+      "drawback": "회복이 없으면 보호막 효과가 무의미하다.",
+      "upgradePath": "보호막 생성 비율이 10% 증가하며, 보호막이 유지되는 턴 수 +1."
+    },
+    {
+      "id": "camp_0443",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "진정한 헌신",
+      "cost": 160,
+      "benefit": "아군이 적에게 처치될 때마다 사기가 10 증가한다.",
+      "drawback": "적의 사기가 비슷하게 증가할 수 있다.",
+      "upgradePath": "사기 증가량이 추가로 5 증가하며, 처치된 적의 수에 따라 추가 효과 발동."
+    },
+    {
+      "id": "camp_0444",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "무정의 대가",
+      "cost": 220,
+      "benefit": "적의 공격력이 5% 감소한다.",
+      "drawback": "아군의 공격력이 5% 감소한다.",
+      "upgradePath": "적 공격력이 추가로 10% 감소하고 아군은 공격력이 그대로 유지."
+    },
+    {
+      "id": "camp_0445",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "생존의 예술",
+      "cost": 175,
+      "benefit": "용병의 생존 확률이 10% 증가한다.",
+      "drawback": "전투 중 방어력이 5% 감소한다.",
+      "upgradePath": "생존 확률이 추가로 15% 증가 및 생존 시 사기 +10."
+    },
+    {
+      "id": "camp_0446",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "파멸의 수확",
+      "cost": 200,
+      "benefit": "적 처치 시 자원 보상 10% 증가.",
+      "drawback": "적 처치 도중 사기 -5.",
+      "upgradePath": "자원 보상 증가량이 추가로 10% 증가하며, 자원 거래 시 기본 가격 추가 할인."
+    },
+    {
+      "id": "camp_0447",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "소리 없는 외침",
+      "cost": 190,
+      "benefit": "행동력이 10% 증가한다.",
+      "drawback": "적의 사기도 같은 비율로 증가할 수 있다.",
+      "upgradePath": "행동력 증가량이 5% 더 늘어나고, 행동력 회복 속도 +1."
+    },
+    {
+      "id": "camp_0448",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "잿불 숨결 대장간",
+      "cost": 90,
+      "benefit": "무기 강화 시 실링 소모 -20%, 화염 속성 부여 확률 +10%",
+      "drawback": "없음",
+      "upgradePath": "2단계: 강화 실패 시 재료 50% 환급, 3단계: 모든 무기에 '잿불 각인' 1회 무료 부여"
+    },
+    {
+      "id": "camp_0449",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "녹슨 못 벼림소",
+      "cost": 70,
+      "benefit": "부러진 무기 수리 비용 절반, 수리 후 내구도 +15%",
+      "drawback": "수리한 무기는 다음 전투 첫 턴 명중 -3",
+      "upgradePath": "2단계: 수리 무기 내구도 +30%, 3단계: '못 박은 자국'으로 적 방어 -2 부여"
+    },
+    {
+      "id": "camp_0450",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "숯먹은 모루",
+      "cost": 110,
+      "benefit": "방어구 제작·개조 시 필요한 광석 -1, 방어력 +1 보정",
+      "drawback": "제작 방어구의 무게 +1(회피 -2)",
+      "upgradePath": "2단계: 광석 -2, 3단계: 제작 방어구에 '열처리'로 화염 저항 +15%"
+    },
+    {
+      "id": "camp_0451",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "서리물 담금질 통",
+      "cost": 130,
+      "benefit": "냉기 속성 무기 제작 시 성공률 +25%, 냉기 피해 +2",
+      "drawback": "화염 공격 받을 때 추가 피해 +10%",
+      "upgradePath": "2단계: 냉기 저항 +10%, 3단계: 담금질한 무기로 적 처치 시 '동결' 1스택 부여"
+    },
+    {
+      "id": "camp_0452",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "폐허 수집 골방",
+      "cost": 60,
+      "benefit": "전리품 장비 분해 시 부품 +1, 희귀 부품 발견 확률 +5%",
+      "drawback": "분해 시 실링 획득 -30%",
+      "upgradePath": "2단계: 희귀 부품 +10%, 3단계: 분해로 '유물 파편' 획득 가능"
+    },
+    {
+      "id": "camp_0453",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "몰이 장단 병기고",
+      "cost": 100,
+      "benefit": "창·폴암류 무기 피해 +2, 사거리 판정 +1칸",
+      "drawback": "근접 1칸 전투 시 명중 -4",
+      "upgradePath": "2단계: 창 계열 방어 관통 +10%, 3단계: '장단 걸기'로 적 사기 -5"
+    },
+    {
+      "id": "camp_0454",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "뼈바늘 활시위 작업대",
+      "cost": 85,
+      "benefit": "원거리 무기 재장전 속도 +15%, 사거리 +1칸",
+      "drawback": "원거리 무기 내구도 감소 +20%",
+      "upgradePath": "2단계: 사거리 +2칸, 3단계: 첫 사격 명중 +10%"
+    },
+    {
+      "id": "camp_0455",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "방패 두들김 공방",
+      "cost": 95,
+      "benefit": "방패 방어력 +2, 방패 밀치기 피해 +3",
+      "drawback": "방패 착용 시 이동력 -1",
+      "upgradePath": "2단계: 방어 성공 시 적 밀쳐내기, 3단계: '철벽' 1회 무료 발동"
+    },
+    {
+      "id": "camp_0456",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "끓는 기름 병기고",
+      "cost": 120,
+      "benefit": "투척·화공 병기 제작 가능, 화염 지대 피해 +3",
+      "drawback": "야영지 화재 위험: 휴식 시 식량 -2",
+      "upgradePath": "2단계: 화염 지대 지속 +1턴, 3단계: '기름 부음'으로 적 방어 -3"
+    },
+    {
+      "id": "camp_0457",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "그을린 룬 판화대",
+      "cost": 140,
+      "benefit": "룬 각인 성공률 +15%, 룬 1개 추가 장착 슬롯",
+      "drawback": "룬 각인 실패 시 재료 완전 소실",
+      "upgradePath": "2단계: 룬 효과 +10%, 3단계: '이중 각인'으로 룬 2개 동시 발동"
+    },
+    {
+      "id": "camp_0458",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "왕들의 합창 룬 제단",
+      "cost": 160,
+      "benefit": "저주 계열 룬 제작 가능, 저주 저항 +10%",
+      "drawback": "제단 사용 시 파티 사기 -5",
+      "upgradePath": "2단계: 저주 룬을 아군 버프로 전환, 3단계: '합창 역전'으로 적 저주 반사"
+    },
+    {
+      "id": "camp_0459",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "심연 핏줄 룬 작업대",
+      "cost": 150,
+      "benefit": "생명력 흡수 룬 제작, 턴 시작 체력 재생 +2",
+      "drawback": "재생 중 받는 화염 피해 +20%",
+      "upgradePath": "2단계: 재생 +4, 3단계: '검은 핏줄'로 적 재생 무효화"
+    },
+    {
+      "id": "camp_0460",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "서리 각인 작업대",
+      "cost": 135,
+      "benefit": "냉기 룬 제작, 냉기 피해 +2, 적 이동력 -1",
+      "drawback": "아군 냉기 저항 -5%",
+      "upgradePath": "2단계: 적 이동력 -2, 3단계: '동결 파편'으로 적 행동력 -1"
+    },
+    {
+      "id": "camp_0461",
+      "type": "facility",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "회색 다리 대장간",
+      "cost": 180,
+      "benefit": "모든 장비 강화 비용 -25%, 강화 최대 단계 +1",
+      "drawback": "강화 시 실링 대신 식량 3 소모",
+      "upgradePath": "2단계: 강화 최대 단계 +2, 3단계: '다리 각인'으로 장비 1개 즉시 최대 강화"
+    },
+    {
+      "id": "camp_0462",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "불은 물려준다 교리",
+      "cost": 75,
+      "benefit": "장비를 동료에게 넘길 때 강화 수치 100% 유지",
+      "drawback": "넘겨받은 동료는 1전투 동안 명중 -2",
+      "upgradePath": "2단계: 명중 패널티 제거, 3단계: 넘겨줄 때 일시적 공격력 +2"
+    },
+    {
+      "id": "camp_0463",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "녹은 쇠도 쓴다 교리",
+      "cost": 65,
+      "benefit": "부러진 장비를 재료로 새 장비 제작 시 비용 -40%",
+      "drawback": "제작 장비 최대 내구도 -10%",
+      "upgradePath": "2단계: 내구도 패널티 -5%, 3단계: '재생 쇠'로 내구도 완전 회복 1회"
+    },
+    {
+      "id": "camp_0464",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "한 손은 모루에 교리",
+      "cost": 80,
+      "benefit": "야영지에서 대장간 작업 시 휴식 효율 +20%",
+      "drawback": "작업 중 야영지 경계 태세 -1(기습 시 피해 +10%)",
+      "upgradePath": "2단계: 경계 태세 패널티 제거, 3단계: 작업 완료 시 파티 사기 +5"
+    },
+    {
+      "id": "camp_0465",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "룬은 빚이다 교리",
+      "cost": 90,
+      "benefit": "룬 장착 시 해당 장비 강화 비용 -15%",
+      "drawback": "룬 제거 시 실링 20 소모",
+      "upgradePath": "2단계: 제거 비용 -50%, 3단계: 룬 교체 시 기존 룬 50% 환급"
+    },
+    {
+      "id": "camp_0466",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "불 앞의 침묵 교리",
+      "cost": 70,
+      "benefit": "대장간에서 작업하는 동안 파티 저주 저항 +8%",
+      "drawback": "작업 중 대화 이벤트 발생 불가(동료 우호도 상승 -20%)",
+      "upgradePath": "2단계: 저주 저항 +15%, 3단계: 작업 후 '고요한 손'으로 다음 전투 명중 +3"
+    },
+    {
+      "id": "camp_0467",
+      "type": "doctrine",
+      "group": "야영지 시설 — 대장간·병기고·룬 작업대",
+      "name": "심장을 벼리는 자 교리",
+      "cost": 200,
+      "benefit": "모든 장비 강화 최대 단계 +1, 룬 슬롯 +1",
+      "drawback": "강화 실패 시 파티 전원 사기 -8",
+      "upgradePath": "2단계: 슬롯 +2, 3단계: '벼림의 대가'로 강화 실패 1회 무효화"
+    },
+    {
+      "id": "camp_0468",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "피와 먼지의 재활용실",
+      "cost": 180,
+      "benefit": "부상자 치료 속도 20% 증가. 치료 중인 용병은 하루당 체력 3 회복.",
+      "drawback": "치료 재료로 실링 5 소모 (치료 1회당).",
+      "upgradePath": "재활용실 II: 치료 속도 35% 증가, 체력 회복 5. 실링 소모 4로 감소."
+    },
+    {
+      "id": "camp_0469",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "해진 붕대의 성소",
+      "cost": 220,
+      "benefit": "야영지 내 모든 용병의 질병 저항 +15%. 부상으로 인한 사기 감소 50% 완화.",
+      "drawback": "성소 유지비: 매일 실링 2 소모.",
+      "upgradePath": "해진 붕대의 성소 II: 질병 저항 +25%, 사기 감소 75% 완화. 유지비 실링 3."
+    },
+    {
+      "id": "camp_0470",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "뼈를 깎는 훈련장",
+      "cost": 250,
+      "benefit": "훈련 시 용병 경험치 획득 25% 증가. 훈련 중 부상 확률 10%.",
+      "drawback": "훈련 중 부상 시 추가 실링 10 소모.",
+      "upgradePath": "뼈를 깎는 훈련장 II: 경험치 40% 증가, 부상 확률 15%."
+    },
+    {
+      "id": "camp_0471",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "그림자 응시탑",
+      "cost": 200,
+      "benefit": "야영지 경계 성공률 +20%. 적 습격 시 아군 선제 공격 확률 25%.",
+      "drawback": "탑에 배치된 용병은 휴식 효과 50%만 받음.",
+      "upgradePath": "그림자 응시탑 II: 경계 성공률 +35%, 선제 공격 확률 40%. 휴식 효과 60%."
+    },
+    {
+      "id": "camp_0472",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "녹슨 못의 수술대",
+      "cost": 150,
+      "benefit": "부상 등급 '치명상' 치료 가능. 치료 성공 시 50% 확률로 부상 완전 회복.",
+      "drawback": "치료 실패 시 부상 악화 (체력 -10).",
+      "upgradePath": "녹슨 못의 수술대 II: 성공률 70%, 실패 시 체력 -5."
+    },
+    {
+      "id": "camp_0473",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "속삭이는 기도실",
+      "cost": 300,
+      "benefit": "매일 아침 무작위 용병 1명의 저주 1개 제거.",
+      "drawback": "제거된 저주는 50% 확률로 다른 용병에게 전이.",
+      "upgradePath": "속삭이는 기도실 II: 저주 2개 제거, 전이 확률 30%."
+    },
+    {
+      "id": "camp_0474",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "피로 얼룩진 모래밭",
+      "cost": 120,
+      "benefit": "용병 간 결투로 사기 +10. 결투 승리 시 해당 용병 경험치 +50.",
+      "drawback": "결투 패배 용병은 체력 -10, 사기 -5.",
+      "upgradePath": "피로 얼룩진 모래밭 II: 사기 +15, 경험치 +80. 패배 시 체력 -5, 사기 -3."
+    },
+    {
+      "id": "camp_0475",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "달빛 아래의 꿈해몽소",
+      "cost": 280,
+      "benefit": "용병의 악몽 확률 30% 감소. 악몽으로 인한 사기 감소 50% 완화.",
+      "drawback": "꿈해몽에 실링 5 소모 (용병 1명당 하루).",
+      "upgradePath": "달빛 아래의 꿈해몽소 II: 악몽 확률 50% 감소, 사기 감소 75% 완화. 비용 실링 3."
+    },
+    {
+      "id": "camp_0476",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "잊혀진 무덤의 훈련장",
+      "cost": 260,
+      "benefit": "훈련 시 무기 숙련도 획득 20% 증가. 숙련도 최대치 +1.",
+      "drawback": "훈련 중 5% 확률로 용병이 '공포' 상태 (사기 -10, 1일 지속).",
+      "upgradePath": "잊혀진 무덤의 훈련장 II: 숙련도 30% 증가, 최대치 +2. 공포 확률 3%."
+    },
+    {
+      "id": "camp_0477",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "부서진 방패의 감시탑",
+      "cost": 190,
+      "benefit": "야영지 방어력 +15%. 습격 시 아군 피해 10% 감소.",
+      "drawback": "탑 가동 중 야영지 이동 속도 20% 감소.",
+      "upgradePath": "부서진 방패의 감시탑 II: 방어력 +25%, 피해 15% 감소. 이동 속도 30% 감소."
+    },
+    {
+      "id": "camp_0478",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "녹슨 성수 채플",
+      "cost": 240,
+      "benefit": "성수 제작 가능: 사용 시 저주 1개 제거, 체력 20 회복. 하루 1개 생산.",
+      "drawback": "성수 제작에 실링 15 소모.",
+      "upgradePath": "녹슨 성수 채플 II: 하루 2개 생산, 제작 비용 실링 10."
+    },
+    {
+      "id": "camp_0479",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "가시 돋친 훈련장",
+      "cost": 210,
+      "benefit": "훈련 시 방어력 훈련 효율 30% 증가. 훈련 후 1일간 방어력 +5.",
+      "drawback": "훈련 중 체력 -5 (부상 위험).",
+      "upgradePath": "가시 돋친 훈련장 II: 방어력 훈련 효율 45% 증가, 훈련 후 방어력 +8."
+    },
+    {
+      "id": "camp_0480",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "메아리 없는 감시탑",
+      "cost": 230,
+      "benefit": "적의 은밀 접근 탐지 확률 +30%. 매복 방지.",
+      "drawback": "감시탑 요원의 시야 -10% (어둠 적응).",
+      "upgradePath": "메아리 없는 감시탑 II: 탐지 확률 +45%, 매복 완전 방지."
+    },
+    {
+      "id": "camp_0481",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "썩은 이끼의 약초상",
+      "cost": 170,
+      "benefit": "야생 약초 채집 시 30% 추가 획득. 약초 사용 시 치유량 +10.",
+      "drawback": "약초상 운영비: 매일 실링 1 소모.",
+      "upgradePath": "썩은 이끼의 약초상 II: 추가 획득 45%, 치유량 +15. 운영비 실링 2."
+    },
+    {
+      "id": "camp_0482",
+      "type": "facility",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "전투 함성 연습장",
+      "cost": 200,
+      "benefit": "훈련 시 사기 관련 능력치 획득 25% 증가. 전투 시작 시 아군 사기 +5.",
+      "drawback": "훈련 중 10% 확률로 목이 쉬어 1일간 사기 -5.",
+      "upgradePath": "전투 함성 연습장 II: 사기 능력치 40% 증가, 전투 시작 사기 +8."
+    },
+    {
+      "id": "camp_0483",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "피의 계약 교리",
+      "cost": 400,
+      "benefit": "모든 용병 공격력 +10%, 체력 +15.",
+      "drawback": "매일 실링 5 추가 소모. 용병 사기 -5.",
+      "upgradePath": "피의 계약 교리 II: 공격력 +15%, 체력 +25. 유지비 실링 8, 사기 -8."
+    },
+    {
+      "id": "camp_0484",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "고요한 명상 교리",
+      "cost": 350,
+      "benefit": "모든 용병 저항력 +20%, 악몽 면역.",
+      "drawback": "공격력 -10%, 이동 속도 -10%.",
+      "upgradePath": "고요한 명상 교리 II: 저항력 +30%, 공격력 -5%."
+    },
+    {
+      "id": "camp_0485",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "약탈자의 규율 교리",
+      "cost": 380,
+      "benefit": "전투 승리 시 추가 전리품 획득 확률 +25%, 실링 획득 +20%.",
+      "drawback": "용병 평판 -10 (용병 모집 비용 10% 증가).",
+      "upgradePath": "약탈자의 규율 교리 II: 전리품 확률 +40%, 실링 +30%. 평판 -15."
+    },
+    {
+      "id": "camp_0486",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "불굴의 맹세 교리",
+      "cost": 420,
+      "benefit": "부상 상태에서도 전투력 80% 유지 (기존 50%). 사망 확률 50% 감소.",
+      "drawback": "치료 속도 50% 감소.",
+      "upgradePath": "불굴의 맹세 교리 II: 부상 전투력 90% 유지, 사망 확률 70% 감소. 치료 속도 40% 감소."
+    },
+    {
+      "id": "camp_0487",
+      "type": "doctrine",
+      "group": "야영지 시설 — 의무막사·성소·훈련장·감시탑",
+      "name": "심연의 속삭임 교리",
+      "cost": 500,
+      "benefit": "모든 용병 경험치 획득 +30%, 심연 마법 저항 +25%.",
+      "drawback": "매일 5% 확률로 무작위 용병이 '광기' 상태 (1일간 통제 불가).",
+      "upgradePath": "심연의 속삭임 교리 II: 경험치 +45%, 마법 저항 +35%. 광기 확률 3%."
+    },
+    {
+      "id": "camp_0488",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "선제 절단 교리",
+      "cost": 180,
+      "benefit": "전투 첫 턴에 한해 아군 전원 이동 +1, 근접 첫 공격 명중 +10",
+      "drawback": "첫 턴에 가한 피해는 20% 감소",
+      "upgradePath": "첫 턴 이동 +2, 명중 +15, 피해 감소 10%로 완화"
+    },
+    {
+      "id": "camp_0489",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "약탈자 걸음새",
+      "cost": 150,
+      "benefit": "전투 승리 시 획득 크라운 +25%, 이동력 2 이상 남기고 턴 종료 시 회피 +5",
+      "drawback": "야영지 식량 소모 +15%",
+      "upgradePath": "크라운 +40%, 회피 +10, 식량 소모 +10%로 완화"
+    },
+    {
+      "id": "camp_0490",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "이중 칼날 대형",
+      "cost": 220,
+      "benefit": "같은 적을 두 명이 연속 공격하면 두 번째 공격 피해 +20%",
+      "drawback": "아군 방어 -3",
+      "upgradePath": "연속 공격 피해 +35%, 방어 -2로 완화"
+    },
+    {
+      "id": "camp_0491",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "그림자 추격",
+      "cost": 200,
+      "benefit": "적을 처치한 아군이 즉시 2칸 이동(턴당 1회)",
+      "drawback": "이동 시 기회 공격 받음, 사기 소모 3",
+      "upgradePath": "3칸 이동, 기회 공격 무시, 사기 소모 2"
+    },
+    {
+      "id": "camp_0492",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "파상 돌격 교리",
+      "cost": 240,
+      "benefit": "3칸 이상 이동 후 공격 시 피해 +25%, 넉백 1칸",
+      "drawback": "돌격한 유닛의 다음 턴 행동력 -1",
+      "upgradePath": "피해 +40%, 넉백 2칸, 행동력 패널티 제거"
+    },
+    {
+      "id": "camp_0493",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "불시 습격 편성",
+      "cost": 190,
+      "benefit": "전투 시작 시 아군 2명이 적 후방 3칸 내에 배치 가능",
+      "drawback": "후방 배치 유닛은 첫 턴 방어 -5",
+      "upgradePath": "3명 후방 배치, 방어 패널티 -3으로 완화"
+    },
+    {
+      "id": "camp_0494",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "흙먼지 질주",
+      "cost": 170,
+      "benefit": "이동 시 지나친 칸에 먼지 표식 생성, 표식 위 적 명중 -8",
+      "drawback": "아군도 표식 위에서 명중 -3",
+      "upgradePath": "적 명중 -12, 아군 패널티 제거"
+    },
+    {
+      "id": "camp_0495",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "탐욕의 몰이",
+      "cost": 210,
+      "benefit": "적 사망 시 30% 확률로 추가 크라운, 아군 사기 +2",
+      "drawback": "적 처치 경험치 -20%",
+      "upgradePath": "추가 크라운 45%, 사기 +4, 경험치 -10%"
+    },
+    {
+      "id": "camp_0496",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "칼끝 집중 훈련",
+      "cost": 230,
+      "benefit": "동일 대상 집중 공격 시 매 공격마다 명중 +5 누적(최대 +20)",
+      "drawdown": "없음",
+      "drawback": "대상이 바뀌면 누적 초기화",
+      "upgradePath": "누적 최대 +35, 대상 변경 시 절반 유지"
+    },
+    {
+      "id": "camp_0497",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "야습 편대",
+      "cost": 200,
+      "benefit": "밤 전투에서 아군 명중 +10, 적 명중 -5",
+      "drawback": "낮 전투에서 아군 명중 -5",
+      "upgradePath": "밤 명중 +15, 적 -8, 낮 패널티 -3"
+    },
+    {
+      "id": "camp_0498",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전리품 장비 전용",
+      "cost": 180,
+      "benefit": "장비 내구도 소모 -30%, 수리 비용 -40%",
+      "drawback": "신규 장비 장착 시 첫 전투 명중 -5",
+      "upgradePath": "내구도 -50%, 수리 -60%, 패널티 제거"
+    },
+    {
+      "id": "camp_0499",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "포위 사냥법",
+      "cost": 260,
+      "benefit": "적이 아군 2명 이상에게 인접 시 받는 피해 +15%, 아군 협공 피해 +10%",
+      "drawback": "아군이 고립되면 받는 피해 +10%",
+      "upgradePath": "적 피해 +25%, 협공 +18%, 고립 패널티 +5%로 완화"
+    },
+    {
+      "id": "camp_0500",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "칼집 없는 검",
+      "cost": 220,
+      "benefit": "무기 교체 비용 없음, 전투 중 무기 교체 시 행동력 소모 없음",
+      "drawback": "방어구 교체 시 행동력 2 소모",
+      "upgradePath": "무기·방어구 교체 모두 무료, 교체 시 명중 +5"
+    },
+    {
+      "id": "camp_0501",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "피의 계약 갱신",
+      "cost": 300,
+      "benefit": "용병 급여 -25%, 계약 위반 시 페널티 면제 1회",
+      "drawback": "급여 미지급 시 사기 -15(기존 -10)",
+      "upgradePath": "급여 -40%, 면제 2회, 미지급 사기 -12"
+    },
+    {
+      "id": "camp_0502",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "추격의 북소리",
+      "cost": 190,
+      "benefit": "적이 도주 판정 시 아군 이동 +2, 도주 적 처치 시 크라운 +30",
+      "drawback": "도주 적을 놓치면 사기 -8",
+      "upgradePath": "이동 +3, 크라운 +50, 놓침 사기 -5"
+    },
+    {
+      "id": "camp_0503",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 공격·기동·약탈 특화",
+      "name": "전장 청소 교리",
+      "cost": 280,
+      "benefit": "전투 종료 시 아군 전원 체력 10% 회복, 소모품 1개 보충",
+      "drawback": "전투 중 회복 효과 -25%",
+      "upgradePath": "체력 18% 회복, 소모품 2개, 전투 중 회복 -15%"
+    },
+    {
+      "id": "camp_0504",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "진흙 성벽 교리",
+      "cost": 120,
+      "benefit": "야영지 방어력 +20%, 아군 전원 방어 +5",
+      "drawback": "이동 속도 -10%",
+      "upgradePath": "야영지 방어력 +40%, 아군 전원 방어 +10, 이동 속도 -15%"
+    },
+    {
+      "id": "camp_0505",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "빵과 소금의 맹세",
+      "cost": 150,
+      "benefit": "식량 소모 -25%, 아군 최대 체력 +10%",
+      "drawback": "용병 급여 +20%",
+      "upgradePath": "식량 소모 -40%, 아군 최대 체력 +20%, 용병 급여 +30%"
+    },
+    {
+      "id": "camp_0506",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "녹슨 못의 인내",
+      "cost": 130,
+      "benefit": "부상 치유 시 체력 +20% 추가 회복, 감염 저항 +30%",
+      "drawback": "치유 비용 +25%",
+      "upgradePath": "부상 치유 시 체력 +40% 추가 회복, 감염 저항 +50%, 치유 비용 +40%"
+    },
+    {
+      "id": "camp_0507",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "서리 고원의 은신처",
+      "cost": 220,
+      "benefit": "설원·한랭 지형에서 은신 +30%, 적 명중 -10%",
+      "drawback": "더위 지형에서 체력 소모 +50%",
+      "upgradePath": "설원·한랭 지형에서 은신 +50%, 적 명중 -20%, 더위 지형 체력 소모 +80%"
+    },
+    {
+      "id": "camp_0508",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "왕들의 합창 차단",
+      "cost": 250,
+      "benefit": "저주 카드 «떨리는 왼손» 획득 확률 -50%, 사기 붕괴 시 저항 +30%",
+      "drawback": "심장 속삭임 빈도 +20%",
+      "upgradePath": "저주 카드 획득 확률 -80%, 사기 붕괴 저항 +50%, 심장 속삭임 빈도 +40%"
+    },
+    {
+      "id": "camp_0509",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "장단 끊기 훈련",
+      "cost": 170,
+      "benefit": "적 «몰이 장단» 효과 저항 +40%, 아군 사기 +5",
+      "drawback": "적 방울잡이 처치 시 얻는 사기 회복 -50%",
+      "upgradePath": "적 «몰이 장단» 효과 저항 +70%, 아군 사기 +10, 방울잡이 처치 사기 회복 -70%"
+    },
+    {
+      "id": "camp_0510",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "역병의 검은 핏줄 저항",
+      "cost": 190,
+      "benefit": "역병 피해 -30%, 턴 시작 시 체력 재생 +3",
+      "drawback": "독·역병 저항 약화 -10%",
+      "upgradePath": "역병 피해 -50%, 턴 시작 시 체력 재생 +6, 독·역병 저항 약화 -20%"
+    },
+    {
+      "id": "camp_0511",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전리품 분배의 규율",
+      "cost": 140,
+      "benefit": "전투 후 크라운 획득 +20%, 아이템 판매가 +10%",
+      "drawback": "용병 충성도 -5",
+      "upgradePath": "크라운 획득 +40%, 아이템 판매가 +20%, 용병 충성도 -10"
+    },
+    {
+      "id": "camp_0512",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "빚과 신용의 사슬",
+      "cost": 160,
+      "benefit": "상점 구매 가격 -15%, 급여 지불 유예 1회 가능",
+      "drawback": "유예 시 이자 10% 발생",
+      "upgradePath": "상점 구매 가격 -25%, 급여 유예 2회 가능, 이자 15%"
+    },
+    {
+      "id": "camp_0513",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "실링 단위의 절약",
+      "cost": 110,
+      "benefit": "모든 유지비 -10%, 실링 획득 +15%",
+      "drawback": "고급 장비 구매 불가 (하급만)",
+      "upgradePath": "모든 유지비 -20%, 실링 획득 +30%, 중급 장비까지 구매 가능"
+    },
+    {
+      "id": "camp_0514",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "야영지의 검소함",
+      "cost": 130,
+      "benefit": "야영지 건설 비용 -20%, 건설 시간 -25%",
+      "drawback": "야영지 최대 수용 인원 -2",
+      "upgradePath": "야영지 건설 비용 -40%, 건설 시간 -50%, 최대 수용 인원 -4"
+    },
+    {
+      "id": "camp_0515",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "부상자 우선 교리",
+      "cost": 180,
+      "benefit": "부상당한 용병의 사기 -50% 감소, 부상 중 이동력 +1",
+      "drawback": "건강한 용병의 사기 -5",
+      "upgradePath": "부상 용병 사기 저하 -80%, 부상 중 이동력 +2, 건강한 용병 사기 -10"
+    },
+    {
+      "id": "camp_0516",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전투 식량 비축",
+      "cost": 150,
+      "benefit": "전투 중 식량 소모 없음, 식량 저장량 +50%",
+      "drawback": "식량 부패 속도 +20%",
+      "upgradePath": "전투 중 식량 소모 없음, 저장량 +100%, 부패 속도 +40%"
+    },
+    {
+      "id": "camp_0517",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "야간 경계의 철칙",
+      "cost": 200,
+      "benefit": "야간 기습 방어 +50%, 야간 시야 +2",
+      "drawback": "주간 이동 속도 -10%",
+      "upgradePath": "야간 기습 방어 +80%, 야간 시야 +4, 주간 이동 속도 -20%"
+    },
+    {
+      "id": "camp_0518",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "심장의 속삭임 명상",
+      "cost": 300,
+      "benefit": "심장 조각 타락 저항 +30%, 타락 시 사기 -50% 감소",
+      "drawback": "명상 중 이동 불가 (턴 소모)",
+      "upgradePath": "타락 저항 +50%, 타락 시 사기 -80% 감소, 명상 시간 절반"
+    },
+    {
+      "id": "camp_0519",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "전리품 보험 제도",
+      "cost": 170,
+      "benefit": "전투 패배 시 잃는 크라운 -50%, 아이템 손실 -30%",
+      "drawback": "매 전투 후 보험료 5% 지불",
+      "upgradePath": "패배 시 크라운 손실 -80%, 아이템 손실 -50%, 보험료 10%"
+    },
+    {
+      "id": "camp_0520",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "노새와 수레의 경제학",
+      "cost": 140,
+      "benefit": "용병단 최대 적재량 +50%, 무역 수익 +20%",
+      "drawback": "이동 속도 -15%",
+      "upgradePath": "적재량 +100%, 무역 수익 +40%, 이동 속도 -25%"
+    },
+    {
+      "id": "camp_0521",
+      "type": "doctrine",
+      "group": "용병단 교리(Doctrine) — 방어·생존·사기·경제 특화",
+      "name": "마지막 빵 한 조각",
+      "cost": 250,
+      "benefit": "아군 전원 사기 0 이하로 떨어지지 않음 (전투당 1회)",
+      "drawback": "발동 시 식량 20% 소모",
+      "upgradePath": "전투당 2회 발동, 식량 15% 소모"
+    }
+  ]
+}
