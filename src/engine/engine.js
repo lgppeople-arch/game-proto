@@ -235,6 +235,7 @@ const _scope = { GAME_DATA };
       name: extra.name, role: extra.role, tier: extra.tier || base.tier || null, typeKey: extra.typeKey || null,
       race: extra.race || null, personality: extra.personality || null, ethos: extra.ethos || null, talents: extra.talents || null,
       weapon: base.weapon, traits: extra.traits || [], perks: extra.perks || [], level: extra.level || 1,
+      eliteAffixes: (extra.eliteAffixes || []).slice(),
       synergy: { list: [], acc: 0, crit: 0, dmgPct: 0, def: 0, eva: 0, init: 0, moraleStart: 0, armorPct: 0, piercePct: 0 },
       leader: !!base.leader || base.tier === "hero",
       gear: gear, weight: weight,
@@ -376,6 +377,44 @@ const _scope = { GAME_DATA };
     return M.bands[M.bands.length - 1];
   }
   function hasTrait(u, k) { return u.traits.indexOf(k) >= 0; }
+  function hasAffix(u, k) { return !!(u && u.eliteAffixes && u.eliteAffixes.indexOf(k) >= 0); }
+  function getPortraitKey(u) {
+    if (!u) return "knight";
+    if (u.side === "ally" || !u.typeKey) {
+      var roleMap = { "선봉 기사": "knight", "도끼전사": "axe", "창병": "spear", "명사수": "bow", "여명 성직자": "cleric", "유리탑 술사": "mage" };
+      if (roleMap[u.role]) return roleMap[u.role];
+    }
+    var tk = u.typeKey || "";
+    if (/bandit|pickpocket|brigand|trapper|bomber/i.test(tk)) return "bandit";
+    if (/priest|cultist|hollow|necro|bonebow/i.test(tk)) return "undead";
+    if (/mutant/i.test(tk)) return "mutant";
+    if (/horned|shadow|abyss|ironBeast/i.test(tk)) return "demon";
+    return u.side === "enemy" ? "bandit" : "knight";
+  }
+  function unitIntent(state, u) {
+    if (!u || !onField(u) || u.side !== "enemy") return null;
+    if (u.status === "fleeing") return { icon: "🏃", label: "도주 예정", kind: "flee" };
+    var foes = foesOf(state, u);
+    if (!foes.length) return { icon: "🛡", label: "대기", kind: "buff" };
+    var minD = 99;
+    foes.forEach(function (f) { var d = hexDist(u, f); if (d < minD) minD = d; });
+    var w = D.weapons[u.weapon] || { range: [1, 1] };
+    var hand = (u.deck && u.deck.hand) ? u.deck.hand : [];
+    var hasAoe = hand.some(function (k) { var c = cardDef(k); return c && c.kind === "attack" && c.aoe; });
+    var hasDread = hand.some(function (k) { var c = cardDef(k); return c && (c.moraleDmg || c.slow); });
+    var hasBuff = hand.some(function (k) { var c = cardDef(k); return c && c.kind === "buff"; });
+    if (hasAoe && minD <= w.range[1] + 2) return { icon: "🔥", label: "광역 공격", kind: "aoe" };
+    if (hasDread && minD <= w.range[1] + 2) return { icon: "☠", label: "사술/공포", kind: "dread" };
+    if (minD <= w.range[1] + 2) return { icon: "⚔", label: "공격 예정", kind: "attack" };
+    if (hasBuff) return { icon: "🛡", label: "태세 강화", kind: "buff" };
+    return { icon: "🐾", label: "전진 예정", kind: "move" };
+  }
+  function gearBonusSum(u, field) {
+    var total = 0, g = u && u.gear;
+    if (!g) return 0;
+    for (var s in g) { var it = g[s] && D.items[g[s]]; if (it && it[field]) total += it[field]; }
+    return total;
+  }
   function effInitiative(u) { return u.initiative + (hasTrait(u, "swiftFoot") ? D.traits.swiftFoot.initBonus : 0) + (u.synergy && u.synergy.init || 0) - Math.floor(u.fatigue / R.fatigueInitDiv); }
   function isTired(u) { return u.fatigue >= u.maxFatigue * R.tiredRatio; }
   function isAIControlled(state, u) { return state.control[u.side] === "ai" || u.status !== "normal"; }
@@ -435,8 +474,8 @@ const _scope = { GAME_DATA };
     if (card) add("카드: " + card.name, card.acc || 0);
     if (a.buffAcc) add("직업 집중", a.buffAcc);
     if (a.side === "ally" && a.tier !== "hero" && friendsOf(state, a).some(function (f) { return f.tier === "hero" && hexDist(f, from) <= 2; })) add("용사 리더 오라", 5);
-    var rlA = a.gear && a.gear.relic ? D.items[a.gear.relic] : null;
-    if (rlA && rlA.accBonus) add("유물(" + rlA.name + ")", rlA.accBonus);
+    var gearAcc = gearBonusSum(a, "accBonus");
+    if (gearAcc) add("장비/유물 적중", gearAcc);
     if (a.synergy && a.synergy.acc) add("조합 시너지", a.synergy.acc);
     var pAcc = perkSum(a, "accBonus");
     if (pAcc) add("퍽 적중 보너스", pAcc);
@@ -468,8 +507,8 @@ const _scope = { GAME_DATA };
     if (d.defending) sub("방어 태세", R.defendEvasion + (hasTrait(d, "stalwart") ? D.traits.stalwart.defendBonus : 0) + (hasPerk(d, "knightBulwark") ? 4 : 0));
     if (d.buffEva) sub("방어 효과", d.buffEva);
     if (hasPerk(d, "spearPhalanx") && friendsOf(state, d).some(function (f) { return hexDist(f, d) === 1; })) sub("밀집 방진", 4);
-    var rlD = d.gear && d.gear.relic ? D.items[d.gear.relic] : null;
-    if (rlD && rlD.evaBonus) sub("유물(" + rlD.name + ")", rlD.evaBonus);
+    var gearEva = gearBonusSum(d, "evaBonus");
+    if (gearEva) sub("장비/유물 회피", gearEva);
     if (d.synergy && d.synergy.eva) sub("조합 시너지", d.synergy.eva);
     if (d.fumbled) sub("균형 잃음", R.fumbleEvasion);
     var sh = d.gear && d.gear.offhand ? D.items[d.gear.offhand] : null;
@@ -492,11 +531,14 @@ const _scope = { GAME_DATA };
     var moraleCrit = (a.status === "normal" && band.crit) ? band.crit : 0;
     var classCrit = (a.role === "명사수" && a.turn && !a.turn.moved ? 12 : 0);
     var perkCrit = perkSum(a, "critBonus") + (hasPerk(a, "axeBerserk") && a.hp < a.maxHp * 0.7 ? 4 : 0);
-    var relicCrit = (rlA && rlA.critBonus) ? rlA.critBonus : 0;
-    var crit = Math.min(chance, w.crit + (card && card.crit || 0) + moraleCrit + overflowCrit + classCrit + perkCrit + relicCrit + (a.synergy && a.synergy.crit || 0) + (w.type === "ranged" && hasTrait(a, "keenEye") ? D.traits.keenEye.rangedCritBonus : 0));
+    var relicCrit = gearBonusSum(a, "critBonus");
+    var affixCrit = hasAffix(a, "frenzied") ? D.eliteAffixes.frenzied.critAdd : 0;
+    var crit = Math.min(chance, w.crit + (card && card.crit || 0) + moraleCrit + overflowCrit + classCrit + perkCrit + relicCrit + affixCrit + (a.synergy && a.synergy.crit || 0) + (w.type === "ranged" && hasTrait(a, "keenEye") ? D.traits.keenEye.rangedCritBonus : 0));
     var graze = Math.min(R.grazeBand, chance - crit);
     var fumble = 101 - R.fumbleFrom;
     var dmgMult = (a.status === "frenzy" ? M.frenzyDamage : 1) * (card && card.dmgMult || 1) * (a.nextDmg || 1) * (1 + ((a.synergy && a.synergy.dmgPct || 0) + perkSum(a, "dmgPct")) / 100);
+    if (hasAffix(a, "frenzied")) dmgMult *= D.eliteAffixes.frenzied.dmgMult;
+    if (hasAffix(a, "fireEnchanted")) dmgMult *= D.eliteAffixes.fireEnchanted.dmgMult;
     if (w.type === "melee" && hasTrait(a, "heavyHand")) dmgMult *= D.traits.heavyHand.meleeDmgMult;
     if (a.role === "도끼전사" && a.hp < a.maxHp) dmgMult *= (1 + Math.floor(((a.maxHp - a.hp) / a.maxHp) * 10) * 0.04);
     if (a.role === "유리탑 술사" && a.turn && a.turn.attacks >= 1) dmgMult *= 1.2;
@@ -755,6 +797,10 @@ const _scope = { GAME_DATA };
       var rg = Math.min(D.traits.regen.regen, u.maxHp - u.hp);
       u.hp += rg; emit(state, { t: "regen", u: u.id, heal: rg });
     }
+    if (hasAffix(u, "regenerating") && u.hp < u.maxHp) {
+      var rgA = Math.min(D.eliteAffixes.regenerating.regen, u.maxHp - u.hp);
+      u.hp += rgA; emit(state, { t: "regen", u: u.id, heal: rgA, affix: "regenerating" });
+    }
     if (hasTrait(u, "dawnGrace")) {
       var dg = D.traits.dawnGrace, healAmt = dg.auraHeal + (hasPerk(u, "clericMiracle") ? 2 : 0);
       var cand = friendsOf(state, u).concat([u]).filter(function (f) { return hexDist(f, u) <= dg.auraRange && f.hp < f.maxHp; });
@@ -848,11 +894,33 @@ const _scope = { GAME_DATA };
     }
     if (dmg > 0) {
       d.hp = Math.max(0, d.hp - part.hp); a.dmgDealt += part.hp;
+      if (hasAffix(a, "vampiric") && part.hp > 0 && a.hp > 0 && a.hp < a.maxHp) {
+        var lh = Math.min(a.maxHp - a.hp, Math.max(1, Math.round(part.hp * D.eliteAffixes.vampiric.lifesteal)));
+        a.hp += lh;
+        emit(state, { t: "heal", u: a.id, heal: lh, affix: "vampiric" });
+      }
+      if (hasAffix(a, "fireEnchanted") && !isSecondary) {
+        var sp = D.eliteAffixes.fireEnchanted.splashDmg;
+        friendsOf(state, d).forEach(function (f) {
+          if (hexDist(f, d) === 1 && onField(f)) {
+            f.hp = Math.max(0, f.hp - sp);
+            emit(state, { t: "affixDmg", u: f.id, from: a.id, dmg: sp, affix: "fireEnchanted" });
+            if (f.hp === 0) killUnit(state, f, a);
+          }
+        });
+      }
+      if (hasAffix(d, "thorns") && w.type === "melee" && onField(a)) {
+        var refl = D.eliteAffixes.thorns.reflect;
+        a.hp = Math.max(0, a.hp - refl);
+        emit(state, { t: "affixDmg", u: a.id, from: d.id, dmg: refl, affix: "thorns" });
+        if (a.hp === 0) killUnit(state, a, d);
+      }
       if (d.hp === 0) {
         ev.killed = true; killUnit(state, d, a);
       } else {
         changeMorale(state, d, -Math.round((part.hp * M.hitLossPerDamage + part.armor * AR.hitLossFromArmor) * (outcome === "graze" ? 0.5 : 1)), "hit");
         if (card && card.moraleDmg) changeMorale(state, d, -card.moraleDmg, "dread");
+        if (hasAffix(a, "dreadAura")) changeMorale(state, d, -D.eliteAffixes.dreadAura.moraleDmg, "dreadAura");
         if (card && card.slow) { d.slowed = Math.max(d.slowed, card.slow); emit(state, { t: "hobble", u: d.id, ap: card.slow }); }
         else if (a.role === "창병" && info.dist === 2) { d.slowed = Math.max(d.slowed, 2); emit(state, { t: "hobble", u: d.id, ap: 2 }); }
         else if (hasTrait(a, "trapper")) { d.slowed = Math.max(d.slowed, D.traits.trapper.onHitSlow); emit(state, { t: "hobble", u: d.id, ap: D.traits.trapper.onHitSlow }); }
@@ -1813,27 +1881,147 @@ const _scope = { GAME_DATA };
     reachable: reachable, pathTo: pathTo, attackInfo: attackInfo, canAttack: canAttack, targetsInRange: targetsInRange,
     unitById: unitById, unitAt: unitAt, active: active, onField: onField, moraleBand: moraleBand, isTired: isTired,
     isAIControlled: isAIControlled, effInitiative: effInitiative, hexDist: hexDist, neighbors: neighbors,
-    terrainAt: terrainAt, inZoC: inZoC, key: key, canPlayBuff: canPlayBuff, canDiscardCurse: canDiscardCurse, splitDamage: splitDamage, _rand: rand
+    terrainAt: terrainAt, inZoC: inZoC, key: key, canPlayBuff: canPlayBuff, canDiscardCurse: canDiscardCurse, splitDamage: splitDamage, _rand: rand,
+    hasAffix: hasAffix, getPortraitKey: getPortraitKey, unitIntent: unitIntent
   };
 })(typeof window !== "undefined" ? window : globalThis);
 })(_scope);
 
-// 난이도 보정 래퍼 (createCampaign / startStageBattle 지원)
+// 난이도 보정 + 디아블로2 엘리트 접사 + 접사 전리품 드랍 래퍼
 const BaseEngine = _scope.Engine;
 const origCreateCamp = BaseEngine.createCampaign;
 const origStartStage = BaseEngine.startStageBattle;
+const origFinishStage = BaseEngine.finishStageBattle;
+
+function hydrateCustomItems(camp) {
+  if (!camp || !camp.customItems) return;
+  Object.keys(camp.customItems).forEach((id) => {
+    GAME_DATA.items[id] = camp.customItems[id];
+  });
+}
+
+function applyEliteAffix(u, affixKey) {
+  const af = GAME_DATA.eliteAffixes && GAME_DATA.eliteAffixes[affixKey];
+  if (!u || !af) return;
+  if (!u.eliteAffixes) u.eliteAffixes = [];
+  if (u.eliteAffixes.includes(affixKey)) return;
+  u.eliteAffixes.push(affixKey);
+  if (af.defAdd) {
+    u.nodeBonuses = Object.assign({ defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 }, u.nodeBonuses || {});
+    u.nodeBonuses.defBonus += af.defAdd;
+  }
+  if (af.armorBonus) {
+    u.maxArmor.body = (u.maxArmor.body || 0) + af.armorBonus;
+    u.armor.body = (u.armor.body || 0) + af.armorBonus;
+  }
+  if (af.initAdd) u.initiative += af.initAdd;
+  if (af.evaAdd) u.evasion += af.evaAdd;
+}
+
+function assignEliteAffixes(st, diffKey) {
+  const keys = Object.keys(GAME_DATA.eliteAffixes || {});
+  if (!keys.length) return;
+  const plan = {
+    normal:    { leaderCount: 1, extraElites: 0, extraCount: 0 },
+    veteran:   { leaderCount: 2, extraElites: 1, extraCount: 1 },
+    nightmare: { leaderCount: 2, extraElites: 2, extraCount: 1 },
+    abyss:     { leaderCount: 3, extraElites: 3, extraCount: 2 }
+  }[diffKey] || { leaderCount: 1, extraElites: 0, extraCount: 0 };
+
+  function pickAffixes(n) {
+    const pool = keys.slice();
+    const out = [];
+    while (out.length < n && pool.length) {
+      const idx = Math.floor(BaseEngine._rand(st) * pool.length);
+      out.push(pool.splice(idx, 1)[0]);
+    }
+    return out;
+  }
+
+  const enemies = st.units.filter((u) => u.side === "enemy");
+  const leader = enemies.find((u) => u.leader);
+  if (leader && plan.leaderCount > 0) {
+    const picks = pickAffixes(plan.leaderCount);
+    picks.forEach((k) => applyEliteAffix(leader, k));
+    leader.isElite = true;
+    const prefix = picks.map((k) => GAME_DATA.eliteAffixes[k].name).join("·");
+    leader.name = `[${prefix}] ${leader.name}`;
+  }
+  const minions = enemies.filter((u) => !u.leader);
+  for (let i = 0; i < Math.min(plan.extraElites, minions.length); i++) {
+    const idx = Math.floor(BaseEngine._rand(st) * minions.length);
+    const elite = minions.splice(idx, 1)[0];
+    const picks = pickAffixes(plan.extraCount);
+    picks.forEach((k) => applyEliteAffix(elite, k));
+    elite.isElite = true;
+    elite.maxHp = Math.round(elite.maxHp * 1.15);
+    elite.hp = elite.maxHp;
+    const prefix = picks.map((k) => GAME_DATA.eliteAffixes[k].name).join("·");
+    elite.name = `[${prefix}] ${elite.name}`;
+  }
+}
+
+function rollAffixedLoot(camp, stageIndex) {
+  if (!camp.customItems) camp.customItems = {};
+  const diffKey = camp.difficulty || "normal";
+  const basePool = Object.keys(GAME_DATA.items).filter((k) => GAME_DATA.items[k].shop && !GAME_DATA.items[k].isCustom);
+  const affixKeys = Object.keys(GAME_DATA.lootAffixes || {});
+  if (!basePool.length || !affixKeys.length) return [];
+
+  const count = (diffKey === "nightmare" || diffKey === "abyss" || stageIndex >= 2) ? 2 : 1;
+  const dropped = [];
+  for (let i = 0; i < count; i++) {
+    const baseKey = basePool[Math.floor(BaseEngine._rand(camp) * basePool.length)];
+    const base = GAME_DATA.items[baseKey];
+    const uniqueChance = diffKey === "abyss" ? 0.55 : diffKey === "nightmare" ? 0.4 : diffKey === "veteran" ? 0.25 : 0.15;
+    const wantUnique = BaseEngine._rand(camp) < uniqueChance;
+    const candAffixes = affixKeys.filter((k) => (GAME_DATA.lootAffixes[k].rarity === "unique") === wantUnique);
+    const afKey = (candAffixes.length ? candAffixes : affixKeys)[Math.floor(BaseEngine._rand(camp) * (candAffixes.length ? candAffixes.length : affixKeys.length))];
+    const af = GAME_DATA.lootAffixes[afKey];
+
+    const uid = `loot_${camp.seed}_${stageIndex}_${i}_${Object.keys(camp.customItems).length}`;
+    const item = Object.assign({}, base, {
+      id: uid,
+      isCustom: true,
+      rarity: af.rarity,
+      affixKey: afKey,
+      name: `${af.prefix} ${base.name}`,
+      def: (base.def || 0) + (af.defAdd || 0),
+      armor: base.armor != null ? base.armor + (af.armorAdd || 0) : base.armor,
+      weight: Math.max(0, (base.weight || 0) - (af.weightReduce || 0)),
+      accBonus: (base.accBonus || 0) + (af.accBonus || 0),
+      critBonus: (base.critBonus || 0) + (af.critBonus || 0),
+      evaBonus: (base.evaBonus || 0) + (af.evaBonus || 0),
+      moraleBonus: (base.moraleBonus || 0) + (af.moraleBonus || 0),
+      price: Math.round((base.price || 60) * (af.priceMult || 1.35)),
+      shop: false,
+      desc: `[${af.rarity === "unique" ? "유니크" : "희귀"} · ${af.desc}] ${base.desc}`
+    });
+    camp.customItems[uid] = item;
+    GAME_DATA.items[uid] = item;
+    camp.inventory.push(uid);
+    dropped.push(item);
+  }
+  return dropped;
+}
+
+BaseEngine.hydrateCustomItems = hydrateCustomItems;
+BaseEngine.applyEliteAffix = applyEliteAffix;
+BaseEngine.rollAffixedLoot = rollAffixedLoot;
 
 BaseEngine.createCampaign = function (opts) {
   const camp = origCreateCamp(opts);
   camp.difficulty = (opts && opts.difficulty && GAME_DATA.difficulties[opts.difficulty]) ? opts.difficulty : "normal";
+  camp.customItems = {};
   return camp;
 };
 
 BaseEngine.startStageBattle = function (camp, opts) {
+  hydrateCustomItems(camp);
   const st = origStartStage(camp, opts);
   const diff = GAME_DATA.difficulties[(camp && camp.difficulty) || "normal"] || GAME_DATA.difficulties.normal;
+  st.difficulty = diff.key;
   if (diff && diff.key !== "normal") {
-    st.difficulty = diff.key;
     st.units.forEach((u) => {
       if (u.side === "enemy") {
         u.maxHp = Math.round(u.maxHp * diff.hpMult);
@@ -1846,7 +2034,26 @@ BaseEngine.startStageBattle = function (camp, opts) {
       }
     });
   }
+  assignEliteAffixes(st, diff.key);
   return st;
+};
+
+BaseEngine.finishStageBattle = function (camp, battleState) {
+  const prevStageIdx = camp.stageIndex;
+  const summary = origFinishStage(camp, battleState);
+  const diff = GAME_DATA.difficulties[(camp && camp.difficulty) || "normal"] || GAME_DATA.difficulties.normal;
+  if (battleState.winner === "ally" && camp.roster.length > 0) {
+    if (diff.crownMult && diff.crownMult !== 1) {
+      const bonus = Math.round(summary.crownsGain * (diff.crownMult - 1));
+      camp.crowns += bonus;
+      summary.crownsGain += bonus;
+    }
+    const loot = rollAffixedLoot(camp, prevStageIdx);
+    summary.loot = loot.map((it) => ({ id: it.id, name: it.name, rarity: it.rarity, desc: it.desc, slot: it.slot }));
+  } else {
+    summary.loot = [];
+  }
+  return summary;
 };
 
 export const Engine = BaseEngine;

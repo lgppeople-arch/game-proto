@@ -548,5 +548,27 @@ GAME_DATA.difficulties = {
   abyss:     { key: "abyss",     name: "심연 · 심장의 왕좌", hpMult: 1.55, accAdd: 12, defAdd: 3, crownMult: 2.0, desc: "극한 난이도. 적 체력 +55%, 명중 +12, 방어 +3. 보상 ×2.0." }
 };
 
+GAME_DATA.eliteAffixes = {
+  frenzied:      { key: "frenzied",      name: "광폭의",   icon: "💢", color: "#e85d5d", dmgMult: 1.22, critAdd: 8,  desc: "공격 피해 +22%, 치명타 +8%." },
+  ironclad:      { key: "ironclad",      name: "철갑의",   icon: "🛡", color: "#8ba6cc", defAdd: 4, armorBonus: 18,  desc: "방어력 +4, 전투 시작 갑옷 +18." },
+  vampiric:      { key: "vampiric",      name: "흡혈의",   icon: "🩸", color: "#c9385d", lifesteal: 0.3,             desc: "가한 체력 피해의 30%만큼 체력 회복." },
+  fireEnchanted: { key: "fireEnchanted", name: "화염강화", icon: "🔥", color: "#f08a38", dmgMult: 1.15, splashDmg: 4, desc: "피해 +15%, 명중 시 인접 아군에게 화염 피해 4." },
+  swift:         { key: "swift",         name: "신속의",   icon: "⚡", color: "#f0cc5c", initAdd: 18, evaAdd: 6,      desc: "주도권 +18, 회피 +6." },
+  dreadAura:     { key: "dreadAura",     name: "공포오라", icon: "☠", color: "#b370f2", moraleDmg: 8,                desc: "공격 명중 시 대상 사기 -8 추가." },
+  regenerating:  { key: "regenerating",  name: "재생의",   icon: "💚", color: "#5ec97e", regen: 8,                    desc: "매 턴 시작 시 체력 +8 자동 회복." },
+  thorns:        { key: "thorns",        name: "가시의",   icon: "🌵", color: "#d6a45c", reflect: 4,                  desc: "근접 피격 시 공격자에게 반사 피해 4." }
+};
+
+GAME_DATA.lootAffixes = {
+  brutal:   { key: "brutal",   prefix: "잔혹한",      rarity: "rare",   critBonus: 6,                 priceMult: 1.4,  desc: "치명 +6%" },
+  stalwart: { key: "stalwart", prefix: "강철의",      rarity: "rare",   defAdd: 2, armorAdd: 8,       priceMult: 1.45, desc: "방어 +2, 갑옷 +8" },
+  blessed:  { key: "blessed",  prefix: "여명의",      rarity: "rare",   moraleBonus: 8, defAdd: 1,    priceMult: 1.4,  desc: "사기 +8, 방어 +1" },
+  keen:     { key: "keen",     prefix: "예리한",      rarity: "rare",   accBonus: 6,                  priceMult: 1.35, desc: "명중 +6%" },
+  feather:  { key: "feather",  prefix: "깃털",        rarity: "rare",   weightReduce: 3, evaBonus: 3, priceMult: 1.35, desc: "무게 -3, 회피 +3" },
+  abyssal:  { key: "abyssal",  prefix: "심연의",      rarity: "unique", critBonus: 10, accBonus: 5,   priceMult: 1.85, desc: "[유니크] 치명 +10%, 명중 +5%" },
+  dwarven:  { key: "dwarven",  prefix: "드워프 명장", rarity: "unique", defAdd: 3, armorAdd: 14,      priceMult: 1.9,  desc: "[유니크] 방어 +3, 갑옷 +14" },
+  phantom:  { key: "phantom",  prefix: "유령의",      rarity: "unique", evaBonus: 8, weightReduce: 4, priceMult: 1.8,  desc: "[유니크] 회피 +8, 무게 -4" }
+};
+
 export { GAME_DATA };
 export default GAME_DATA;
