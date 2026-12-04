@@ -2387,16 +2387,257 @@ BaseEngine.hydrateCustomItems = hydrateCustomItems;
 BaseEngine.applyEliteAffix = applyEliteAffix;
 BaseEngine.rollAffixedLoot = rollAffixedLoot;
 
+// ---------- 월드맵 (6계층 분기 원정 지도 · 6종 노드 · 사건 · 고대 성소) ----------
+const WORLD_NODE_TEMPLATES = [
+  // Layer 0 (출발 분기 2곳)
+  [
+    { type: "battle", name: "늑대목 초입", region: "북부 변경", stageIdx: 0, desc: "산적단 척후대가 피난민 수레를 노리고 있다." },
+    { type: "event",  name: "버려진 감시탑", region: "북부 변경", stageIdx: 0, desc: "눈보라 속 오래된 감시탑에서 미지의 조우가 기다린다." }
+  ],
+  // Layer 1 (3분기)
+  [
+    { type: "battle", name: "서리 소나무 숲", region: "북부 변경", stageIdx: 0, desc: "도적단과 덫 사냥꾼이 숲길을 봉쇄했다." },
+    { type: "elite",  name: "피투성이 협곡", region: "북부 변경", stageIdx: 0, desc: "[엘리트 매복] 접사 강화 정예 산적단! 승리 시 희귀/유니크 전리품 추가." },
+    { type: "event",  name: "얼어붙은 나루터", region: "서리 고원", stageIdx: 0, desc: "피난민과 수상한 상인이 강가에 모여 있다." }
+  ],
+  // Layer 2 (3분기: 야영지/성소/교전)
+  [
+    { type: "camp",   name: "철하 모닥불 야영지", region: "회색 다리", stageIdx: 1, desc: "모닥불에서 정비·영입·대장간·카드 보상을 진행할 수 있다." },
+    { type: "shrine", name: "여명의 고대 성소", region: "서리 고원", stageIdx: 1, desc: "전원 퍽 포인트, 덱 일괄 강화, 완전 정화 중 하나의 축복을 받는다." },
+    { type: "battle", name: "회색 다리 검문소", region: "회색 다리", stageIdx: 1, desc: "안개 너머로 뼈 방울잡이와 망자 행렬이 몰려온다." }
+  ],
+  // Layer 3 (3분기)
+  [
+    { type: "event",  name: "그늘골 폐허 마을", region: "그늘골", stageIdx: 1, desc: "400년 전 전쟁의 흔적과 심연의 속삭임이 감돈다." },
+    { type: "elite",  name: "망자의 제단", region: "회색 다리", stageIdx: 1, desc: "[엘리트 매복] 다중 접사 정예 망자 군단! 높은 크라운과 전리품 보상." },
+    { type: "battle", name: "푸른 상처 계곡", region: "서리 고원", stageIdx: 1, desc: "신마족 정찰대와 변이체가 계곡을 배회한다." }
+  ],
+  // Layer 4 (결전 직전 정비 2분기)
+  [
+    { type: "camp",   name: "하르텐 전초 야영지", region: "하르텐 외곽", stageIdx: 2, desc: "최후의 결전 전 마지막 모닥불 정비·영입·상점." },
+    { type: "shrine", name: "옛 왕의 성좌 제단", region: "그늘골", stageIdx: 2, desc: "성좌의 힘을 빌려 용병단 전원을 각성시킨다." }
+  ],
+  // Layer 5 (최종 보스)
+  [
+    { type: "boss",   name: "하르텐 성문 결전", region: "발크라 왕도", stageIdx: 2, desc: "[최종 결전] 뿔족 백부장과 신마족 정예 선봉대를 격파하라!" }
+  ]
+];
+
+function buildWorldMap(camp) {
+  if (!camp) return null;
+  if (camp.worldMap && camp.worldMap.nodes && camp.worldMap.nodes.length) return camp.worldMap;
+  const nodes = [];
+  const edges = [];
+  const layerIds = [];
+  const xCols = [10, 26, 43, 60, 76, 90];
+
+  WORLD_NODE_TEMPLATES.forEach((layer, li) => {
+    const ids = [];
+    const ys = layer.length === 1 ? [50] : layer.length === 2 ? [30, 70] : [20, 50, 80];
+    layer.forEach((tpl, idx) => {
+      const id = `w_${li}_${idx}`;
+      const jitterX = li === 0 || li === 5 ? 0 : Math.round((BaseEngine._rand(camp) - 0.5) * 4);
+      const jitterY = layer.length === 1 ? 0 : Math.round((BaseEngine._rand(camp) - 0.5) * 6);
+      nodes.push(Object.assign({}, tpl, {
+        id,
+        layer: li,
+        x: xCols[li] + jitterX,
+        y: ys[idx] + jitterY
+      }));
+      ids.push(id);
+    });
+    layerIds.push(ids);
+  });
+
+  // Connect layers cleanly so every node has >=1 incoming & >=1 outgoing edge
+  for (let li = 0; li < layerIds.length - 1; li++) {
+    const cur = layerIds[li];
+    const nxt = layerIds[li + 1];
+    cur.forEach((cid, ci) => {
+      if (nxt.length === 1) {
+        edges.push([cid, nxt[0]]);
+      } else if (cur.length === 2 && nxt.length === 3) {
+        if (ci === 0) { edges.push([cid, nxt[0]]); edges.push([cid, nxt[1]]); }
+        else { edges.push([cid, nxt[1]]); edges.push([cid, nxt[2]]); }
+      } else if (cur.length === 3 && nxt.length === 3) {
+        edges.push([cid, nxt[ci]]);
+        if (ci === 0) edges.push([cid, nxt[1]]);
+        if (ci === 1) { edges.push([cid, nxt[0]]); edges.push([cid, nxt[2]]); }
+        if (ci === 2) edges.push([cid, nxt[1]]);
+      } else if (cur.length === 3 && nxt.length === 2) {
+        if (ci === 0) edges.push([cid, nxt[0]]);
+        else if (ci === 1) { edges.push([cid, nxt[0]]); edges.push([cid, nxt[1]]); }
+        else edges.push([cid, nxt[1]]);
+      } else {
+        nxt.forEach((nid) => edges.push([cid, nid]));
+      }
+    });
+  }
+
+  camp.worldMap = { nodes, edges, currentNodeId: null, visitedIds: [] };
+  return camp.worldMap;
+}
+
+function getReachableWorldNodes(camp) {
+  const wm = buildWorldMap(camp);
+  if (!wm) return [];
+  if (!wm.currentNodeId) return wm.nodes.filter((n) => n.layer === 0).map((n) => n.id);
+  return wm.edges.filter((e) => e[0] === wm.currentNodeId).map((e) => e[1]);
+}
+
+function refreshCampServices(camp) {
+  const shopPool = Object.keys(GAME_DATA.items).filter((k) => GAME_DATA.items[k].shop && !GAME_DATA.items[k].isCustom);
+  for (let i = shopPool.length - 1; i > 0; i--) {
+    const j = Math.floor(BaseEngine._rand(camp) * (i + 1));
+    const t = shopPool[i]; shopPool[i] = shopPool[j]; shopPool[j] = t;
+  }
+  camp.shop = shopPool.slice(0, 4);
+  const draftPool = Object.keys(GAME_DATA.cards).filter((k) => GAME_DATA.cards[k].draft);
+  for (let i = draftPool.length - 1; i > 0; i--) {
+    const j = Math.floor(BaseEngine._rand(camp) * (i + 1));
+    const t = draftPool[i]; draftPool[i] = draftPool[j]; draftPool[j] = t;
+  }
+  camp.cardDrafts = draftPool.slice(0, 3);
+  if (!camp.recruits || !camp.recruits.length) {
+    // Minimal recruit refresh using existing roster generator style
+    const traitKeys = Object.keys(GAME_DATA.traits).filter((k) => !GAME_DATA.traits[k].enemyOnly);
+    const EX = GAME_DATA.expedition;
+    const out = [];
+    for (let i = 0; i < 3; i++) {
+      const isComp = i === 0;
+      const base = Object.assign({}, GAME_DATA.allyRoster[Math.floor(BaseEngine._rand(camp) * GAME_DATA.allyRoster.length)]);
+      const ep = GAME_DATA.allyEpithets[Math.floor(BaseEngine._rand(camp) * GAME_DATA.allyEpithets.length)];
+      const nm = GAME_DATA.allyNames[Math.floor(BaseEngine._rand(camp) * GAME_DATA.allyNames.length)];
+      const tmpCamp = origCreateCamp({ seed: Math.floor(BaseEngine._rand(camp) * 1e8) });
+      const m = tmpCamp.roster[Math.floor(BaseEngine._rand(camp) * tmpCamp.roster.length)];
+      m.id = `m_${++camp.nextMercId}_${i}`;
+      m.name = `${ep} ${nm}`;
+      m.tier = isComp ? "companion" : "troop";
+      if (isComp && traitKeys.length && m.traits.length < 2) m.traits.push(traitKeys[Math.floor(BaseEngine._rand(camp) * traitKeys.length)]);
+      out.push({ merc: m, cost: isComp ? EX.campCosts.recruitCompanion : EX.campCosts.recruit, isCompanion: isComp });
+    }
+    camp.recruits = out;
+  }
+}
+
+function travelToNode(camp, nodeId) {
+  const wm = buildWorldMap(camp);
+  const reach = getReachableWorldNodes(camp);
+  if (!reach.includes(nodeId)) throw new Error("이동할 수 없는 월드맵 노드: " + nodeId);
+  const node = wm.nodes.find((n) => n.id === nodeId);
+  if (!node) throw new Error("없는 월드맵 노드: " + nodeId);
+  wm.currentNodeId = nodeId;
+  if (!wm.visitedIds.includes(nodeId)) wm.visitedIds.push(nodeId);
+  camp.activeWorldNode = node;
+  camp.activeWorldEvent = null;
+  camp.activeShrine = null;
+
+  if (node.type === "battle" || node.type === "elite" || node.type === "boss") {
+    camp.stageIndex = Math.min(GAME_DATA.expedition.stages.length - 1, node.stageIdx || 0);
+    return { action: "battle", node };
+  }
+  if (node.type === "event") {
+    let evPool = (GAME_DATA.campEvents || []).filter((e) => !camp.seenEvents.includes(e.id));
+    if (!evPool.length) evPool = GAME_DATA.campEvents || [];
+    const ev = evPool.length ? evPool[Math.floor(BaseEngine._rand(camp) * evPool.length)] : null;
+    if (ev) camp.seenEvents.push(ev.id);
+    camp.activeWorldEvent = { node, event: ev, result: null };
+    return { action: "event", node, event: ev };
+  }
+  if (node.type === "camp") {
+    camp.status = "camp";
+    camp.currentEvent = null;
+    camp.eventResult = null;
+    let whPool = (GAME_DATA.whispers || []).filter((w) => !camp.seenWhispers.includes(w.id));
+    if (!whPool.length) whPool = GAME_DATA.whispers || [];
+    camp.currentWhisper = whPool.length ? whPool[Math.floor(BaseEngine._rand(camp) * whPool.length)] : null;
+    if (camp.currentWhisper) camp.seenWhispers.push(camp.currentWhisper.id);
+    camp.whisperResult = null;
+    refreshCampServices(camp);
+    return { action: "camp", node };
+  }
+  if (node.type === "shrine") {
+    camp.activeShrine = { node, result: null };
+    return { action: "shrine", node };
+  }
+  return { action: "worldmap", node };
+}
+
+function resolveWorldEvent(camp, choiceIdx) {
+  const awe = camp && camp.activeWorldEvent;
+  if (!awe || !awe.event || awe.result) throw new Error("진행 중인 월드 이벤트가 없음");
+  const ch = awe.event.choices[choiceIdx];
+  if (!ch) throw new Error("잘못된 선택지: " + choiceIdx);
+  const ef = ch.effects || {};
+  if (ef.crowns) camp.crowns = Math.max(0, camp.crowns + ef.crowns);
+  if (ef.moraleAll) camp.roster.forEach((m) => { m.startMorale = Math.max(25, Math.min(100, m.startMorale + ef.moraleAll)); m.morale = m.startMorale; });
+  if (ef.healAll) camp.roster.forEach((m) => { m.hp = Math.max(1, Math.min(m.maxHp, m.hp + ef.healAll)); });
+  if (ef.addCurse && camp.roster.length) {
+    const victim = camp.roster[Math.floor(BaseEngine._rand(camp) * camp.roster.length)];
+    victim.deckList.push("shakingHands");
+  }
+  awe.result = { label: ch.label, text: ch.resultText, effects: ef };
+  return awe.result;
+}
+
+function resolveShrine(camp, optionKey) {
+  if (!camp || !camp.activeShrine || camp.activeShrine.result) throw new Error("진행 중인 고대 성소가 없음");
+  let summary = "";
+  if (optionKey === "perkAll") {
+    camp.roster.forEach((m) => { m.perkPoints = (m.perkPoints || 0) + 1; });
+    summary = "성좌의 빛이 용병단 전원에게 깃들었습니다! 전원 퍽 포인트 +1P 획득.";
+  } else if (optionKey === "upgradeAll") {
+    let cnt = 0;
+    camp.roster.forEach((m) => {
+      for (let i = 0; i < m.deckList.length; i++) {
+        const ck = m.deckList[i];
+        const cd = BaseEngine.cardDef(ck);
+        if (cd && cd.kind !== "curse" && !ck.endsWith("+")) {
+          m.deckList[i] = ck + "+";
+          cnt++;
+          break;
+        }
+      }
+    });
+    summary = `고대의 모루가 무기를 벼렸습니다! 용병단 스킬 카드 ${cnt}장이 + 강화되었습니다.`;
+  } else if (optionKey === "purifyAll") {
+    let cleansed = 0;
+    camp.roster.forEach((m) => {
+      m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp * 0.35));
+      m.armor.head = m.maxArmor.head;
+      m.armor.body = m.maxArmor.body;
+      m.morale = m.startMorale;
+      const idx = m.deckList.findIndex((k) => BaseEngine.cardDef(k)?.kind === "curse");
+      if (idx >= 0) { m.deckList.splice(idx, 1); cleansed++; }
+    });
+    camp.corruption = Math.max(0, (camp.corruption || 0) - 1);
+    summary = `여명의 샘물이 상처와 저주를 씻어냈습니다! 체력 +35%, 갑옷 100% 수리, 저주 ${cleansed}장 정화.`;
+  } else {
+    throw new Error("알 수 없는 성소 축복: " + optionKey);
+  }
+  camp.activeShrine.result = { optionKey, summary };
+  return camp.activeShrine.result;
+}
+
+BaseEngine.buildWorldMap = buildWorldMap;
+BaseEngine.getReachableWorldNodes = getReachableWorldNodes;
+BaseEngine.travelToNode = travelToNode;
+BaseEngine.resolveWorldEvent = resolveWorldEvent;
+BaseEngine.resolveShrine = resolveShrine;
+
 BaseEngine.createCampaign = function (opts) {
   const camp = origCreateCamp(opts);
   camp.difficulty = (opts && opts.difficulty && GAME_DATA.difficulties[opts.difficulty]) ? opts.difficulty : "normal";
   camp.customItems = {};
+  buildWorldMap(camp);
   return camp;
 };
 
 BaseEngine.startStageBattle = function (camp, opts) {
   hydrateCustomItems(camp);
   const st = origStartStage(camp, opts);
+  const wNode = camp && camp.activeWorldNode;
+  if (wNode) st.stageName = `${wNode.name} (${wNode.region})`;
   const diff = GAME_DATA.difficulties[(camp && camp.difficulty) || "normal"] || GAME_DATA.difficulties.normal;
   st.difficulty = diff.key;
   if (diff && diff.key !== "normal") {
@@ -2412,12 +2653,13 @@ BaseEngine.startStageBattle = function (camp, opts) {
       }
     });
   }
-  assignEliteAffixes(st, diff.key);
+  assignEliteAffixes(st, wNode && wNode.type === "elite" && diff.key === "normal" ? "veteran" : diff.key);
   return st;
 };
 
 BaseEngine.finishStageBattle = function (camp, battleState) {
   const prevStageIdx = camp.stageIndex;
+  const wNode = camp && camp.activeWorldNode;
   const summary = origFinishStage(camp, battleState);
   const diff = GAME_DATA.difficulties[(camp && camp.difficulty) || "normal"] || GAME_DATA.difficulties.normal;
   if (battleState.winner === "ally" && camp.roster.length > 0) {
@@ -2426,8 +2668,15 @@ BaseEngine.finishStageBattle = function (camp, battleState) {
       camp.crowns += bonus;
       summary.crownsGain += bonus;
     }
-    const loot = rollAffixedLoot(camp, prevStageIdx);
+    if (wNode && wNode.type === "elite") {
+      camp.crowns += 60;
+      summary.crownsGain += 60;
+    }
+    const loot = rollAffixedLoot(camp, wNode && wNode.type === "elite" ? 2 : prevStageIdx);
     summary.loot = loot.map((it) => ({ id: it.id, name: it.name, rarity: it.rarity, desc: it.desc, slot: it.slot }));
+    if (wNode) {
+      camp.status = wNode.type === "boss" ? "victory" : "worldmap";
+    }
   } else {
     summary.loot = [];
   }
