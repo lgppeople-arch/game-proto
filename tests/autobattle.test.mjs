@@ -614,19 +614,35 @@ test("특색 있는 성좌 퍽 메커니즘: 스킬 해금·카드 자동 강화
   // 1) 스킬 해금 / 카드 강화 / 지형 / 무기 / 특수 전투 노드가 다양하게 분포해야 함
   const hasCardUnlock = web.nodes.some((n) => !!n.card);
   const hasDeckUpgrade = web.nodes.some((n) => n.upgradeDeck > 0);
-  const hasTerrain = web.nodes.some((n) => n.effect === "forestAmbush" || n.effect === "hillDomination");
+  const hasTerrain = web.nodes.some((n) => n.effect === "forestAmbush" || n.effect === "hillDomination" || n.effect === "terrainStride" || n.effect === "plainCharge");
   const hasWeapon = web.nodes.some((n) => n.weaponDmgAdd > 0);
-  const hasCombatTrigger = web.nodes.some((n) => n.effect === "critSurge" || n.effect === "vampEdge" || n.effect === "counterRiposte");
+  const hasCombatTrigger = web.nodes.some((n) => n.effect === "critSurge" || n.effect === "vampEdge" || n.effect === "counterRiposte" || n.effect === "shieldBrother" || n.effect === "ironFortress");
   assert.ok(hasCardUnlock && hasDeckUpgrade && hasTerrain && hasWeapon && hasCombatTrigger, "5종류 특색 퍽이 모두 성좌에 존재해야 함");
 
-  // 2) 카드 자동 강화(upgradeDeck) & 무기 강화(weaponDmgAdd) 노드 해금 검증
-  m.perkPoints = 5;
-  const upBefore = m.deckList.filter((k) => k.endsWith("+")).length;
-  Engine.unlockNode(camp, m.id, "s0_r1_0"); // 날 세우기 (weaponDmgAdd +2)
-  assert.equal(m.nodeBonuses.weaponDmgAdd, 2, "날 세우기 해금 시 주무기 기본 피해 +2");
-  Engine.unlockNode(camp, m.id, "s0_r2_0"); // 기초기 숙달 (upgradeDeck: 1)
-  const upAfter = m.deckList.filter((k) => k.endsWith("+")).length;
-  assert.equal(upAfter, upBefore + 1, "카드 강화 노드 해금 시 덱 카드 1장이 +로 강화되어야 함");
+  // 1-b) 용병단 6명 전원이 서로 다른 고유 성좌(키스톤·노드 구성)를 가져야 함
+  const ksSignatures = camp.roster.map((rm) =>
+    Engine.buildPerkWeb(rm).nodes.filter((n) => n.kind === "keystone").map((n) => n.name).join("|")
+  );
+  assert.equal(new Set(ksSignatures).size, camp.roster.length, "6명 영웅의 키스톤 구성이 모두 달라야 함");
+
+  // 2) 카드 자동 강화(upgradeDeck) & 무기 강화(weaponDmgAdd) 노드 해금 검증 (Ring 1~2에서 직접 탐색)
+  m.perkPoints = 15;
+  const r1Nodes = web.nodes.filter((n) => n.ring === 1);
+  r1Nodes.forEach((n) => Engine.unlockNode(camp, m.id, n.id));
+  const r2Nodes = web.nodes.filter((n) => n.ring === 2);
+  const wNode = r2Nodes.find((n) => n.weaponDmgAdd > 0);
+  const uNode = r2Nodes.find((n) => n.upgradeDeck > 0);
+  if (wNode) {
+    const beforeW = m.nodeBonuses.weaponDmgAdd || 0;
+    Engine.unlockNode(camp, m.id, wNode.id);
+    assert.ok(m.nodeBonuses.weaponDmgAdd > beforeW, "무기 강화 노드 해금 시 weaponDmgAdd 증가");
+  }
+  if (uNode) {
+    const upBefore = m.deckList.filter((k) => k.endsWith("+")).length;
+    Engine.unlockNode(camp, m.id, uNode.id);
+    const upAfter = m.deckList.filter((k) => k.endsWith("+")).length;
+    assert.equal(upAfter, upBefore + uNode.upgradeDeck, "카드 강화 노드 해금 시 덱 카드가 +로 강화되어야 함");
+  }
 
   // 3) 지형 특화(forestAmbush, hillDomination) & 반격 가시(counterRiposte) 실전 검증
   const b = Engine.createBattle({ seed: 606, allyMercs: camp.roster, control: { ally: "human", enemy: "ai" } });

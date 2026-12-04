@@ -1668,7 +1668,7 @@ const _scope = { GAME_DATA };
     return m;
   }
 
-  // ---------- 100노드 방사형 성좌 퍽 트리 (지형 특화·무기 강화·스킬 해금·카드 강화·전투 변형) ----------
+  // ---------- 100노드 캐릭터 고유 방사형 성좌 퍽 트리 (직업 6 × 종족 5 × 성격 8 × 성향 6 × 고유 시드) ----------
   var ROLE_SKILL_CARDS = {
     "선봉 기사":  ["cleaveSword", "holdFast", "tauntCard", "shieldWall"],
     "도끼전사":   ["sweepingAxe", "splitShield", "whirlwindCard", "bloodScent"],
@@ -1678,83 +1678,334 @@ const _scope = { GAME_DATA };
     "유리탑 술사": ["emberFlare", "frostWave", "overchargeCard", "feintStrike"]
   };
 
-  // 소노드(Ring 1, 2, 4)도 단순 스탯만 있지 않고 무기 연마·관통·지형·카드 강화·방어 반격 등 특색 배치
-  var SECTOR_MICRO = [
-    // 0: 직업 (무기 강화 & 전투 기술)
-    [
-      { tag: "무기", name: "날 세우기", weaponDmgAdd: 2, desc: "[무기 강화] 주무기 기본 피해 +2 (고정 추가)." },
-      { tag: "무기", name: "갑옷 틈 노리기", pierceAdd: 0.08, desc: "[무기 강화] 주무기 갑옷 관통 +8%p." },
-      { tag: "카드", name: "기초기 숙달", upgradeDeck: 1, desc: "[카드 강화] 덱의 미강화 스킬 카드 1장 즉시 + 강화." },
-      { tag: "무기", name: "무기 균형 조정", accBonus: 4, critBonus: 3, desc: "[무기 강화] 명중 +4%, 치명타 +3%." },
-      { tag: "전투", name: "호흡 조절", stat: { maxFatigue: 8 }, desc: "[전투] 최대 피로 +8." },
-      { tag: "무기", name: "치명각 연마", critMultAdd: 0.15, desc: "[무기 강화] 치명타 피해 배율 +0.15배." }
-    ],
-    // 1: 종족 (지형 적응 & 야전 생존)
-    [
-      { tag: "지형", name: "숲길 돌파", effect: "terrainStride", desc: "[지형 특화] 숲·언덕 이동 시 피로 0, 숲 회피 보너스 +8 추가." },
-      { tag: "지형", name: "숲의 매복자", effect: "forestAmbush", desc: "[지형 특화] 숲 타일에서 공격 시 피해 +15%, 치명타 +18%." },
-      { tag: "지형", name: "고지대 지배자", effect: "hillDomination", desc: "[지형 특화] 언덕에서 명중 +15%, 원거리 사거리 +1 / 근접 방어 +3." },
-      { tag: "지형", name: "평원 돌격", effect: "plainCharge", desc: "[지형 특화] 평지에서 이동 후 공격 시 피해 +20%, 갑옷 손상 ×1.25." },
-      { tag: "생존", name: "혈통의 갑피", stat: { maxHp: 6 }, defBonus: 2, desc: "[생존] 최대 체력 +6, 방어력 +2." },
-      { tag: "생존", name: "야생의 반사신경", stat: { initiative: 6, evasion: 3 }, desc: "[생존] 주도권 +6, 회피 +3." }
-    ],
-    // 2: 성격 (전투 변형 & 덱 순환)
-    [
-      { tag: "전투", name: "초탄 필살", effect: "firstStrike", desc: "[전투 변형] 매 턴 첫 공격 피해 +25%, 치명타 +12%." },
-      { tag: "카드", name: "전술적 통찰", upgradeDeck: 1, desc: "[카드 강화] 덱의 미강화 스킬 카드 1장 즉시 + 강화." },
-      { tag: "전투", name: "고독한 늑대", effect: "loneWolf", desc: "[전투 변형] 인접 아군이 없을 때 피해 +18%, 회피 +10, 방어 +2." },
-      { tag: "전투", name: "기세 몰이", stat: { morale: 8, initiative: 5 }, desc: "[전투] 시작 사기 +8, 주도권 +5." },
-      { tag: "무기", name: "급소 포착", critBonus: 5, pierceAdd: 0.06, desc: "[무기 강화] 치명타 +5%, 관통 +6%p." },
-      { tag: "전투", name: "냉철한 대응", stat: { accuracy: 3, evasion: 3 }, desc: "[전투] 적중 +3, 회피 +3." }
-    ],
-    // 3: 성향 (특수 전투 효과 & 갑옷 파쇄)
-    [
-      { tag: "무기", name: "갑옷 파쇄술", effect: "armorCracker", desc: "[무기 강화] 갑옷 손상 배율 ×1.35, 갑옷 파괴 시 대상 사기 -15." },
-      { tag: "전투", name: "반격 가시", effect: "counterRiposte", desc: "[전투 변형] 방어 태세 중 근접 피격 시 공격자에게 반격 피해 8." },
-      { tag: "전투", name: "밀집 진형", effect: "shieldBrother", desc: "[전투 변형] 인접 아군 1명당 방어력 +2, 명중 +4% (최대 3명)." },
-      { tag: "카드", name: "신념의 연마", upgradeDeck: 1, desc: "[카드 강화] 덱의 미강화 스킬 카드 1장 즉시 + 강화." },
-      { tag: "전투", name: "결의의 방패", defBonus: 2, stat: { morale: 6 }, desc: "[전투] 방어력 +2, 시작 사기 +6." },
-      { tag: "무기", name: "서약의 칼날", weaponDmgAdd: 2, dmgPct: 4, desc: "[무기 강화] 주무기 기본 피해 +2, 피해 +4%." }
-    ],
-    // 4: 공용 (전술·지휘·유틸)
-    [
-      { tag: "카드", name: "전술 교본", upgradeDeck: 1, desc: "[카드 강화] 덱의 미강화 스킬 카드 1장 즉시 + 강화." },
-      { tag: "전투", name: "지휘 확장", extraCmdUse: 1, stat: { morale: 5 }, desc: "[지휘 특화] 전투당 지휘 스킬 사용 횟수 +1회, 사기 +5." },
-      { tag: "지형", name: "엄폐 숙달", effect: "terrainStride", desc: "[지형 특화] 숲·언덕 이동 시 피로 0, 숲 회피 보너스 +8 추가." },
-      { tag: "무기", name: "장비 단조", weaponDmgAdd: 2, defBonus: 1, desc: "[무기 강화] 주무기 기본 피해 +2, 방어력 +1." },
-      { tag: "전투", name: "강철 훈련", stat: { maxHp: 6, maxFatigue: 8 }, desc: "[전투] 최대 체력 +6, 최대 피로 +8." },
-      { tag: "전투", name: "신속한 발놀림", stat: { initiative: 7, evasion: 2 }, desc: "[전투] 주도권 +7, 회피 +2." }
-    ]
+  var ROLE_WEB = {
+    "선봉 기사": {
+      micro: [
+        { tag: "무기", name: "성검 연마", weaponDmgAdd: 2, desc: "[기사 · 무기] 장검 기본 피해 +2." },
+        { tag: "전투", name: "철벽 방진", effect: "shieldBrother", desc: "[기사 · 전투] 인접 아군 1명당 방어 +2, 명중 +4%." },
+        { tag: "전투", name: "방패 반격술", effect: "counterRiposte", desc: "[기사 · 전투] 방어 태세 중 근접 피격 시 반격 피해 8." },
+        { tag: "카드", name: "검술 교본", upgradeDeck: 1, desc: "[기사 · 카드] 미강화 검술 카드 1장 즉시 + 강화." },
+        { tag: "전투", name: "선봉 지휘력", extraCmdUse: 1, stat: { morale: 6 }, desc: "[기사 · 지휘] 전투당 지휘 스킬 횟수 +1회, 사기 +6." },
+        { tag: "생존", name: "중갑 숙련", defBonus: 2, stat: { maxHp: 6 }, desc: "[기사 · 방어] 방어력 +2, 최대 체력 +6." }
+      ],
+      keystones: [
+        { tag: "키스톤·방어", name: "움직이는 요새", effect: "ironFortress", defBonus: 4, desc: "[기사 키스톤] 전투 시작 시 투구·갑옷 최대치 +12, 방어 +4." },
+        { tag: "키스톤·지휘", name: "선봉장의 깃발", effect: "shieldBrother", extraCmdUse: 1, upgradeDeck: 1, desc: "[기사 키스톤] 밀집 진형 + 지휘 횟수 +1회 + 카드 1장 강화." }
+      ]
+    },
+    "도끼전사": {
+      micro: [
+        { tag: "무기", name: "도끼날 벼리기", weaponDmgAdd: 3, desc: "[도끼 · 무기] 전투도끼 기본 피해 +3." },
+        { tag: "무기", name: "방패 쪼개기", effect: "armorCracker", desc: "[도끼 · 무기] 갑옷 손상 ×1.35, 갑옷 파괴 시 대상 사기 -15." },
+        { tag: "전투", name: "피의 갈망", effect: "bloodExecution", desc: "[도끼 · 전투] 체력 50% 이하 적 피해 +25%, 처치 시 HP +10." },
+        { tag: "지형", name: "평원 광폭 돌진", effect: "plainCharge", desc: "[도끼 · 지형] 평지 이동 후 공격 피해 +20%, 갑옷 손상 ×1.25." },
+        { tag: "카드", name: "광전사 교본", upgradeDeck: 1, desc: "[도끼 · 카드] 미강화 공격 카드 1장 즉시 + 강화." },
+        { tag: "무기", name: "잔혹한 치명각", critMultAdd: 0.2, critBonus: 4, desc: "[도끼 · 무기] 치명타 배율 +0.2배, 치명 +4%." }
+      ],
+      keystones: [
+        { tag: "키스톤·흡혈", name: "피에 젖은 대도끼", effect: "vampEdge", weaponDmgAdd: 4, desc: "[도끼 키스톤] 가한 체력 피해 25% 흡혈 + 무기 기본 피해 +4!" },
+        { tag: "키스톤·처형", name: "학살자의 심장", effect: "critSurge", critMultAdd: 0.3, desc: "[도끼 키스톤] 치명타 발동 시 AP +2 즉시 회복 + 치명 배율 +0.3배!" }
+      ]
+    },
+    "창병": {
+      micro: [
+        { tag: "무기", name: "창끝 관통 연마", pierceAdd: 0.1, desc: "[창병 · 무기] 장창 갑옷 관통 +10%p." },
+        { tag: "전투", name: "장창 밀집 방진", effect: "shieldBrother", desc: "[창병 · 전투] 인접 아군 1명당 방어 +2, 명중 +4%." },
+        { tag: "전투", name: "선제 견제술", effect: "firstStrike", desc: "[창병 · 전투] 매 턴 첫 찌르기 피해 +25%, 치명 +12%." },
+        { tag: "전투", name: "창벽 반격", effect: "counterRiposte", desc: "[창병 · 전투] 방어 태세 중 근접 피격 시 반격 피해 8." },
+        { tag: "카드", name: "창술 연마", upgradeDeck: 1, desc: "[창병 · 카드] 미강화 창술 카드 1장 즉시 + 강화." },
+        { tag: "지형", name: "언덕 창벽", effect: "hillDomination", desc: "[창병 · 지형] 언덕에서 명중 +15%, 근접 방어 +3." }
+      ],
+      keystones: [
+        { tag: "키스톤·무기", name: "천공의 장창", pierceAdd: 0.18, critMultAdd: 0.3, weaponDmgAdd: 3, desc: "[창병 키스톤] 관통 +18%p, 치명 배율 +0.3배, 무기 피해 +3!" },
+        { tag: "키스톤·방진", name: "불패의 파랑크스", effect: "ironFortress", defBonus: 3, extraDraw: 1, desc: "[창병 키스톤] 전투 시작 갑옷 +12, 방어 +3, 매 턴 드로우 +1장!" }
+      ]
+    },
+    "명사수": {
+      micro: [
+        { tag: "지형", name: "숲의 저격수", effect: "forestAmbush", desc: "[명사수 · 지형] 숲에서 사격 시 피해 +15%, 치명 +18%." },
+        { tag: "지형", name: "고지대 사거리", effect: "hillDomination", desc: "[명사수 · 지형] 언덕에서 명중 +15%, 활 사거리 +1칸!" },
+        { tag: "무기", name: "강철 화살촉", weaponDmgAdd: 2, pierceAdd: 0.08, desc: "[명사수 · 무기] 화살 기본 피해 +2, 관통 +8%p." },
+        { tag: "전투", name: "초탄 급소 사격", effect: "firstStrike", desc: "[명사수 · 전투] 매 턴 첫 사격 피해 +25%, 치명 +12%." },
+        { tag: "지형", name: "수풀 은신 기동", effect: "terrainStride", desc: "[명사수 · 지형] 숲·언덕 이동 피로 0, 숲 회피 +8." },
+        { tag: "카드", name: "사격 교본", upgradeDeck: 1, desc: "[명사수 · 카드] 미강화 사격 카드 1장 즉시 + 강화." }
+      ],
+      keystones: [
+        { tag: "키스톤·지형", name: "천리안 매의 눈", effect: "hillDomination", critMultAdd: 0.35, weaponDmgAdd: 3, desc: "[명사수 키스톤] 언덕 사거리 +1 & 명중 +15%, 치명 배율 +0.35배, 피해 +3!" },
+        { tag: "키스톤·연사", name: "그림자 연쇄 사수", effect: "critSurge", extraDraw: 1, critBonus: 8, desc: "[명사수 키스톤] 치명타 시 AP +2 회복 + 매 턴 드로우 +1장 + 치명 +8%!" }
+      ]
+    },
+    "여명 성직자": {
+      micro: [
+        { tag: "카드", name: "성서 필사", upgradeDeck: 1, desc: "[성직자 · 카드] 미강화 성광 카드 1장 즉시 + 강화." },
+        { tag: "전투", name: "성광 방진", effect: "shieldBrother", desc: "[성직자 · 전투] 인접 아군 1명당 방어 +2, 명중 +4%." },
+        { tag: "무기", name: "심판의 철퇴", effect: "armorCracker", weaponDmgAdd: 2, desc: "[성직자 · 무기] 철퇴 피해 +2, 갑옷 손상 ×1.35 + 파괴 시 사기 -15." },
+        { tag: "전투", name: "성좌의 지휘", extraCmdUse: 1, stat: { morale: 8 }, desc: "[성직자 · 지휘] 지휘 스킬 횟수 +1회, 시작 사기 +8." },
+        { tag: "전투", name: "성광 반사막", effect: "counterRiposte", desc: "[성직자 · 방어] 방어 태세 중 근접 피격 시 성광 반격 8." },
+        { tag: "생존", name: "축복의 외투", defBonus: 2, stat: { maxHp: 6 }, desc: "[성직자 · 방어] 방어 +2, 최대 체력 +6." }
+      ],
+      keystones: [
+        { tag: "키스톤·성광", name: "여명의 대사제", upgradeDeck: 2, extraDraw: 1, stat: { morale: 12 }, desc: "[성직자 키스톤] 덱 카드 2장 즉시 + 강화, 매 턴 드로우 +1장, 사기 +12!" },
+        { tag: "키스톤·심판", name: "심판의 철퇴왕", effect: "ironFortress", weaponDmgAdd: 4, pierceAdd: 0.15, desc: "[성직자 키스톤] 갑옷 최대치 +12, 철퇴 피해 +4, 관통 +15%p!" }
+      ]
+    },
+    "유리탑 술사": {
+      micro: [
+        { tag: "무기", name: "수정 증폭핵", weaponDmgAdd: 3, pierceAdd: 0.08, desc: "[술사 · 무기] 지팡이 마력 피해 +3, 관통 +8%p." },
+        { tag: "카드", name: "비전 주문 각인", upgradeDeck: 1, desc: "[술사 · 카드] 미강화 주문 카드 1장 즉시 + 강화." },
+        { tag: "전투", name: "고독한 탑의 현자", effect: "loneWolf", desc: "[술사 · 전투] 인접 아군 없을 때 피해 +18%, 회피 +10, 방어 +2." },
+        { tag: "지형", name: "고지대 마력 포격", effect: "hillDomination", desc: "[술사 · 지형] 언덕에서 마력 명중 +15%, 사거리 +1칸!" },
+        { tag: "전투", name: "선제 마력 방출", effect: "firstStrike", desc: "[술사 · 전투] 매 턴 첫 시전 피해 +25%, 치명 +12%." },
+        { tag: "무기", name: "수정 과부하", critMultAdd: 0.2, stat: { maxFatigue: 8 }, desc: "[술사 · 무기] 치명 배율 +0.2배, 최대 피로 +8." }
+      ],
+      keystones: [
+        { tag: "키스톤·비전", name: "유리탑 대마도사", upgradeDeck: 2, extraDraw: 1, pierceAdd: 0.15, desc: "[술사 키스톤] 주문 카드 2장 즉시 강화 + 매 턴 드로우 +1장 + 관통 +15%p!" },
+        { tag: "키스톤·폭풍", name: "수정 폭풍의 군주", effect: "critSurge", weaponDmgAdd: 4, critBonus: 10, desc: "[술사 키스톤] 치명 시 AP +2 회복 + 지팡이 피해 +4 + 치명 +10%!" }
+      ]
+    }
+  };
+
+  var RACE_WEB = {
+    "인간": {
+      micro: [
+        { tag: "카드", name: "인간의 전술 교본", upgradeDeck: 1, desc: "[인간 · 카드] 미강화 카드 1장 즉시 + 강화." },
+        { tag: "전투", name: "제국 군단 진형", effect: "shieldBrother", desc: "[인간 · 전투] 인접 아군당 방어 +2, 명중 +4%." },
+        { tag: "지휘", name: "전우의 결속", extraCmdUse: 1, stat: { morale: 6 }, desc: "[인간 · 지휘] 지휘 스킬 +1회, 시작 사기 +6." },
+        { tag: "지형", name: "평원 기동술", effect: "plainCharge", desc: "[인간 · 지형] 평지 이동 후 공격 피해 +20%." }
+      ],
+      keystones: [
+        { tag: "키스톤·인간", name: "만능 전술가", extraDraw: 1, upgradeDeck: 2, desc: "[인간 키스톤] 매 턴 카드 드로우 +1장 + 덱 카드 2장 즉시 강화!" },
+        { tag: "키스톤·인간", name: "제국의 방패선", effect: "shieldBrother", extraCmdUse: 1, defBonus: 3, desc: "[인간 키스톤] 밀집 진형 + 지휘 +1회 + 방어력 +3!" }
+      ]
+    },
+    "드워프": {
+      micro: [
+        { tag: "무기", name: "칸돌 룬 단조", weaponDmgAdd: 2, defBonus: 1, desc: "[드워프 · 무기] 무기 피해 +2, 방어력 +1." },
+        { tag: "무기", name: "망치 갑옷 파쇄", effect: "armorCracker", desc: "[드워프 · 무기] 갑옷 손상 ×1.35, 파괴 시 사기 -15." },
+        { tag: "전투", name: "바위 반격", effect: "counterRiposte", desc: "[드워프 · 방어] 방어 태세 중 근접 피격 시 반격 8." },
+        { tag: "지형", name: "산악 지형 숙달", effect: "hillDomination", desc: "[드워프 · 지형] 언덕에서 명중 +15%, 근접 방어 +3." }
+      ],
+      keystones: [
+        { tag: "키스톤·드워프", name: "산악의 강철 요새", effect: "ironFortress", defBonus: 4, stat: { maxHp: 10 }, desc: "[드워프 키스톤] 갑옷 최대치 +12, 방어 +4, 체력 +10!" },
+        { tag: "키스톤·드워프", name: "명장의 룬 무기", weaponDmgAdd: 4, pierceAdd: 0.14, effect: "armorCracker", desc: "[드워프 키스톤] 무기 피해 +4, 관통 +14%p, 갑옷 파쇄술!" }
+      ]
+    },
+    "오크": {
+      micro: [
+        { tag: "지형", name: "초원 약탈 돌격", effect: "plainCharge", desc: "[오크 · 지형] 평지 이동 후 공격 피해 +20%, 갑옷 ×1.25." },
+        { tag: "전투", name: "혈맹의 처형", effect: "bloodExecution", desc: "[오크 · 전투] 체력 50% 이하 적 피해 +25%, 처치 시 HP +10." },
+        { tag: "무기", name: "무거운 강타", weaponDmgAdd: 3, desc: "[오크 · 무기] 주무기 기본 피해 +3." },
+        { tag: "전투", name: "야수의 초탄", effect: "firstStrike", desc: "[오크 · 전투] 매 턴 첫 공격 피해 +25%, 치명 +12%." }
+      ],
+      keystones: [
+        { tag: "키스톤·오크", name: "전쟁군주의 포효", effect: "bloodExecution", weaponDmgAdd: 4, stat: { maxHp: 12 }, desc: "[오크 키스톤] 처형 본능 + 무기 피해 +4 + 최대 체력 +12!" },
+        { tag: "키스톤·오크", name: "피의 광전사", effect: "vampEdge", critMultAdd: 0.3, desc: "[오크 키스톤] 피해 25% 흡혈 + 치명타 배율 +0.3배!" }
+      ]
+    },
+    "엘프": {
+      micro: [
+        { tag: "지형", name: "실바렌 숲걸음", effect: "terrainStride", desc: "[엘프 · 지형] 숲·언덕 이동 피로 0, 숲 회피 +8." },
+        { tag: "지형", name: "숲의 매복자", effect: "forestAmbush", desc: "[엘프 · 지형] 숲에서 공격 시 피해 +15%, 치명 +18%." },
+        { tag: "무기", name: "정밀 관통술", pierceAdd: 0.1, critBonus: 4, desc: "[엘프 · 무기] 관통 +10%p, 치명 +4%." },
+        { tag: "지형", name: "고지대 매의 눈", effect: "hillDomination", desc: "[엘프 · 지형] 언덕 명중 +15%, 원거리 사거리 +1." }
+      ],
+      keystones: [
+        { tag: "키스톤·엘프", name: "실바렌의 그림자", effect: "forestAmbush", stat: { evasion: 7, initiative: 10 }, desc: "[엘프 키스톤] 숲 매복자 + 회피 +7 + 주도권 +10!" },
+        { tag: "키스톤·엘프", name: "별빛 치명 연쇄", effect: "critSurge", critMultAdd: 0.3, critBonus: 8, desc: "[엘프 키스톤] 치명 시 AP +2 + 치명 배율 +0.3배 + 치명 +8%!" }
+      ]
+    },
+    "구마족": {
+      micro: [
+        { tag: "전투", name: "고독한 심연", effect: "loneWolf", desc: "[구마족 · 전투] 인접 아군 없을 때 피해 +18%, 회피 +10, 방어 +2." },
+        { tag: "무기", name: "흑요석 관통", pierceAdd: 0.12, desc: "[구마족 · 무기] 갑옷 관통 +12%p." },
+        { tag: "전투", name: "어둠의 선제타", effect: "firstStrike", desc: "[구마족 · 전투] 매 턴 첫 공격 피해 +25%, 치명 +12%." },
+        { tag: "카드", name: "금기 주문 각인", upgradeDeck: 1, desc: "[구마족 · 카드] 미강화 카드 1장 즉시 + 강화." }
+      ],
+      keystones: [
+        { tag: "키스톤·구마족", name: "옛 왕의 흡혈 검", effect: "vampEdge", pierceAdd: 0.16, weaponDmgAdd: 3, desc: "[구마족 키스톤] 피해 25% 흡혈 + 관통 +16%p + 무기 피해 +3!" },
+        { tag: "키스톤·구마족", name: "심연의 홀로서기", effect: "loneWolf", critBonus: 12, extraDraw: 1, desc: "[구마족 키스톤] 고독한 늑대 + 치명 +12% + 매 턴 드로우 +1장!" }
+      ]
+    }
+  };
+
+  var PERSONALITY_WEB = {
+    "냉정": {
+      micro: [
+        { tag: "전투", name: "차가운 초탄", effect: "firstStrike", desc: "[냉정] 매 턴 첫 공격 피해 +25%, 치명 +12%." },
+        { tag: "카드", name: "냉철한 복기", upgradeDeck: 1, desc: "[냉정] 미강화 카드 1장 즉시 + 강화." },
+        { tag: "무기", name: "정밀 약점 분석", pierceAdd: 0.09, accBonus: 4, desc: "[냉정] 관통 +9%p, 명중 +4%." }
+      ],
+      keystones: [
+        { tag: "키스톤·냉정", name: "완벽한 계산", extraDraw: 1, critBonus: 10, accBonus: 8, desc: "[냉정 키스톤] 매 턴 드로우 +1장, 치명 +10%, 명중 +8%!" },
+        { tag: "키스톤·냉정", name: "얼음장 같은 반격", effect: "counterRiposte", defBonus: 3, stat: { morale: 10 }, desc: "[냉정 키스톤] 방어 반격 8 + 방어 +3 + 사기 +10!" }
+      ]
+    },
+    "충동": {
+      micro: [
+        { tag: "지형", name: "무모한 돌격", effect: "plainCharge", desc: "[충동] 평지 이동 후 공격 피해 +20%, 갑옷 ×1.25." },
+        { tag: "무기", name: "거친 휘두르기", weaponDmgAdd: 3, desc: "[충동] 무기 기본 피해 +3." },
+        { tag: "전투", name: "즉흥 선공", effect: "firstStrike", desc: "[충동] 매 턴 첫 공격 피해 +25%, 치명 +12%." }
+      ],
+      keystones: [
+        { tag: "키스톤·충동", name: "광속 치명 연쇄", effect: "critSurge", weaponDmgAdd: 3, stat: { initiative: 10 }, desc: "[충동 키스톤] 치명타 시 AP +2 회복 + 무기 피해 +3 + 주도권 +10!" },
+        { tag: "키스톤·충동", name: "피의 폭주", effect: "bloodExecution", critMultAdd: 0.3, desc: "[충동 키스톤] 처형 본능 + 치명 배율 +0.3배!" }
+      ]
+    },
+    "헌신": {
+      micro: [
+        { tag: "전투", name: "동료의 방패", effect: "shieldBrother", desc: "[헌신] 인접 아군당 방어 +2, 명중 +4%." },
+        { tag: "전투", name: "몸으로 막기", effect: "counterRiposte", desc: "[헌신] 방어 태세 중 피격 시 반격 피해 8." },
+        { tag: "지휘", name: "헌신적 지원", extraCmdUse: 1, stat: { morale: 8 }, desc: "[헌신] 지휘 스킬 +1회, 사기 +8." }
+      ],
+      keystones: [
+        { tag: "키스톤·헌신", name: "불굴의 수호자", effect: "ironFortress", extraCmdUse: 1, defBonus: 3, desc: "[헌신 키스톤] 갑옷 최대치 +12 + 지휘 +1회 + 방어 +3!" },
+        { tag: "키스톤·헌신", name: "전우를 위한 각성", effect: "shieldBrother", upgradeDeck: 2, desc: "[헌신 키스톤] 밀집 진형 + 덱 카드 2장 즉시 강화!" }
+      ]
+    },
+    "의심": {
+      micro: [
+        { tag: "전투", name: "홀로 경계", effect: "loneWolf", desc: "[의심] 인접 아군 없을 때 피해 +18%, 회피 +10, 방어 +2." },
+        { tag: "지형", name: "숨어 이동하기", effect: "terrainStride", desc: "[의심] 숲·언덕 이동 피로 0, 숲 회피 +8." },
+        { tag: "지형", name: "매복 감시", effect: "forestAmbush", desc: "[의심] 숲 공격 시 피해 +15%, 치명 +18%." }
+      ],
+      keystones: [
+        { tag: "키스톤·의심", name: "편집증적 생존술", effect: "loneWolf", stat: { evasion: 8, initiative: 10 }, desc: "[의심 키스톤] 고독한 늑대 + 회피 +8 + 주도권 +10!" },
+        { tag: "키스톤·의심", name: "기습 반격의 달인", effect: "counterRiposte", effect2: "firstStrike", critBonus: 10, desc: "[의심 키스톤] 방어 반격 8 + 치명 +10%!" }
+      ]
+    },
+    "탐욕": {
+      micro: [
+        { tag: "무기", name: "갑옷 벗기기", effect: "armorCracker", desc: "[탐욕] 갑옷 손상 ×1.35, 파괴 시 사기 -15." },
+        { tag: "전투", name: "약자 사냥", effect: "bloodExecution", desc: "[탐욕] 체력 50% 이하 적 피해 +25%, 처치 시 HP +10." },
+        { tag: "카드", name: "전리품 연마", upgradeDeck: 1, desc: "[탐욕] 미강화 카드 1장 즉시 + 강화." }
+      ],
+      keystones: [
+        { tag: "키스톤·탐욕", name: "약탈자의 흡혈", effect: "vampEdge", effect2: "armorCracker", critBonus: 10, desc: "[탐욕 키스톤] 체력 피해 25% 흡혈 + 치명 +10%!" },
+        { tag: "키스톤·탐욕", name: "끝없는 수집", extraDraw: 1, upgradeDeck: 2, desc: "[탐욕 키스톤] 매 턴 드로우 +1장 + 카드 2장 즉시 강화!" }
+      ]
+    },
+    "유쾌": {
+      micro: [
+        { tag: "지휘", name: "유쾌한 구호", extraCmdUse: 1, stat: { morale: 10 }, desc: "[유쾌] 지휘 스킬 +1회, 사기 +10." },
+        { tag: "카드", name: "가벼운 손놀림", upgradeDeck: 1, desc: "[유쾌] 미강화 카드 1장 즉시 + 강화." },
+        { tag: "지형", name: "경쾌한 발걸음", effect: "terrainStride", desc: "[유쾌] 숲·언덕 이동 피로 0, 숲 회피 +8." }
+      ],
+      keystones: [
+        { tag: "키스톤·유쾌", name: "분위기 메이커", extraDraw: 1, extraCmdUse: 1, stat: { morale: 12 }, desc: "[유쾌 키스톤] 매 턴 드로우 +1장 + 지휘 +1회 + 사기 +12!" },
+        { tag: "키스톤·유쾌", name: "행운의 치명타", effect: "critSurge", critBonus: 12, desc: "[유쾌 키스톤] 치명 시 AP +2 회복 + 치명 +12%!" }
+      ]
+    },
+    "오만": {
+      micro: [
+        { tag: "전투", name: "독보적 존재감", effect: "loneWolf", desc: "[오만] 인접 아군 없을 때 피해 +18%, 회피 +10, 방어 +2." },
+        { tag: "전투", name: "완벽한 첫수", effect: "firstStrike", desc: "[오만] 매 턴 첫 공격 피해 +25%, 치명 +12%." },
+        { tag: "무기", name: "귀족식 급소타", critMultAdd: 0.2, desc: "[오만] 치명타 배율 +0.2배." }
+      ],
+      keystones: [
+        { tag: "키스톤·오만", name: "지배자의 일격", weaponDmgAdd: 4, critMultAdd: 0.35, desc: "[오만 키스톤] 무기 기본 피해 +4 + 치명타 배율 +0.35배!" },
+        { tag: "키스톤·오만", name: "고고한 고지대", effect: "hillDomination", critBonus: 10, desc: "[오만 키스톤] 고지대 지배자 + 치명 +10%!" }
+      ]
+    },
+    "비관": {
+      micro: [
+        { tag: "전투", name: "최악 대비 반격", effect: "counterRiposte", desc: "[비관] 방어 태세 피격 시 반격 8." },
+        { tag: "생존", name: "두꺼운 갑옷 선호", defBonus: 2, stat: { maxHp: 7 }, desc: "[비관] 방어 +2, 최대 체력 +7." },
+        { tag: "무기", name: "확실한 마무리", effect: "bloodExecution", desc: "[비관] 체력 50% 이하 적 피해 +25%, 처치 시 HP +10." }
+      ],
+      keystones: [
+        { tag: "키스톤·비관", name: "끝까지 살아남기", effect: "ironFortress", defBonus: 4, stat: { maxHp: 12 }, desc: "[비관 키스톤] 갑옷 최대치 +12 + 방어 +4 + 체력 +12!" },
+        { tag: "키스톤·비관", name: "악착같은 흡혈", effect: "vampEdge", defBonus: 2, desc: "[비관 키스톤] 피해 25% 흡혈 + 방어 +2!" }
+      ]
+    }
+  };
+
+  var ETHOS_WEB = {
+    "여명": {
+      micro: [
+        { tag: "전투", name: "여명의 결집", effect: "shieldBrother", desc: "[여명] 인접 아군당 방어 +2, 명중 +4%." },
+        { tag: "카드", name: "빛의 축성", upgradeDeck: 1, desc: "[여명] 미강화 카드 1장 즉시 + 강화." },
+        { tag: "지휘", name: "여명의 기수", extraCmdUse: 1, stat: { morale: 8 }, desc: "[여명] 지휘 +1회, 사기 +8." }
+      ],
+      keystones: [
+        { tag: "키스톤·여명", name: "여명의 성채", effect: "ironFortress", extraCmdUse: 1, stat: { morale: 10 }, desc: "[여명 키스톤] 갑옷 최대치 +12 + 지휘 +1회 + 사기 +10!" },
+        { tag: "키스톤·여명", name: "성광의 축복서", upgradeDeck: 2, extraDraw: 1, desc: "[여명 키스톤] 카드 2장 즉시 강화 + 매 턴 드로우 +1장!" }
+      ]
+    },
+    "진흙": {
+      micro: [
+        { tag: "지형", name: "험지 생존가", effect: "terrainStride", desc: "[진흙] 숲·언덕 이동 피로 0, 숲 회피 +8." },
+        { tag: "전투", name: "진흙탕 반격", effect: "counterRiposte", desc: "[진흙] 방어 태세 피격 시 반격 8." },
+        { tag: "무기", name: "투박한 갑옷 부수기", effect: "armorCracker", desc: "[진흙] 갑옷 손상 ×1.35, 파괴 시 사기 -15." }
+      ],
+      keystones: [
+        { tag: "키스톤·진흙", name: "질긴 목숨의 요새", effect: "ironFortress", stat: { maxHp: 14, maxFatigue: 10 }, desc: "[진흙 키스톤] 갑옷 최대치 +12 + 체력 +14 + 피로 +10!" },
+        { tag: "키스톤·진흙", name: "진흙탕의 처형자", effect: "bloodExecution", defBonus: 3, desc: "[진흙 키스톤] 처형 본능 + 방어력 +3!" }
+      ]
+    },
+    "심연": {
+      micro: [
+        { tag: "무기", name: "심연의 관통", pierceAdd: 0.12, desc: "[심연] 갑옷 관통 +12%p." },
+        { tag: "전투", name: "금기의 선공", effect: "firstStrike", desc: "[심연] 매 턴 첫 공격 피해 +25%, 치명 +12%." },
+        { tag: "무기", name: "저주받은 칼날", weaponDmgAdd: 3, desc: "[심연] 무기 기본 피해 +3." }
+      ],
+      keystones: [
+        { tag: "키스톤·심연", name: "심연의 성배", effect: "vampEdge", pierceAdd: 0.15, weaponDmgAdd: 3, desc: "[심연 키스톤] 체력 피해 25% 흡혈 + 관통 +15%p + 무기 피해 +3!" },
+        { tag: "키스톤·심연", name: "심연 치명 연쇄", effect: "critSurge", critMultAdd: 0.35, desc: "[심연 키스톤] 치명타 시 AP +2 회복 + 치명 배율 +0.35배!" }
+      ]
+    },
+    "혈맹": {
+      micro: [
+        { tag: "지형", name: "혈맹의 돌격", effect: "plainCharge", desc: "[혈맹] 평지 이동 후 공격 피해 +20%, 갑옷 ×1.25." },
+        { tag: "전투", name: "형제의 처형", effect: "bloodExecution", desc: "[혈맹] 체력 50% 이하 적 피해 +25%, 처치 시 HP +10." },
+        { tag: "무기", name: "피의 연마", weaponDmgAdd: 3, desc: "[혈맹] 무기 기본 피해 +3." }
+      ],
+      keystones: [
+        { tag: "키스톤·혈맹", name: "혈맹의 대장군", weaponDmgAdd: 4, effect: "shieldBrother", stat: { morale: 10 }, desc: "[혈맹 키스톤] 무기 피해 +4 + 밀집 진형 + 사기 +10!" },
+        { tag: "키스톤·혈맹", name: "피의 흡혈 맹세", effect: "vampEdge", stat: { maxHp: 12 }, desc: "[혈맹 키스톤] 체력 피해 25% 흡혈 + 최대 체력 +12!" }
+      ]
+    },
+    "자유": {
+      micro: [
+        { tag: "지형", name: "자유로운 숲길", effect: "forestAmbush", desc: "[자유] 숲 공격 시 피해 +15%, 치명 +18%." },
+        { tag: "전투", name: "구속 없는 독주", effect: "loneWolf", desc: "[자유] 인접 아군 없을 때 피해 +18%, 회피 +10, 방어 +2." },
+        { tag: "지형", name: "바람의 발걸음", effect: "terrainStride", desc: "[자유] 숲·언덕 이동 피로 0, 숲 회피 +8." }
+      ],
+      keystones: [
+        { tag: "키스톤·자유", name: "바람의 유령", effect: "forestAmbush", stat: { evasion: 8, initiative: 12 }, desc: "[자유 키스톤] 숲 매복자 + 회피 +8 + 주도권 +12!" },
+        { tag: "키스톤·자유", name: "자유로운 연쇄", effect: "critSurge", extraDraw: 1, desc: "[자유 키스톤] 치명 시 AP +2 회복 + 매 턴 드로우 +1장!" }
+      ]
+    },
+    "장부": {
+      micro: [
+        { tag: "카드", name: "계약서 개정", upgradeDeck: 1, desc: "[장부] 미강화 카드 1장 즉시 + 강화." },
+        { tag: "무기", name: "효율적 갑옷 파쇄", effect: "armorCracker", desc: "[장부] 갑옷 손상 ×1.35, 파괴 시 사기 -15." },
+        { tag: "지형", name: "유리한 고지 선점", effect: "hillDomination", desc: "[장부] 언덕 명중 +15%, 사거리 +1 / 근접 방어 +3." }
+      ],
+      keystones: [
+        { tag: "키스톤·장부", name: "철장부의 회계사", extraDraw: 1, upgradeDeck: 2, accBonus: 8, desc: "[장부 키스톤] 매 턴 드로우 +1장 + 카드 2장 강화 + 명중 +8%!" },
+        { tag: "키스톤·장부", name: "손익 극대화", weaponDmgAdd: 3, pierceAdd: 0.14, effect: "armorCracker", desc: "[장부 키스톤] 무기 피해 +3 + 관통 +14%p + 갑옷 파쇄술!" }
+      ]
+    }
+  };
+
+  var COMMON_MICRO = [
+    { tag: "카드", name: "전술 교본", upgradeDeck: 1, desc: "[공용 · 카드] 덱의 미강화 스킬 카드 1장 즉시 + 강화." },
+    { tag: "지휘", name: "지휘 확장", extraCmdUse: 1, stat: { morale: 5 }, desc: "[공용 · 지휘] 전투당 지휘 스킬 횟수 +1회, 사기 +5." },
+    { tag: "지형", name: "야전 기동", effect: "terrainStride", desc: "[공용 · 지형] 숲·언덕 이동 피로 0, 숲 회피 +8." },
+    { tag: "무기", name: "장비 단조", weaponDmgAdd: 2, defBonus: 1, desc: "[공용 · 무기] 주무기 기본 피해 +2, 방어 +1." },
+    { tag: "전투", name: "반격 태세", effect: "counterRiposte", desc: "[공용 · 방어] 방어 태세 중 근접 피격 시 반격 피해 8." },
+    { tag: "무기", name: "갑옷 틈새 공략", pierceAdd: 0.08, desc: "[공용 · 무기] 갑옷 관통 +8%p." }
+  ];
+  var COMMON_KEYSTONES = [
+    { tag: "키스톤·전술", name: "전술 천재 · 패 순환", extraDraw: 1, extraCmdUse: 1, stat: { initiative: 10 }, desc: "[공용 키스톤] 매 턴 드로우 +1장, 지휘 +1회, 주도권 +10!" },
+    { tag: "키스톤·방어", name: "강철 반격의 대가", effect: "counterRiposte", defBonus: 3, stat: { maxHp: 10 }, desc: "[공용 키스톤] 방어 태세 반격 8 + 방어 +3 + 체력 +10!" }
   ];
 
-  // 외곽 키스톤 10종 (Ring 5 — 빌드를 완전히 바꾸는 핵심 메커니즘 + 카드 대량 강화/획득)
-  var SECTOR_KEYSTONES = [
-    // 0: 직업 키스톤 2종
-    [
-      { tag: "키스톤·무기", name: "전장의 화신 · 무기 각성", weaponDmgAdd: 4, critMultAdd: 0.3, pierceAdd: 0.12, desc: "[키스톤 · 무기] 주무기 기본 피해 +4, 치명타 배율 +0.3배, 관통 +12%p." },
-      { tag: "키스톤·카드", name: "비전 숙달 · 일괄 강화", upgradeDeck: 2, extraDraw: 1, desc: "[키스톤 · 덱] 덱 카드 2장 즉시 + 강화, 매 턴 카드 드로우 +1장!" }
-    ],
-    // 1: 종족 키스톤 2종
-    [
-      { tag: "키스톤·지형", name: "대지의 군주", effect: "hillDomination", stat: { maxHp: 10 }, defBonus: 3, desc: "[키스톤 · 지형] 고지대 지배자(언덕 명중+15%/사거리+1/근접방어+3) + 체력 +10, 방어 +3." },
-      { tag: "키스톤·지형", name: "그림자 숲의 포식자", effect: "forestAmbush", weaponDmgAdd: 3, stat: { evasion: 5 }, desc: "[키스톤 · 지형] 숲의 매복자(숲 피해+15%/치명+18%) + 무기 피해 +3, 회피 +5." }
-    ],
-    // 2: 성격 키스톤 2종
-    [
-      { tag: "키스톤·전투", name: "치명 연쇄 · 광속 일격", effect: "critSurge", critBonus: 10, desc: "[키스톤 · 전투] 치명타 발동 시 행동력(AP) +2 즉시 회복! 치명타 +10%." },
-      { tag: "키스톤·전투", name: "처형자의 본능", effect: "bloodExecution", dmgPct: 8, desc: "[키스톤 · 전투] 체력 50% 이하 적에게 피해 +25%, 적 처치 시 체력 +10 회복." }
-    ],
-    // 3: 성향 키스톤 2종
-    [
-      { tag: "키스톤·전투", name: "피의 성배 · 흡혈검", effect: "vampEdge", weaponDmgAdd: 3, desc: "[키스톤 · 전투] 가한 체력 피해의 25%만큼 자신 체력 회복! 무기 피해 +3." },
-      { tag: "키스톤·전투", name: "불멸의 성채", effect: "ironFortress", defBonus: 3, desc: "[키스톤 · 방어] 전투 시작 시 머리/몸통 갑옷 최대치 +12, 방어력 +3." }
-    ],
-    // 4: 공용 키스톤 2종
-    [
-      { tag: "키스톤·카드", name: "전술 천재 · 패 순환", extraDraw: 1, extraCmdUse: 1, stat: { initiative: 10 }, desc: "[키스톤 · 덱/지휘] 매 턴 카드 드로우 +1장, 지휘 스킬 횟수 +1회, 주도권 +10." },
-      { tag: "키스톤·전투", name: "강철 반격의 대가", effect: "counterRiposte", defBonus: 3, stat: { maxHp: 10 }, desc: "[키스톤 · 방어] 방어 태세 중 근접 피격 시 반격 피해 8! 방어 +3, 체력 +10." }
-    ]
-  ];
+  function hashStr(str) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h;
+  }
 
   function buildPerkWeb(m) {
     var sectors = [
@@ -1764,6 +2015,18 @@ const _scope = { GAME_DATA };
       { idx: 3, origin: "성향", label: m.ethos || "여명", color: "#e66a6a", baseDeg: 126 },
       { idx: 4, origin: "공용", label: "전술·공용", color: "#6cb4e6", baseDeg: 198 }
     ];
+    var rolePack = ROLE_WEB[m.role] || ROLE_WEB["선봉 기사"];
+    var racePack = RACE_WEB[m.race] || RACE_WEB["인간"];
+    var persPack = PERSONALITY_WEB[m.personality] || PERSONALITY_WEB["냉정"];
+    var ethPack  = ETHOS_WEB[m.ethos] || ETHOS_WEB["여명"];
+    var sectorPacks = [
+      rolePack,
+      racePack,
+      persPack,
+      ethPack,
+      { micro: COMMON_MICRO, keystones: COMMON_KEYSTONES }
+    ];
+    var charSeed = hashStr((m.id || "") + "|" + (m.name || "") + "|" + (m.role || "") + "|" + (m.race || ""));
     // 각 원천별 기존 핵심 퍽 풀 (중핵/키스톤 슬롯에 배치해 카드·특수효과 연계)
     var pools = sectors.map(function (sec) {
       return Object.keys(P.perks).filter(function (pk) {
@@ -1819,7 +2082,7 @@ const _scope = { GAME_DATA };
     addNode({
       id: "n0", sector: -1, origin: "기원", originLabel: "중앙 기원", color: "#ffe29a",
       ring: 0, kind: "origin", x: 0, y: 0, perkKey: null, tag: "기원",
-      name: "심장의 기원", desc: "성좌 트리의 출발점. 인접한 5개 원천(직업·종족·성격·성향·공용)으로 뻗어 스킬 해금·카드 강화·지형 특화·무기 각성을 개척하세요."
+      name: m.name + "의 기원", desc: "[" + m.role + " · " + (m.race || "인간") + " · " + (m.personality || "냉정") + " · " + (m.ethos || "여명") + "] 고유 100노드 성좌! 인접 노드부터 찍어 외곽 키스톤을 해금하세요."
     });
 
     var ringSpecs = [
@@ -1837,7 +2100,9 @@ const _scope = { GAME_DATA };
       var pool = pools[sec.idx].slice();
       var cardPerks = pool.filter(function (k) { return !!P.perks[k].card; });
       var otherPerks = pool.filter(function (k) { return !P.perks[k].card; });
-      var micro = SECTOR_MICRO[sec.idx], mIdx = 0;
+      var pack = sectorPacks[sec.idx];
+      var micro = pack.micro;
+      var mIdx = (charSeed + sec.idx * 7) % micro.length;
 
       ringSpecs.forEach(function (rs) {
         rs.degs.forEach(function (off, i) {
@@ -1846,7 +2111,7 @@ const _scope = { GAME_DATA };
           var kind = rs.ring === 5 ? "keystone" : (rs.ring === 3 && (i === 1 || i === 4)) ? "notable" : "small";
           var pkKey = null, tpl = null;
           if (kind === "keystone") {
-            tpl = SECTOR_KEYSTONES[sec.idx][i % 2];
+            tpl = pack.keystones[i % pack.keystones.length];
           } else if (kind === "notable") {
             if (cardPerks.length) {
               pkKey = cardPerks.shift();
