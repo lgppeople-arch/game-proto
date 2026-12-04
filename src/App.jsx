@@ -10,7 +10,8 @@ import CharacterSheet from "./ui/CharacterSheet.jsx";
 import CampSanctuary from "./ui/CampSanctuary.jsx";
 import LevelUpModal from "./ui/LevelUpModal.jsx";
 import CodexModal from "./ui/CodexModal.jsx";
-import WorldMapScreen from "./ui/WorldMapScreen.jsx";
+import GrandContinentScreen from "./ui/GrandContinentScreen.jsx";
+import { createWorld } from "./sim/simulation.js";
 import { CardArtIcon, AffixIcon, IntentIcon, UI_ICONS } from "./ui/GameIcons.jsx";
 
 const SPEEDS = [1, 2, 4];
@@ -37,8 +38,9 @@ function formatEventLine(S, ev) {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState("title"); // title | battle
+  const [screen, setScreen] = useState("title"); // title | worldmap | battle
   const [camp, setCamp] = useState(null);
+  const [simWorld, setSimWorld] = useState(null);
   const [battle, setBattle] = useState(null);
   const [ver, setVer] = useState(0);
   const [cursor, setCursor] = useState(null);
@@ -74,10 +76,17 @@ export default function App() {
     saveCampaign(c);
   }, [auto]);
 
-  const handleStartNew = (difficulty) => {
+  const handleStartNew = (difficulty, bookmarkId = "dawn_360") => {
     const c = Engine.createCampaign({ difficulty });
-    Engine.initGrandMap(c);
+    const w = createWorld({ seed: c.seed, bookmarkId });
+    c.bookmarkId = bookmarkId;
+    c.playerCountyId = Object.keys(w.counties)[0];
+    c.playerHeldCounties = [];
+    c.provisions = 45;
+    c.intel = 25;
+    c.renown = 60;
     setCamp(c);
+    setSimWorld(w);
     setBattle(null);
     setScreen("worldmap");
     setModal(null);
@@ -89,68 +98,28 @@ export default function App() {
     if (!saved?.camp) return;
     const c = saved.camp;
     Engine.hydrateCustomItems(c);
-    Engine.initGrandMap(c);
+    const w = createWorld({ seed: c.seed || 1001, bookmarkId: c.bookmarkId || "dawn_360" });
+    if (!c.playerCountyId || !w.counties[c.playerCountyId]) c.playerCountyId = Object.keys(w.counties)[0];
     setCamp(c);
+    setSimWorld(w);
     setScreen("worldmap");
     setModal(c.status === "camp" ? { type: "camp" } : null);
   };
 
-  const handleMarchCity = (cityId) => {
-    if (!camp) return;
-    let res;
-    try {
-      res = Engine.marchToCity(camp, cityId);
-    } catch {
-      return;
-    }
-    saveCampaign(camp);
-    if (res.action === "battle") {
-      setScreen("battle");
-      setModal(null);
-      startStage(camp, auto);
-    } else {
-      setVer((v) => v + 1);
-    }
-  };
-
-  const handleAcceptContract = (idx) => {
-    if (!camp) return;
-    try {
-      Engine.acceptCityContract(camp, idx);
-    } catch {
-      return;
-    }
-    saveCampaign(camp);
+  const handleStartTacticalFromCounty = (county) => {
+    if (!camp || !county) return;
+    const f = simWorld?.factions[county.factionId];
+    camp.stageIndex = f?.group === "demon" ? 2 : county.development >= 12 ? 1 : 0;
+    camp.activeWorldNode = {
+      id: county.id,
+      name: county.name,
+      region: simWorld?.duchies[county.duchyId]?.name || "",
+      type: f?.group === "demon" ? "elite" : "battle",
+      stageIdx: camp.stageIndex,
+    };
     setScreen("battle");
     setModal(null);
     startStage(camp, auto);
-  };
-
-  const handleDiplomacy = (type, fid) => {
-    if (!camp) return null;
-    const res = Engine.cityDiplomacy(camp, type, fid);
-    saveCampaign(camp);
-    setVer((v) => v + 1);
-    playSfx("command");
-    return res;
-  };
-
-  const handleHoldingAction = () => {
-    if (!camp) return null;
-    const res = Engine.holdingAction(camp);
-    saveCampaign(camp);
-    setVer((v) => v + 1);
-    playSfx("heal");
-    return res;
-  };
-
-  const handleLordScheme = (provId, actionType) => {
-    if (!camp) return null;
-    const res = Engine.lordScheme(camp, provId, actionType);
-    saveCampaign(camp);
-    setVer((v) => v + 1);
-    playSfx("command");
-    return res;
   };
 
   const applyBattleAction = useCallback((action) => {
@@ -325,22 +294,16 @@ export default function App() {
     );
   }
 
-  if (screen === "worldmap" && camp) {
+  if (screen === "worldmap" && camp && simWorld) {
     return (
       <>
-        <WorldMapScreen
+        <GrandContinentScreen
           camp={camp}
+          world={simWorld}
           version={ver}
-          onMarchCity={handleMarchCity}
-          onAcceptContract={handleAcceptContract}
-          onHoldingAction={handleHoldingAction}
-          onLordScheme={handleLordScheme}
-          onDiplomacy={handleDiplomacy}
-          onOpenCityCamp={() => { Engine.openCityCamp(camp); saveCampaign(camp); setModal({ type: "camp" }); setVer((v) => v + 1); }}
-          onResolveDilemma={(idx) => { Engine.resolvePoliticalDilemma(camp, idx); saveCampaign(camp); setVer((v) => v + 1); }}
-          onCloseDilemma={() => { if (camp.grandMap) camp.grandMap.activeDilemma = null; saveCampaign(camp); setVer((v) => v + 1); }}
-          onResolveShrine={(opt) => { Engine.resolveShrine(camp, opt); saveCampaign(camp); setVer((v) => v + 1); }}
-          onCloseShrine={() => { camp.activeShrine = null; saveCampaign(camp); setVer((v) => v + 1); }}
+          onWorldTick={() => { saveCampaign(camp); setVer((v) => v + 1); }}
+          onStartTacticalBattle={handleStartTacticalFromCounty}
+          onOpenCamp={() => { Engine.openCityCamp(camp); saveCampaign(camp); setModal({ type: "camp" }); setVer((v) => v + 1); }}
           onOpenSheet={(mercId, tab) => setModal({ type: "sheet", mercId, tab, fromCamp: false })}
           onOpenCodex={() => setModal({ type: "codex" })}
           onGoTitle={() => setScreen("title")}
