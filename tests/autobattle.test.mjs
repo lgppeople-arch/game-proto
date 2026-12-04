@@ -605,3 +605,48 @@ test("디아블로2 엘리트 접사·난이도 보정·적 의도·전리품 �
   Engine.hydrateCustomItems(cAbyss);
   assert.ok(DATA.items[droppedId], "hydrateCustomItems 후 GAME_DATA.items에 복원되어야 함");
 });
+
+test("특색 있는 성좌 퍽 메커니즘: 스킬 해금·카드 자동 강화·지형 특화·무기 강화·전투 변형", () => {
+  const camp = Engine.createCampaign({ seed: 505 });
+  const m = camp.roster[0];
+  const web = Engine.buildPerkWeb(m);
+
+  // 1) 스킬 해금 / 카드 강화 / 지형 / 무기 / 특수 전투 노드가 다양하게 분포해야 함
+  const hasCardUnlock = web.nodes.some((n) => !!n.card);
+  const hasDeckUpgrade = web.nodes.some((n) => n.upgradeDeck > 0);
+  const hasTerrain = web.nodes.some((n) => n.effect === "forestAmbush" || n.effect === "hillDomination");
+  const hasWeapon = web.nodes.some((n) => n.weaponDmgAdd > 0);
+  const hasCombatTrigger = web.nodes.some((n) => n.effect === "critSurge" || n.effect === "vampEdge" || n.effect === "counterRiposte");
+  assert.ok(hasCardUnlock && hasDeckUpgrade && hasTerrain && hasWeapon && hasCombatTrigger, "5종류 특색 퍽이 모두 성좌에 존재해야 함");
+
+  // 2) 카드 자동 강화(upgradeDeck) & 무기 강화(weaponDmgAdd) 노드 해금 검증
+  m.perkPoints = 5;
+  const upBefore = m.deckList.filter((k) => k.endsWith("+")).length;
+  Engine.unlockNode(camp, m.id, "s0_r1_0"); // 날 세우기 (weaponDmgAdd +2)
+  assert.equal(m.nodeBonuses.weaponDmgAdd, 2, "날 세우기 해금 시 주무기 기본 피해 +2");
+  Engine.unlockNode(camp, m.id, "s0_r2_0"); // 기초기 숙달 (upgradeDeck: 1)
+  const upAfter = m.deckList.filter((k) => k.endsWith("+")).length;
+  assert.equal(upAfter, upBefore + 1, "카드 강화 노드 해금 시 덱 카드 1장이 +로 강화되어야 함");
+
+  // 3) 지형 특화(forestAmbush, hillDomination) & 반격 가시(counterRiposte) 실전 검증
+  const b = Engine.createBattle({ seed: 606, allyMercs: camp.roster, control: { ally: "human", enemy: "ai" } });
+  const a = b.units.find((u) => u.side === "ally");
+  const d = b.units.find((u) => u.side === "enemy");
+  a.col = 5; a.row = 5; d.col = 6; d.row = 5;
+  b.map.tiles[5 * b.map.cols + 5] = "plain";
+  const plainInfo = Engine.attackInfo(b, a, d);
+  a.perkEffects.push("forestAmbush");
+  b.map.tiles[5 * b.map.cols + 5] = "forest";
+  const forestInfo = Engine.attackInfo(b, a, d);
+  assert.ok(forestInfo.crit > plainInfo.crit, "숲의 매복자: 숲 타일에서 치명타가 크게 올라야 함");
+  assert.ok(forestInfo.dmg[1] > plainInfo.dmg[1], "숲의 매복자: 숲 타일에서 피해가 증가해야 함");
+
+  // 반격 가시: 방어 태세 중 근접 피격 시 공격자에게 반사 피해 8
+  d.perkEffects = ["counterRiposte"];
+  d.defending = true;
+  a.accuracy = 200; a.ap = 9; a.fatigue = 0; a.hp = a.maxHp;
+  d.evasion = 0; d.hp = 200; d.maxHp = 200;
+  b.activeId = a.id;
+  const evs = Engine.applyAction(b, { type: "attack", unitId: a.id, targetId: d.id });
+  assert.ok(evs.some((e) => e.t === "affixDmg" && e.affix === "counterRiposte" && e.u === a.id && e.dmg === 8), "방어 태세 반격 가시가 8 피해를 반사해야 함");
+});
