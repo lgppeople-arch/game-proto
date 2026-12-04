@@ -106,6 +106,15 @@ const _scope = { GAME_DATA };
     if (u && u.synergy && u.synergy.def) def += u.synergy.def;
     // 선봉 기사 패시브 '철벽 선봉': 인접 아군 방어력 +2
     if (state && u && u.side === "ally" && friendsOf(state, u).some(function (f) { return f.role === "선봉 기사" && hexDist(f, u) === 1; })) def += 2;
+    // 성좌 퍽 방어 메커니즘 (고지대 지배자 / 고독한 늑대 / 밀집 진형)
+    if (state && u && u.perkEffects && u.perkEffects.length) {
+      if (hasPerkEffect(u, "hillDomination") && terrainAt(state, u.col, u.row) === "hill" && D.weapons[u.weapon] && D.weapons[u.weapon].type === "melee") def += 3;
+      if (hasPerkEffect(u, "loneWolf") && friendsOf(state, u).every(function (f) { return hexDist(f, u) > 1; })) def += 2;
+      if (hasPerkEffect(u, "shieldBrother")) {
+        var adjF = friendsOf(state, u).filter(function (f) { return hexDist(f, u) === 1; }).length;
+        def += Math.min(3, adjF) * 2;
+      }
+    }
     return Math.max(0, def);
   }
   // 6축 조합 시너지 계산 (종족·직업·성격·성향·재능·퍽 × 100종 매트릭스)
@@ -265,7 +274,8 @@ const _scope = { GAME_DATA };
       race: m.race, personality: m.personality, ethos: m.ethos, talents: m.talents,
       weapon: m.weapon, traits: m.traits.slice(), perks: m.perks.slice(), level: m.level,
       perkNodes: (m.perkNodes || ["n0"]).slice(),
-      nodeBonuses: Object.assign({ defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 }, m.nodeBonuses || {}),
+      perkEffects: (m.perkEffects || []).slice(),
+      nodeBonuses: Object.assign({ defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0, weaponDmgAdd: 0, pierceAdd: 0, critMultAdd: 0, extraDraw: 0, extraCmdUse: 0 }, m.nodeBonuses || {}),
       synergy: { list: [], acc: 0, crit: 0, dmgPct: 0, def: 0, eva: 0, init: 0, moraleStart: 0, armorPct: 0, piercePct: 0 },
       leader: m.tier === "hero",
       gear: Object.assign({}, m.gear), weight: m.weight,
@@ -281,6 +291,13 @@ const _scope = { GAME_DATA };
       turn: { moved: false, retreated: false, actions: 0, usedClassAction: false, attacks: 0 }
     };
     u.deck = { draw: shuffle(state, m.deckList.slice()), hand: [], discard: [] };
+    if (u.nodeBonuses.extraCmdUse > 0 && u.cmdUses) {
+      Object.keys(u.cmdUses).forEach(function (ck) { u.cmdUses[ck] += u.nodeBonuses.extraCmdUse; });
+    }
+    if (u.perkEffects.indexOf("ironFortress") >= 0) {
+      u.maxArmor.body += 12; u.armor.body += 12;
+      u.maxArmor.head += 12; u.armor.head += 12;
+    }
     state.units.push(u);
     return u;
   }
@@ -378,6 +395,7 @@ const _scope = { GAME_DATA };
   }
   function hasTrait(u, k) { return u.traits.indexOf(k) >= 0; }
   function hasAffix(u, k) { return !!(u && u.eliteAffixes && u.eliteAffixes.indexOf(k) >= 0); }
+  function hasPerkEffect(u, k) { return !!(u && u.perkEffects && u.perkEffects.indexOf(k) >= 0); }
   function getPortraitKey(u) {
     if (!u) return "knight";
     if (u.side === "ally" || !u.typeKey) {
@@ -440,7 +458,10 @@ const _scope = { GAME_DATA };
         var n = nb[i], k = key(n.col, n.row);
         if (unitAt(state, n.col, n.row)) continue;
         var t = T(state, n.col, n.row);
-        var stepFat = Math.max(0, t.fatigue - (hasTrait(u, "swiftFoot") && t.fatigue > 1 ? D.traits.swiftFoot.terrainFatSave : 0));
+        var terrKey = terrainAt(state, n.col, n.row);
+        var stepFat = (hasPerkEffect(u, "terrainStride") && (terrKey === "forest" || terrKey === "hill"))
+          ? 0
+          : Math.max(0, t.fatigue - (hasTrait(u, "swiftFoot") && t.fatigue > 1 ? D.traits.swiftFoot.terrainFatSave : 0));
         var cost = cur.cost + t.moveCost, fat = cur.fat + stepFat;
         if (cost > u.ap || u.fatigue + fat > u.maxFatigue) continue;
         if (res[k] && (res[k].cost < cost || (res[k].cost === cost && res[k].fat <= fat))) continue;
@@ -483,6 +504,11 @@ const _scope = { GAME_DATA };
     if (w.type === "ranged" && hasTrait(a, "keenEye")) add("매의 눈", D.traits.keenEye.rangedAccBonus);
     if (!hasTrait(a, "coldNerve")) add("저주: 떨리는 왼손", handAcc(a));
     add("고지대", T(state, from.col, from.row).accuracy);
+    if (hasPerkEffect(a, "hillDomination") && terrainAt(state, from.col, from.row) === "hill") add("고지대 지배자", 15);
+    if (hasPerkEffect(a, "shieldBrother")) {
+      var sbAdj = friendsOf(state, a).filter(function (f) { return hexDist(f, from) === 1; }).length;
+      if (sbAdj > 0) add("밀집 진형(" + sbAdj + "명)", Math.min(3, sbAdj) * 4);
+    }
     var band = moraleBand(a);
     if (a.status === "normal") add("사기: " + band.name, band.acc);
     if (isTired(a) && !hasTrait(a, "coldNerve")) add("지침(피로)", R.tiredAccuracy);
@@ -504,6 +530,8 @@ const _scope = { GAME_DATA };
     function sub(label, v) { if (v) { def.push({ label: label, value: -v }); rawEvaSum += v; } }
     sub("대상 회피", d.evasion);
     sub(T(state, d.col, d.row).name + " 엄폐", T(state, d.col, d.row).evasion);
+    if (hasPerkEffect(d, "terrainStride") && terrainAt(state, d.col, d.row) === "forest") sub("야전 기동(숲)", 8);
+    if (hasPerkEffect(d, "loneWolf") && friendsOf(state, d).every(function (f) { return hexDist(f, d) > 1; })) sub("고독한 늑대", 10);
     if (d.defending) sub("방어 태세", R.defendEvasion + (hasTrait(d, "stalwart") ? D.traits.stalwart.defendBonus : 0) + (hasPerk(d, "knightBulwark") ? 4 : 0));
     if (d.buffEva) sub("방어 효과", d.buffEva);
     if (hasPerk(d, "spearPhalanx") && friendsOf(state, d).some(function (f) { return hexDist(f, d) === 1; })) sub("밀집 방진", 4);
@@ -533,29 +561,41 @@ const _scope = { GAME_DATA };
     var perkCrit = perkSum(a, "critBonus") + (hasPerk(a, "axeBerserk") && a.hp < a.maxHp * 0.7 ? 4 : 0);
     var relicCrit = gearBonusSum(a, "critBonus");
     var affixCrit = hasAffix(a, "frenzied") ? D.eliteAffixes.frenzied.critAdd : 0;
-    var crit = Math.min(chance, w.crit + (card && card.crit || 0) + moraleCrit + overflowCrit + classCrit + perkCrit + relicCrit + affixCrit + (a.synergy && a.synergy.crit || 0) + (w.type === "ranged" && hasTrait(a, "keenEye") ? D.traits.keenEye.rangedCritBonus : 0));
+    var terrainCrit = (hasPerkEffect(a, "forestAmbush") && terrainAt(state, from.col, from.row) === "forest") ? 18 : 0;
+    var firstStrikeCrit = (hasPerkEffect(a, "firstStrike") && (!a.turn || (a.turn.attacks || 0) === 0)) ? 12 : 0;
+    var crit = Math.min(chance, w.crit + (card && card.crit || 0) + moraleCrit + overflowCrit + classCrit + perkCrit + relicCrit + affixCrit + terrainCrit + firstStrikeCrit + (a.synergy && a.synergy.crit || 0) + (w.type === "ranged" && hasTrait(a, "keenEye") ? D.traits.keenEye.rangedCritBonus : 0));
     var graze = Math.min(R.grazeBand, chance - crit);
     var fumble = 101 - R.fumbleFrom;
     var dmgMult = (a.status === "frenzy" ? M.frenzyDamage : 1) * (card && card.dmgMult || 1) * (a.nextDmg || 1) * (1 + ((a.synergy && a.synergy.dmgPct || 0) + perkSum(a, "dmgPct")) / 100);
     if (hasAffix(a, "frenzied")) dmgMult *= D.eliteAffixes.frenzied.dmgMult;
     if (hasAffix(a, "fireEnchanted")) dmgMult *= D.eliteAffixes.fireEnchanted.dmgMult;
+    if (hasPerkEffect(a, "forestAmbush") && terrainAt(state, from.col, from.row) === "forest") dmgMult *= 1.15;
+    if (hasPerkEffect(a, "plainCharge") && terrainAt(state, from.col, from.row) === "plain" && a.turn && a.turn.moved) dmgMult *= 1.2;
+    if (hasPerkEffect(a, "firstStrike") && (!a.turn || (a.turn.attacks || 0) === 0)) dmgMult *= 1.25;
+    if (hasPerkEffect(a, "bloodExecution") && d.hp <= d.maxHp * 0.5) dmgMult *= 1.25;
+    if (hasPerkEffect(a, "loneWolf") && friendsOf(state, a).every(function (f) { return hexDist(f, from) > 1; })) dmgMult *= 1.18;
     if (w.type === "melee" && hasTrait(a, "heavyHand")) dmgMult *= D.traits.heavyHand.meleeDmgMult;
     if (a.role === "도끼전사" && a.hp < a.maxHp) dmgMult *= (1 + Math.floor(((a.maxHp - a.hp) / a.maxHp) * 10) * 0.04);
     if (a.role === "유리탑 술사" && a.turn && a.turn.attacks >= 1) dmgMult *= 1.2;
     if (hasPerk(a, "executioner") && d.hp < d.maxHp * 0.5) dmgMult *= 1.1;
     if (hasPerk(a, "axeBerserk") && a.hp < a.maxHp * 0.7) dmgMult *= 1.1;
     var pierce = Math.max(0, Math.min(1, w.pierce + (card && card.pierce || 0) + ((a.synergy && a.synergy.piercePct || 0) / 100) +
+      ((a.nodeBonuses && a.nodeBonuses.pierceAdd) || 0) +
       (hasPerk(a, "spearLunge") && a.weapon === "spear" ? 0.1 : 0) +
       (hasPerk(a, "mageMastery") && a.weapon === "staff" ? 0.08 : 0) +
       (a.role === "유리탑 술사" && a.turn && a.turn.attacks >= 1 ? 0.15 : 0)));
     var armorMult = Math.max(0.2, w.armorMult * (card && card.armorMult || 1) * (1 + ((a.synergy && a.synergy.armorPct || 0) / 100)) *
       (w.type === "melee" && hasTrait(a, "heavyHand") ? D.traits.heavyHand.meleeArmorMult : 1) *
       (hasPerk(a, "axeShatter") ? 1.1 : 1) *
+      (hasPerkEffect(a, "armorCracker") ? 1.35 : 1) *
+      (hasPerkEffect(a, "plainCharge") && terrainAt(state, from.col, from.row) === "plain" && a.turn && a.turn.moved ? 1.25 : 1) *
       (hasTrait(d, "stalwart") ? D.traits.stalwart.armorTakenMult : 1) *
       (hasPerk(d, "battleForged") ? 0.88 : 1));
     var defVal = effectiveDefense(d, state);
+    var wDmgAdd = (a.nodeBonuses && a.nodeBonuses.weaponDmgAdd) || 0;
+    var critMult = R.critMultiplier + ((a.nodeBonuses && a.nodeBonuses.critMultAdd) || 0);
     // 평균 피해 기준, 맞은 부위별로 체력·갑옷이 얼마나 깎일지 (미리보기와 AI가 같이 쓴다)
-    var avgDmg = (w.dmg[0] + w.dmg[1]) / 2 * dmgMult;
+    var avgDmg = ((w.dmg[0] + wDmgAdd) + (w.dmg[1] + wDmgAdd)) / 2 * dmgMult;
     var vs = {
       head: splitDamage(Math.round(avgDmg), pierce, armorMult, d.armor ? d.armor.head : 0, defVal),
       body: splitDamage(Math.round(avgDmg), pierce, armorMult, d.armor ? d.armor.body : 0, defVal)
@@ -564,11 +604,11 @@ const _scope = { GAME_DATA };
     return {
       base: base, baseLabel: "적중력", mods: all, raw: raw,
       chance: chance, crit: crit, overflowCrit: overflowCrit, graze: graze, hit: chance - crit - graze, fumble: fumble,
-      miss: 100 - chance - fumble, dist: dist, dmgMult: dmgMult, card: cardKey || null,
+      miss: 100 - chance - fumble, dist: dist, dmgMult: dmgMult, critMult: critMult, wDmgAdd: wDmgAdd, card: cardKey || null,
       pierce: pierce, armorMult: armorMult, defense: defVal, vs: vs,
       expHp: hc * vs.head.hp + (1 - hc) * vs.body.hp, expArmor: hc * vs.head.armor + (1 - hc) * vs.body.armor,
-      dmg: [Math.round(w.dmg[0] * dmgMult), Math.round(w.dmg[1] * dmgMult)],
-      critDmg: [Math.round(w.dmg[0] * dmgMult * R.critMultiplier), Math.round(w.dmg[1] * dmgMult * R.critMultiplier)]
+      dmg: [Math.round((w.dmg[0] + wDmgAdd) * dmgMult), Math.round((w.dmg[1] + wDmgAdd) * dmgMult)],
+      critDmg: [Math.round((w.dmg[0] + wDmgAdd) * dmgMult * critMult), Math.round((w.dmg[1] + wDmgAdd) * dmgMult * critMult)]
     };
   }
 
@@ -597,6 +637,7 @@ const _scope = { GAME_DATA };
     if (!d || !onField(d) || d.side === a.side || a.status === "fleeing") return false;
     var dist = hexDist(from, d);
     var maxRange = (a.weapon === "spear" && (a.role === "창병" || hasPerk(a, "spearReach"))) ? 2 : w.range[1];
+    if (hasPerkEffect(a, "hillDomination") && w.type === "ranged" && terrainAt(state, from.col, from.row) === "hill") maxRange += 1;
     if (dist < w.range[0] || dist > maxRange) return false;
     if ((apLeft == null ? a.ap : apLeft) < cost) return false;
     if (a.fatigue + fat > a.maxFatigue) return false;
@@ -790,7 +831,7 @@ const _scope = { GAME_DATA };
     u.slowed = 0;
     u.fatigue = Math.max(0, u.fatigue - (R.fatigueRecovery + (hasPerk(u, "mageFocus") ? 3 : 0)));
     u.defending = false; u.fumbled = false; u.buffEva = 0; u.buffAcc = 0; u.nextDmg = 1;
-    drawCards(state, u, D.cardRules.drawPerTurn);
+    drawCards(state, u, D.cardRules.drawPerTurn + ((u.nodeBonuses && u.nodeBonuses.extraDraw) || 0));
     u.turn = { moved: false, retreated: false, actions: 0, usedClassAction: false, attacks: 0 };
     emit(state, { t: "turn", u: u.id });
     if (hasTrait(u, "regen") && u.hp < u.maxHp) {
@@ -875,8 +916,9 @@ const _scope = { GAME_DATA };
     else outcome = "miss";
     var dmg = 0, loc = null, part = { hp: 0, armor: 0 };
     if (outcome === "crit" || outcome === "hit" || outcome === "graze") {
-      dmg = rRange(state, w.dmg) * info.dmgMult;
-      if (outcome === "crit") dmg *= R.critMultiplier;
+      var wAdd = info.wDmgAdd || 0;
+      dmg = (rRange(state, w.dmg) + wAdd) * info.dmgMult;
+      if (outcome === "crit") dmg *= (info.critMult || R.critMultiplier);
       if (outcome === "graze") dmg *= R.grazeMultiplier;
       dmg = Math.max(1, Math.round(dmg));
       loc = rInt(state, 1, 100) <= (outcome === "crit" ? AR.critHeadChance : AR.headChance) ? "head" : "body";
@@ -884,18 +926,26 @@ const _scope = { GAME_DATA };
     }
     var ev = emit(state, { t: "attack", a: a.id, d: d.id, weapon: a.weapon, card: cardKey || null, aoe: !!(card && card.aoe), chance: info.chance, crit: info.crit, roll: roll, outcome: outcome,
                            dmg: dmg, loc: loc, hpDmg: part.hp, armorDmg: part.armor, killed: false });
+    if (outcome === "crit" && hasPerkEffect(a, "critSurge") && onField(a)) {
+      a.ap = Math.min(a.maxAP + R.maxCarryAP, a.ap + 2);
+      emit(state, { t: "perkTrigger", u: a.id, name: "치명 연쇄 (AP+2)" });
+    }
     if (outcome === "fumble") {
       a.fumbled = true; a.fatigue = Math.min(a.maxFatigue, a.fatigue + R.fumbleFatigue);
       changeMorale(state, a, R.fumbleMorale, "fumble");
     }
     if (part.armor > 0) {
       d.armor[loc] -= part.armor; a.dmgDealt += part.armor;
-      if (d.armor[loc] === 0) emit(state, { t: "armorBreak", u: d.id, loc: loc, item: d.gear[loc] });
+      if (d.armor[loc] === 0) {
+        emit(state, { t: "armorBreak", u: d.id, loc: loc, item: d.gear[loc] });
+        if (hasPerkEffect(a, "armorCracker")) changeMorale(state, d, -15, "armorCracker");
+      }
     }
     if (dmg > 0) {
       d.hp = Math.max(0, d.hp - part.hp); a.dmgDealt += part.hp;
-      if (hasAffix(a, "vampiric") && part.hp > 0 && a.hp > 0 && a.hp < a.maxHp) {
-        var lh = Math.min(a.maxHp - a.hp, Math.max(1, Math.round(part.hp * D.eliteAffixes.vampiric.lifesteal)));
+      if ((hasAffix(a, "vampiric") || hasPerkEffect(a, "vampEdge")) && part.hp > 0 && a.hp > 0 && a.hp < a.maxHp) {
+        var ratio = hasAffix(a, "vampiric") ? D.eliteAffixes.vampiric.lifesteal : 0.25;
+        var lh = Math.min(a.maxHp - a.hp, Math.max(1, Math.round(part.hp * ratio)));
         a.hp += lh;
         emit(state, { t: "heal", u: a.id, heal: lh, affix: "vampiric" });
       }
@@ -915,8 +965,19 @@ const _scope = { GAME_DATA };
         emit(state, { t: "affixDmg", u: a.id, from: d.id, dmg: refl, affix: "thorns" });
         if (a.hp === 0) killUnit(state, a, d);
       }
+      if (hasPerkEffect(d, "counterRiposte") && d.defending && w.type === "melee" && onField(a)) {
+        var rip = 8;
+        a.hp = Math.max(0, a.hp - rip);
+        emit(state, { t: "affixDmg", u: a.id, from: d.id, dmg: rip, affix: "counterRiposte" });
+        if (a.hp === 0) killUnit(state, a, d);
+      }
       if (d.hp === 0) {
         ev.killed = true; killUnit(state, d, a);
+        if (hasPerkEffect(a, "bloodExecution") && onField(a) && a.hp < a.maxHp) {
+          var bh = Math.min(10, a.maxHp - a.hp);
+          a.hp += bh;
+          emit(state, { t: "heal", u: a.id, heal: bh, affix: "vampiric" });
+        }
       } else {
         changeMorale(state, d, -Math.round((part.hp * M.hitLossPerDamage + part.armor * AR.hitLossFromArmor) * (outcome === "graze" ? 0.5 : 1)), "hit");
         if (card && card.moraleDmg) changeMorale(state, d, -card.moraleDmg, "dread");
@@ -1607,79 +1668,91 @@ const _scope = { GAME_DATA };
     return m;
   }
 
-  // ---------- 100노드 방사형 성좌 퍽 트리 (중앙 기원 n0 → 인접 노드 해금 → 외곽 키스톤 10종) ----------
+  // ---------- 100노드 방사형 성좌 퍽 트리 (지형 특화·무기 강화·스킬 해금·카드 강화·전투 변형) ----------
+  var ROLE_SKILL_CARDS = {
+    "선봉 기사":  ["cleaveSword", "holdFast", "tauntCard", "shieldWall"],
+    "도끼전사":   ["sweepingAxe", "splitShield", "whirlwindCard", "bloodScent"],
+    "창병":       ["pierceLine", "shove", "feintStrike", "holdFast"],
+    "명사수":     ["arrowRain", "pierceArrowCard", "aimed", "hobble"],
+    "여명 성직자": ["radiantNova", "dawnBless", "purifyBellCard", "rallyCryCard"],
+    "유리탑 술사": ["emberFlare", "frostWave", "overchargeCard", "feintStrike"]
+  };
+
+  // 소노드(Ring 1, 2, 4)도 단순 스탯만 있지 않고 무기 연마·관통·지형·카드 강화·방어 반격 등 특색 배치
   var SECTOR_MICRO = [
-    // 0: 직업 (공격·전투 숙련)
+    // 0: 직업 (무기 강화 & 전투 기술)
     [
-      { name: "무기 숙련", stat: { accuracy: 2 }, desc: "적중력 +2" },
-      { name: "날카로운 일격", critBonus: 2, desc: "치명타 +2%" },
-      { name: "전투 감각", dmgPct: 3, desc: "공격 피해 +3%" },
-      { name: "균형 감각", stat: { evasion: 1, accuracy: 1 }, desc: "적중 +1, 회피 +1" },
-      { name: "강인한 손목", stat: { maxFatigue: 4 }, desc: "최대 피로 +4" },
-      { name: "호전성", dmgPct: 3, critBonus: 1, desc: "피해 +3%, 치명타 +1%" }
+      { tag: "무기", name: "날 세우기", weaponDmgAdd: 2, desc: "[무기 강화] 주무기 기본 피해 +2 (고정 추가)." },
+      { tag: "무기", name: "갑옷 틈 노리기", pierceAdd: 0.08, desc: "[무기 강화] 주무기 갑옷 관통 +8%p." },
+      { tag: "카드", name: "기초기 숙달", upgradeDeck: 1, desc: "[카드 강화] 덱의 미강화 스킬 카드 1장 즉시 + 강화." },
+      { tag: "무기", name: "무기 균형 조정", accBonus: 4, critBonus: 3, desc: "[무기 강화] 명중 +4%, 치명타 +3%." },
+      { tag: "전투", name: "호흡 조절", stat: { maxFatigue: 8 }, desc: "[전투] 최대 피로 +8." },
+      { tag: "무기", name: "치명각 연마", critMultAdd: 0.15, desc: "[무기 강화] 치명타 피해 배율 +0.15배." }
     ],
-    // 1: 종족 (신체·혈통)
+    // 1: 종족 (지형 적응 & 야전 생존)
     [
-      { name: "혈통의 강인함", stat: { maxHp: 3 }, desc: "최대 체력 +3" },
-      { name: "타고난 방호", defBonus: 1, desc: "비투자 방어력 +1" },
-      { name: "야생의 지구력", stat: { maxFatigue: 5 }, desc: "최대 피로 +5" },
-      { name: "기민한 반사", stat: { initiative: 4 }, desc: "주도권 +4" },
-      { name: "강인한 피부", stat: { maxHp: 2 }, defBonus: 1, desc: "최대 체력 +2, 방어력 +1" },
-      { name: "선조의 감각", stat: { evasion: 2 }, desc: "회피 +2" }
+      { tag: "지형", name: "숲길 돌파", effect: "terrainStride", desc: "[지형 특화] 숲·언덕 이동 시 피로 0, 숲 회피 보너스 +8 추가." },
+      { tag: "지형", name: "숲의 매복자", effect: "forestAmbush", desc: "[지형 특화] 숲 타일에서 공격 시 피해 +15%, 치명타 +18%." },
+      { tag: "지형", name: "고지대 지배자", effect: "hillDomination", desc: "[지형 특화] 언덕에서 명중 +15%, 원거리 사거리 +1 / 근접 방어 +3." },
+      { tag: "지형", name: "평원 돌격", effect: "plainCharge", desc: "[지형 특화] 평지에서 이동 후 공격 시 피해 +20%, 갑옷 손상 ×1.25." },
+      { tag: "생존", name: "혈통의 갑피", stat: { maxHp: 6 }, defBonus: 2, desc: "[생존] 최대 체력 +6, 방어력 +2." },
+      { tag: "생존", name: "야생의 반사신경", stat: { initiative: 6, evasion: 3 }, desc: "[생존] 주도권 +6, 회피 +3." }
     ],
-    // 2: 성격 (심리·기세)
+    // 2: 성격 (전투 변형 & 덱 순환)
     [
-      { name: "흔들리지 않는 기세", stat: { morale: 4 }, desc: "시작 사기 +4" },
-      { name: "순간 판단", stat: { initiative: 4 }, desc: "주도권 +4" },
-      { name: "집중력", stat: { accuracy: 2 }, desc: "적중력 +2" },
-      { name: "위기 대처", stat: { evasion: 2 }, desc: "회피 +2" },
-      { name: "대담한 일격", critBonus: 2, desc: "치명타 +2%" },
-      { name: "끈기", stat: { maxHp: 3, morale: 2 }, desc: "체력 +3, 사기 +2" }
+      { tag: "전투", name: "초탄 필살", effect: "firstStrike", desc: "[전투 변형] 매 턴 첫 공격 피해 +25%, 치명타 +12%." },
+      { tag: "카드", name: "전술적 통찰", upgradeDeck: 1, desc: "[카드 강화] 덱의 미강화 스킬 카드 1장 즉시 + 강화." },
+      { tag: "전투", name: "고독한 늑대", effect: "loneWolf", desc: "[전투 변형] 인접 아군이 없을 때 피해 +18%, 회피 +10, 방어 +2." },
+      { tag: "전투", name: "기세 몰이", stat: { morale: 8, initiative: 5 }, desc: "[전투] 시작 사기 +8, 주도권 +5." },
+      { tag: "무기", name: "급소 포착", critBonus: 5, pierceAdd: 0.06, desc: "[무기 강화] 치명타 +5%, 관통 +6%p." },
+      { tag: "전투", name: "냉철한 대응", stat: { accuracy: 3, evasion: 3 }, desc: "[전투] 적중 +3, 회피 +3." }
     ],
-    // 3: 성향 (신념·대의)
+    // 3: 성향 (특수 전투 효과 & 갑옷 파쇄)
     [
-      { name: "서약의 힘", dmgPct: 3, desc: "공격 피해 +3%" },
-      { name: "신념의 방패", defBonus: 1, desc: "비투자 방어력 +1" },
-      { name: "결의", stat: { morale: 4 }, desc: "시작 사기 +4" },
-      { name: "의지의 발걸음", stat: { maxFatigue: 4, initiative: 2 }, desc: "피로 +4, 주도권 +2" },
-      { name: "필사의 일격", critBonus: 2, dmgPct: 2, desc: "피해 +2%, 치명타 +2%" },
-      { name: "불굴의 맹세", stat: { maxHp: 4 }, desc: "최대 체력 +4" }
+      { tag: "무기", name: "갑옷 파쇄술", effect: "armorCracker", desc: "[무기 강화] 갑옷 손상 배율 ×1.35, 갑옷 파괴 시 대상 사기 -15." },
+      { tag: "전투", name: "반격 가시", effect: "counterRiposte", desc: "[전투 변형] 방어 태세 중 근접 피격 시 공격자에게 반격 피해 8." },
+      { tag: "전투", name: "밀집 진형", effect: "shieldBrother", desc: "[전투 변형] 인접 아군 1명당 방어력 +2, 명중 +4% (최대 3명)." },
+      { tag: "카드", name: "신념의 연마", upgradeDeck: 1, desc: "[카드 강화] 덱의 미강화 스킬 카드 1장 즉시 + 강화." },
+      { tag: "전투", name: "결의의 방패", defBonus: 2, stat: { morale: 6 }, desc: "[전투] 방어력 +2, 시작 사기 +6." },
+      { tag: "무기", name: "서약의 칼날", weaponDmgAdd: 2, dmgPct: 4, desc: "[무기 강화] 주무기 기본 피해 +2, 피해 +4%." }
     ],
-    // 4: 공용 (전술·생존)
+    // 4: 공용 (전술·지휘·유틸)
     [
-      { name: "기초 체력 단련", stat: { maxHp: 3 }, desc: "최대 체력 +3" },
-      { name: "전술적 호흡", stat: { maxFatigue: 5 }, desc: "최대 피로 +5" },
-      { name: "발놀림 교정", stat: { evasion: 2 }, desc: "회피 +2" },
-      { name: "조준 훈련", stat: { accuracy: 2 }, desc: "적중력 +2" },
-      { name: "갑옷 적응", defBonus: 1, desc: "비투자 방어력 +1" },
-      { name: "선제 대응", stat: { initiative: 4 }, desc: "주도권 +4" }
+      { tag: "카드", name: "전술 교본", upgradeDeck: 1, desc: "[카드 강화] 덱의 미강화 스킬 카드 1장 즉시 + 강화." },
+      { tag: "전투", name: "지휘 확장", extraCmdUse: 1, stat: { morale: 5 }, desc: "[지휘 특화] 전투당 지휘 스킬 사용 횟수 +1회, 사기 +5." },
+      { tag: "지형", name: "엄폐 숙달", effect: "terrainStride", desc: "[지형 특화] 숲·언덕 이동 시 피로 0, 숲 회피 보너스 +8 추가." },
+      { tag: "무기", name: "장비 단조", weaponDmgAdd: 2, defBonus: 1, desc: "[무기 강화] 주무기 기본 피해 +2, 방어력 +1." },
+      { tag: "전투", name: "강철 훈련", stat: { maxHp: 6, maxFatigue: 8 }, desc: "[전투] 최대 체력 +6, 최대 피로 +8." },
+      { tag: "전투", name: "신속한 발놀림", stat: { initiative: 7, evasion: 2 }, desc: "[전투] 주도권 +7, 회피 +2." }
     ]
   ];
+
+  // 외곽 키스톤 10종 (Ring 5 — 빌드를 완전히 바꾸는 핵심 메커니즘 + 카드 대량 강화/획득)
   var SECTOR_KEYSTONES = [
-    // 0: 직업 키스톤 2종 (fallback if class tier-3 perk used)
+    // 0: 직업 키스톤 2종
     [
-      { name: "전장의 화신", dmgPct: 10, critBonus: 5, desc: "[키스톤] 공격 피해 +10%, 치명타 +5%." },
-      { name: "절대 무예", accBonus: 6, defBonus: 2, stat: { maxHp: 6 }, desc: "[키스톤] 적중 +6%, 방어력 +2, 최대 체력 +6." }
+      { tag: "키스톤·무기", name: "전장의 화신 · 무기 각성", weaponDmgAdd: 4, critMultAdd: 0.3, pierceAdd: 0.12, desc: "[키스톤 · 무기] 주무기 기본 피해 +4, 치명타 배율 +0.3배, 관통 +12%p." },
+      { tag: "키스톤·카드", name: "비전 숙달 · 일괄 강화", upgradeDeck: 2, extraDraw: 1, desc: "[키스톤 · 덱] 덱 카드 2장 즉시 + 강화, 매 턴 카드 드로우 +1장!" }
     ],
     // 1: 종족 키스톤 2종
     [
-      { name: "고대 혈통의 각성", stat: { maxHp: 10 }, defBonus: 2, desc: "[키스톤] 최대 체력 +10, 방어력 +2." },
-      { name: "시조의 축복", dmgPct: 8, stat: { maxFatigue: 12, initiative: 8 }, desc: "[키스톤] 피해 +8%, 최대 피로 +12, 주도권 +8." }
+      { tag: "키스톤·지형", name: "대지의 군주", effect: "hillDomination", stat: { maxHp: 10 }, defBonus: 3, desc: "[키스톤 · 지형] 고지대 지배자(언덕 명중+15%/사거리+1/근접방어+3) + 체력 +10, 방어 +3." },
+      { tag: "키스톤·지형", name: "그림자 숲의 포식자", effect: "forestAmbush", weaponDmgAdd: 3, stat: { evasion: 5 }, desc: "[키스톤 · 지형] 숲의 매복자(숲 피해+15%/치명+18%) + 무기 피해 +3, 회피 +5." }
     ],
     // 2: 성격 키스톤 2종
     [
-      { name: "극한의 자아", critBonus: 8, stat: { morale: 10 }, desc: "[키스톤] 치명타 +8%, 시작 사기 +10." },
-      { name: "불패의 심성", stat: { evasion: 5, accuracy: 5 }, desc: "[키스톤] 회피 +5, 적중력 +5." }
+      { tag: "키스톤·전투", name: "치명 연쇄 · 광속 일격", effect: "critSurge", critBonus: 10, desc: "[키스톤 · 전투] 치명타 발동 시 행동력(AP) +2 즉시 회복! 치명타 +10%." },
+      { tag: "키스톤·전투", name: "처형자의 본능", effect: "bloodExecution", dmgPct: 8, desc: "[키스톤 · 전투] 체력 50% 이하 적에게 피해 +25%, 적 처치 시 체력 +10 회복." }
     ],
     // 3: 성향 키스톤 2종
     [
-      { name: "심장의 서약", dmgPct: 12, stat: { morale: 8 }, desc: "[키스톤] 공격 피해 +12%, 시작 사기 +8." },
-      { name: "불멸의 신념", defBonus: 3, stat: { maxHp: 8 }, desc: "[키스톤] 방어력 +3, 최대 체력 +8." }
+      { tag: "키스톤·전투", name: "피의 성배 · 흡혈검", effect: "vampEdge", weaponDmgAdd: 3, desc: "[키스톤 · 전투] 가한 체력 피해의 25%만큼 자신 체력 회복! 무기 피해 +3." },
+      { tag: "키스톤·전투", name: "불멸의 성채", effect: "ironFortress", defBonus: 3, desc: "[키스톤 · 방어] 전투 시작 시 머리/몸통 갑옷 최대치 +12, 방어력 +3." }
     ],
     // 4: 공용 키스톤 2종
     [
-      { name: "백전노장의 직감", accBonus: 6, critBonus: 6, stat: { initiative: 8 }, desc: "[키스톤] 적중 +6%, 치명타 +6%, 주도권 +8." },
-      { name: "강철의 요새", defBonus: 3, stat: { maxHp: 8, maxFatigue: 10 }, desc: "[키스톤] 방어력 +3, 최대 체력 +8, 최대 피로 +10." }
+      { tag: "키스톤·카드", name: "전술 천재 · 패 순환", extraDraw: 1, extraCmdUse: 1, stat: { initiative: 10 }, desc: "[키스톤 · 덱/지휘] 매 턴 카드 드로우 +1장, 지휘 스킬 횟수 +1회, 주도권 +10." },
+      { tag: "키스톤·전투", name: "강철 반격의 대가", effect: "counterRiposte", defBonus: 3, stat: { maxHp: 10 }, desc: "[키스톤 · 방어] 방어 태세 중 근접 피격 시 반격 피해 8! 방어 +3, 체력 +10." }
     ]
   ];
 
@@ -1722,25 +1795,31 @@ const _scope = { GAME_DATA };
         return addNode({
           id: id, sector: sec.idx, origin: sec.origin, originLabel: sec.label, color: sec.color,
           ring: ring, kind: kind, x: pt.x, y: pt.y,
+          tag: p.card ? "스킬 해금" : (tpl && tpl.tag) || sec.origin,
           perkKey: pkKey, name: p.name, desc: p.desc,
           stat: p.stat || null, defBonus: p.defBonus || 0, accBonus: p.accBonus || 0,
-          critBonus: p.critBonus || 0, dmgPct: p.dmgPct || 0, card: p.card || null
+          critBonus: p.critBonus || 0, dmgPct: p.dmgPct || 0, card: p.card || null,
+          effect: null, weaponDmgAdd: 0, pierceAdd: 0, critMultAdd: 0, upgradeDeck: 0, extraDraw: 0, extraCmdUse: 0
         });
       }
       return addNode({
         id: id, sector: sec.idx, origin: sec.origin, originLabel: sec.label, color: sec.color,
         ring: ring, kind: kind, x: pt.x, y: pt.y,
+        tag: tpl.tag || (tpl.card ? "스킬 해금" : sec.origin),
         perkKey: null, name: tpl.name, desc: tpl.desc,
         stat: tpl.stat || null, defBonus: tpl.defBonus || 0, accBonus: tpl.accBonus || 0,
-        critBonus: tpl.critBonus || 0, dmgPct: tpl.dmgPct || 0, card: tpl.card || null
+        critBonus: tpl.critBonus || 0, dmgPct: tpl.dmgPct || 0, card: tpl.card || null,
+        effect: tpl.effect || null, weaponDmgAdd: tpl.weaponDmgAdd || 0, pierceAdd: tpl.pierceAdd || 0,
+        critMultAdd: tpl.critMultAdd || 0, upgradeDeck: tpl.upgradeDeck || 0,
+        extraDraw: tpl.extraDraw || 0, extraCmdUse: tpl.extraCmdUse || 0
       });
     }
 
     // 중앙 기원 노드 (무료 해금)
     addNode({
       id: "n0", sector: -1, origin: "기원", originLabel: "중앙 기원", color: "#ffe29a",
-      ring: 0, kind: "origin", x: 0, y: 0, perkKey: null,
-      name: "심장의 기원", desc: "성좌 트리의 출발점. 인접한 5개 원천(직업·종족·성격·성향·공용)으로 뻗어 나가 외곽 키스톤을 해금하세요."
+      ring: 0, kind: "origin", x: 0, y: 0, perkKey: null, tag: "기원",
+      name: "심장의 기원", desc: "성좌 트리의 출발점. 인접한 5개 원천(직업·종족·성격·성향·공용)으로 뻗어 스킬 해금·카드 강화·지형 특화·무기 각성을 개척하세요."
     });
 
     var ringSpecs = [
@@ -1751,10 +1830,13 @@ const _scope = { GAME_DATA };
       { ring: 5, r: 335, degs: [-16, 16] }
     ];
 
+    var roleCards = (ROLE_SKILL_CARDS[m.role] || ["cleaveSword", "rallyCryCard", "holdFast", "feintStrike"]).slice();
+    var roleCardIdx = 0;
+
     sectors.forEach(function (sec) {
       var pool = pools[sec.idx].slice();
-      var notables = pool.filter(function (k) { return (P.perks[k].tier || 1) <= 2; });
-      var capstones = pool.filter(function (k) { return (P.perks[k].tier || 1) === 3; });
+      var cardPerks = pool.filter(function (k) { return !!P.perks[k].card; });
+      var otherPerks = pool.filter(function (k) { return !P.perks[k].card; });
       var micro = SECTOR_MICRO[sec.idx], mIdx = 0;
 
       ringSpecs.forEach(function (rs) {
@@ -1764,11 +1846,24 @@ const _scope = { GAME_DATA };
           var kind = rs.ring === 5 ? "keystone" : (rs.ring === 3 && (i === 1 || i === 4)) ? "notable" : "small";
           var pkKey = null, tpl = null;
           if (kind === "keystone") {
-            pkKey = capstones.shift() || null;
             tpl = SECTOR_KEYSTONES[sec.idx][i % 2];
           } else if (kind === "notable") {
-            pkKey = notables.shift() || null;
-            tpl = micro[(mIdx++) % micro.length];
+            if (cardPerks.length) {
+              pkKey = cardPerks.shift();
+            } else if ((sec.idx === 0 || sec.idx === 4) && roleCardIdx < roleCards.length) {
+              var ck = roleCards[roleCardIdx++];
+              var cd = D.cards[ck];
+              tpl = {
+                tag: "스킬 해금",
+                name: "비전 습득 · " + (cd ? cd.name : ck),
+                card: ck,
+                desc: "[스킬 해금] 덱에 「" + (cd ? cd.name : ck) + "」 스킬 카드 추가! (" + (cd ? cd.desc : "") + ")"
+              };
+            } else if (otherPerks.length && sec.idx !== 1) {
+              pkKey = otherPerks.shift();
+            } else {
+              tpl = micro[(mIdx++) % micro.length];
+            }
           } else {
             tpl = micro[(mIdx++) % micro.length];
           }
@@ -1833,7 +1928,8 @@ const _scope = { GAME_DATA };
     var m = camp.roster.find(function (x) { return x.id === mercId; });
     if (!m) throw new Error("용병 없음: " + mercId);
     if (!m.perkNodes) m.perkNodes = ["n0"];
-    if (!m.nodeBonuses) m.nodeBonuses = { defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 };
+    if (!m.perkEffects) m.perkEffects = [];
+    if (!m.nodeBonuses) m.nodeBonuses = { defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0, weaponDmgAdd: 0, pierceAdd: 0, critMultAdd: 0, extraDraw: 0, extraCmdUse: 0 };
     var web = buildPerkWeb(m), node = web.byId[nodeId];
     if (!node) throw new Error("없는 퍽 노드: " + nodeId);
     if (m.perkNodes.indexOf(nodeId) >= 0) throw new Error("이미 해금한 노드: " + nodeId);
@@ -1843,6 +1939,7 @@ const _scope = { GAME_DATA };
     }
     m.perkPoints--;
     m.perkNodes.push(nodeId);
+    if (node.effect && m.perkEffects.indexOf(node.effect) < 0) m.perkEffects.push(node.effect);
     if (node.perkKey && m.perks.indexOf(node.perkKey) < 0) {
       m.perks.push(node.perkKey);
       if (node.perkKey === "brawny") {
@@ -1851,11 +1948,16 @@ const _scope = { GAME_DATA };
         m.maxFatigue += save; m.initiative += save;
       }
     } else {
-      if (node.defBonus) m.nodeBonuses.defBonus += node.defBonus;
-      if (node.accBonus) m.nodeBonuses.accBonus += node.accBonus;
-      if (node.critBonus) m.nodeBonuses.critBonus += node.critBonus;
-      if (node.dmgPct) m.nodeBonuses.dmgPct += node.dmgPct;
+      if (node.defBonus) m.nodeBonuses.defBonus = (m.nodeBonuses.defBonus || 0) + node.defBonus;
+      if (node.accBonus) m.nodeBonuses.accBonus = (m.nodeBonuses.accBonus || 0) + node.accBonus;
+      if (node.critBonus) m.nodeBonuses.critBonus = (m.nodeBonuses.critBonus || 0) + node.critBonus;
+      if (node.dmgPct) m.nodeBonuses.dmgPct = (m.nodeBonuses.dmgPct || 0) + node.dmgPct;
     }
+    if (node.weaponDmgAdd) m.nodeBonuses.weaponDmgAdd = (m.nodeBonuses.weaponDmgAdd || 0) + node.weaponDmgAdd;
+    if (node.pierceAdd) m.nodeBonuses.pierceAdd = (m.nodeBonuses.pierceAdd || 0) + node.pierceAdd;
+    if (node.critMultAdd) m.nodeBonuses.critMultAdd = (m.nodeBonuses.critMultAdd || 0) + node.critMultAdd;
+    if (node.extraDraw) m.nodeBonuses.extraDraw = (m.nodeBonuses.extraDraw || 0) + node.extraDraw;
+    if (node.extraCmdUse) m.nodeBonuses.extraCmdUse = (m.nodeBonuses.extraCmdUse || 0) + node.extraCmdUse;
     if (node.stat) {
       Object.keys(node.stat).forEach(function (sk) {
         var v = node.stat[sk];
@@ -1865,6 +1967,17 @@ const _scope = { GAME_DATA };
       });
     }
     if (node.card) m.deckList.push(node.card);
+    if (node.upgradeDeck > 0 && m.deckList && m.deckList.length) {
+      var left = node.upgradeDeck;
+      for (var di = 0; di < m.deckList.length && left > 0; di++) {
+        var ck = m.deckList[di];
+        var cd = cardDef(ck);
+        if (cd && cd.kind !== "curse" && ck.slice(-1) !== "+") {
+          m.deckList[di] = ck + "+";
+          left--;
+        }
+      }
+    }
     return m;
   }
 
@@ -1882,7 +1995,7 @@ const _scope = { GAME_DATA };
     unitById: unitById, unitAt: unitAt, active: active, onField: onField, moraleBand: moraleBand, isTired: isTired,
     isAIControlled: isAIControlled, effInitiative: effInitiative, hexDist: hexDist, neighbors: neighbors,
     terrainAt: terrainAt, inZoC: inZoC, key: key, canPlayBuff: canPlayBuff, canDiscardCurse: canDiscardCurse, splitDamage: splitDamage, _rand: rand,
-    hasAffix: hasAffix, getPortraitKey: getPortraitKey, unitIntent: unitIntent
+    hasAffix: hasAffix, hasPerkEffect: hasPerkEffect, getPortraitKey: getPortraitKey, unitIntent: unitIntent
   };
 })(typeof window !== "undefined" ? window : globalThis);
 })(_scope);

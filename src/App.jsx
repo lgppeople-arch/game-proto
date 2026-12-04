@@ -26,7 +26,8 @@ function formatEventLine(S, ev) {
     return { cls: ev.outcome === "crit" ? "crit" : "", text: `${nm(ev.a)} → ${nm(ev.d)} ${cName}${out} (-${ev.hpDmg}${ev.armorDmg ? `/갑옷-${ev.armorDmg}` : ""})` };
   }
   if (ev.t === "heal") return { cls: "sys", text: `${nm(ev.u)} ${ev.affix === "vampiric" ? "[흡혈] " : ""}체력 +${ev.heal} 회복` };
-  if (ev.t === "affixDmg") return { cls: "break", text: `[${ev.affix === "fireEnchanted" ? "화염강화" : "가시 반사"}] ${nm(ev.u)} 피해 -${ev.dmg}` };
+  if (ev.t === "affixDmg") return { cls: "break", text: `[${ev.affix === "fireEnchanted" ? "화염강화" : ev.affix === "counterRiposte" ? "반격 가시" : "가시 반사"}] ${nm(ev.u)} 피해 -${ev.dmg}` };
+  if (ev.t === "perkTrigger") return { cls: "crit", text: `[성좌 퍽] ${nm(ev.u)} ${ev.name}!` };
   if (ev.t === "death") return { cls: "break", text: `${nm(ev.u)} 쓰러짐!` };
   if (ev.t === "leaderDown") return { cls: "break", text: `지휘관 격파! 적 진영 대동요!` };
   if (ev.t === "break") return { cls: "break", text: `${nm(ev.u)} 사기 붕괴 [${ev.status === "frenzy" ? "광란" : "도주"}]` };
@@ -158,7 +159,8 @@ export default function App() {
     if (!m || !u) return;
     u.perks = m.perks.slice();
     u.perkNodes = (m.perkNodes || ["n0"]).slice();
-    u.nodeBonuses = Object.assign({ defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0 }, m.nodeBonuses || {});
+    u.perkEffects = (m.perkEffects || []).slice();
+    u.nodeBonuses = Object.assign({ defBonus: 0, accBonus: 0, critBonus: 0, dmgPct: 0, weaponDmgAdd: 0, pierceAdd: 0, critMultAdd: 0, extraDraw: 0, extraCmdUse: 0 }, m.nodeBonuses || {});
     u.accuracy = m.accuracy;
     u.evasion = m.evasion;
     u.gear = Object.assign({}, m.gear);

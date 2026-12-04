@@ -238,6 +238,7 @@ export default function CharacterSheet({ camp, initialMercId, initialTab = "worl
                     {web.nodes.map((n) => {
                       const isOwned = ownedNodes.includes(n.id);
                       const isAvail = !isOwned && Engine.canUnlockNode(m, n.id, web);
+                      const sym = n.card ? "⚔" : n.upgradeDeck || n.extraDraw ? "+" : n.tag?.includes("지형") ? "▲" : n.tag?.includes("무기") ? "⚒" : n.effect ? "🔥" : "•";
                       return (
                         <g
                           key={n.id}
@@ -255,22 +256,28 @@ export default function CharacterSheet({ camp, initialMercId, initialTab = "worl
                           {n.kind === "keystone" && (
                             <>
                               <polygon className="wn-ring" points="0,-19 6,-6 19,0 6,6 0,19 -6,6 -19,0 -6,-6" stroke={n.color} />
+                              <text x="0" y="1" textAnchor="middle" dominantBaseline="middle" fill={isOwned ? "#ffe29a" : "#fff"} fontSize="11" fontWeight="900">{sym}</text>
                               <text x="0" y="29" textAnchor="middle" fill={isOwned ? "#ffe29a" : n.color} fontSize="10.5" fontWeight="700">{n.name}</text>
                             </>
                           )}
                           {n.kind === "notable" && (
                             <>
-                              <polygon className="wn-ring" points="0,-13 13,0 0,13 -13,0" stroke={n.color} />
-                              <text x="0" y="1" textAnchor="middle" dominantBaseline="middle" fill={isOwned ? "#ffe29a" : n.color} fontSize="9" fontWeight="800">◆</text>
+                              <polygon className="wn-ring" points="0,-14 14,0 0,14 -14,0" stroke={n.color} />
+                              <text x="0" y="1" textAnchor="middle" dominantBaseline="middle" fill={isOwned ? "#ffe29a" : n.color} fontSize="10" fontWeight="900">{sym}</text>
                             </>
                           )}
-                          {n.kind === "small" && <circle className="wn-ring" cx="0" cy="0" r="8.5" stroke={n.color} />}
+                          {n.kind === "small" && (
+                            <>
+                              <circle className="wn-ring" cx="0" cy="0" r="9.5" stroke={n.color} />
+                              <text x="0" y="0.5" textAnchor="middle" dominantBaseline="middle" fill={isOwned ? "#ffe29a" : n.color} fontSize="8.5" fontWeight="800">{sym}</text>
+                            </>
+                          )}
                         </g>
                       );
                     })}
                   </svg>
                   <div className="web-hud">
-                    <div className="pill" style={{ pointerEvents: "auto" }}>휠 확대/축소 · 드래그 이동 · 초록 노드 클릭 해금</div>
+                    <div className="pill" style={{ pointerEvents: "auto" }}>⚔스킬 · +카드강화 · ▲지형 · ⚒무기 · 🔥특수</div>
                     <div className="wh-grp">
                       <button className="btn" onClick={() => zoomBy(0.8)}><ZoomIn size={13} /></button>
                       <button className="btn" onClick={() => zoomBy(1.25)}><ZoomOut size={13} /></button>
@@ -281,13 +288,16 @@ export default function CharacterSheet({ camp, initialMercId, initialTab = "worl
                 <div className="web-info">
                   {hoverNode ? (
                     <>
-                      <span><b>{hoverNode.n.name}</b> ({hoverNode.n.origin} · {hoverNode.n.originLabel}) — {hoverNode.n.desc}</span>
-                      <span style={{ color: hoverNode.isOwned ? "var(--gold2)" : hoverNode.isAvail ? "#8ff5a8" : "var(--muted)" }}>
+                      <span>
+                        <span className="pill" style={{ marginRight: 6, borderColor: hoverNode.n.color, color: hoverNode.n.color }}>{hoverNode.n.tag || hoverNode.n.origin}</span>
+                        <b>{hoverNode.n.name}</b> — {hoverNode.n.desc}
+                      </span>
+                      <span style={{ color: hoverNode.isOwned ? "var(--gold2)" : hoverNode.isAvail ? "#8ff5a8" : "var(--muted)", flexShrink: 0 }}>
                         {hoverNode.isOwned ? "✓ 해금됨" : hoverNode.isAvail ? "클릭해 해금 (-1P)" : "🔒 인접 노드 필요"}
                       </span>
                     </>
                   ) : (
-                    <span>중앙 <b>심장의 기원</b>에서 초록색으로 빛나는 인접 노드를 클릭해 외곽 <b>✦ 키스톤</b>까지 길을 여세요.</span>
+                    <span>중앙 <b>심장의 기원</b>에서 초록색 노드를 찍어 <b>⚔스킬 해금 · +카드 강화 · ▲지형 특화 · ⚒무기 각성 · 🔥전투 변형</b> 빌드를 완성하세요.</span>
                   )}
                 </div>
               </div>
