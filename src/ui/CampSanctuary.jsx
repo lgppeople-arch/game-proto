@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { Flame, Sword, Users, Sparkles } from "lucide-react";
 import { Engine } from "../engine/engine.js";
 import { GAME_DATA } from "../data/gameData.js";
 import { playSfx } from "../audio/sfx.js";
+import { UI_ICONS, CardArtIcon } from "./GameIcons.jsx";
 
 function itemStatLine(it) {
   if (!it) return "";
@@ -27,11 +27,17 @@ export default function CampSanctuary({ camp, onMutate, onOpenSheet, onOpenLevel
   const pendingCount = camp.roster.filter((m) => m.pendingLevelUp).length;
 
   return (
-    <div className="overlay">
-      <div className="modal wide">
+    <div
+      className="overlay camp-overlay"
+      style={{
+        backgroundImage:
+          'radial-gradient(65% 55% at 50% 30%, rgba(36, 18, 10, 0.52), rgba(5, 4, 8, 0.94)), url("./ui/camp-bg.jpg")',
+      }}
+    >
+      <div className="modal wide gothic-frame">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <div>
-            <h2><Flame size={22} style={{ verticalAlign: "middle", marginRight: 6 }} />야영지 — 모닥불 성소</h2>
+            <h2><UI_ICONS.campfire size={24} style={{ verticalAlign: "-3px", marginRight: 7, color: "#ff9b42" }} />야영지 — 모닥불 성소</h2>
             <p style={{ margin: "4px 0", color: "var(--muted)" }}>
               다음 전장: <b style={{ color: "var(--gold2)" }}>{st?.name}</b> — {st?.intro}
             </p>
@@ -88,25 +94,28 @@ export default function CampSanctuary({ camp, onMutate, onOpenSheet, onOpenLevel
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "12px 0" }}>
           <button className="btn primary" onClick={() => onOpenSheet(camp.roster[0]?.id, "perks")}>
-            <Sparkles size={14} /> 용병단 성좌 트리 · 장비 관리
+            <UI_ICONS.spark size={15} /> 용병단 성좌 트리 · 장비 관리
           </button>
           <button className="btn" disabled={!needArmor || camp.crowns < cost.repair} onClick={() => { Engine.campAction(camp, { type: "repair" }); playSfx("click"); bump(); }}>
-            갑옷 전원 수리 ({cost.repair})
+            <UI_ICONS.anvil size={14} /> 갑옷 전원 수리 ({cost.repair})
           </button>
           <button className="btn" disabled={!needHeal || camp.crowns < cost.heal} onClick={() => { Engine.campAction(camp, { type: "heal" }); playSfx("heal"); bump(); }}>
-            전원 완전 치료 ({cost.heal})
+            <UI_ICONS.potion size={14} /> 전원 완전 치료 ({cost.heal})
           </button>
         </div>
 
         {camp.cardDrafts?.length > 0 && (
           <div className="lu-sec">
-            <h3>⚔ 전투 보상 — 심화·광역 스킬 카드 1장 선택 (원하는 용병에게 추가)</h3>
+            <h3><UI_ICONS.crossedSwords size={14} style={{ verticalAlign: "-2px", marginRight: 5 }} />전투 보상 — 심화·광역 스킬 카드 1장 선택 (원하는 용병에게 추가)</h3>
             <div className="shop-grid">
               {camp.cardDrafts.map((ck) => {
                 const cd = Engine.cardDef(ck);
                 return (
                   <div className="mcard" key={ck} style={{ borderColor: cd.aoe ? "#c45c27" : undefined }}>
-                    <b>{cd.name} <small style={{ color: "var(--gold2)" }}>AP {cd.ap}{cd.aoe ? " · 광역" : ""}</small></b>
+                    <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                      <CardArtIcon card={cd} size={20} />
+                      <b>{cd.name} <small style={{ color: "var(--gold2)" }}>AP {cd.ap}{cd.aoe ? " · 광역" : ""}</small></b>
+                    </div>
                     <span className="mstat">{cd.desc}</span>
                     <div className="mbtns">
                       {camp.roster.map((m) => (
@@ -124,7 +133,7 @@ export default function CampSanctuary({ camp, onMutate, onOpenSheet, onOpenLevel
 
         {camp.recruits?.length > 0 && canRecruit && (
           <div className="lu-sec">
-            <h3><Users size={13} style={{ verticalAlign: "middle", marginRight: 4 }} />야영지 선술집 — 새 동료·병력 영입 ({camp.roster.length}/{maxRoster}명)</h3>
+            <h3><UI_ICONS.flag size={14} style={{ verticalAlign: "-2px", marginRight: 5 }} />야영지 선술집 — 새 동료·병력 영입 ({camp.roster.length}/{maxRoster}명)</h3>
             <div className="shop-grid">
               {camp.recruits.map((rc, idx) => (
                 <div className="mcard" key={rc.merc.id} style={{ borderColor: rc.isCompanion ? "#9a74ff" : undefined }}>
@@ -171,11 +180,21 @@ export default function CampSanctuary({ camp, onMutate, onOpenSheet, onOpenLevel
               const curses = m.deckList.filter((k) => Engine.cardDef(k).kind === "curse").length;
               return (
                 <div className="mcard" key={m.id}>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <b>{m.name}</b>
-                    <span style={{ color: "var(--gold2)", fontSize: 11, fontWeight: 700 }}>Lv.{m.level} {m.role}</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <img
+                      className="portrait-sm-camp"
+                      src={`./portraits/${Engine.getPortraitKey(m)}.jpg`}
+                      alt={m.role}
+                      onError={(e) => { e.currentTarget.style.display = "none"; }}
+                    />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 4 }}>
+                        <b>{m.name}</b>
+                        <span style={{ color: "var(--gold2)", fontSize: 11, fontWeight: 700 }}>Lv.{m.level} {m.role}</span>
+                      </div>
+                      <span className="mstat">체력 {m.hp}/{m.maxHp} · 갑옷 {m.armor.body}/{m.maxArmor.body} · 방어 {Engine.effectiveDefense(m)}</span>
+                    </div>
                   </div>
-                  <span className="mstat">체력 {m.hp}/{m.maxHp} · 갑옷 {m.armor.body}/{m.maxArmor.body} · 방어 {Engine.effectiveDefense(m)}</span>
                   <span className="mstat">성좌 {Math.max(0, (m.perkNodes?.length || 1) - 1)}/30 · 미투자 {m.perkPoints || 0}P</span>
                   <div className="mbtns">
                     <button className="btn" onClick={() => onOpenSheet(m.id, "perks")}>시트·성좌</button>
@@ -194,7 +213,7 @@ export default function CampSanctuary({ camp, onMutate, onOpenSheet, onOpenLevel
 
         <div style={{ marginTop: 16, display: "flex", justifyContent: "flex-end" }}>
           <button className="btn primary lg" onClick={onStartNextStage}>
-            <Sword size={16} /> 다음 전투 출발 ({st?.name})
+            <UI_ICONS.crossedSwords size={17} /> 다음 전투 출발 ({st?.name})
           </button>
         </div>
       </div>

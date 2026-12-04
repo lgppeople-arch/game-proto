@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX, BookOpen, Shield, Swords, Zap, Users, Home } from "lucide-react";
+import { Volume2, VolumeX, Users, Home } from "lucide-react";
 import { Engine } from "./engine/engine.js";
 import { GAME_DATA } from "./data/gameData.js";
 import { playSfx, isSfxEnabled, setSfxEnabled } from "./audio/sfx.js";
@@ -10,6 +10,7 @@ import CharacterSheet from "./ui/CharacterSheet.jsx";
 import CampSanctuary from "./ui/CampSanctuary.jsx";
 import LevelUpModal from "./ui/LevelUpModal.jsx";
 import CodexModal from "./ui/CodexModal.jsx";
+import { CardArtIcon, AffixIcon, IntentIcon, UI_ICONS } from "./ui/GameIcons.jsx";
 
 const SPEEDS = [1, 2, 4];
 
@@ -288,7 +289,7 @@ export default function App() {
             <Users size={14} /> 용병단 <kbd>M</kbd> {unspentPts > 0 && <span className="r-badge">{unspentPts}</span>}
           </button>
           <button className="btn" onClick={() => setModal({ type: "codex" })}>
-            <BookOpen size={14} /> 도감
+            <UI_ICONS.book size={15} /> 도감
           </button>
           <button className={`btn ${auto ? "on" : ""}`} onClick={() => {
             const next = !auto;
@@ -363,9 +364,14 @@ export default function App() {
                   <div className="uname">{shownU.name} {shownU.side === "ally" && <small style={{ color: "var(--gold2)" }}>Lv.{shownU.level}</small>}</div>
                   <div className="urole">
                     {shownU.role} {shownU.race ? `· ${shownU.race}/${shownU.personality}` : ""}
-                    {shownU.side === "enemy" && Engine.unitIntent(battle, shownU) && (
-                      <span className="intent-pill"> {Engine.unitIntent(battle, shownU).icon} {Engine.unitIntent(battle, shownU).label}</span>
-                    )}
+                    {shownU.side === "enemy" && Engine.unitIntent(battle, shownU) && (() => {
+                      const it = Engine.unitIntent(battle, shownU);
+                      return (
+                        <span className="intent-pill">
+                          <IntentIcon kind={it.kind} size={12} />{it.label}
+                        </span>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
@@ -378,7 +384,7 @@ export default function App() {
                   if (!af) return null;
                   return (
                     <span className="trait elite-affix" key={ak} title={af.desc} style={{ borderColor: af.color, color: af.color }}>
-                      {af.icon} {af.name}
+                      <AffixIcon affixKey={ak} size={12} color={af.color} />{af.name}
                     </span>
                   );
                 })}
@@ -461,7 +467,7 @@ export default function App() {
               return (
                 <button key={ck} className={`act-btn cmd-act ${selCmd === ck ? "sel" : ""}`} disabled={!ok} title={cmd.desc}
                   onMouseEnter={() => ok && setHoverAP(cmd.ap)} onClick={() => triggerCmd(ck)}>
-                  <span>♛ {cmd.name} <kbd>{cmd.key}</kbd></span>
+                  <span><UI_ICONS.crown size={13} style={{ verticalAlign: "-2px", marginRight: 3 }} />{cmd.name} <kbd>{cmd.key}</kbd></span>
                   <span className="ap-tag">{dockU.cmdUses?.[ck] || 0}회·{cmd.ap}</span>
                 </button>
               );
@@ -471,12 +477,12 @@ export default function App() {
                 title={GAME_DATA.classActions[dockU.role].desc}
                 onMouseEnter={() => humanU === dockU && setHoverAP(GAME_DATA.classActions[dockU.role].ap)}
                 onClick={() => applyBattleAction({ type: "classAction", unitId: dockU.id })}>
-                <span>✦ {GAME_DATA.classActions[dockU.role].name} <kbd>Q</kbd></span>
+                <span><UI_ICONS.spark size={13} style={{ verticalAlign: "-2px", marginRight: 3 }} />{GAME_DATA.classActions[dockU.role].name} <kbd>Q</kbd></span>
                 <span className="ap-tag">AP {GAME_DATA.classActions[dockU.role].ap}</span>
               </button>
             )}
             <button className="act-btn" disabled={!(humanU === dockU && dockU.ap >= 3)} onClick={() => applyBattleAction({ type: "defend", unitId: dockU.id })}>
-              <span><Shield size={12} /> 방어 태세 <kbd>G</kbd></span><span className="ap-tag">3+</span>
+              <span><UI_ICONS.shield size={13} style={{ verticalAlign: "-2px", marginRight: 3 }} />방어 태세 <kbd>G</kbd></span><span className="ap-tag">3+</span>
             </button>
             <button className="act-btn" disabled={humanU !== dockU} onClick={() => applyBattleAction({ type: "end", unitId: dockU.id })}>
               <span>턴 종료 <kbd>E</kbd></span><span className="ap-tag">+{Math.min(GAME_DATA.rules.maxCarryAP, dockU.ap)}</span>
@@ -507,7 +513,7 @@ export default function App() {
                     <span className="gem">{apVal}</span>
                     <div className="c-banner"><span>{c.name}</span><kbd>{i + 1}</kbd></div>
                     <div className="c-art">
-                      {c.aoe ? <Zap size={14} color="#ff9c42" /> : c.kind === "buff" ? <Shield size={14} color="#76e3c2" /> : <Swords size={14} color="#f7d683" />}
+                      <span className="c-art-emblem"><CardArtIcon card={c} size={22} /></span>
                       <span>{c.aoe ? "광역" : c.kind === "buff" ? "전술" : c.kind === "curse" ? "저주" : "공격"} · 피로 {c.fatigue || 0}</span>
                     </div>
                     <div className="ds">{c.desc}</div>
