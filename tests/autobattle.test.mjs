@@ -707,48 +707,56 @@ test("월드맵 분기 원정 지도: DAG 연결·이동 검증·미지의 사�
   assert.equal(camp.roster[0].perkPoints, ptsBefore + 1, "성좌의 계시 축복 시 전원 퍽 포인트 +1P");
 });
 
-test("삼국지식 대륙 전략 맵: 12거점 자유 행군·5대 세력 외교/견제·정치 딜레마·의뢰/해방전", () => {
+test("CK3 × 토탈워 거대 대륙 전략 맵: 8대 영지·40거점·4대 자원·AI 군단·영주 비밀/약점(Hook)", () => {
   const camp = Engine.createCampaign({ seed: 808, difficulty: "normal" });
   const gm = Engine.initGrandMap(camp);
-  assert.equal(Object.keys(gm.cities).length, 12, "대륙 12개 거점 생성");
-  assert.equal(Object.keys(gm.factions).length, 5, "5대 세력(4동맹 + 신마족) 생성");
+  assert.equal(Object.keys(gm.provinces).length, 8, "8대 영지 생성");
+  assert.equal(Object.keys(gm.cities).length, 40, "40개 세부 거점 생성");
+  assert.equal(Object.keys(gm.factions).length, 5, "5대 세력 생성");
+  assert.equal(gm.armies.length, 6, "6개 대륙 AI 군단 생성");
   assert.equal(gm.currentCityId, "wolfhold");
 
-  // 1) 양방향 자유 행군 (wolfhold → grayBridge → wolfhold 가능)
+  // 1) 양방향 자유 행군 + 군량 소모 + AI 군단 이동
   const adj0 = Engine.getAdjacentCities(camp, "wolfhold");
-  assert.ok(adj0.includes("grayBridge"));
+  assert.ok(adj0.includes("snowmill") && adj0.includes("wolfPassGate"));
   assert.throws(() => Engine.marchToCity(camp, "abyssThrone"), /인접한 거점/);
-  Engine.marchToCity(camp, "grayBridge");
-  assert.equal(gm.currentCityId, "grayBridge");
+  const provBefore = camp.provisions;
+  Engine.marchToCity(camp, "snowmill");
+  assert.equal(gm.currentCityId, "snowmill");
   assert.equal(gm.day, 2);
-  Engine.marchToCity(camp, "wolfhold");
-  assert.equal(gm.currentCityId, "wolfhold", "양방향 도로로 이전 도시 복귀 가능");
-  assert.equal(gm.day, 3);
+  assert.equal(camp.provisions, provBefore - 3, "1일 행군 시 군량 3 소모");
 
-  // 2) 외교 선물(경쟁 세력 견제 하락) & 갈등 중재(양측 상승) & 동맹 지원 요청
+  // 2) 지역 특화 행동 (마을 → 군량 보급)
+  const provAfterMarch = camp.provisions;
+  Engine.holdingAction(camp);
+  assert.ok(camp.provisions > provAfterMarch, "마을 거점 행동 시 군량 보급 증가");
+
+  // 3) CK3 영주 모략: 첩보 조사(20 첩보력) → 비밀 포착 & 약점(Hook) → 약점 행사 강제 징수!
+  camp.intel = 25;
+  const crownsBeforeHook = camp.crowns;
+  Engine.lordScheme(camp, "northReach", "spy");
+  assert.equal(gm.provinces.northReach.lord.secretKnown, true, "영주 비밀 파악 완료");
+  assert.equal(gm.provinces.northReach.lord.hasHook, true, "약점(Hook) 획득");
+  Engine.lordScheme(camp, "northReach", "useHook");
+  assert.equal(gm.provinces.northReach.lord.hasHook, false, "약점 소모");
+  assert.ok(camp.crowns >= crownsBeforeHook + 160, "약점 행사로 +160 크라운 강제 징수");
+
+  // 4) 외교 선물(경쟁 세력 견제) & 갈등 중재 & 동맹 지원
   camp.crowns = 200;
   const valBefore = gm.factions.valkra.rel;
   const silBefore = gm.factions.silvaren.rel;
   Engine.cityDiplomacy(camp, "gift", "valkra");
-  assert.equal(gm.factions.valkra.rel, valBefore + 15, "선물 시 대상 세력 우호 +15");
-  assert.ok(gm.factions.silvaren.rel < silBefore, "발크라 선물 시 경쟁 세력 실바렌 우호 하락(정치 견제)");
+  assert.equal(gm.factions.valkra.rel, valBefore + 15);
+  assert.ok(gm.factions.silvaren.rel < silBefore, "발크라 선물 시 실바렌 견제 하락");
 
-  const valMid = gm.factions.valkra.rel;
-  const silMid = gm.factions.silvaren.rel;
+  const valMid = gm.factions.valkra.rel, silMid = gm.factions.silvaren.rel;
   Engine.cityDiplomacy(camp, "mediate", "valkra");
   assert.equal(gm.factions.valkra.rel, valMid + 8);
-  assert.equal(gm.factions.silvaren.rel, silMid + 8, "갈등 중재 시 양측 모두 +8");
+  assert.equal(gm.factions.silvaren.rel, silMid + 8);
 
-  // 우호 35+ 지원 요청 (실바렌: 전원 퍽 +1P)
-  gm.factions.silvaren.rel = 40;
-  const pBefore = camp.roster[0].perkPoints || 0;
-  Engine.cityDiplomacy(camp, "requisition", "silvaren");
-  assert.equal(camp.roster[0].perkPoints, pBefore + 1, "실바렌 동맹 지원 시 전원 퍽 포인트 +1P");
-
-  // 3) 도시 의뢰 수락 → 전투 승리 시 세력 우호 + 침공도 감소 + 월드맵 복귀
+  // 5) 의뢰 수락 → 전투 승리 → 침공도 하락 & 대륙 지도 복귀
   const doomBefore = gm.doom;
-  const ctRes = Engine.acceptCityContract(camp, 0);
-  assert.equal(ctRes.action, "battle");
+  Engine.acceptCityContract(camp, 0);
   const st = Engine.startStageBattle(camp, { control: { ally: "ai", enemy: "ai" } });
   st.over = true; st.winner = "ally";
   Engine.finishStageBattle(camp, st);

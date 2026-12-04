@@ -135,6 +135,24 @@ export default function App() {
     return res;
   };
 
+  const handleHoldingAction = () => {
+    if (!camp) return null;
+    const res = Engine.holdingAction(camp);
+    saveCampaign(camp);
+    setVer((v) => v + 1);
+    playSfx("heal");
+    return res;
+  };
+
+  const handleLordScheme = (provId, actionType) => {
+    if (!camp) return null;
+    const res = Engine.lordScheme(camp, provId, actionType);
+    saveCampaign(camp);
+    setVer((v) => v + 1);
+    playSfx("command");
+    return res;
+  };
+
   const applyBattleAction = useCallback((action) => {
     if (!battle || battle.over) return;
     let evs = [];
@@ -315,6 +333,8 @@ export default function App() {
           version={ver}
           onMarchCity={handleMarchCity}
           onAcceptContract={handleAcceptContract}
+          onHoldingAction={handleHoldingAction}
+          onLordScheme={handleLordScheme}
           onDiplomacy={handleDiplomacy}
           onOpenCityCamp={() => { Engine.openCityCamp(camp); saveCampaign(camp); setModal({ type: "camp" }); setVer((v) => v + 1); }}
           onResolveDilemma={(idx) => { Engine.resolvePoliticalDilemma(camp, idx); saveCampaign(camp); setVer((v) => v + 1); }}
