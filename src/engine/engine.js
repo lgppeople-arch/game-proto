@@ -2625,11 +2625,319 @@ BaseEngine.travelToNode = travelToNode;
 BaseEngine.resolveWorldEvent = resolveWorldEvent;
 BaseEngine.resolveShrine = resolveShrine;
 
+// ---------- 삼국지식 대륙 전략 맵 (12거점 자유 이동 · 5대 세력 외교/견제 · 의뢰 · 공성전 · 대마왕 침공 전선) ----------
+function clampRel(v) { return Math.max(-100, Math.min(100, Math.round(v))); }
+
+function logChronicle(camp, text) {
+  if (!camp.grandMap) return;
+  camp.grandMap.chronicles.unshift({ day: camp.grandMap.day, text });
+  if (camp.grandMap.chronicles.length > 40) camp.grandMap.chronicles.length = 40;
+}
+
+function generateCityContracts(camp, city) {
+  if (!city || city.faction === "demonLord") return [];
+  const f = GAME_DATA.factions[city.faction];
+  const rivalId = f && f.rivals && f.rivals[0];
+  const rivalName = rivalId ? GAME_DATA.factions[rivalId].name : null;
+  const list = [];
+  if (city.besieged) {
+    list.push({
+      id: `siege_${city.id}_${camp.grandMap.day}`,
+      title: `[긴급 공성 방어] ${city.name} 마족 선봉 격퇴`,
+      faction: city.faction,
+      isSiege: true,
+      isElite: true,
+      stageIdx: Math.min(2, (city.stageIdx || 0) + 1),
+      crowns: 140,
+      relGain: 24,
+      rivalLoss: 0,
+      doomReduce: 14,
+      desc: `신마족 군단이 ${city.name}을(를) 포위했습니다! 방어 성공 시 ${f.name} 우호 +24, 침공도 -14, 희귀/유니크 전리품 보장.`
+    });
+  }
+  list.push({
+    id: `patrol_${city.id}_${camp.grandMap.day}`,
+    title: `${f.name} 변경 토벌 의뢰`,
+    faction: city.faction,
+    isElite: false,
+    stageIdx: city.stageIdx || 0,
+    crowns: 90 + (city.stageIdx || 0) * 35,
+    relGain: 16,
+    rivalLoss: rivalId ? 6 : 0,
+    doomReduce: 6,
+    desc: `${city.region} 일대의 약탈자·마족 척후를 소탕합니다. (${f.name} +16${rivalName ? `, ${rivalName} -6` : ""})`
+  });
+  list.push({
+    id: `hunt_${city.id}_${camp.grandMap.day}`,
+    title: `[정예 토벌] ${city.region} 엘리트 지휘관 암살`,
+    faction: city.faction,
+    isElite: true,
+    stageIdx: Math.min(2, (city.stageIdx || 0) + 1),
+    crowns: 135 + (city.stageIdx || 0) * 45,
+    relGain: 20,
+    rivalLoss: rivalId ? 8 : 0,
+    doomReduce: 10,
+    desc: `다중 접사 정예 적을 격파합니다. 승리 시 희귀/유니크 전리품 2개 보장. (${f.name} +20${rivalName ? `, ${rivalName} -8` : ""})`
+  });
+  return list;
+}
+
+function initGrandMap(camp) {
+  if (!camp) return null;
+  if (camp.grandMap && camp.grandMap.cities && Object.keys(camp.grandMap.cities).length) return camp.grandMap;
+  const factions = {};
+  Object.values(GAME_DATA.factions || {}).forEach((f) => {
+    factions[f.id] = { id: f.id, rel: f.startRel, lastReqDay: -99 };
+  });
+  const cities = {};
+  (GAME_DATA.continentCities || []).forEach((c) => {
+    cities[c.id] = Object.assign({}, c, { besieged: false, siegeDay: 0, contracts: [] });
+  });
+  camp.grandMap = {
+    day: 1,
+    doom: 15,
+    currentCityId: "wolfhold",
+    cities,
+    factions,
+    roads: (GAME_DATA.continentRoads || []).map((r) => r.slice()),
+    activeContract: null,
+    activeDilemma: null,
+    seenDilemmas: [],
+    chronicles: [{ day: 1, text: "여명력 360년 겨울, 늑대목 요새에서 대륙 원정이 시작되었다. 4대 세력의 정치 견제를 조율해 심연의 왕좌로 진격하라." }]
+  };
+  cities.wolfhold.contracts = generateCityContracts(camp, cities.wolfhold);
+  return camp.grandMap;
+}
+
+function getAdjacentCities(camp, cityId) {
+  const gm = initGrandMap(camp);
+  const cid = cityId || gm.currentCityId;
+  const out = [];
+  gm.roads.forEach(([a, b]) => {
+    if (a === cid && !out.includes(b)) out.push(b);
+    else if (b === cid && !out.includes(a)) out.push(a);
+  });
+  return out;
+}
+
+function adjustFactionRel(camp, factionId, delta, rippleRival = false) {
+  const gm = initGrandMap(camp);
+  if (!gm.factions[factionId] || factionId === "demonLord") return;
+  gm.factions[factionId].rel = clampRel(gm.factions[factionId].rel + delta);
+  if (rippleRival && delta > 0) {
+    const fDef = GAME_DATA.factions[factionId];
+    (fDef?.rivals || []).forEach((rid) => {
+      if (gm.factions[rid] && rid !== "demonLord") {
+        gm.factions[rid].rel = clampRel(gm.factions[rid].rel - Math.max(3, Math.round(delta * 0.35)));
+      }
+    });
+  }
+}
+
+function tickDemonInvasion(camp) {
+  const gm = initGrandMap(camp);
+  gm.doom = Math.min(100, gm.doom + 3);
+  // Check existing sieges: fall if ignored for 4 days
+  Object.values(gm.cities).forEach((c) => {
+    if (c.besieged && gm.day - c.siegeDay >= 4) {
+      c.besieged = false;
+      const oldF = GAME_DATA.factions[c.faction]?.name || "";
+      c.faction = "demonLord";
+      gm.doom = Math.min(100, gm.doom + 10);
+      logChronicle(camp, `[함락!] 구원받지 못한 ${c.name}(${oldF})이(가) 신마족 군단에 함락되었다! (침공도 +10)`);
+    }
+  });
+  // Every 3 days, launch a new siege on an allied city bordering a demonLord city
+  if (gm.day % 3 === 0) {
+    const demonIds = Object.values(gm.cities).filter((c) => c.faction === "demonLord").map((c) => c.id);
+    const frontier = Object.values(gm.cities).filter((c) =>
+      c.faction !== "demonLord" && !c.besieged && c.id !== gm.currentCityId &&
+      getAdjacentCities(camp, c.id).some((nid) => demonIds.includes(nid))
+    );
+    if (frontier.length) {
+      const target = frontier[Math.floor(BaseEngine._rand(camp) * frontier.length)];
+      target.besieged = true;
+      target.siegeDay = gm.day;
+      logChronicle(camp, `[침공 경보] 신마족 군단이 ${target.name}을(를) 포위했다! 4일 내 구원하지 않으면 함락된다.`);
+    }
+  }
+}
+
+function marchToCity(camp, targetCityId) {
+  const gm = initGrandMap(camp);
+  const adj = getAdjacentCities(camp, gm.currentCityId);
+  if (!adj.includes(targetCityId)) throw new Error("인접한 거점으로만 행군할 수 있음: " + targetCityId);
+  const city = gm.cities[targetCityId];
+  if (!city) throw new Error("없는 거점: " + targetCityId);
+
+  gm.day += 1;
+  gm.currentCityId = targetCityId;
+  gm.activeDilemma = null;
+  camp.activeWorldEvent = null;
+  camp.activeShrine = null;
+
+  // March recovery (+10% HP)
+  camp.roster.forEach((m) => {
+    m.hp = Math.min(m.maxHp, m.hp + Math.max(2, Math.round(m.maxHp * 0.1)));
+  });
+
+  tickDemonInvasion(camp);
+
+  // Marching into Demon Lord Citadel or occupied fortress → Battle!
+  if (city.faction === "demonLord") {
+    const isBoss = city.id === "abyssThrone";
+    gm.activeContract = {
+      id: `lib_${city.id}_${gm.day}`,
+      title: isBoss ? "최종 결전 · 대마왕 아자르 토벌" : `[해방전] ${city.name} 탈환전`,
+      faction: "valkra",
+      cityId: city.id,
+      isBoss,
+      isLiberation: !isBoss,
+      isElite: true,
+      stageIdx: 2,
+      crowns: isBoss ? 400 : 180,
+      relGain: 20,
+      rivalLoss: 0,
+      doomReduce: isBoss ? 100 : 18
+    };
+    camp.stageIndex = 2;
+    logChronicle(camp, `${city.name}에 진격! ${isBoss ? "대마왕 아자르와의 최후 결전" : "마족 점령지 탈환전"}이 벌어졌다.`);
+    return { action: "battle", city, contract: gm.activeContract };
+  }
+
+  // Refresh local contracts
+  city.contracts = generateCityContracts(camp, city);
+  logChronicle(camp, `${city.name}(${GAME_DATA.factions[city.faction].name})에 도착했다.`);
+
+  // Ancient Shrine city
+  if (city.kind === "shrine" && !city.shrineUsedDay) {
+    city.shrineUsedDay = gm.day;
+    camp.activeShrine = { node: { name: city.name, region: city.region }, result: null };
+    return { action: "shrine", city };
+  }
+
+  // Political Dilemma every 2 days (Three Kingdoms intrigue!)
+  if (gm.day % 2 === 1) {
+    let pool = (GAME_DATA.politicalDilemmas || []).filter((d) => !gm.seenDilemmas.includes(d.id));
+    if (!pool.length) pool = GAME_DATA.politicalDilemmas || [];
+    if (pool.length) {
+      const dil = pool[Math.floor(BaseEngine._rand(camp) * pool.length)];
+      gm.seenDilemmas.push(dil.id);
+      gm.activeDilemma = { dilemma: dil, result: null };
+      return { action: "dilemma", city, dilemma: dil };
+    }
+  }
+  return { action: "city", city };
+}
+
+function resolvePoliticalDilemma(camp, choiceIdx) {
+  const gm = initGrandMap(camp);
+  if (!gm.activeDilemma || gm.activeDilemma.result) throw new Error("진행 중인 정치 딜레마가 없음");
+  const ch = gm.activeDilemma.dilemma.choices[choiceIdx];
+  if (!ch) throw new Error("잘못된 선택지: " + choiceIdx);
+  if (ch.crowns) camp.crowns = Math.max(0, camp.crowns + ch.crowns);
+  if (ch.doom) gm.doom = Math.max(0, Math.min(100, gm.doom + ch.doom));
+  if (ch.rel) {
+    Object.keys(ch.rel).forEach((fid) => adjustFactionRel(camp, fid, ch.rel[fid], false));
+  }
+  gm.activeDilemma.result = { label: ch.label, text: ch.result, rel: ch.rel || {}, crowns: ch.crowns || 0, doom: ch.doom || 0 };
+  logChronicle(camp, `[정치 결단] ${gm.activeDilemma.dilemma.title} → "${ch.label}"`);
+  return gm.activeDilemma.result;
+}
+
+function cityDiplomacy(camp, actionType, factionId) {
+  const gm = initGrandMap(camp);
+  const fState = gm.factions[factionId];
+  const fDef = GAME_DATA.factions[factionId];
+  if (!fState || !fDef || factionId === "demonLord") throw new Error("외교 대상 세력이 아님: " + factionId);
+
+  if (actionType === "gift") {
+    if (camp.crowns < 50) throw new Error("크라운 부족 (50 필요)");
+    camp.crowns -= 50;
+    adjustFactionRel(camp, factionId, 15, true);
+    const msg = `${fDef.name}에 외교 선물(50 크라운)을 보냈습니다. 우호 +15 (경쟁 세력 견제 발생).`;
+    logChronicle(camp, `[외교] ${msg}`);
+    return { message: msg };
+  }
+  if (actionType === "mediate") {
+    if (camp.crowns < 40) throw new Error("크라운 부족 (40 필요)");
+    camp.crowns -= 40;
+    adjustFactionRel(camp, factionId, 8, false);
+    const rid = fDef.rivals && fDef.rivals[0];
+    if (rid) adjustFactionRel(camp, rid, 8, false);
+    const rName = rid ? GAME_DATA.factions[rid].name : "";
+    const msg = `${fDef.name}과(와) ${rName} 사이의 정치 갈등을 중재했습니다! 양측 우호 +8.`;
+    logChronicle(camp, `[외교 중재] ${msg}`);
+    return { message: msg };
+  }
+  if (actionType === "requisition") {
+    if (fState.rel < 35) throw new Error("우호도 35 이상 필요");
+    if (gm.day - fState.lastReqDay < 4) throw new Error("4일 쿨타임 중");
+    fState.lastReqDay = gm.day;
+    adjustFactionRel(camp, factionId, -15, false);
+    let msg = "";
+    if (factionId === "valkra") {
+      camp.crowns += 110;
+      camp.roster.forEach((m) => { m.morale = m.startMorale; });
+      msg = "발크라 왕실이 군자금 +110 크라운을 지원하고 전원 사기를 복구했습니다!";
+    } else if (factionId === "arsen") {
+      camp.roster.forEach((m) => {
+        m.hp = m.maxHp; m.armor.head = m.maxArmor.head; m.armor.body = m.maxArmor.body;
+        const idx = m.deckList.findIndex((k) => BaseEngine.cardDef(k)?.kind === "curse");
+        if (idx >= 0) m.deckList.splice(idx, 1);
+      });
+      camp.corruption = Math.max(0, (camp.corruption || 0) - 1);
+      msg = "성도 아르센 교단이 전원 완전 치유·갑옷 100% 수리·저주 정화를 베풀었습니다!";
+    } else if (factionId === "kandol") {
+      const items = rollAffixedLoot(camp, 2);
+      msg = `칸돌 연맹 대장간이 명장 장비 [${items.map((x) => x.name).join(", ")}]을(를) 공여했습니다!`;
+    } else if (factionId === "silvaren") {
+      camp.roster.forEach((m) => { m.perkPoints = (m.perkPoints || 0) + 1; });
+      msg = "실바렌 숲의 현자들이 용병단 전원에게 성좌 퍽 포인트 +1P를 전수했습니다!";
+    }
+    logChronicle(camp, `[동맹 지원] ${msg}`);
+    return { message: msg };
+  }
+  throw new Error("알 수 없는 외교 행동: " + actionType);
+}
+
+function acceptCityContract(camp, contractIdx) {
+  const gm = initGrandMap(camp);
+  const city = gm.cities[gm.currentCityId];
+  if (!city || !city.contracts || !city.contracts[contractIdx]) throw new Error("없는 의뢰");
+  const ct = city.contracts[contractIdx];
+  ct.cityId = city.id;
+  gm.activeContract = ct;
+  camp.stageIndex = Math.min(GAME_DATA.expedition.stages.length - 1, ct.stageIdx || 0);
+  return { action: "battle", city, contract: ct };
+}
+
+function openCityCamp(camp) {
+  initGrandMap(camp);
+  camp.status = "camp";
+  camp.currentEvent = null;
+  camp.eventResult = null;
+  camp.currentWhisper = null;
+  camp.whisperResult = null;
+  refreshCampServices(camp);
+  return camp;
+}
+
+BaseEngine.initGrandMap = initGrandMap;
+BaseEngine.getAdjacentCities = getAdjacentCities;
+BaseEngine.adjustFactionRel = adjustFactionRel;
+BaseEngine.marchToCity = marchToCity;
+BaseEngine.resolvePoliticalDilemma = resolvePoliticalDilemma;
+BaseEngine.cityDiplomacy = cityDiplomacy;
+BaseEngine.acceptCityContract = acceptCityContract;
+BaseEngine.openCityCamp = openCityCamp;
+
 BaseEngine.createCampaign = function (opts) {
   const camp = origCreateCamp(opts);
   camp.difficulty = (opts && opts.difficulty && GAME_DATA.difficulties[opts.difficulty]) ? opts.difficulty : "normal";
   camp.customItems = {};
   buildWorldMap(camp);
+  initGrandMap(camp);
   return camp;
 };
 
@@ -2637,7 +2945,9 @@ BaseEngine.startStageBattle = function (camp, opts) {
   hydrateCustomItems(camp);
   const st = origStartStage(camp, opts);
   const wNode = camp && camp.activeWorldNode;
-  if (wNode) st.stageName = `${wNode.name} (${wNode.region})`;
+  const ct = camp && camp.grandMap && camp.grandMap.activeContract;
+  if (ct) st.stageName = ct.title;
+  else if (wNode) st.stageName = `${wNode.name} (${wNode.region})`;
   const diff = GAME_DATA.difficulties[(camp && camp.difficulty) || "normal"] || GAME_DATA.difficulties.normal;
   st.difficulty = diff.key;
   if (diff && diff.key !== "normal") {
@@ -2653,13 +2963,15 @@ BaseEngine.startStageBattle = function (camp, opts) {
       }
     });
   }
-  assignEliteAffixes(st, wNode && wNode.type === "elite" && diff.key === "normal" ? "veteran" : diff.key);
+  const forceElite = (wNode && wNode.type === "elite") || (ct && (ct.isElite || ct.isBoss));
+  assignEliteAffixes(st, forceElite && diff.key === "normal" ? "veteran" : diff.key);
   return st;
 };
 
 BaseEngine.finishStageBattle = function (camp, battleState) {
   const prevStageIdx = camp.stageIndex;
   const wNode = camp && camp.activeWorldNode;
+  const ct = camp && camp.grandMap && camp.grandMap.activeContract;
   const summary = origFinishStage(camp, battleState);
   const diff = GAME_DATA.difficulties[(camp && camp.difficulty) || "normal"] || GAME_DATA.difficulties.normal;
   if (battleState.winner === "ally" && camp.roster.length > 0) {
@@ -2672,11 +2984,36 @@ BaseEngine.finishStageBattle = function (camp, battleState) {
       camp.crowns += 60;
       summary.crownsGain += 60;
     }
-    const loot = rollAffixedLoot(camp, wNode && wNode.type === "elite" ? 2 : prevStageIdx);
-    summary.loot = loot.map((it) => ({ id: it.id, name: it.name, rarity: it.rarity, desc: it.desc, slot: it.slot }));
-    if (wNode) {
+    if (ct) {
+      const gm = camp.grandMap;
+      if (ct.relGain && ct.faction) adjustFactionRel(camp, ct.faction, ct.relGain, false);
+      if (ct.rivalLoss && ct.faction) {
+        const rid = GAME_DATA.factions[ct.faction]?.rivals?.[0];
+        if (rid) adjustFactionRel(camp, rid, -ct.rivalLoss, false);
+      }
+      if (ct.doomReduce) gm.doom = Math.max(0, gm.doom - ct.doomReduce);
+      const city = ct.cityId && gm.cities[ct.cityId];
+      if (city) {
+        if (ct.isSiege) {
+          city.besieged = false;
+          logChronicle(camp, `[구원 성공!] ${city.name} 공성 방어 성공! 신마족 선봉을 격퇴했다.`);
+        } else if (ct.isLiberation) {
+          city.faction = "valkra";
+          city.besieged = false;
+          city.contracts = generateCityContracts(camp, city);
+          logChronicle(camp, `[거점 탈환!] ${city.name}을(를) 마족으로부터 해방했다! (침공도 -${ct.doomReduce})`);
+        } else {
+          city.contracts = (city.contracts || []).filter((x) => x.id !== ct.id);
+          logChronicle(camp, `[의뢰 완수] ${ct.title} 성공.`);
+        }
+      }
+      gm.activeContract = null;
+      camp.status = ct.isBoss ? "victory" : "worldmap";
+    } else if (wNode) {
       camp.status = wNode.type === "boss" ? "victory" : "worldmap";
     }
+    const loot = rollAffixedLoot(camp, ((wNode && wNode.type === "elite") || (ct && ct.isElite)) ? 2 : prevStageIdx);
+    summary.loot = loot.map((it) => ({ id: it.id, name: it.name, rarity: it.rarity, desc: it.desc, slot: it.slot }));
   } else {
     summary.loot = [];
   }
