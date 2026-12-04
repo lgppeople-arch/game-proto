@@ -706,3 +706,52 @@ test("월드맵 분기 원정 지도: DAG 연결·이동 검증·미지의 사�
   assert.ok(shOutcome.summary.includes("+1P"));
   assert.equal(camp.roster[0].perkPoints, ptsBefore + 1, "성좌의 계시 축복 시 전원 퍽 포인트 +1P");
 });
+
+test("삼국지식 대륙 전략 맵: 12거점 자유 행군·5대 세력 외교/견제·정치 딜레마·의뢰/해방전", () => {
+  const camp = Engine.createCampaign({ seed: 808, difficulty: "normal" });
+  const gm = Engine.initGrandMap(camp);
+  assert.equal(Object.keys(gm.cities).length, 12, "대륙 12개 거점 생성");
+  assert.equal(Object.keys(gm.factions).length, 5, "5대 세력(4동맹 + 신마족) 생성");
+  assert.equal(gm.currentCityId, "wolfhold");
+
+  // 1) 양방향 자유 행군 (wolfhold → grayBridge → wolfhold 가능)
+  const adj0 = Engine.getAdjacentCities(camp, "wolfhold");
+  assert.ok(adj0.includes("grayBridge"));
+  assert.throws(() => Engine.marchToCity(camp, "abyssThrone"), /인접한 거점/);
+  Engine.marchToCity(camp, "grayBridge");
+  assert.equal(gm.currentCityId, "grayBridge");
+  assert.equal(gm.day, 2);
+  Engine.marchToCity(camp, "wolfhold");
+  assert.equal(gm.currentCityId, "wolfhold", "양방향 도로로 이전 도시 복귀 가능");
+  assert.equal(gm.day, 3);
+
+  // 2) 외교 선물(경쟁 세력 견제 하락) & 갈등 중재(양측 상승) & 동맹 지원 요청
+  camp.crowns = 200;
+  const valBefore = gm.factions.valkra.rel;
+  const silBefore = gm.factions.silvaren.rel;
+  Engine.cityDiplomacy(camp, "gift", "valkra");
+  assert.equal(gm.factions.valkra.rel, valBefore + 15, "선물 시 대상 세력 우호 +15");
+  assert.ok(gm.factions.silvaren.rel < silBefore, "발크라 선물 시 경쟁 세력 실바렌 우호 하락(정치 견제)");
+
+  const valMid = gm.factions.valkra.rel;
+  const silMid = gm.factions.silvaren.rel;
+  Engine.cityDiplomacy(camp, "mediate", "valkra");
+  assert.equal(gm.factions.valkra.rel, valMid + 8);
+  assert.equal(gm.factions.silvaren.rel, silMid + 8, "갈등 중재 시 양측 모두 +8");
+
+  // 우호 35+ 지원 요청 (실바렌: 전원 퍽 +1P)
+  gm.factions.silvaren.rel = 40;
+  const pBefore = camp.roster[0].perkPoints || 0;
+  Engine.cityDiplomacy(camp, "requisition", "silvaren");
+  assert.equal(camp.roster[0].perkPoints, pBefore + 1, "실바렌 동맹 지원 시 전원 퍽 포인트 +1P");
+
+  // 3) 도시 의뢰 수락 → 전투 승리 시 세력 우호 + 침공도 감소 + 월드맵 복귀
+  const doomBefore = gm.doom;
+  const ctRes = Engine.acceptCityContract(camp, 0);
+  assert.equal(ctRes.action, "battle");
+  const st = Engine.startStageBattle(camp, { control: { ally: "ai", enemy: "ai" } });
+  st.over = true; st.winner = "ally";
+  Engine.finishStageBattle(camp, st);
+  assert.equal(camp.status, "worldmap");
+  assert.ok(gm.doom < doomBefore, "의뢰 완수 시 대마왕 침공도 감소");
+});

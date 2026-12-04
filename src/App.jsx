@@ -76,7 +76,7 @@ export default function App() {
 
   const handleStartNew = (difficulty) => {
     const c = Engine.createCampaign({ difficulty });
-    Engine.buildWorldMap(c);
+    Engine.initGrandMap(c);
     setCamp(c);
     setBattle(null);
     setScreen("worldmap");
@@ -89,17 +89,17 @@ export default function App() {
     if (!saved?.camp) return;
     const c = saved.camp;
     Engine.hydrateCustomItems(c);
-    Engine.buildWorldMap(c);
+    Engine.initGrandMap(c);
     setCamp(c);
     setScreen("worldmap");
     setModal(c.status === "camp" ? { type: "camp" } : null);
   };
 
-  const handleTravelNode = (nodeId) => {
+  const handleMarchCity = (cityId) => {
     if (!camp) return;
     let res;
     try {
-      res = Engine.travelToNode(camp, nodeId);
+      res = Engine.marchToCity(camp, cityId);
     } catch {
       return;
     }
@@ -108,12 +108,31 @@ export default function App() {
       setScreen("battle");
       setModal(null);
       startStage(camp, auto);
-    } else if (res.action === "camp") {
-      setModal({ type: "camp" });
-      setVer((v) => v + 1);
     } else {
       setVer((v) => v + 1);
     }
+  };
+
+  const handleAcceptContract = (idx) => {
+    if (!camp) return;
+    try {
+      Engine.acceptCityContract(camp, idx);
+    } catch {
+      return;
+    }
+    saveCampaign(camp);
+    setScreen("battle");
+    setModal(null);
+    startStage(camp, auto);
+  };
+
+  const handleDiplomacy = (type, fid) => {
+    if (!camp) return null;
+    const res = Engine.cityDiplomacy(camp, type, fid);
+    saveCampaign(camp);
+    setVer((v) => v + 1);
+    playSfx("command");
+    return res;
   };
 
   const applyBattleAction = useCallback((action) => {
@@ -294,9 +313,12 @@ export default function App() {
         <WorldMapScreen
           camp={camp}
           version={ver}
-          onTravelNode={handleTravelNode}
-          onResolveEvent={(idx) => { Engine.resolveWorldEvent(camp, idx); saveCampaign(camp); setVer((v) => v + 1); }}
-          onCloseEvent={() => { camp.activeWorldEvent = null; saveCampaign(camp); setVer((v) => v + 1); }}
+          onMarchCity={handleMarchCity}
+          onAcceptContract={handleAcceptContract}
+          onDiplomacy={handleDiplomacy}
+          onOpenCityCamp={() => { Engine.openCityCamp(camp); saveCampaign(camp); setModal({ type: "camp" }); setVer((v) => v + 1); }}
+          onResolveDilemma={(idx) => { Engine.resolvePoliticalDilemma(camp, idx); saveCampaign(camp); setVer((v) => v + 1); }}
+          onCloseDilemma={() => { if (camp.grandMap) camp.grandMap.activeDilemma = null; saveCampaign(camp); setVer((v) => v + 1); }}
           onResolveShrine={(opt) => { Engine.resolveShrine(camp, opt); saveCampaign(camp); setVer((v) => v + 1); }}
           onCloseShrine={() => { camp.activeShrine = null; saveCampaign(camp); setVer((v) => v + 1); }}
           onOpenSheet={(mercId, tab) => setModal({ type: "sheet", mercId, tab, fromCamp: false })}

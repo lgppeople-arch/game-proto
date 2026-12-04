@@ -570,5 +570,109 @@ GAME_DATA.lootAffixes = {
   phantom:  { key: "phantom",  prefix: "유령의",      rarity: "unique", evaBonus: 8, weightReduce: 4, priceMult: 1.8,  desc: "[유니크] 회피 +8, 무게 -4" }
 };
 
+// ---------- 삼국지식 대륙 5대 세력 · 12거점 · 정치 딜레마 ----------
+GAME_DATA.factions = {
+  valkra: {
+    id: "valkra", name: "발크라 왕국", leader: "섭정공 하르트만", color: "#e6b85c",
+    rivals: ["silvaren"], startRel: 20,
+    perkDesc: "우호 35+: 왕실 군자금 +110 크라운 & 전원 사기 회복",
+    desc: "북부 변경을 수호하는 인간 왕국. 귀족파와 왕당파의 권력 다툼 속에 대마왕의 선봉을 맞고 있다."
+  },
+  arsen: {
+    id: "arsen", name: "성도 아르센 교단", leader: "대주교 발레리우스", color: "#8cc4ff",
+    rivals: ["kandol"], startRel: 10,
+    perkDesc: "우호 35+: 전원 완전 치유 + 갑옷 100% + 저주 정화",
+    desc: "여명의 빛을 받드는 성교. 치유와 정화의 권능을 쥐었으나 이단과 타락을 엄격히 감시한다."
+  },
+  kandol: {
+    id: "kandol", name: "칸돌 철장부 연맹", leader: "대장로 토르그림", color: "#d99252",
+    rivals: ["arsen"], startRel: 15,
+    perkDesc: "우호 35+: 드워프 명장 희귀/유니크 접사 장비 1점 공여",
+    desc: "대륙의 철과 군자금을 쥔 드워프·상인 길드. 신앙보다 장부와 이익, 철저한 계약으로 움직인다."
+  },
+  silvaren: {
+    id: "silvaren", name: "실바렌 숲의 맹약", leader: "밤바람 의장 엘라라", color: "#6ad494",
+    rivals: ["valkra"], startRel: 5,
+    perkDesc: "우호 35+: 용병단 전원 성좌 퍽 포인트 +1P 각성",
+    desc: "북부 숲과 첩보망을 장악한 엘프·자유 유격대. 발크라 왕국의 징발을 경계하며 독자 생존을 도모한다."
+  },
+  demonLord: {
+    id: "demonLord", name: "신마족 군단", leader: "대마왕 아자르", color: "#e04858",
+    rivals: ["valkra", "arsen", "kandol", "silvaren"], startRel: -100,
+    perkDesc: "최종 토벌 목표 — 심연의 왕좌에서 대마왕 아자르를 격파하라.",
+    desc: "400년 만에 깨어난 심연의 군세. 매 턴 대륙의 변경 도시들을 침공·잠식한다."
+  }
+};
+
+GAME_DATA.continentCities = [
+  { id: "wolfhold",    name: "늑대목 요새",   region: "북부 변경", faction: "valkra",    kind: "fortress", x: 11, y: 34, stageIdx: 0, desc: "북부 피난민과 용병단이 집결하는 최전방 목책 요새." },
+  { id: "pinewatch",   name: "서리솔 감시촌", region: "북부 변경", faction: "silvaren",  kind: "town",     x: 16, y: 68, stageIdx: 0, desc: "실바렌 정찰대가 숲길의 움직임을 감시하는 은신 거점." },
+  { id: "kandolMine",  name: "칸돌 철광진",   region: "서리 고원", faction: "kandol",    kind: "fortress", x: 29, y: 22, stageIdx: 0, desc: "드워프 대장간과 군수 창고가 밀집한 산악 광산 요새." },
+  { id: "grayBridge",  name: "회색 다리 관문", region: "철하 유역", faction: "valkra",   kind: "fortress", x: 34, y: 52, stageIdx: 1, desc: "철하를 건너는 전략 요충지. 산적과 망자 행렬이 자주 출몰한다." },
+  { id: "silvarenGlade",name:"실바렌 성림",   region: "서부 대숲", faction: "silvaren",  kind: "capital",  x: 32, y: 80, stageIdx: 1, desc: "숲의 맹약 본거지. 엘프 궁수와 첩보원들이 모이는 성역." },
+  { id: "arsenAbbey",  name: "성도 아르센",   region: "중부 성역", faction: "arsen",     kind: "capital",  x: 51, y: 30, stageIdx: 1, desc: "여명 교단의 대성당. 성광 치유와 이단 심문이 동시에 이뤄진다." },
+  { id: "lowenMarket", name: "로웬 자유시",   region: "중부 평원", faction: "kandol",    kind: "capital",  x: 53, y: 64, stageIdx: 1, desc: "대륙 최대의 상업 도시. 용병 주점과 암시장이 불야성을 이룬다." },
+  { id: "hartenGate",  name: "하르텐 왕도",   region: "발크라 중심",faction: "valkra",   kind: "capital",  x: 68, y: 44, stageIdx: 2, desc: "발크라 왕국의 수도. 귀족들의 정치 암투 속에서도 최후의 방어선을 지킨다." },
+  { id: "duskShrine",  name: "황혼의 제단",   region: "그늘골",    faction: "arsen",     kind: "shrine",   x: 67, y: 76, stageIdx: 2, desc: "옛 왕들의 속삭임과 여명의 봉인이 맞부딪히는 고대 성소." },
+  { id: "ashBastion",  name: "잿빛 보루",     region: "동부 전선", faction: "demonLord", kind: "fortress", x: 80, y: 26, stageIdx: 2, desc: "[마족 점령지] 신마족 선봉대가 장악한 전초 기지. 탈환 시 대마왕 침공도 대폭 하락!" },
+  { id: "scarredKeep", name: "푸른 상처 성채", region: "동부 전선", faction: "demonLord", kind: "fortress", x: 81, y: 62, stageIdx: 2, desc: "[마족 점령지] 뿔족 백부장이 주둔한 흑요석 요새." },
+  { id: "abyssThrone", name: "심연의 왕좌",   region: "마왕령",    faction: "demonLord", kind: "citadel",  x: 91, y: 46, stageIdx: 2, desc: "[최종 결전] 대마왕 아자르가 군림하는 흑요석 왕좌. 대륙의 운명이 여기서 갈린다!" }
+];
+
+GAME_DATA.continentRoads = [
+  ["wolfhold", "pinewatch"], ["wolfhold", "kandolMine"], ["wolfhold", "grayBridge"],
+  ["pinewatch", "grayBridge"], ["pinewatch", "silvarenGlade"],
+  ["kandolMine", "grayBridge"], ["kandolMine", "arsenAbbey"],
+  ["grayBridge", "silvarenGlade"], ["grayBridge", "arsenAbbey"], ["grayBridge", "lowenMarket"],
+  ["silvarenGlade", "lowenMarket"],
+  ["arsenAbbey", "lowenMarket"], ["arsenAbbey", "hartenGate"], ["arsenAbbey", "ashBastion"],
+  ["lowenMarket", "hartenGate"], ["lowenMarket", "duskShrine"],
+  ["hartenGate", "duskShrine"], ["hartenGate", "ashBastion"], ["hartenGate", "scarredKeep"],
+  ["duskShrine", "scarredKeep"],
+  ["ashBastion", "abyssThrone"], ["scarredKeep", "abyssThrone"], ["hartenGate", "abyssThrone"]
+];
+
+GAME_DATA.politicalDilemmas = [
+  {
+    id: "dil_01",
+    title: "교단의 이단 심문과 숲의 밀사",
+    text: "성도 아르센의 심문관들이 실바렌 숲의 첩보원을 '심연과 내통한 이단'이라며 체포하려 한다. 숲의 맹약은 그가 대마왕의 동향을 캐온 영웅이라며 보호를 요청한다.",
+    choices: [
+      { label: "아르센 교단에 밀사를 넘긴다", result: "교단이 감사하며 성금을 보냈지만, 실바렌 숲의 맹약이 격노했다.", rel: { arsen: 18, silvaren: -15 }, crowns: 70, doom: 2 },
+      { label: "실바렌 밀사를 빼돌려 보호한다", result: "숲의 맹약이 귀중한 마족 침공 정보를 공유해 침공을 늦췄으나 교단의 눈총을 샀다.", rel: { silvaren: 18, arsen: -14 }, crowns: 0, doom: -8 },
+      { label: "크라운을 써서 비밀리에 중재한다 (-45 크라운)", result: "양측 모두 체면을 지켰다. 미묘한 균형이 유지된다.", rel: { arsen: 6, silvaren: 6 }, crowns: -45, doom: -3 }
+    ]
+  },
+  {
+    id: "dil_02",
+    title: "왕실 전시 징발 vs 칸돌 철장부 계약",
+    text: "발크라 왕국이 하르텐 방어를 위해 칸돌 연맹의 강철 수송대를 무상 징발하려 하자, 드워프 상인들이 보급 중단을 선언하며 대치 중이다.",
+    choices: [
+      { label: "발크라 왕실의 전시 징발령을 지지한다", result: "왕실의 신뢰를 얻고 방어선이 강화됐지만, 칸돌 연맹이 거래 조건을 까다롭게 바꿨다.", rel: { valkra: 18, kandol: -15 }, crowns: 40, doom: -6 },
+      { label: "칸돌 연맹의 정당한 계약권을 옹호한다", result: "드워프 장로가 고마워하며 두둑한 군자금을 후원했으나 발크라 귀족들이 반발한다.", rel: { kandol: 18, valkra: -14 }, crowns: 110, doom: 2 },
+      { label: "우리 용병단이 직접 호위 계약을 중재한다", result: "호위 대가로 소정의 보수를 받고 양측의 충돌을 막았다.", rel: { valkra: 8, kandol: 8 }, crowns: 35, doom: -4 }
+    ]
+  },
+  {
+    id: "dil_03",
+    title: "귀순을 청하는 구마족 장수",
+    text: "신마족 군단에서 이탈한 구마족 정예 장수가 대마왕의 약점을 알고 있다며 연합군 합류를 청원했다. 교단은 즉결 처형을, 왕국은 심문을 요구한다.",
+    choices: [
+      { label: "장수의 정보를 받아들이고 안전을 보장한다", result: "대마왕 군단의 진격로를 파악해 침공도를 크게 낮췄다! 단, 교단이 강하게 반발한다.", rel: { silvaren: 12, kandol: 8, arsen: -16 }, crowns: 0, doom: -12 },
+      { label: "교단의 뜻대로 처형하고 성전을 선포한다", result: "교단과 왕국의 사기가 크게 올랐지만, 귀중한 적 정보를 잃었다.", rel: { arsen: 16, valkra: 10, silvaren: -10 }, crowns: 50, doom: 4 },
+      { label: "정보만 매입하고 조용히 떠나보낸다 (-35 크라운)", result: "피를 보지 않고 핵심 첩보를 확보했다.", rel: { kandol: 10, valkra: 5 }, crowns: -35, doom: -7 }
+    ]
+  },
+  {
+    id: "dil_04",
+    title: "귀족파의 밀약과 피난민 식량난",
+    text: "발크라 귀족 일부가 대마왕 군단과 불가침 밀약을 맺으려 한다는 소문이 돌고, 변경 피난민들은 굶주리고 있다.",
+    choices: [
+      { label: "귀족파의 비리를 폭로하고 식량을 분배한다", result: "백성과 숲의 맹약이 환호했으나, 왕국 내 귀족 세력이 앙심을 품었다.", rel: { silvaren: 14, arsen: 10, valkra: -10 }, crowns: -20, doom: -6 },
+      { label: "왕실 섭정공에게 조용히 보고해 내부 단속을 돕는다", result: "섭정공이 크게 신임하며 군자금을 지원했다.", rel: { valkra: 18, kandol: 5 }, crowns: 80, doom: -4 }
+    ]
+  }
+];
+
 export { GAME_DATA };
 export default GAME_DATA;
