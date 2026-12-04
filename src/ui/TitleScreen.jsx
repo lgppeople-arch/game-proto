@@ -1,15 +1,23 @@
 import React, { useState } from "react";
-import { Sword, BookOpen, Play, RotateCcw, Shield } from "lucide-react";
+import { Play } from "lucide-react";
 import { GAME_DATA } from "../data/gameData.js";
+import { UI_ICONS } from "./GameIcons.jsx";
 
 export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue, onOpenCodex }) {
   const [difficulty, setDifficulty] = useState("normal");
   const diffs = Object.values(GAME_DATA.difficulties);
+  const { crossedSwords: CrossedSwords, book: BookIcon, shield: ShieldIcon, crown: CrownIcon } = UI_ICONS;
 
   return (
-    <div className="title-screen">
-      <div className="title-crest">
-        <div className="eyebrow">DARK FANTASY TACTICAL ROGUELIKE · REACT + PIXIJS</div>
+    <div
+      className="title-screen"
+      style={{
+        backgroundImage:
+          'radial-gradient(60% 55% at 50% 40%, rgba(16, 10, 18, 0.45), rgba(6, 4, 9, 0.92)), url("./ui/title-bg.jpg")',
+      }}
+    >
+      <div className="title-crest gothic-frame">
+        <div className="eyebrow"><CrownIcon size={14} style={{ verticalAlign: "-2px", marginRight: 5 }} />DARK FANTASY TACTICAL ROGUELIKE · REACT + PIXIJS</div>
         <h1>심장을 벤 자</h1>
         <p className="tagline">
           여명력 360년 겨울, 북부 변경 피난길. GPU 가속 20×13 헥스 전장, 100노드 방사형 성좌 퍽 트리,
@@ -17,7 +25,7 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
         </p>
 
         <div style={{ textAlign: "left", fontSize: 12, color: "var(--gold2)", fontWeight: 700, marginBottom: 6 }}>
-          <Shield size={14} style={{ verticalAlign: "middle", marginRight: 5 }} />
+          <ShieldIcon size={15} style={{ verticalAlign: "-2px", marginRight: 5 }} />
           원정 난이도 선택
         </div>
         <div className="diff-grid">
@@ -35,7 +43,7 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
 
         <div className="title-actions">
           <button className="btn primary lg" onClick={() => onStartNew(difficulty)}>
-            <Sword size={17} /> 새 원정 출발 ({GAME_DATA.difficulties[difficulty].name})
+            <CrossedSwords size={18} /> 새 원정 출발 ({GAME_DATA.difficulties[difficulty].name})
           </button>
           {hasSave && (
             <button className="btn lg" onClick={onContinue}>
@@ -43,8 +51,12 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
             </button>
           )}
           <button className="btn lg" onClick={onOpenCodex}>
-            <BookOpen size={16} /> 에셋 도감 (23,355건)
+            <BookIcon size={17} /> 에셋 도감 (23,355건)
           </button>
+        </div>
+
+        <div className="credits-note">
+          RPG Icons by <a href="https://game-icons.net/" target="_blank" rel="noreferrer">Game-icons.net</a> (CC BY 3.0)
         </div>
       </div>
     </div>

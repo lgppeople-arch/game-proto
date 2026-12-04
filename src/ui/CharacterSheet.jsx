@@ -3,6 +3,7 @@ import { X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import { Engine } from "../engine/engine.js";
 import { GAME_DATA } from "../data/gameData.js";
 import { playSfx } from "../audio/sfx.js";
+import { SlotIcon, WeaponIcon, CardArtIcon } from "./GameIcons.jsx";
 
 const SLOT_NAMES = { head: "투구 (머리)", body: "갑옷 (몸통)", offhand: "보조 / 방패", relic: "유물 (장신구)" };
 const TIER_ICONS = { hero: "♛ 용사", companion: "★ 동료", troop: "● 일반 군대" };
@@ -299,27 +300,34 @@ export default function CharacterSheet({ camp, initialMercId, initialTab = "worl
                     장착 장비 (5슬롯 · 방어력 {defVal} · 무게 {m.weight})
                   </div>
                   <div className="eslot">
-                    <div>
-                      <div style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 700 }}>주무기 (직업 고정)</div>
-                      <b>{w.name}</b>
-                      <div style={{ fontSize: 11, color: "var(--muted)" }}>피해 {w.dmg[0]}–{w.dmg[1]} · 사거리 {w.range[0]}~{w.range[1]} · AP {w.ap}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <span className="slot-icon-box"><WeaponIcon weapon={m.weapon} size={20} color="#f7d683" /></span>
+                      <div>
+                        <div style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 700 }}>주무기 (직업 고정)</div>
+                        <b>{w.name}</b>
+                        <div style={{ fontSize: 11, color: "var(--muted)" }}>피해 {w.dmg[0]}–{w.dmg[1]} · 사거리 {w.range[0]}~{w.range[1]} · AP {w.ap}</div>
+                      </div>
                     </div>
                   </div>
                   {["head", "body", "offhand", "relic"].map((slot) => {
                     const ik = m.gear?.[slot];
                     const it = ik ? GAME_DATA.items[ik] : null;
+                    const rarCls = it?.rarity ? `rarity-${it.rarity}` : "";
                     return (
-                      <div className="eslot" key={slot}>
-                        <div>
-                          <div style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 700 }}>{SLOT_NAMES[slot]}</div>
-                          {it ? (
-                            <>
-                              <b>{it.name}</b>
-                              <div style={{ fontSize: 11, color: "var(--muted)" }}>{itemStatLine(it)}</div>
-                            </>
-                          ) : (
-                            <span style={{ fontSize: 11, color: "var(--muted)" }}>비어 있음</span>
-                          )}
+                      <div className={`eslot ${rarCls}`} key={slot}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <span className="slot-icon-box"><SlotIcon slot={slot} size={20} color={it?.rarity === "unique" ? "#ffcf6e" : it?.rarity === "rare" ? "#8cb8ff" : "#d8be89"} /></span>
+                          <div>
+                            <div style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 700 }}>{SLOT_NAMES[slot]}</div>
+                            {it ? (
+                              <>
+                                <b>{it.name}</b>
+                                <div style={{ fontSize: 11, color: "var(--muted)" }}>{itemStatLine(it)}</div>
+                              </>
+                            ) : (
+                              <span style={{ fontSize: 11, color: "var(--muted)" }}>비어 있음</span>
+                            )}
+                          </div>
                         </div>
                         {it && (
                           <button className="btn" onClick={() => { Engine.unequipItem(camp, m.id, slot); onSyncMerc(m.id); setTick((t) => t + 1); }}>
@@ -340,12 +348,16 @@ export default function CharacterSheet({ camp, initialMercId, initialTab = "worl
                       const it = GAME_DATA.items[ik];
                       if (!it) return null;
                       const blocked = it.slot === "offhand" && !w.shield;
+                      const rarCls = it.rarity ? `rarity-${it.rarity}` : "";
                       return (
-                        <div className="eslot" key={`${ik}_${idx}`}>
-                          <div>
-                            <div style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 700 }}>{SLOT_NAMES[it.slot] || it.slot}</div>
-                            <b>{it.name}</b>
-                            <div style={{ fontSize: 11, color: "var(--muted)" }}>{itemStatLine(it)}</div>
+                        <div className={`eslot ${rarCls}`} key={`${ik}_${idx}`}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <span className="slot-icon-box"><SlotIcon slot={it.slot} size={20} color={it.rarity === "unique" ? "#ffcf6e" : it.rarity === "rare" ? "#8cb8ff" : "#d8be89"} /></span>
+                            <div>
+                              <div style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 700 }}>{SLOT_NAMES[it.slot] || it.slot}</div>
+                              <b>{it.name}</b>
+                              <div style={{ fontSize: 11, color: "var(--muted)" }}>{itemStatLine(it)}</div>
+                            </div>
                           </div>
                           <button
                             className={`btn ${blocked ? "" : "primary"}`}
@@ -375,8 +387,8 @@ export default function CharacterSheet({ camp, initialMercId, initialTab = "worl
                     const cd = Engine.cardDef(ck);
                     return (
                       <div className="mcard" key={`${ck}_${i}`} style={{ borderColor: cd.kind === "curse" ? "#7c3844" : cd.upgraded ? "var(--gold2)" : undefined }}>
-                        <div style={{ display: "flex", justifyContent: "space-between" }}>
-                          <b>{cd.name}</b>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><CardArtIcon card={cd} size={18} /><b>{cd.name}</b></span>
                           <span className="pill">AP {cd.ap ?? "-"}</span>
                         </div>
                         <span className="mstat">{cd.desc}</span>
