@@ -1,4 +1,6 @@
-// 5x Scale Continent Generator: 12000x8000 | 20 Factions | 60 Duchies | 300 Counties | 900 Baronies | 50 Buildings | 12 Trade Goods
+// 5x Scale Azgaar-Style Voronoi Continent Generator (d3-delaunay, ISC License)
+// 12000x8000 | 20 Factions | 60 Duchies | 300 Interlocking Voronoi Counties | 900 Baronies | Real Coastlines
+import { Delaunay } from "d3-delaunay";
 
 export const WORLD_W = 12000;
 export const WORLD_H = 8000;
@@ -71,31 +73,165 @@ const BARONY_TYPES = [
   { type: "market", label: "교역소" },
   { type: "ruin",   label: "유적" }
 ];
-const TERRAINS = ["plain", "forest", "hill", "mountain", "marsh", "tundra"];
 
-function dist2(a, b) {
-  const dx = a.x - b.x;
-  const dy = a.y - b.y;
+function dist2(ax, ay, bx, by) {
+  const dx = ax - bx;
+  const dy = ay - by;
   return dx * dx + dy * dy;
 }
 
+function polyCentroid(poly) {
+  if (!poly || !poly.length) return [WORLD_W / 2, WORLD_H / 2];
+  let sx = 0, sy = 0;
+  for (let i = 0; i < poly.length; i++) {
+    sx += poly[i][0];
+    sy += poly[i][1];
+  }
+  return [sx / poly.length, sy / poly.length];
+}
+
+// Find shared edge segment between two adjacent Voronoi polygons
+function findSharedEdge(polyA, polyB) {
+  if (!polyA || !polyB) return null;
+  const matches = [];
+  for (let i = 0; i < polyA.length; i++) {
+    const [ax, ay] = polyA[i];
+    for (let j = 0; j < polyB.length; j++) {
+      const [bx, by] = polyB[j];
+      if (Math.abs(ax - bx) < 1.5 && Math.abs(ay - by) < 1.5) {
+        if (!matches.some((m) => Math.abs(m[0] - ax) < 1.5 && Math.abs(m[1] - ay) < 1.5)) {
+          matches.push([Math.round(ax), Math.round(ay)]);
+        }
+      }
+    }
+  }
+  return matches.length >= 2 ? [matches[0][0], matches[0][1], matches[1][0], matches[1][1]] : null;
+}
+
+// Multi-frequency organic continental heightmap (sculpts bays, peninsulas, mountain ridges, and ocean perimeter)
+function continentElevation(x, y, phaseA, phaseB) {
+  const nx = (x / WORLD_W) * 2 - 1; // -1..1
+  const ny = (y / WORLD_H) * 2 - 1; // -1..1
+  // Elliptical landmass falloff
+  const edgeDist = Math.sqrt(nx * nx * 1.08 + ny * ny * 1.18);
+  const wave1 = Math.sin(nx * 3.1 + phaseA) * Math.cos(ny * 2.6 + phaseB) * 0.24;
+  const wave2 = Math.sin((nx * 5.8 - ny * 4.2) + phaseB * 1.7) * 0.13;
+  const wave3 = Math.cos((nx * 9.4 + ny * 8.1) + phaseA * 2.3) * 0.06;
+  // Carve a dramatic southern gulf & northern fjord
+  const southGulf = Math.exp(-((nx - 0.06) ** 2 / 0.08 + (ny - 0.78) ** 2 / 0.12)) * 0.42;
+  const northFjord = Math.exp(-((nx + 0.22) ** 2 / 0.07 + (ny + 0.82) ** 2 / 0.1)) * 0.34;
+  return 1.0 - edgeDist + wave1 + wave2 + wave3 - southGulf - northFjord;
+}
+
 export function generateContinent(rng, bookmark) {
+  // 1) Generate 460 jittered seed points across 12000x8000 (23 x 20)
+  const cols = 23;
+  const rows = 20;
+  const cellW = WORLD_W / cols;
+  const cellH = WORLD_H / rows;
+  let pts = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const px = Math.max(40, Math.min(WORLD_W - 40, (c + 0.18 + rng.next() * 0.64) * cellW));
+      const py = Math.max(40, Math.min(WORLD_H - 40, (r + 0.18 + rng.next() * 0.64) * cellH));
+      pts.push([px, py]);
+    }
+  }
+
+  // 2) Two passes of Lloyd relaxation for organic, CK3-style balanced polygons
+  let delaunay, voronoi;
+  for (let pass = 0; pass < 2; pass++) {
+    delaunay = Delaunay.from(pts);
+    voronoi = delaunay.voronoi([0, 0, WORLD_W, WORLD_H]);
+    pts = pts.map((p, i) => {
+      const poly = voronoi.cellPolygon(i);
+      if (!poly) return p;
+      const [cx, cy] = polyCentroid(poly.slice(0, -1));
+      return [Math.max(40, Math.min(WORLD_W - 40, cx)), Math.max(40, Math.min(WORLD_H - 40, cy))];
+    });
+  }
+  delaunay = Delaunay.from(pts);
+  voronoi = delaunay.voronoi([0, 0, WORLD_W, WORLD_H]);
+
+  // 3) Evaluate continental elevation & select top 300 cells as Land Counties (remaining ~160 = Ocean!)
+  const phaseA = rng.next() * Math.PI * 2;
+  const phaseB = rng.next() * Math.PI * 2;
+  const cells = pts.map((p, i) => {
+    const rawPoly = voronoi.cellPolygon(i);
+    const poly = rawPoly ? rawPoly.slice(0, -1).map(([px, py]) => [Math.round(px), Math.round(py)]) : [[p[0], p[1]]];
+    const [cx, cy] = polyCentroid(poly);
+    const elev = continentElevation(cx, cy, phaseA, phaseB);
+    return { idx: i, x: Math.round(cx), y: Math.round(cy), poly, elev, isLand: false, countyId: null };
+  });
+
+  const sortedByElev = cells.slice().sort((a, b) => b.elev - a.elev);
+  const landCells = sortedByElev.slice(0, 300);
+  landCells.forEach((c) => { c.isLand = true; });
+  const oceanPolygons = sortedByElev.slice(300).map((c) => c.poly);
+
+  // 4) Partition the 300 Land Cells into 20 Factions (15 Counties each) → 60 Duchies (5 Counties each)
   const factions = {};
   const duchies = {};
   const counties = {};
   const baronies = {};
-  const countyList = [];
-  const roads = [];
-  const roadSet = new Set();
+  const factionDefs = bookmark.factions;
+
+  const factionAnchors = factionDefs.map((fDef) => ({
+    fDef,
+    fx: Math.round(1100 + fDef.x * (WORLD_W - 2200)),
+    fy: Math.round(800 + fDef.y * (WORLD_H - 1600)),
+    assigned: []
+  }));
+
+  // Balanced geographic greedy assignment: round-robin pick nearest unassigned land cell (keeps contiguous realms!)
+  const unassigned = new Set(landCells.map((c) => c.idx));
+  for (let round = 0; round < 15; round++) {
+    for (let fi = 0; fi < factionAnchors.length; fi++) {
+      const fa = factionAnchors[fi];
+      // Anchor pulls toward its centroid once it has cells so realms stay organically contiguous
+      let ax = fa.fx, ay = fa.fy;
+      if (fa.assigned.length > 0) {
+        let sx = 0, sy = 0;
+        fa.assigned.forEach((cell) => { sx += cell.x; sy += cell.y; });
+        ax = sx / fa.assigned.length;
+        ay = sy / fa.assigned.length;
+      }
+      let bestIdx = -1;
+      let bestScore = Infinity;
+      unassigned.forEach((ci) => {
+        const cell = cells[ci];
+        let d = dist2(ax, ay, cell.x, cell.y);
+        // Strong contiguity bonus if directly adjacent to an already-assigned cell of this faction
+        if (fa.assigned.length > 0) {
+          for (const nb of delaunay.neighbors(ci)) {
+            if (fa.assigned.some((ac) => ac.idx === nb)) {
+              d *= 0.28;
+              break;
+            }
+          }
+        }
+        if (d < bestScore) {
+          bestScore = d;
+          bestIdx = ci;
+        }
+      });
+      if (bestIdx >= 0) {
+        unassigned.delete(bestIdx);
+        fa.assigned.push(cells[bestIdx]);
+      }
+    }
+  }
 
   let dSeq = 0;
   let cSeq = 0;
   let bSeq = 0;
 
-  // 20 Factions → 60 Duchies (3 each) → 300 Counties (5 each) → 900 Baronies (3 each)
-  bookmark.factions.forEach((fDef) => {
-    const fx = Math.round(600 + fDef.x * (WORLD_W - 1200));
-    const fy = Math.round(500 + fDef.y * (WORLD_H - 1000));
+  factionAnchors.forEach(({ fDef, assigned }) => {
+    let fxSum = 0, fySum = 0;
+    assigned.forEach((cell) => { fxSum += cell.x; fySum += cell.y; });
+    const fx = Math.round(fxSum / Math.max(1, assigned.length));
+    const fy = Math.round(fySum / Math.max(1, assigned.length));
+
     const faction = {
       id: fDef.id,
       name: fDef.name,
@@ -113,17 +249,23 @@ export function generateContinent(rng, bookmark) {
       treasury: 300 + rng.int(0, 250),
       provisions: 120 + rng.int(0, 80),
       intel: 20 + rng.int(0, 25),
-      relations: {}, // factionId -> -100..100
+      relations: {},
       atWarWith: []
     };
     factions[faction.id] = faction;
 
+    // Sort faction's 15 cells by polar angle around centroid so each 5-cell slice forms a compact Duchy!
+    const sortedRealmCells = assigned.slice().sort((a, b) =>
+      Math.atan2(a.y - fy, a.x - fx) - Math.atan2(b.y - fy, b.x - fx)
+    );
+
     for (let di = 0; di < 3; di++) {
       const dId = `d_${++dSeq}`;
-      const angle = (di * 2 * Math.PI) / 3 + rng.next() * 0.7;
-      const rad = 420 + rng.int(0, 320);
-      const dx = Math.max(300, Math.min(WORLD_W - 300, Math.round(fx + Math.cos(angle) * rad)));
-      const dy = Math.max(300, Math.min(WORLD_H - 300, Math.round(fy + Math.sin(angle) * rad)));
+      const slice = sortedRealmCells.slice(di * 5, di * 5 + 5);
+      let dxSum = 0, dySum = 0;
+      slice.forEach((cell) => { dxSum += cell.x; dySum += cell.y; });
+      const dx = Math.round(dxSum / Math.max(1, slice.length));
+      const dy = Math.round(dySum / Math.max(1, slice.length));
 
       const duchy = {
         id: dId,
@@ -137,24 +279,30 @@ export function generateContinent(rng, bookmark) {
       duchies[dId] = duchy;
       faction.duchyIds.push(dId);
 
-      for (let ci = 0; ci < 5; ci++) {
+      slice.forEach((cell, ci) => {
         const cId = `c_${++cSeq}`;
-        const cAngle = (ci * 2 * Math.PI) / 5 + rng.next() * 0.45;
-        const cRad = ci === 0 ? 0 : 180 + rng.int(0, 150);
-        const cx = Math.max(160, Math.min(WORLD_W - 160, Math.round(dx + Math.cos(cAngle) * cRad)));
-        const cy = Math.max(160, Math.min(WORLD_H - 160, Math.round(dy + Math.sin(cAngle) * cRad)));
+        cell.countyId = cId;
         const good = rng.pick(TRADE_GOODS);
+        const terrain = cell.elev > 0.78 ? "mountain"
+          : cell.elev > 0.62 ? "hill"
+          : fDef.group === "elf" ? "forest"
+          : cell.y < 1900 ? "tundra"
+          : rng.next() < 0.35 ? "forest" : "plain";
 
         const county = {
           id: cId,
+          cellIdx: cell.idx,
           name: `${COUNTY_PREFIX[(cSeq * 5 + ci) % COUNTY_PREFIX.length]}${COUNTY_SUFFIX[cSeq % COUNTY_SUFFIX.length]}`,
           duchyId: dId,
           factionId: faction.id,
           originalFactionId: faction.id,
           holderId: null,
-          x: cx,
-          y: cy,
-          terrain: fDef.group === "elf" ? "forest" : fDef.group === "dwarf" ? "mountain" : rng.pick(TERRAINS),
+          x: cell.x,
+          y: cell.y,
+          polygon: cell.poly,
+          elevation: +cell.elev.toFixed(3),
+          isCoastal: false,
+          terrain,
           culture: fDef.culture,
           faith: fDef.faith,
           tradeGood: good.id,
@@ -172,13 +320,13 @@ export function generateContinent(rng, bookmark) {
           neighbors: []
         };
 
-        // 3 Baronies per County = 900 Baronies total
+        // 3 Baronies placed cleanly inside the county's Voronoi cell
         for (let bi = 0; bi < 3; bi++) {
           const bId = `b_${++bSeq}`;
           const bMeta = bi === 0 ? BARONY_TYPES[0] : bi === 1 ? BARONY_TYPES[1] : BARONY_TYPES[2 + ((bSeq + ci) % 4)];
-          const bAngle = (bi * 2 * Math.PI) / 3 + 0.3;
-          const bx = Math.max(80, Math.min(WORLD_W - 80, Math.round(cx + Math.cos(bAngle) * 58)));
-          const by = Math.max(80, Math.min(WORLD_H - 80, Math.round(cy + Math.sin(bAngle) * 58)));
+          const vtx = cell.poly[(bi * 2) % cell.poly.length] || [cell.x, cell.y];
+          const bx = Math.round(cell.x + (vtx[0] - cell.x) * 0.44);
+          const by = Math.round(cell.y + (vtx[1] - cell.y) * 0.44);
           const initBld = bMeta.type === "castle" ? ["keep_t1", "barracks_t1"]
             : bMeta.type === "city" ? ["granary_t1", "market_t1"]
             : bMeta.type === "mine" ? ["mine_t1"]
@@ -200,41 +348,78 @@ export function generateContinent(rng, bookmark) {
         }
 
         counties[cId] = county;
-        countyList.push(county);
         duchy.countyIds.push(cId);
         faction.countyIds.push(cId);
-        if (!faction.capitalCountyId) faction.capitalCountyId = cId;
+      });
+    }
+
+    // Capital is the county closest to the faction centroid
+    let capId = faction.countyIds[0];
+    let bestCapD = Infinity;
+    faction.countyIds.forEach((cid) => {
+      const c = counties[cid];
+      const d = dist2(fx, fy, c.x, c.y);
+      if (d < bestCapD) { bestCapD = d; capId = cid; }
+    });
+    faction.capitalCountyId = capId;
+  });
+
+  // 5) Extract True Voronoi Topological Adjacency, Shared Borders, and Coastlines!
+  const roads = [];
+  const roadSet = new Set();
+  const sharedEdges = []; // [countyAId, countyBId, x1, y1, x2, y2]
+  const coastEdges = [];  // [x1, y1, x2, y2]
+  const coastSet = new Set();
+
+  landCells.forEach((cell) => {
+    const cA = counties[cell.countyId];
+    for (const nbIdx of delaunay.neighbors(cell.idx)) {
+      const nbCell = cells[nbIdx];
+      if (!nbCell) continue;
+      if (!nbCell.isLand) {
+        cA.isCoastal = true;
+        const edge = findSharedEdge(cell.poly, nbCell.poly);
+        if (edge) {
+          const ek = edge.join(",");
+          if (!coastSet.has(ek)) {
+            coastSet.add(ek);
+            coastEdges.push(edge);
+          }
+        }
+        continue;
+      }
+      const cB = counties[nbCell.countyId];
+      if (!cB || cA.id === cB.id) continue;
+      const k = cA.id < cB.id ? `${cA.id}|${cB.id}` : `${cB.id}|${cA.id}`;
+      if (!roadSet.has(k)) {
+        roadSet.add(k);
+        roads.push([cA.id, cB.id]);
+        cA.neighbors.push(cB.id);
+        cB.neighbors.push(cA.id);
+        const edge = findSharedEdge(cell.poly, nbCell.poly);
+        if (edge) sharedEdges.push([cA.id, cB.id, edge[0], edge[1], edge[2], edge[3]]);
       }
     }
   });
 
-  // Connect each County to its 3 nearest neighbors (guarantees dense continental road graph)
-  for (let i = 0; i < countyList.length; i++) {
-    const a = countyList[i];
-    const nearest = [];
-    for (let j = 0; j < countyList.length; j++) {
-      if (i === j) continue;
-      const d = dist2(a, countyList[j]);
-      if (nearest.length < 4) {
-        nearest.push({ id: countyList[j].id, d });
-        nearest.sort((u, v) => u.d - v.d);
-      } else if (d < nearest[3].d) {
-        nearest[3] = { id: countyList[j].id, d };
-        nearest.sort((u, v) => u.d - v.d);
-      }
-    }
-    nearest.forEach((n) => {
-      const k = a.id < n.id ? `${a.id}|${n.id}` : `${n.id}|${a.id}`;
-      if (!roadSet.has(k)) {
-        roadSet.add(k);
-        roads.push([a.id, n.id]);
-        a.neighbors.push(n.id);
-        counties[n.id].neighbors.push(a.id);
-      }
+  // Ensure zero isolated island counties (connect strait sea-lane if needed)
+  const countyArr = Object.values(counties);
+  countyArr.forEach((c) => {
+    if (c.neighbors.length > 0) return;
+    let best = null, bestD = Infinity;
+    countyArr.forEach((o) => {
+      if (o.id === c.id) return;
+      const d = dist2(c.x, c.y, o.x, o.y);
+      if (d < bestD) { bestD = d; best = o; }
     });
-  }
+    if (best) {
+      c.neighbors.push(best.id);
+      best.neighbors.push(c.id);
+      roads.push([c.id, best.id]);
+    }
+  });
 
-  // Initialize pairwise faction relations (group affinity + demon hostility)
+  // 6) Pairwise faction relations
   const fIds = Object.keys(factions);
   fIds.forEach((aId) => {
     const fa = factions[aId];
@@ -257,6 +442,9 @@ export function generateContinent(rng, bookmark) {
     duchies,
     counties,
     baronies,
-    roads
+    roads,
+    oceanPolygons,
+    sharedEdges,
+    coastEdges
   };
 }

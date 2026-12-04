@@ -15,6 +15,7 @@
     "gen:bios": "node tools/generate-content.mjs --type characters --count 18 --provider both"
   },
   "dependencies": {
+    "d3-delaunay": "^6.0.6",
     "lucide-react": "^1.87.0",
     "pixi.js": "^8.23.0",
     "react": "^19.3.1",

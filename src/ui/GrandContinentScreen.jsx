@@ -226,16 +226,19 @@ export default function GrandContinentScreen({
                 jumpTo(wx, wy, camRect.scale);
               }}
             >
-              <rect x="0" y="0" width={WORLD_W} height={WORLD_H} fill="#0e0b12" />
-              {Object.values(world.counties).map((c) => (
-                <circle
-                  key={c.id}
-                  cx={c.x}
-                  cy={c.y}
-                  r={c.id === playerCountyId ? 240 : 120}
-                  fill={c.id === playerCountyId ? "#ffe89e" : world.factions[c.factionId]?.color || "#666"}
-                />
-              ))}
+              <rect x="0" y="0" width={WORLD_W} height={WORLD_H} fill="#0b1520" />
+              {Object.values(world.counties).map((c) =>
+                c.polygon ? (
+                  <polygon
+                    key={c.id}
+                    points={c.polygon.map((p) => p.join(",")).join(" ")}
+                    fill={c.id === playerCountyId ? "#ffe89e" : world.factions[c.factionId]?.color || "#666"}
+                    fillOpacity="0.85"
+                    stroke="#09070c"
+                    strokeWidth="18"
+                  />
+                ) : null
+              )}
               <rect
                 x={camRect.vx}
                 y={camRect.vy}
