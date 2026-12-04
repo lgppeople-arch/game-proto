@@ -1,4 +1,5 @@
 import { GAME_DATA } from "../data/gameData.js";
+import { PROVINCES, HOLDINGS, HOLDING_ROADS, INITIAL_AI_ARMIES, CONTINENT_W, CONTINENT_H } from "../data/continentData.js";
 const _scope = { GAME_DATA };
 (function (window) {
   const globalThis = window;
@@ -2684,26 +2685,55 @@ function generateCityContracts(camp, city) {
 
 function initGrandMap(camp) {
   if (!camp) return null;
-  if (camp.grandMap && camp.grandMap.cities && Object.keys(camp.grandMap.cities).length) return camp.grandMap;
+  if (camp.grandMap && camp.grandMap.version === 2 && camp.grandMap.cities && Object.keys(camp.grandMap.cities).length >= 40) {
+    if (camp.provisions == null) camp.provisions = 40;
+    if (camp.intel == null) camp.intel = 15;
+    return camp.grandMap;
+  }
+  if (camp.provisions == null) camp.provisions = 40;
+  if (camp.intel == null) camp.intel = 15;
+
   const factions = {};
   Object.values(GAME_DATA.factions || {}).forEach((f) => {
     factions[f.id] = { id: f.id, rel: f.startRel, lastReqDay: -99 };
   });
-  const cities = {};
-  (GAME_DATA.continentCities || []).forEach((c) => {
-    cities[c.id] = Object.assign({}, c, { besieged: false, siegeDay: 0, contracts: [] });
+  const provinces = {};
+  PROVINCES.forEach((p) => {
+    provinces[p.id] = Object.assign({}, p, {
+      lord: Object.assign({}, p.lord, { secretKnown: false, hasHook: false, hookUsed: false })
+    });
   });
+  const cities = {};
+  HOLDINGS.forEach((h) => {
+    const prov = provinces[h.province];
+    cities[h.id] = Object.assign({}, h, {
+      region: prov ? prov.name : h.province,
+      faction: prov ? prov.faction : "valkra",
+      kind: h.type,
+      besieged: false,
+      siegeDay: 0,
+      actionUsedDay: -99,
+      contracts: []
+    });
+  });
+  const armies = INITIAL_AI_ARMIES.map((a) => Object.assign({}, a));
+
   camp.grandMap = {
+    version: 2,
+    width: CONTINENT_W,
+    height: CONTINENT_H,
     day: 1,
     doom: 15,
     currentCityId: "wolfhold",
+    provinces,
     cities,
     factions,
-    roads: (GAME_DATA.continentRoads || []).map((r) => r.slice()),
+    armies,
+    roads: HOLDING_ROADS.map((r) => r.slice()),
     activeContract: null,
     activeDilemma: null,
     seenDilemmas: [],
-    chronicles: [{ day: 1, text: "여명력 360년 겨울, 늑대목 요새에서 대륙 원정이 시작되었다. 4대 세력의 정치 견제를 조율해 심연의 왕좌로 진격하라." }]
+    chronicles: [{ day: 1, text: "여명력 360년 겨울, 8대 영지·40개 거점의 광활한 대륙 원정이 시작되었다. 영주들의 약점을 캐고 세력을 조율해 심연의 왕좌로 진격하라." }]
   };
   cities.wolfhold.contracts = generateCityContracts(camp, cities.wolfhold);
   return camp.grandMap;
@@ -2736,31 +2766,143 @@ function adjustFactionRel(camp, factionId, delta, rippleRival = false) {
 
 function tickDemonInvasion(camp) {
   const gm = initGrandMap(camp);
-  gm.doom = Math.min(100, gm.doom + 3);
-  // Check existing sieges: fall if ignored for 4 days
+  gm.doom = Math.min(100, gm.doom + 2);
+  // Move roaming AI armies along roads (Total War living continent!)
+  (gm.armies || []).forEach((army) => {
+    const adj = getAdjacentCities(camp, army.holdingId);
+    if (!adj.length) return;
+    if (army.faction === "demonLord") {
+      // Demon armies prefer moving west toward allied holdings
+      const alliedAdj = adj.filter((id) => gm.cities[id] && gm.cities[id].faction !== "demonLord");
+      const pick = alliedAdj.length
+        ? alliedAdj[Math.floor(BaseEngine._rand(camp) * alliedAdj.length)]
+        : adj[Math.floor(BaseEngine._rand(camp) * adj.length)];
+      army.holdingId = pick;
+      const target = gm.cities[pick];
+      if (target && target.faction !== "demonLord" && !target.besieged && target.id !== gm.currentCityId && gm.day % 2 === 0) {
+        target.besieged = true;
+        target.siegeDay = gm.day;
+        logChronicle(camp, `[침공 경보] ${army.name}이(가) ${target.name}(${target.region})을(를) 포위했다!`);
+      }
+    } else {
+      // Allied AI armies patrol their faction's holdings or adjacent frontier
+      const friendlyAdj = adj.filter((id) => gm.cities[id] && gm.cities[id].faction === army.faction);
+      const pool = friendlyAdj.length ? friendlyAdj : adj.filter((id) => gm.cities[id] && gm.cities[id].faction !== "demonLord");
+      if (pool.length) army.holdingId = pool[Math.floor(BaseEngine._rand(camp) * pool.length)];
+    }
+  });
+  // Check existing sieges: fall if ignored for 5 days
   Object.values(gm.cities).forEach((c) => {
-    if (c.besieged && gm.day - c.siegeDay >= 4) {
+    if (c.besieged && gm.day - c.siegeDay >= 5) {
       c.besieged = false;
       const oldF = GAME_DATA.factions[c.faction]?.name || "";
       c.faction = "demonLord";
-      gm.doom = Math.min(100, gm.doom + 10);
-      logChronicle(camp, `[함락!] 구원받지 못한 ${c.name}(${oldF})이(가) 신마족 군단에 함락되었다! (침공도 +10)`);
+      gm.doom = Math.min(100, gm.doom + 8);
+      logChronicle(camp, `[함락!] 구원받지 못한 ${c.name}(${oldF})이(가) 신마족 군단에 함락되었다! (침공도 +8)`);
     }
   });
-  // Every 3 days, launch a new siege on an allied city bordering a demonLord city
-  if (gm.day % 3 === 0) {
-    const demonIds = Object.values(gm.cities).filter((c) => c.faction === "demonLord").map((c) => c.id);
-    const frontier = Object.values(gm.cities).filter((c) =>
-      c.faction !== "demonLord" && !c.besieged && c.id !== gm.currentCityId &&
-      getAdjacentCities(camp, c.id).some((nid) => demonIds.includes(nid))
-    );
-    if (frontier.length) {
-      const target = frontier[Math.floor(BaseEngine._rand(camp) * frontier.length)];
-      target.besieged = true;
-      target.siegeDay = gm.day;
-      logChronicle(camp, `[침공 경보] 신마족 군단이 ${target.name}을(를) 포위했다! 4일 내 구원하지 않으면 함락된다.`);
-    }
+}
+
+function holdingAction(camp) {
+  const gm = initGrandMap(camp);
+  const c = gm.cities[gm.currentCityId];
+  if (!c || c.faction === "demonLord") throw new Error("마족 점령지에서는 거점 행동을 할 수 없음");
+  if (gm.day - (c.actionUsedDay || -99) < 3) throw new Error("이 지역 행동은 3일 후 다시 가능합니다.");
+  c.actionUsedDay = gm.day;
+  let msg = "";
+  if (c.type === "village") {
+    if (camp.crowns >= 20) { camp.crowns -= 20; camp.provisions = (camp.provisions || 0) + 25; msg = `${c.name}에서 군량 +25 보급 (-20 크라운).`; }
+    else { camp.provisions = (camp.provisions || 0) + 12; msg = `${c.name} 주민들이 비상 군량 +12를 나누어 주었습니다.`; }
+  } else if (c.type === "mine") {
+    camp.crowns += 45;
+    msg = `${c.name} 광산 호위 수당으로 +45 크라운을 확보했습니다.`;
+  } else if (c.type === "market") {
+    const cost = Math.min(camp.crowns, 15);
+    camp.crowns -= cost;
+    camp.intel = (camp.intel || 0) + 18;
+    msg = `${c.name} 정보상에게서 대륙 첩보력 +18을 입수했습니다 (-${cost} 크라운).`;
+  } else if (c.type === "abbey") {
+    let cleansed = 0;
+    camp.roster.forEach((m) => {
+      m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp * 0.25));
+      m.morale = Math.min(100, m.startMorale);
+      const idx = m.deckList.findIndex((k) => BaseEngine.cardDef(k)?.kind === "curse");
+      if (idx >= 0) { m.deckList.splice(idx, 1); cleansed++; }
+    });
+    msg = `${c.name} 성소의 축복으로 전원 체력 +25%, 사기 회복${cleansed ? `, 저주 ${cleansed}장 정화` : ""}.`;
+  } else if (c.type === "ruin") {
+    camp.intel = (camp.intel || 0) + 14;
+    camp.crowns += 30;
+    msg = `${c.name} 유적을 정찰해 첩보력 +14와 유물 +30 크라운을 회수했습니다.`;
+  } else {
+    camp.provisions = (camp.provisions || 0) + 10;
+    camp.intel = (camp.intel || 0) + 8;
+    msg = `${c.name} 수비대와 정보를 교환해 군량 +10, 첩보력 +8을 얻었습니다.`;
   }
+  logChronicle(camp, `[지역 행동] ${msg}`);
+  return { message: msg };
+}
+
+function lordScheme(camp, provinceId, actionType) {
+  const gm = initGrandMap(camp);
+  const prov = gm.provinces && gm.provinces[provinceId];
+  if (!prov || !prov.lord) throw new Error("영주를 찾을 수 없음: " + provinceId);
+  const lord = prov.lord;
+
+  if (actionType === "sway") {
+    if (camp.crowns < 30) throw new Error("크라운 부족 (30 필요)");
+    camp.crowns -= 30;
+    lord.opinion = clampRel((lord.opinion || 0) + 15);
+    if (prov.faction !== "demonLord") adjustFactionRel(camp, prov.faction, 8, false);
+    const msg = `${lord.name}의 환심을 샀습니다! 영주 호감 +15, 세력 우호 +8.`;
+    logChronicle(camp, `[영주 회유] ${msg}`);
+    return { message: msg };
+  }
+  if (actionType === "spy") {
+    if (lord.secretKnown) throw new Error("이미 비밀을 파악한 영주입니다.");
+    if ((camp.intel || 0) < 20) throw new Error("첩보력 부족 (20 필요)");
+    camp.intel -= 20;
+    lord.secretKnown = true;
+    lord.hasHook = true;
+    const msg = `[비밀 포착!] ${lord.name}의 약점(Hook)을 손에 넣었습니다: "${lord.secret}"`;
+    logChronicle(camp, `[첩보 성공] ${msg}`);
+    return { message: msg };
+  }
+  if (actionType === "useHook") {
+    if (!lord.hasHook) throw new Error("이 영주에 대한 약점(Hook)이 없습니다.");
+    lord.hasHook = false;
+    lord.hookUsed = true;
+    lord.opinion = clampRel((lord.opinion || 0) - 20);
+    let msg = "";
+    if (lord.hookReward === "crowns") {
+      camp.crowns += 160;
+      msg = `${lord.name}의 약점을 쥐고 군자금 +160 크라운을 강제 징수했습니다!`;
+    } else if (lord.hookReward === "loot") {
+      const items = rollAffixedLoot(camp, 2);
+      msg = `${lord.name}을(를) 압박해 명장 장비 [${items.map((x) => x.name).join(", ")}]을(를) 받아냈습니다!`;
+    } else if (lord.hookReward === "perks") {
+      camp.roster.forEach((m) => { m.perkPoints = (m.perkPoints || 0) + 1; });
+      msg = `${lord.name}에게서 비전 전술서를 받아내 용병단 전원 성좌 퍽 +1P!`;
+    } else if (lord.hookReward === "provisions") {
+      camp.provisions = (camp.provisions || 0) + 45;
+      camp.crowns += 60;
+      msg = `${lord.name}의 비밀 창고를 열어 군량 +45, 크라운 +60을 확보했습니다!`;
+    } else if (lord.hookReward === "purify") {
+      camp.roster.forEach((m) => { m.hp = m.maxHp; m.armor.head = m.maxArmor.head; m.armor.body = m.maxArmor.body; });
+      camp.corruption = 0;
+      msg = `${lord.name}을(를) 압박해 교단 최고위 정화 의식으로 전원 완치·타락 0 달성!`;
+    } else if (lord.hookReward === "intel") {
+      camp.intel = (camp.intel || 0) + 40;
+      camp.crowns += 80;
+      msg = `${lord.name}의 암시장 장부를 넘겨받아 첩보력 +40, 크라운 +80을 얻었습니다!`;
+    } else {
+      gm.doom = Math.max(0, gm.doom - 20);
+      msg = `${lord.name}의 약점을 이용해 대마왕 침공도를 -20% 꺾었습니다!`;
+    }
+    logChronicle(camp, `[약점 행사] ${msg}`);
+    return { message: msg };
+  }
+  throw new Error("알 수 없는 영주 모략: " + actionType);
 }
 
 function marchToCity(camp, targetCityId) {
@@ -2776,10 +2918,20 @@ function marchToCity(camp, targetCityId) {
   camp.activeWorldEvent = null;
   camp.activeShrine = null;
 
-  // March recovery (+10% HP)
-  camp.roster.forEach((m) => {
-    m.hp = Math.min(m.maxHp, m.hp + Math.max(2, Math.round(m.maxHp * 0.1)));
-  });
+  // Consume 3 provisions per day of march; if starving, lose 3 HP & 5 morale
+  if ((camp.provisions || 0) >= 3) {
+    camp.provisions -= 3;
+    camp.roster.forEach((m) => {
+      m.hp = Math.min(m.maxHp, m.hp + Math.max(2, Math.round(m.maxHp * 0.08)));
+    });
+  } else {
+    camp.provisions = 0;
+    camp.roster.forEach((m) => {
+      m.hp = Math.max(1, m.hp - 3);
+      m.morale = Math.max(25, m.morale - 5);
+    });
+    logChronicle(camp, `[군량 부족!] 식량이 바닥나 행군 중 병사들이 굶주리고 사기가 떨어졌습니다.`);
+  }
 
   tickDemonInvasion(camp);
 
@@ -2931,6 +3083,8 @@ BaseEngine.resolvePoliticalDilemma = resolvePoliticalDilemma;
 BaseEngine.cityDiplomacy = cityDiplomacy;
 BaseEngine.acceptCityContract = acceptCityContract;
 BaseEngine.openCityCamp = openCityCamp;
+BaseEngine.holdingAction = holdingAction;
+BaseEngine.lordScheme = lordScheme;
 
 BaseEngine.createCampaign = function (opts) {
   const camp = origCreateCamp(opts);
