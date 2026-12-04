@@ -666,3 +666,43 @@ test("특색 있는 성좌 퍽 메커니즘: 스킬 해금·카드 자동 강화
   const evs = Engine.applyAction(b, { type: "attack", unitId: a.id, targetId: d.id });
   assert.ok(evs.some((e) => e.t === "affixDmg" && e.affix === "counterRiposte" && e.u === a.id && e.dmg === 8), "방어 태세 반격 가시가 8 피해를 반사해야 함");
 });
+
+test("월드맵 분기 원정 지도: DAG 연결·이동 검증·미지의 사건·고대 성소·엘리트 매복 보상", () => {
+  const camp = Engine.createCampaign({ seed: 707, difficulty: "normal" });
+  const wm = Engine.buildWorldMap(camp);
+  assert.equal(wm.nodes.length, 14, "6계층 14개 거점 노드 생성");
+  assert.ok(wm.edges.length >= 16, "계층 간 분기 간선이 충분히 연결되어야 함");
+
+  // 출발 전에는 Layer 0 노드만 이동 가능
+  const r0 = Engine.getReachableWorldNodes(camp);
+  assert.deepEqual(r0, ["w_0_0", "w_0_1"]);
+  assert.throws(() => Engine.travelToNode(camp, "w_5_0"), /이동할 수 없는/);
+
+  // Layer 0 이벤트 노드로 이동 → 사건 선택지 해결
+  const resEv = Engine.travelToNode(camp, "w_0_1");
+  assert.equal(resEv.action, "event");
+  assert.ok(camp.activeWorldEvent && camp.activeWorldEvent.event);
+  const evOutcome = Engine.resolveWorldEvent(camp, 0);
+  assert.ok(evOutcome && evOutcome.label, "월드 이벤트 선택 결과가 기록되어야 함");
+
+  // Layer 1 엘리트 매복 노드로 이동 → 엘리트 전투 & 추가 크라운/전리품
+  const r1 = Engine.getReachableWorldNodes(camp);
+  assert.ok(r1.includes("w_1_1"), "Layer 0에서 중앙 엘리트 노드(w_1_1)로 이동 가능해야 함");
+  const resEl = Engine.travelToNode(camp, "w_1_1");
+  assert.equal(resEl.action, "battle");
+  const stEl = Engine.startStageBattle(camp, { control: { ally: "ai", enemy: "ai" } });
+  const eliteEnemies = stEl.units.filter((u) => u.side === "enemy" && u.eliteAffixes.length > 0);
+  assert.ok(eliteEnemies.length >= 2, "엘리트 매복 노드는 일반 난이도에서도 2기 이상 엘리트 접사 적 등장");
+  stEl.over = true; stEl.winner = "ally";
+  const sum = Engine.finishStageBattle(camp, stEl);
+  assert.equal(camp.status, "worldmap", "일반/엘리트 전투 승리 후 월드맵으로 복귀");
+  assert.ok(sum.loot && sum.loot.length >= 2, "엘리트 매복 승리 시 접사 전리품 2개 보장");
+
+  // Layer 2 고대 성소 노드로 이동 → 전원 퍽 포인트 +1P 축복
+  const ptsBefore = camp.roster[0].perkPoints || 0;
+  const resSh = Engine.travelToNode(camp, "w_2_1");
+  assert.equal(resSh.action, "shrine");
+  const shOutcome = Engine.resolveShrine(camp, "perkAll");
+  assert.ok(shOutcome.summary.includes("+1P"));
+  assert.equal(camp.roster[0].perkPoints, ptsBefore + 1, "성좌의 계시 축복 시 전원 퍽 포인트 +1P");
+});

@@ -11,7 +11,7 @@ function itemStatLine(it) {
   return `내구 ${it.armor} · 방어+${it.def || 0} · 무게 ${it.weight}`;
 }
 
-export default function CampSanctuary({ camp, onMutate, onOpenSheet, onOpenLevelUp, onStartNextStage }) {
+export default function CampSanctuary({ camp, returnToMap = false, onMutate, onOpenSheet, onOpenLevelUp, onStartNextStage }) {
   const [, setTick] = useState(0);
   const bump = () => {
     onMutate();
@@ -213,7 +213,7 @@ export default function CampSanctuary({ camp, onMutate, onOpenSheet, onOpenLevel
 
         <div style={{ marginTop: 16, display: "flex", justifyContent: "flex-end" }}>
           <button className="btn primary lg" onClick={onStartNextStage}>
-            <UI_ICONS.crossedSwords size={17} /> 다음 전투 출발 ({st?.name})
+            <UI_ICONS.crossedSwords size={17} /> {returnToMap ? "정비 완료 · 월드맵으로 복귀 →" : `다음 전투 출발 (${st?.name})`}
           </button>
         </div>
       </div>

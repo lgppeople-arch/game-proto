@@ -10,6 +10,7 @@ import CharacterSheet from "./ui/CharacterSheet.jsx";
 import CampSanctuary from "./ui/CampSanctuary.jsx";
 import LevelUpModal from "./ui/LevelUpModal.jsx";
 import CodexModal from "./ui/CodexModal.jsx";
+import WorldMapScreen from "./ui/WorldMapScreen.jsx";
 import { CardArtIcon, AffixIcon, IntentIcon, UI_ICONS } from "./ui/GameIcons.jsx";
 
 const SPEEDS = [1, 2, 4];
@@ -75,10 +76,12 @@ export default function App() {
 
   const handleStartNew = (difficulty) => {
     const c = Engine.createCampaign({ difficulty });
+    Engine.buildWorldMap(c);
     setCamp(c);
-    setScreen("battle");
+    setBattle(null);
+    setScreen("worldmap");
     setModal(null);
-    startStage(c, false);
+    saveCampaign(c);
     playSfx("command");
   };
 
@@ -86,14 +89,30 @@ export default function App() {
     if (!saved?.camp) return;
     const c = saved.camp;
     Engine.hydrateCustomItems(c);
+    Engine.buildWorldMap(c);
     setCamp(c);
-    setScreen("battle");
-    if (c.status === "camp") {
-      setModal({ type: "camp" });
-      if (!battle) startStage(c, false);
-    } else {
+    setScreen("worldmap");
+    setModal(c.status === "camp" ? { type: "camp" } : null);
+  };
+
+  const handleTravelNode = (nodeId) => {
+    if (!camp) return;
+    let res;
+    try {
+      res = Engine.travelToNode(camp, nodeId);
+    } catch {
+      return;
+    }
+    saveCampaign(camp);
+    if (res.action === "battle") {
+      setScreen("battle");
       setModal(null);
-      startStage(c, false);
+      startStage(camp, auto);
+    } else if (res.action === "camp") {
+      setModal({ type: "camp" });
+      setVer((v) => v + 1);
+    } else {
+      setVer((v) => v + 1);
     }
   };
 
@@ -231,14 +250,18 @@ export default function App() {
   // Keyboard shortcuts
   useEffect(() => {
     const onKey = (e) => {
-      if (screen !== "battle") return;
+      if (screen === "title") return;
       const k = e.key;
       if (modal) {
         if (k === "Escape" && modal.type !== "camp" && modal.type !== "result") setModal(null);
         return;
       }
-      if (k === "m" || k === "M") setModal({ type: "sheet", mercId: camp?.roster[0]?.id, tab: "perks", fromCamp: false });
-      else if (k === "e" || k === "E") humanU && applyBattleAction({ type: "end", unitId: humanU.id });
+      if (k === "m" || k === "M") {
+        setModal({ type: "sheet", mercId: camp?.roster[0]?.id, tab: "perks", fromCamp: false });
+        return;
+      }
+      if (screen !== "battle") return;
+      if (k === "e" || k === "E") humanU && applyBattleAction({ type: "end", unitId: humanU.id });
       else if (k === "g" || k === "G") humanU && humanU.ap >= 3 && applyBattleAction({ type: "defend", unitId: humanU.id });
       else if (k === "q" || k === "Q") humanU && Engine.canClassAction(humanU) && applyBattleAction({ type: "classAction", unitId: humanU.id });
       else if (k === "z" || k === "Z") humanU && triggerCmd(humanU.tier === "hero" ? "redeploy" : "tacticalAssist");
@@ -260,6 +283,60 @@ export default function App() {
           onContinue={handleContinue}
           onOpenCodex={() => setModal({ type: "codex" })}
         />
+        {modal?.type === "codex" && <CodexModal onClose={() => setModal(null)} />}
+      </>
+    );
+  }
+
+  if (screen === "worldmap" && camp) {
+    return (
+      <>
+        <WorldMapScreen
+          camp={camp}
+          version={ver}
+          onTravelNode={handleTravelNode}
+          onResolveEvent={(idx) => { Engine.resolveWorldEvent(camp, idx); saveCampaign(camp); setVer((v) => v + 1); }}
+          onCloseEvent={() => { camp.activeWorldEvent = null; saveCampaign(camp); setVer((v) => v + 1); }}
+          onResolveShrine={(opt) => { Engine.resolveShrine(camp, opt); saveCampaign(camp); setVer((v) => v + 1); }}
+          onCloseShrine={() => { camp.activeShrine = null; saveCampaign(camp); setVer((v) => v + 1); }}
+          onOpenSheet={(mercId, tab) => setModal({ type: "sheet", mercId, tab, fromCamp: false })}
+          onOpenCodex={() => setModal({ type: "codex" })}
+          onGoTitle={() => setScreen("title")}
+        />
+        {modal?.type === "camp" && (
+          <CampSanctuary
+            camp={camp}
+            returnToMap
+            onMutate={() => { saveCampaign(camp); setVer((v) => v + 1); }}
+            onOpenSheet={(mercId, tab) => setModal({ type: "sheet", mercId, tab, fromCamp: true })}
+            onOpenLevelUp={(mercId) => setModal({ type: "levelup", mercId })}
+            onStartNextStage={() => { camp.status = "worldmap"; saveCampaign(camp); setModal(null); setVer((v) => v + 1); }}
+          />
+        )}
+        {modal?.type === "sheet" && (
+          <CharacterSheet
+            camp={camp}
+            initialMercId={modal.mercId}
+            initialTab={modal.tab}
+            fromCamp={modal.fromCamp}
+            onSyncMerc={syncMercToBattle}
+            onOpenLevelUp={(mercId) => setModal({ type: "levelup", mercId })}
+            onBackToCamp={() => setModal({ type: "camp" })}
+            onClose={() => setModal(null)}
+          />
+        )}
+        {modal?.type === "levelup" && (
+          <LevelUpModal
+            camp={camp}
+            mercId={modal.mercId}
+            onDone={(mercId, more) => {
+              saveCampaign(camp);
+              if (more) setModal({ type: "levelup", mercId });
+              else setModal({ type: "sheet", mercId, tab: "perks", fromCamp: false });
+            }}
+            onBack={() => setModal(null)}
+          />
+        )}
         {modal?.type === "codex" && <CodexModal onClose={() => setModal(null)} />}
       </>
     );
@@ -549,7 +626,9 @@ export default function App() {
               </div>
             )}
             <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-              {camp?.status === "camp" ? (
+              {camp?.status === "worldmap" ? (
+                <button className="btn primary" onClick={() => { setModal(null); setScreen("worldmap"); }}>월드맵으로 복귀 (다음 거점 선택)</button>
+              ) : camp?.status === "camp" ? (
                 <button className="btn primary" onClick={() => setModal({ type: "camp" })}>야영지로 이동 (정비·카드 보상·영입)</button>
               ) : (
                 <button className="btn primary" onClick={() => setScreen("title")}>타이틀로 돌아가기</button>
