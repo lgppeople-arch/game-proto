@@ -498,25 +498,25 @@ export default function GrandContinentScreen({
               jumpTo(wx, wy, camRect.scale);
             }}
           >
-            <rect x="0" y="0" width={WORLD_W} height={WORLD_H} fill="#0a1724" />
-            {(world.lakePolygons || []).map((lp, li) => (
-              <polygon
-                key={`lk_${li}`}
-                points={lp.map((p) => p.join(",")).join(" ")}
-                fill="#1d658a"
-                stroke="#7fd2f2"
-                strokeWidth="22"
-              />
-            ))}
+            <rect x="0" y="0" width={WORLD_W} height={WORLD_H} fill="#091624" />
+            <image
+              href="./ui/continent-relief.jpg"
+              x="0"
+              y="0"
+              width={WORLD_W}
+              height={WORLD_H}
+              preserveAspectRatio="none"
+            />
             {Object.values(world.counties).map((c) =>
               c.polygon ? (
                 <polygon
                   key={c.id}
                   points={c.polygon.map((p) => p.join(",")).join(" ")}
                   fill={c.id === playerCountyId ? "#ffe89e" : world.factions[c.factionId]?.color || "#666"}
-                  fillOpacity="0.86"
+                  fillOpacity={c.id === playerCountyId ? "0.78" : "0.24"}
                   stroke="#080b10"
-                  strokeWidth="14"
+                  strokeWidth="12"
+                  strokeOpacity="0.35"
                 />
               ) : null
             )}

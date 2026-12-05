@@ -121,14 +121,14 @@ export default function PixiContinent({
         st.ready = true;
         stateRef.current = st;
 
-        // Subtle parchment grain overlay over the entire continent
-        PIXI.Assets.load("./ui/worldmap-bg.jpg")
+        // Hand-painted Inverted Asia Physical Relief Map (matching all 20 faction biomes!)
+        PIXI.Assets.load("./ui/continent-relief.jpg")
           .then((tex) => {
             if (destroyed || !st.ready || !tex) return;
             const sp = new PIXI.Sprite(tex);
             sp.width = WORLD_W;
             sp.height = WORLD_H;
-            sp.alpha = 0.22;
+            sp.alpha = 1.0;
             st.worldLayer.addChildAt(sp, 1);
           })
           .catch(() => {});
@@ -267,53 +267,15 @@ export default function PixiContinent({
     st.hitCountyIds = countyArr.map((c) => c.id);
     st.hitDelaunay = Delaunay.from(countyArr.map((c) => [c.x, c.y]));
 
-    // 2) Deep Prussian Sea, 3-Ring Bathymetry, Compass Rose & Luminous Sapphire Inland Lakes
+    // 2) Deep Prussian Sea Fallback & Subtle Antique Graticule (Painted relief sprite renders at layer 1)
     const og = st.oceanGfx;
     og.clear();
-    og.rect(0, 0, WORLD_W, WORLD_H).fill({ color: 0x0a1724 });
-    // Subtle antique cartographic graticule
-    for (let x = 0; x <= WORLD_W; x += 800) {
-      og.moveTo(x, 0).lineTo(x, WORLD_H).stroke({ color: 0x1e3852, alpha: 0.22, width: 2 });
+    og.rect(0, 0, WORLD_W, WORLD_H).fill({ color: 0x091624 });
+    for (let x = 0; x <= WORLD_W; x += 1000) {
+      og.moveTo(x, 0).lineTo(x, WORLD_H).stroke({ color: 0xc9a66b, alpha: 0.08, width: 2 });
     }
-    for (let y = 0; y <= WORLD_H; y += 800) {
-      og.moveTo(0, y).lineTo(WORLD_W, y).stroke({ color: 0x1e3852, alpha: 0.22, width: 2 });
-    }
-    // Antique Sea Compass Rose & Rhumb Lines in NW Ocean corner
-    const crx = 920, cry = 920;
-    for (let a = 0; a < 16; a++) {
-      const ang = (a / 16) * Math.PI * 2;
-      og.moveTo(crx, cry).lineTo(crx + Math.cos(ang) * 1400, cry + Math.sin(ang) * 1400)
-        .stroke({ color: 0xc9a66b, alpha: a % 4 === 0 ? 0.14 : 0.06, width: a % 4 === 0 ? 2.5 : 1.2 });
-    }
-    og.circle(crx, cry, 160).stroke({ color: 0xc9a66b, alpha: 0.22, width: 3 });
-    og.circle(crx, cry, 128).stroke({ color: 0xc9a66b, alpha: 0.14, width: 1.5 });
-    for (let a = 0; a < 8; a++) {
-      const ang = (a / 8) * Math.PI * 2;
-      const len = a % 2 === 0 ? 155 : 98;
-      og.moveTo(crx, cry).lineTo(crx + Math.cos(ang) * len, cry + Math.sin(ang) * len)
-        .stroke({ color: 0xedd08c, alpha: a % 2 === 0 ? 0.34 : 0.2, width: a % 2 === 0 ? 5 : 2.5 });
-    }
-
-    // 3-Ring Organic Coastal Bathymetry (Deep Shelf → Mid Sea → Turquoise Shallows)
-    if (W.coastEdges && W.coastEdges.length) {
-      for (let i = 0; i < W.coastEdges.length; i++) {
-        strokePolyline(og, W.coastEdges[i], { color: 0x123047, alpha: 0.45, width: 145, cap: "round", join: "round" });
-      }
-      for (let i = 0; i < W.coastEdges.length; i++) {
-        strokePolyline(og, W.coastEdges[i], { color: 0x1b4c68, alpha: 0.48, width: 72, cap: "round", join: "round" });
-      }
-      for (let i = 0; i < W.coastEdges.length; i++) {
-        strokePolyline(og, W.coastEdges[i], { color: 0x2e7696, alpha: 0.42, width: 28, cap: "round", join: "round" });
-      }
-    }
-    // Luminous Sapphire Inland Lakes / Great Seas!
-    if (W.lakePolygons && W.lakePolygons.length) {
-      for (let i = 0; i < W.lakePolygons.length; i++) {
-        const lp = W.lakePolygons[i];
-        if (lp && lp.length >= 3) {
-          og.poly(flattenPoly(lp)).fill({ color: 0x164a68, alpha: 0.96 });
-        }
-      }
+    for (let y = 0; y <= WORLD_H; y += 1000) {
+      og.moveTo(0, y).lineTo(WORLD_W, y).stroke({ color: 0xc9a66b, alpha: 0.08, width: 2 });
     }
 
     // 3) Labels
@@ -392,50 +354,49 @@ export default function PixiContinent({
     for (let i = 0; i < counties.length; i++) {
       const c = counties[i];
       const f = W.factions[c.factionId];
-      const baseTerrain = TERRAIN_COLORS[c.terrain] || 0x45523b;
       let col = hexToNum(f?.color);
-      let alpha = 0.46; // Let natural terrain relief breathe through political colors like CK3!
+      let alpha = 0.24; // Translucent CK3 political wash so the painted relief map shines through!
 
       if (mode === "terrain") {
-        col = baseTerrain;
-        alpha = 0.2;
+        col = 0x000000;
+        alpha = 0; // 100% pure painted physical relief artwork!
       } else if (mode === "duchy") {
         const dNum = parseInt(c.duchyId.replace("d_", ""), 10) || 0;
         col = DUCHY_PALETTE[dNum % DUCHY_PALETTE.length];
-        alpha = 0.52;
+        alpha = 0.32;
       } else if (mode === "economy") {
-        col = heatColor((c.monthlyTax - 4) / 36, 0x262030, 0xf7d663);
-        alpha = 0.72;
+        col = heatColor((c.monthlyTax - 4) / 36, 0x1b1826, 0xf7d663);
+        alpha = 0.46;
       } else if (mode === "levies") {
-        col = heatColor((c.maxLevies - 140) / 520, 0x1c2536, 0xe85d5d);
-        alpha = 0.72;
+        col = heatColor((c.maxLevies - 140) / 520, 0x141e2e, 0xe85d5d);
+        alpha = 0.46;
       } else if (mode === "crusade") {
         if (crusadeDuchyId && c.duchyId === crusadeDuchyId) {
           col = 0xffdf6b;
-          alpha = 0.78;
+          alpha = 0.54;
         } else if (f?.group === "demon") {
           col = 0xc92a3d;
-          alpha = 0.72;
+          alpha = 0.46;
         } else if (W.crusade?.pledgedFactionIds?.includes(c.factionId)) {
           col = 0x4caef0;
-          alpha = 0.56;
+          alpha = 0.36;
         } else {
-          col = 0x2b262e;
-          alpha = 0.5;
+          col = 0x1a1c24;
+          alpha = 0.26;
         }
       }
 
       if (c.polygon && c.polygon.length >= 3) {
         const flat = flattenPoly(c.polygon);
-        // Natural biome terrain relief base + translucent geopolitical tint + subtle county boundary
-        tg.poly(flat).fill({ color: baseTerrain, alpha: 0.94 });
-        tg.poly(flat)
-          .fill({ color: col, alpha: c.id === selId ? Math.min(0.88, alpha + 0.24) : alpha })
-          .stroke({ color: 0x0c1118, alpha: 0.36, width: 1.8 });
+        const fillAlpha = c.id === selId ? Math.max(0.28, Math.min(0.68, alpha + 0.2)) : alpha;
+        if (fillAlpha > 0.001) {
+          tg.poly(flat).fill({ color: col, alpha: fillAlpha });
+        }
+        tg.poly(flat).stroke({ color: 0x0c1118, alpha: mode === "terrain" ? 0.18 : 0.32, width: 1.5 });
       }
     }
 
-    // 2) Dynamic Organic Borders (Duchy Borders + Bold Kingdom/Realm Borders + Antique Coastlines!)
+    // 2) Dynamic Geopolitical Borders over Painted Relief Map (Kingdom & Duchy Borders)
     const brd = st.borderGfx;
     brd.clear();
     if (W.sharedEdges) {
@@ -445,57 +406,13 @@ export default function PixiContinent({
         const cb = W.counties[bId];
         if (!ca || !cb || !pts) continue;
         if (ca.factionId !== cb.factionId) {
-          // Bold Kingdom/Realm Border!
-          strokePolyline(brd, pts, { color: 0x06080c, width: 11, cap: "round", join: "round" });
-          strokePolyline(brd, pts, { color: 0xe8c980, alpha: 0.82, width: 3.6, cap: "round", join: "round" });
+          // Bold CK3 Kingdom/Realm Border
+          strokePolyline(brd, pts, { color: 0x06090f, alpha: 0.78, width: 9.5, cap: "round", join: "round" });
+          strokePolyline(brd, pts, { color: 0xedd08c, alpha: mode === "terrain" ? 0.45 : 0.85, width: 3.2, cap: "round", join: "round" });
         } else if (ca.duchyId !== cb.duchyId) {
-          // Medium Duchy Border
-          strokePolyline(brd, pts, { color: 0x0c1016, alpha: 0.65, width: 4.5, cap: "round", join: "round" });
+          // Subtle Duchy Border
+          strokePolyline(brd, pts, { color: 0x0c1118, alpha: mode === "terrain" ? 0.28 : 0.55, width: 3.8, cap: "round", join: "round" });
         }
-      }
-    }
-    if (W.coastEdges) {
-      for (let i = 0; i < W.coastEdges.length; i++) {
-        strokePolyline(brd, W.coastEdges[i], { color: 0x08131d, width: 10, cap: "round", join: "round" });
-        strokePolyline(brd, W.coastEdges[i], { color: 0xe3cfab, alpha: 0.82, width: 3.2, cap: "round", join: "round" });
-      }
-    }
-    if (W.lakeEdges) {
-      for (let i = 0; i < W.lakeEdges.length; i++) {
-        strokePolyline(brd, W.lakeEdges[i], { color: 0x0b2232, width: 9, cap: "round", join: "round" });
-        strokePolyline(brd, W.lakeEdges[i], { color: 0x7fd2f2, alpha: 0.88, width: 3.2, cap: "round", join: "round" });
-      }
-    }
-    // Major Smooth Continental Rivers (tapering wider from mountain headwaters to sea/lakes)
-    if (W.rivers && W.rivers.length) {
-      for (let i = 0; i < W.rivers.length; i++) {
-        const rv = W.rivers[i];
-        if (!rv || rv.length < 2) continue;
-        for (let k = 0; k < rv.length - 1; k++) {
-          const t = k / Math.max(1, rv.length - 1);
-          const wOuter = 5 + t * 11;
-          const wInner = 2 + t * 4.5;
-          brd.moveTo(rv[k][0], rv[k][1]).lineTo(rv[k + 1][0], rv[k + 1][1])
-            .stroke({ color: 0x26749c, alpha: 0.82, width: wOuter, cap: "round" });
-          brd.moveTo(rv[k][0], rv[k][1]).lineTo(rv[k + 1][0], rv[k + 1][1])
-            .stroke({ color: 0x89d6f7, alpha: 0.52, width: wInner, cap: "round" });
-        }
-      }
-    }
-    // Natural Cartographic Mountain Ridges & Forest Canopy Accents
-    for (let i = 0; i < counties.length; i++) {
-      const c = counties[i];
-      if (c.terrain === "mountain") {
-        brd.poly([c.x - 36, c.y + 12, c.x - 12, c.y - 26, c.x + 12, c.y + 12])
-          .fill({ color: 0x2c3038, alpha: 0.55 })
-          .stroke({ color: 0xe6dac4, alpha: 0.45, width: 3 });
-        brd.poly([c.x - 6, c.y + 16, c.x + 18, c.y - 20, c.x + 42, c.y + 16])
-          .fill({ color: 0x353942, alpha: 0.5 })
-          .stroke({ color: 0xf1e8d6, alpha: 0.4, width: 2.5 });
-      } else if (c.terrain === "forest") {
-        brd.circle(c.x - 24, c.y - 16, 12).fill({ color: 0x162b1f, alpha: 0.42 });
-        brd.circle(c.x - 10, c.y - 22, 14).fill({ color: 0x1c3626, alpha: 0.42 });
-        brd.circle(c.x + 4, c.y - 15, 11).fill({ color: 0x162b1f, alpha: 0.4 });
       }
     }
 
