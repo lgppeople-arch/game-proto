@@ -1957,3 +1957,14 @@ body {
 }
 .fm-pitch-chip b { font-size: 11px; color: #f6f0e4; }
 .fm-pitch-chip small { font-size: 9.5px; color: var(--gold2); }
+
+
+/* FM 24-Attribute 3-Column Profile Grid */
+.fm-attr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 820px) {
+  .fm-attr-grid { grid-template-columns: 1fr; }
+}
