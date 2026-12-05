@@ -1,6 +1,7 @@
-// 5x Scale Azgaar-Style Voronoi Continent Generator (d3-delaunay, ISC License)
-// 12000x8000 | 20 Factions | 60 Duchies | 300 Interlocking Voronoi Counties | 900 Baronies | Real Coastlines
+// 5x Scale Relief-Aligned Variable-Density Voronoi Continent Generator (d3-delaunay, ISC License)
+// 12000x8000 | 20 Variable-Size Factions | 60 Duchies | 300 Variable-Size Counties | 900 Baronies
 import { Delaunay } from "d3-delaunay";
+import { MASK_W, MASK_H, RELIEF_MASK, TERRAIN_BY_CODE, sampleReliefCode } from "./reliefMask.js";
 
 export const WORLD_W = 12000;
 export const WORLD_H = 8000;
@@ -214,58 +215,160 @@ function continentElevation(x, y, phaseA, phaseB) {
   return e - borderFade;
 }
 
+// Regional County Density (Smaller dense counties in fertile heartlands & free cities; larger frontier counties in mountains/wastelands/deep forests)
+function regionTileSpacing(wx, wy, reliefCode) {
+  const nx = wx / WORLD_W;
+  const ny = wy / WORLD_H;
+  // Dense rich heartlands & free cities (Valkra plains, Ironford river valley, Arsen holy plateau, Lowen/Glasscape trade coast)
+  if (reliefCode === 1 || reliefCode === 3) {
+    if (nx > 0.30 && nx < 0.66 && ny > 0.32 && ny < 0.86) return 225; // Compact rich counties!
+    return 305;
+  }
+  // Ancient elven forest, alpine dwarf mountains, demon volcanic wasteland, SE plague marsh -> sprawling large provinces!
+  if (reliefCode === 6 || reliefCode === 5) return 445; // Vast demon wasteland & plague marsh
+  if (reliefCode === 4) return 410; // Sprawling alpine mountain passes
+  if (reliefCode === 2) return 380; // Deep primeval elven forest
+  return 340;
+}
+
 export function generateContinent(rng, bookmark) {
-  // 1) Generate 460 jittered seed points across 12000x8000 (23 x 20)
-  const cols = 23;
-  const rows = 20;
-  const cellW = WORLD_W / cols;
-  const cellH = WORLD_H / rows;
-  let pts = [];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const px = Math.max(40, Math.min(WORLD_W - 40, (c + 0.18 + rng.next() * 0.64) * cellW));
-      const py = Math.max(40, Math.min(WORLD_H - 40, (r + 0.18 + rng.next() * 0.64) * cellH));
-      pts.push([px, py]);
+  // 1) Collect all painted land & water mask grid pixels from public/ui/continent-relief.jpg
+  const landMaskPts = [];
+  const coastWaterPts = [];
+  const deepWaterPts = [];
+  const stepX = WORLD_W / MASK_W;
+  const stepY = WORLD_H / MASK_H;
+
+  for (let gy = 0; gy < MASK_H; gy++) {
+    for (let gx = 0; gx < MASK_W; gx++) {
+      const code = RELIEF_MASK[gy].charCodeAt(gx) - 48;
+      const wx = (gx + 0.5) * stepX;
+      const wy = (gy + 0.5) * stepY;
+      if (code > 0) {
+        landMaskPts.push([wx, wy, code]);
+      } else {
+        // Check if adjacent to land (within 2 mask cells) so water Voronoi barriers hug exact coastlines & lakes!
+        let nearLand = false;
+        for (let dy = -2; dy <= 2 && !nearLand; dy++) {
+          const ny = gy + dy;
+          if (ny < 0 || ny >= MASK_H) continue;
+          for (let dx = -2; dx <= 2; dx++) {
+            const nx = gx + dx;
+            if (nx >= 0 && nx < MASK_W && RELIEF_MASK[ny].charCodeAt(nx) - 48 > 0) {
+              nearLand = true;
+              break;
+            }
+          }
+        }
+        if (nearLand) coastWaterPts.push([wx, wy]);
+        else if (gx % 4 === 0 && gy % 4 === 0) deepWaterPts.push([wx, wy]);
+      }
     }
   }
 
-  // 2) Two passes of Lloyd relaxation for organic, CK3-style balanced polygons
-  let delaunay, voronoi;
-  for (let pass = 0; pass < 2; pass++) {
-    delaunay = Delaunay.from(pts);
-    voronoi = delaunay.voronoi([0, 0, WORLD_W, WORLD_H]);
-    pts = pts.map((p, i) => {
-      const poly = voronoi.cellPolygon(i);
-      if (!poly) return p;
-      const [cx, cy] = polyCentroid(poly.slice(0, -1));
-      return [Math.max(40, Math.min(WORLD_W - 40, cx)), Math.max(40, Math.min(WORLD_H - 40, cy))];
-    });
-  }
-  delaunay = Delaunay.from(pts);
-  voronoi = delaunay.voronoi([0, 0, WORLD_W, WORLD_H]);
+  // 2) Variable-Density Poisson-like sampling for EXACTLY 300 Land County seeds strictly on painted land!
+  const landPts = [];
+  const landCodes = [];
+  let relaxFactor = 1.0;
+  for (let attempt = 0; attempt < 45000 && landPts.length < 300; attempt++) {
+    if (attempt > 0 && attempt % 7000 === 0) relaxFactor *= 0.86;
+    const pick = landMaskPts[Math.floor(rng.next() * landMaskPts.length)];
+    const wx = Math.max(40, Math.min(WORLD_W - 40, pick[0] + (rng.next() - 0.5) * stepX));
+    const wy = Math.max(40, Math.min(WORLD_H - 40, pick[1] + (rng.next() - 0.5) * stepY));
+    const code = sampleReliefCode(wx, wy, WORLD_W, WORLD_H);
+    if (code === 0) continue;
 
-  // 3) Evaluate continental elevation & select top 300 cells as Land Counties (remaining ~160 = Ocean!)
-  const phaseA = rng.next() * Math.PI * 2;
-  const phaseB = rng.next() * Math.PI * 2;
-  const cells = pts.map((p, i) => {
-    const rawPoly = voronoi.cellPolygon(i);
-    const basePoly = rawPoly ? rawPoly.slice(0, -1).map(([px, py]) => [Math.round(px), Math.round(py)]) : [[p[0], p[1]]];
-    const poly = organicizePoly(basePoly, 2, 0.14);
-    const [cx, cy] = polyCentroid(basePoly);
-    const elev = continentElevation(cx, cy, phaseA, phaseB);
-    return { idx: i, x: Math.round(cx), y: Math.round(cy), basePoly, poly, elev, isLand: false, countyId: null };
+    // Regional spacing controls actual county tile size!
+    const minDist = regionTileSpacing(wx, wy, code) * relaxFactor;
+    const minD2 = minDist * minDist;
+    let tooClose = false;
+    for (let j = 0; j < landPts.length; j++) {
+      if (dist2(wx, wy, landPts[j][0], landPts[j][1]) < minD2) {
+        tooClose = true;
+        break;
+      }
+    }
+    if (!tooClose) {
+      landPts.push([wx, wy]);
+      landCodes.push(code);
+    }
+  }
+  // Safety fallback to guarantee exact 300 land seeds
+  while (landPts.length < 300) {
+    const pick = landMaskPts[Math.floor(rng.next() * landMaskPts.length)];
+    landPts.push([pick[0] + (rng.next() - 0.5) * 30, pick[1] + (rng.next() - 0.5) * 30]);
+    landCodes.push(pick[2]);
+  }
+
+  // 3) Sample ~320 Water Barrier seeds strictly on painted water (hugging coastlines & both sapphire lakes!)
+  const waterPts = [];
+  const shuffledCoast = coastWaterPts.slice();
+  for (let i = shuffledCoast.length - 1; i > 0; i--) {
+    const j = Math.floor(rng.next() * (i + 1));
+    const t = shuffledCoast[i]; shuffledCoast[i] = shuffledCoast[j]; shuffledCoast[j] = t;
+  }
+  for (let i = 0; i < shuffledCoast.length && waterPts.length < 240; i++) {
+    const [wx, wy] = shuffledCoast[i];
+    let ok = true;
+    for (let j = 0; j < waterPts.length; j++) {
+      if (dist2(wx, wy, waterPts[j][0], waterPts[j][1]) < 210 * 210) { ok = false; break; }
+    }
+    if (ok) waterPts.push([wx, wy]);
+  }
+  deepWaterPts.forEach(([wx, wy]) => {
+    if (waterPts.length < 360) waterPts.push([wx, wy]);
   });
 
-  const sortedByElev = cells.slice().sort((a, b) => b.elev - a.elev);
-  const landCells = sortedByElev.slice(0, 300);
-  landCells.forEach((c) => { c.isLand = true; });
-  const waterCells = sortedByElev.slice(300);
+  // 4) Build Voronoi on Land(0..299) + Water(300..end) with 1 gentle land-clamped Lloyd pass
+  let allPts = landPts.concat(waterPts);
+  let delaunay = Delaunay.from(allPts);
+  let voronoi = delaunay.voronoi([0, 0, WORLD_W, WORLD_H]);
+  for (let i = 0; i < 300; i++) {
+    const poly = voronoi.cellPolygon(i);
+    if (!poly) continue;
+    const [cx, cy] = polyCentroid(poly.slice(0, -1));
+    // Blend 45% toward centroid ONLY if still on painted land (keeps variable tile sizes intact!)
+    const nx = Math.max(40, Math.min(WORLD_W - 40, allPts[i][0] * 0.55 + cx * 0.45));
+    const ny = Math.max(40, Math.min(WORLD_H - 40, allPts[i][1] * 0.55 + cy * 0.45));
+    if (sampleReliefCode(nx, ny, WORLD_W, WORLD_H) > 0) {
+      allPts[i] = [nx, ny];
+    }
+  }
+  delaunay = Delaunay.from(allPts);
+  voronoi = delaunay.voronoi([0, 0, WORLD_W, WORLD_H]);
+
+  // 5) Build cell objects (0..299 = Land Counties strictly on painted land, 300.. = Ocean/Lakes)
+  const phaseA = rng.next() * Math.PI * 2;
+  const phaseB = rng.next() * Math.PI * 2;
+  const cells = allPts.map((p, i) => {
+    const rawPoly = voronoi.cellPolygon(i);
+    const basePoly = rawPoly ? rawPoly.slice(0, -1).map(([px, py]) => [Math.round(px), Math.round(py)]) : [[p[0], p[1]]];
+    const poly = organicizePoly(basePoly, 2, 0.11);
+    const [cx, cy] = polyCentroid(basePoly);
+    const isLand = i < 300;
+    const reliefCode = isLand ? (sampleReliefCode(p[0], p[1], WORLD_W, WORLD_H) || landCodes[i] || 1) : 0;
+    const elev = isLand ? (reliefCode === 4 ? 0.92 : reliefCode === 3 ? 0.68 : reliefCode === 6 ? 0.62 : 0.42) : -0.5;
+    return {
+      idx: i,
+      x: Math.round(p[0]),
+      y: Math.round(p[1]),
+      basePoly,
+      poly,
+      elev: elev + Math.sin(cx * 0.001 + phaseA) * 0.05 + Math.cos(cy * 0.001 + phaseB) * 0.03,
+      reliefCode,
+      isLand,
+      countyId: null
+    };
+  });
+
+  const landCells = cells.slice(0, 300);
+  const waterCells = cells.slice(300);
 
   // Flood-fill outer ocean from map boundary cells so inland water cells are classified as Great Lakes / Inland Seas!
   const oceanIdxSet = new Set();
   const queue = [];
   waterCells.forEach((wc) => {
-    const onBorder = wc.poly.some(([px, py]) => px <= 45 || py <= 45 || px >= WORLD_W - 45 || py >= WORLD_H - 45);
+    const onBorder = wc.basePoly.some(([px, py]) => px <= 45 || py <= 45 || px >= WORLD_W - 45 || py >= WORLD_H - 45);
     if (onBorder) {
       oceanIdxSet.add(wc.idx);
       queue.push(wc.idx);
@@ -294,7 +397,7 @@ export function generateContinent(rng, bookmark) {
     }
   });
 
-  // 4) Partition the 300 Land Cells into 20 Factions (15 Counties each) → 60 Duchies (5 Counties each)
+  // 6) Partition the 300 Land Cells into 20 Variable-Size Factions (proportional to targetCounties, sum = 300) → 60 Duchies!
   const factions = {};
   const duchies = {};
   const counties = {};
@@ -303,47 +406,63 @@ export function generateContinent(rng, bookmark) {
 
   const factionAnchors = factionDefs.map((fDef) => ({
     fDef,
-    fx: Math.round(1100 + fDef.x * (WORLD_W - 2200)),
-    fy: Math.round(800 + fDef.y * (WORLD_H - 1600)),
+    targetCounties: fDef.targetCounties || 15,
+    duchyCount: fDef.duchyCount || 3,
+    fx: Math.round(fDef.x * WORLD_W),
+    fy: Math.round(fDef.y * WORLD_H),
     assigned: []
   }));
 
-  // Balanced geographic greedy assignment: round-robin pick nearest unassigned land cell (keeps contiguous realms!)
+  // Proportional weighted expansion: pick whichever faction has lowest (assigned / targetCounties) ratio!
   const unassigned = new Set(landCells.map((c) => c.idx));
-  for (let round = 0; round < 15; round++) {
+  while (unassigned.size > 0) {
+    let pickFa = null;
+    let lowestRatio = Infinity;
     for (let fi = 0; fi < factionAnchors.length; fi++) {
       const fa = factionAnchors[fi];
-      // Anchor pulls toward its centroid once it has cells so realms stay organically contiguous
-      let ax = fa.fx, ay = fa.fy;
-      if (fa.assigned.length > 0) {
-        let sx = 0, sy = 0;
-        fa.assigned.forEach((cell) => { sx += cell.x; sy += cell.y; });
-        ax = sx / fa.assigned.length;
-        ay = sy / fa.assigned.length;
+      if (fa.assigned.length >= fa.targetCounties) continue;
+      const ratio = fa.assigned.length / fa.targetCounties;
+      if (ratio < lowestRatio) {
+        lowestRatio = ratio;
+        pickFa = fa;
       }
-      let bestIdx = -1;
-      let bestScore = Infinity;
-      unassigned.forEach((ci) => {
-        const cell = cells[ci];
-        let d = dist2(ax, ay, cell.x, cell.y);
-        // Strong contiguity bonus if directly adjacent to an already-assigned cell of this faction
-        if (fa.assigned.length > 0) {
-          for (const nb of delaunay.neighbors(ci)) {
-            if (fa.assigned.some((ac) => ac.idx === nb)) {
-              d *= 0.28;
-              break;
-            }
+    }
+    if (!pickFa) {
+      // Any leftover goes to nearest faction
+      pickFa = factionAnchors[0];
+    }
+
+    let ax = pickFa.fx, ay = pickFa.fy;
+    if (pickFa.assigned.length > 0) {
+      let sx = 0, sy = 0;
+      pickFa.assigned.forEach((cell) => { sx += cell.x; sy += cell.y; });
+      ax = sx / pickFa.assigned.length * 0.45 + pickFa.fx * 0.55;
+      ay = sy / pickFa.assigned.length * 0.45 + pickFa.fy * 0.55;
+    }
+
+    let bestIdx = -1;
+    let bestScore = Infinity;
+    unassigned.forEach((ci) => {
+      const cell = cells[ci];
+      let d = dist2(ax, ay, cell.x, cell.y);
+      if (pickFa.assigned.length > 0) {
+        for (const nb of delaunay.neighbors(ci)) {
+          if (pickFa.assigned.some((ac) => ac.idx === nb)) {
+            d *= 0.22; // Strong contiguity bonus!
+            break;
           }
         }
-        if (d < bestScore) {
-          bestScore = d;
-          bestIdx = ci;
-        }
-      });
-      if (bestIdx >= 0) {
-        unassigned.delete(bestIdx);
-        fa.assigned.push(cells[bestIdx]);
       }
+      if (d < bestScore) {
+        bestScore = d;
+        bestIdx = ci;
+      }
+    });
+    if (bestIdx >= 0) {
+      unassigned.delete(bestIdx);
+      pickFa.assigned.push(cells[bestIdx]);
+    } else {
+      break;
     }
   }
 
@@ -351,7 +470,7 @@ export function generateContinent(rng, bookmark) {
   let cSeq = 0;
   let bSeq = 0;
 
-  factionAnchors.forEach(({ fDef, assigned }) => {
+  factionAnchors.forEach(({ fDef, duchyCount, assigned }) => {
     let fxSum = 0, fySum = 0;
     assigned.forEach((cell) => { fxSum += cell.x; fySum += cell.y; });
     const fx = Math.round(fxSum / Math.max(1, assigned.length));
@@ -379,14 +498,21 @@ export function generateContinent(rng, bookmark) {
     };
     factions[faction.id] = faction;
 
-    // Sort faction's 15 cells by polar angle around centroid so each 5-cell slice forms a compact Duchy!
+    // Sort faction's cells by polar angle around centroid & split into variable duchyCount (2..5 duchies per realm!)
     const sortedRealmCells = assigned.slice().sort((a, b) =>
       Math.atan2(a.y - fy, a.x - fx) - Math.atan2(b.y - fy, b.x - fx)
     );
 
-    for (let di = 0; di < 3; di++) {
+    const nDuchies = Math.max(1, Math.min(duchyCount, sortedRealmCells.length));
+    let cursor = 0;
+    for (let di = 0; di < nDuchies; di++) {
       const dId = `d_${++dSeq}`;
-      const slice = sortedRealmCells.slice(di * 5, di * 5 + 5);
+      const remDuchies = nDuchies - di;
+      const remCells = sortedRealmCells.length - cursor;
+      const take = Math.ceil(remCells / remDuchies);
+      const slice = sortedRealmCells.slice(cursor, cursor + take);
+      cursor += take;
+
       let dxSum = 0, dySum = 0;
       slice.forEach((cell) => { dxSum += cell.x; dySum += cell.y; });
       const dx = Math.round(dxSum / Math.max(1, slice.length));
@@ -408,11 +534,7 @@ export function generateContinent(rng, bookmark) {
         const cId = `c_${++cSeq}`;
         cell.countyId = cId;
         const good = rng.pick(TRADE_GOODS);
-        const terrain = cell.elev > 0.78 ? "mountain"
-          : cell.elev > 0.62 ? "hill"
-          : fDef.group === "elf" ? "forest"
-          : cell.y < 1900 ? "tundra"
-          : rng.next() < 0.35 ? "forest" : "plain";
+        const terrain = TERRAIN_BY_CODE[cell.reliefCode] || "plains";
 
         const county = {
           id: cId,
