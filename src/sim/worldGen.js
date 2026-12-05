@@ -90,6 +90,68 @@ function polyCentroid(poly) {
   return [sx / poly.length, sy / poly.length];
 }
 
+// Deterministic signed hash in [-1, 1] for order-independent fractal edge subdivision
+function hashPair(ax, ay, bx, by, salt) {
+  let h = (ax * 374761393 + ay * 668265263 + bx * 2147483647 + by * 1274126177 + salt * 1664525) | 0;
+  h = ((h ^ (h >>> 13)) * 1274126177) | 0;
+  h = h ^ (h >>> 16);
+  return ((h & 0xffff) / 32767.5) - 1;
+}
+
+// Subdivide a straight Voronoi edge into organic fractal segments (order-independent so adjacent polygons interlock!)
+function subdivideEdge(x1, y1, x2, y2, depth = 2, amp = 0.14) {
+  const reversed = x1 > x2 || (x1 === x2 && y1 > y2);
+  const ax = reversed ? x2 : x1, ay = reversed ? y2 : y1;
+  const bx = reversed ? x1 : x2, by = reversed ? y1 : y2;
+
+  function rec(p1x, p1y, p2x, p2y, d) {
+    if (d <= 0) return [[Math.round(p1x), Math.round(p1y)], [Math.round(p2x), Math.round(p2y)]];
+    const dx = p2x - p1x;
+    const dy = p2y - p1y;
+    const len = Math.hypot(dx, dy);
+    if (len < 16) return [[Math.round(p1x), Math.round(p1y)], [Math.round(p2x), Math.round(p2y)]];
+    const nx = -dy / len;
+    const ny = dx / len;
+    const offset = hashPair(Math.round(p1x), Math.round(p1y), Math.round(p2x), Math.round(p2y), d) * len * amp;
+    const mx = (p1x + p2x) * 0.5 + nx * offset;
+    const my = (p1y + p2y) * 0.5 + ny * offset;
+    const left = rec(p1x, p1y, mx, my, d - 1);
+    const right = rec(mx, my, p2x, p2y, d - 1);
+    return left.slice(0, -1).concat(right);
+  }
+
+  const pts = rec(ax, ay, bx, by, depth);
+  return reversed ? pts.reverse() : pts;
+}
+
+function organicizePoly(poly, depth = 2, amp = 0.14) {
+  if (!poly || poly.length < 3) return poly;
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    const seg = subdivideEdge(a[0], a[1], b[0], b[1], depth, amp);
+    for (let k = 0; k < seg.length - 1; k++) out.push(seg[k]);
+  }
+  return out;
+}
+
+function chaikinSmooth(pts, iterations = 2) {
+  let cur = pts;
+  for (let it = 0; it < iterations; it++) {
+    if (cur.length < 3) break;
+    const next = [cur[0]];
+    for (let i = 0; i < cur.length - 1; i++) {
+      const p0 = cur[i], p1 = cur[i + 1];
+      next.push([Math.round(p0[0] * 0.75 + p1[0] * 0.25), Math.round(p0[1] * 0.75 + p1[1] * 0.25)]);
+      next.push([Math.round(p0[0] * 0.25 + p1[0] * 0.75), Math.round(p0[1] * 0.25 + p1[1] * 0.75)]);
+    }
+    next.push(cur[cur.length - 1]);
+    cur = next;
+  }
+  return cur;
+}
+
 // Find shared edge segment between two adjacent Voronoi polygons
 function findSharedEdge(polyA, polyB) {
   if (!polyA || !polyB) return null;
@@ -187,10 +249,11 @@ export function generateContinent(rng, bookmark) {
   const phaseB = rng.next() * Math.PI * 2;
   const cells = pts.map((p, i) => {
     const rawPoly = voronoi.cellPolygon(i);
-    const poly = rawPoly ? rawPoly.slice(0, -1).map(([px, py]) => [Math.round(px), Math.round(py)]) : [[p[0], p[1]]];
-    const [cx, cy] = polyCentroid(poly);
+    const basePoly = rawPoly ? rawPoly.slice(0, -1).map(([px, py]) => [Math.round(px), Math.round(py)]) : [[p[0], p[1]]];
+    const poly = organicizePoly(basePoly, 2, 0.14);
+    const [cx, cy] = polyCentroid(basePoly);
     const elev = continentElevation(cx, cy, phaseA, phaseB);
-    return { idx: i, x: Math.round(cx), y: Math.round(cy), poly, elev, isLand: false, countyId: null };
+    return { idx: i, x: Math.round(cx), y: Math.round(cy), basePoly, poly, elev, isLand: false, countyId: null };
   });
 
   const sortedByElev = cells.slice().sort((a, b) => b.elev - a.elev);
@@ -442,13 +505,14 @@ export function generateContinent(rng, bookmark) {
       if (!nbCell) continue;
       if (!nbCell.isLand) {
         cA.isCoastal = true;
-        const edge = findSharedEdge(cell.poly, nbCell.poly);
+        const edge = findSharedEdge(cell.basePoly, nbCell.basePoly);
         if (edge) {
           const ek = edge.join(",");
+          const orgPts = subdivideEdge(edge[0], edge[1], edge[2], edge[3], 2, 0.14);
           if (nbCell.waterKind === "lake") {
-            if (!lakeSet.has(ek)) { lakeSet.add(ek); lakeEdges.push(edge); }
+            if (!lakeSet.has(ek)) { lakeSet.add(ek); lakeEdges.push(orgPts); }
           } else {
-            if (!coastSet.has(ek)) { coastSet.add(ek); coastEdges.push(edge); }
+            if (!coastSet.has(ek)) { coastSet.add(ek); coastEdges.push(orgPts); }
           }
         }
         continue;
@@ -461,8 +525,11 @@ export function generateContinent(rng, bookmark) {
         roads.push([cA.id, cB.id]);
         cA.neighbors.push(cB.id);
         cB.neighbors.push(cA.id);
-        const edge = findSharedEdge(cell.poly, nbCell.poly);
-        if (edge) sharedEdges.push([cA.id, cB.id, edge[0], edge[1], edge[2], edge[3]]);
+        const edge = findSharedEdge(cell.basePoly, nbCell.basePoly);
+        if (edge) {
+          const orgPts = subdivideEdge(edge[0], edge[1], edge[2], edge[3], 2, 0.14);
+          sharedEdges.push([cA.id, cB.id, orgPts]);
+        }
       }
     }
   });
@@ -508,7 +575,7 @@ export function generateContinent(rng, bookmark) {
       path.push([nextC.x, nextC.y]);
       cur = nextC;
     }
-    if (path.length >= 3) rivers.push(path);
+    if (path.length >= 3) rivers.push(chaikinSmooth(path, 2));
   }
 
   // 6) Pairwise faction relations

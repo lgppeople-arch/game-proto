@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Home, Users, Pause, Play, FastForward, Compass, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Home, Users, Pause, Play, FastForward, Compass, Maximize2, ZoomIn, ZoomOut, Search, X, ChevronRight } from "lucide-react";
 import PixiContinent from "../map/PixiContinent.jsx";
 import { WORLD_W, WORLD_H, BUILDINGS, TRADE_GOODS } from "../sim/worldGen.js";
 import { stepDay, stepDays, startScheme, pledgeCrusade, constructBuilding } from "../sim/simulation.js";
@@ -10,10 +10,30 @@ import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack } fr
 const MAP_MODES = [
   { id: "faction", label: "세력" },
   { id: "duchy",   label: "공국" },
+  { id: "terrain", label: "지형" },
   { id: "economy", label: "경제" },
   { id: "levies",  label: "병력" },
   { id: "crusade", label: "십자군" },
 ];
+
+const SEARCH_CATS = [
+  { id: "all",      label: "전체" },
+  { id: "county",   label: "영지 (300)" },
+  { id: "faction",  label: "세력 (20)" },
+  { id: "duchy",    label: "공국 (60)" },
+  { id: "character",label: "인물 (1,100+)" },
+  { id: "hero",     label: "용병단장 (40)" },
+  { id: "dynasty",  label: "가문 (180+)" },
+];
+
+const ROLE_PORTRAIT = {
+  knight: "./portraits/knight.jpg",
+  spear: "./portraits/spear.jpg",
+  axe: "./portraits/axe.jpg",
+  bow: "./portraits/bow.jpg",
+  cleric: "./portraits/cleric.jpg",
+  mage: "./portraits/mage.jpg",
+};
 
 const GOOD_MAP = Object.fromEntries(TRADE_GOODS.map((g) => [g.id, g]));
 const SPEED_MS = { 0: 0, 1: 750, 2: 320, 5: 90 };
@@ -33,9 +53,15 @@ export default function GrandContinentScreen({
   const [mapMode, setMapMode] = useState("faction");
   const [selCountyId, setSelCountyId] = useState(() => camp.playerCountyId || Object.keys(world.counties)[0]);
   const [sideTab, setSideTab] = useState("county"); // county | lord | crusade | chronicle
+  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchCat, setSearchCat] = useState("all");
+  const [searchSort, setSearchSort] = useState("power"); // power | name
   const [camRect, setCamRect] = useState({ vx: 0, vy: 0, vw: 4000, vh: 2600, scale: 0.24 });
   const [camCmd, setCamCmd] = useState(null);
   const [toast, setToast] = useState("");
+  const searchInputRef = useRef(null);
 
   const flash = (msg) => {
     setToast(msg);
@@ -53,6 +79,34 @@ export default function GrandContinentScreen({
     return () => clearInterval(id);
   }, [speed, world, onWorldTick]);
 
+  // CK3 Keyboard Shortcuts: C or / opens Global Finder, Space toggles Pause, Escape closes Finder
+  useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target?.tagName;
+      const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (e.key === "Escape" && searchOpen) {
+        setSearchOpen(false);
+        return;
+      }
+      if (inInput) return;
+      if (e.key === "c" || e.key === "C" || e.key === "/") {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        setSpeed((s) => (s === 0 ? 2 : 0));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [searchOpen]);
+
+  useEffect(() => {
+    if (searchOpen && searchInputRef.current) {
+      setTimeout(() => searchInputRef.current?.focus(), 40);
+    }
+  }, [searchOpen]);
+
   const playerCountyId = camp.playerCountyId || Object.keys(world.counties)[0];
   const playerCounty = world.counties[playerCountyId];
   const selCounty = world.counties[selCountyId] || playerCounty;
@@ -67,12 +121,176 @@ export default function GrandContinentScreen({
   const isPlayerLord = playerHeldCounties.length > 0;
   const localArmies = world.armies.filter((a) => a.countyId === selCounty?.id);
   const cr = world.crusade;
+  const leader = camp.roster[0];
+  const leaderPortrait = ROLE_PORTRAIT[leader?.role] || "./portraits/knight.jpg";
 
   const zoomTierLabel =
-    camRect.scale < 0.16 ? "1단계: 대륙(20세력)"
-    : camRect.scale < 0.36 ? "2단계: 공국(60공국)"
-    : camRect.scale < 0.48 ? "3단계: 백작령(300영지)"
-    : "4단계: 남작령(900거점)";
+    camRect.scale < 0.16 ? "대륙 (20세력)"
+    : camRect.scale < 0.36 ? "공국 (60공국)"
+    : camRect.scale < 0.48 ? "백작령 (300영지)"
+    : "남작령 (900거점)";
+
+  const jumpTo = (x, y, scale) => setCamCmd({ id: Date.now() + Math.random(), x, y, scale });
+
+  // CK3 Global Search Index (Counties, Factions, Duchies, Characters, Rival Heroes, Dynasties)
+  const searchResults = useMemo(() => {
+    if (!searchOpen || !world) return [];
+    const q = searchQuery.trim().toLowerCase();
+    const out = [];
+    const matches = (str) => !q || (str && str.toLowerCase().includes(q));
+
+    if (searchCat === "all" || searchCat === "faction") {
+      Object.values(world.factions).forEach((f) => {
+        if (matches(f.name) || matches(f.group)) {
+          const cap = world.counties[f.capitalCountyId];
+          out.push({
+            kind: "faction",
+            badge: "세력",
+            color: f.color,
+            title: f.name,
+            sub: `영지 ${f.countyIds.length}곳 · 금고 ${Math.round(f.treasury || 0)}G · 수도 ${cap?.name || "-"}`,
+            score: f.countyIds.length * 100,
+            countyId: f.capitalCountyId,
+            x: cap?.x ?? f.x,
+            y: cap?.y ?? f.y,
+            scale: 0.24,
+            tab: "county",
+          });
+        }
+      });
+    }
+
+    if (searchCat === "all" || searchCat === "duchy") {
+      Object.values(world.duchies).forEach((d) => {
+        const f = world.factions[d.factionId];
+        if (matches(d.name) || matches(f?.name)) {
+          const c0 = world.counties[d.countyIds[0]];
+          out.push({
+            kind: "duchy",
+            badge: "공국",
+            color: f?.color || "#c9a66b",
+            title: d.name,
+            sub: `${f?.name || "독립"} · 백작령 ${d.countyIds.length}곳`,
+            score: d.countyIds.length * 40,
+            countyId: d.countyIds[0],
+            x: d.x,
+            y: d.y,
+            scale: 0.34,
+            tab: "county",
+          });
+        }
+      });
+    }
+
+    if (searchCat === "all" || searchCat === "county") {
+      Object.values(world.counties).forEach((c) => {
+        const f = world.factions[c.factionId];
+        const goodName = GOOD_MAP[c.tradeGood]?.name || c.tradeGood;
+        if (matches(c.name) || matches(goodName) || matches(c.terrain) || matches(f?.name)) {
+          out.push({
+            kind: "county",
+            badge: "영지",
+            color: f?.color || "#c9a66b",
+            title: c.name,
+            sub: `${f?.name || "-"} · 세수 +${c.monthlyTax}G · 병력 ${c.maxLevies} · ${goodName}`,
+            score: c.monthlyTax * 10 + c.maxLevies * 0.2,
+            countyId: c.id,
+            x: c.x,
+            y: c.y,
+            scale: 0.48,
+            tab: "county",
+          });
+        }
+      });
+    }
+
+    if (searchCat === "all" || searchCat === "hero") {
+      (world.heroCaptainIds || []).forEach((id) => {
+        const h = world.characters[id];
+        if (!h || !h.alive) return;
+        const dyn = world.dynasties[h.dynastyId];
+        if (matches(h.name) || matches(h.role) || matches(dyn?.name)) {
+          const cId = h.heldCountyIds?.[0] || world.armies.find((a) => a.commanderId === h.id)?.countyId || playerCountyId;
+          const c = world.counties[cId];
+          out.push({
+            kind: "hero",
+            badge: h.rank !== "captain" ? "영웅 영주" : "용병단장",
+            color: "#edd08c",
+            title: h.name,
+            sub: `${h.role} · 무력 ${h.stats.martial} · 명성 ${h.renown} · ${h.rank !== "captain" ? `${h.heldCountyIds.length}영지` : "무토지"}`,
+            score: h.renown * 3 + h.stats.martial * 12,
+            countyId: cId,
+            x: c?.x ?? WORLD_W / 2,
+            y: c?.y ?? WORLD_H / 2,
+            scale: 0.44,
+            tab: "crusade",
+          });
+        }
+      });
+    }
+
+    if (searchCat === "all" || searchCat === "character") {
+      Object.values(world.characters).forEach((ch) => {
+        if (!ch.alive || ch.isHeroCaptain) return;
+        const dyn = world.dynasties[ch.dynastyId];
+        const f = world.factions[ch.factionId];
+        if (matches(ch.name) || matches(dyn?.name) || matches(ch.traits?.join(" "))) {
+          const cId = ch.heldCountyIds?.[0] || f?.capitalCountyId || playerCountyId;
+          const c = world.counties[cId];
+          out.push({
+            kind: "character",
+            badge: ch.rank === "king" ? "국왕" : ch.rank === "duke" ? "공작" : ch.rank === "count" ? "백작" : "인물",
+            color: f?.color || "#9ab8d4",
+            title: `${ch.name} (${ch.age}세)`,
+            sub: `${dyn?.name || "독립"} · ${f?.name || "-"} · 무력 ${ch.stats.martial} / 계략 ${ch.stats.intrigue} · 호감 ${ch.opinionOfPlayer >= 0 ? `+${ch.opinionOfPlayer}` : ch.opinionOfPlayer}`,
+            score: (ch.rank === "king" ? 500 : ch.rank === "duke" ? 300 : ch.rank === "count" ? 150 : 40) + ch.stats.martial * 5,
+            countyId: cId,
+            x: c?.x ?? WORLD_W / 2,
+            y: c?.y ?? WORLD_H / 2,
+            scale: 0.46,
+            tab: "lord",
+          });
+        }
+      });
+    }
+
+    if (searchCat === "all" || searchCat === "dynasty") {
+      Object.values(world.dynasties).forEach((dy) => {
+        if (matches(dy.name)) {
+          const head = Object.values(world.characters).find((ch) => ch.alive && ch.dynastyId === dy.id);
+          const cId = head?.heldCountyIds?.[0] || world.factions[head?.factionId]?.capitalCountyId || playerCountyId;
+          const c = world.counties[cId];
+          out.push({
+            kind: "dynasty",
+            badge: "가문",
+            color: "#d4b47c",
+            title: dy.name,
+            sub: `위세 ${dy.renown || 0} · 당주 ${head?.name || "단절"}`,
+            score: (dy.renown || 0) * 2,
+            countyId: cId,
+            x: c?.x ?? WORLD_W / 2,
+            y: c?.y ?? WORLD_H / 2,
+            scale: 0.42,
+            tab: "lord",
+          });
+        }
+      });
+    }
+
+    if (searchSort === "name") out.sort((a, b) => a.title.localeCompare(b.title, "ko"));
+    else out.sort((a, b) => b.score - a.score);
+    return out.slice(0, 60);
+  }, [searchOpen, searchQuery, searchCat, searchSort, world, version, playerCountyId]);
+
+  const handleSelectSearchResult = (item) => {
+    if (item.countyId) setSelCountyId(item.countyId);
+    if (item.tab) setSideTab(item.tab);
+    setDrawerOpen(true);
+    jumpTo(item.x, item.y, item.scale || 0.45);
+    setSearchOpen(false);
+    playSfx("click");
+    flash(`🔍 ${item.title} 위치로 이동했습니다.`);
+  };
 
   const handleMarch = () => {
     if (!isAdjacent) return;
@@ -129,334 +347,482 @@ export default function GrandContinentScreen({
     }
   };
 
-  const jumpTo = (x, y, scale) => setCamCmd({ id: Date.now() + Math.random(), x, y, scale });
+  const openInspectorTab = (tab) => {
+    if (drawerOpen && sideTab === tab) {
+      setDrawerOpen(false);
+    } else {
+      setSideTab(tab);
+      setDrawerOpen(true);
+    }
+    playSfx("click");
+  };
 
   return (
-    <div className="wm-app" data-ver={version}>
-      {/* CK3 Top Resource & Time-Speed Bar */}
-      <header className="top">
-        <div className="brand">
-          <h1 onClick={onGoTitle} title="타이틀 화면으로">심장을 벤 자</h1>
-          <small>{world.bookmarkName} · {isPlayerLord ? `👑 백작 영주 (${playerHeldCounties.length}영지)` : "⚔ 무토지 용병단장"}</small>
+    <div className="ck3-shell" data-ver={version}>
+      {/* Fullscreen Panoramic PixiJS v8 GPU Continent Canvas */}
+      <div className="ck3-map-stage">
+        <PixiContinent
+          world={world}
+          tickVersion={version}
+          mapMode={mapMode}
+          selectedCountyId={selCounty?.id}
+          playerCountyId={playerCountyId}
+          cameraCmd={camCmd}
+          onSelectCounty={(cid) => {
+            setSelCountyId(cid);
+            setDrawerOpen(true);
+            playSfx("click");
+          }}
+          onCameraChange={setCamRect}
+        />
+      </div>
+
+      {/* Floating Toast Notification */}
+      {toast && <div className="wm-toast">{toast}</div>}
+
+      {/* CK3 TOP-LEFT: Era Crest + Global Finder Search Trigger */}
+      <div className="ck3-top-left">
+        <div className="ck3-brand-pill">
+          <strong onClick={onGoTitle} title="타이틀 화면으로">심장을 벤 자</strong>
+          <span className="ck3-sep">·</span>
+          <span className="ck3-era-txt">{world.bookmarkName}</span>
+          <span className="ck3-sep">·</span>
+          <span className="ck3-zoom-txt">{zoomTierLabel}</span>
+        </div>
+        <button className="ck3-search-trigger" onClick={() => setSearchOpen(true)} title="대륙 검색 (단축키 C 또는 /)">
+          <Search size={14} />
+          <span>영지·인물·세력·가문 검색...</span>
+          <kbd>C</kbd>
+        </button>
+      </div>
+
+      {/* CK3 TOP-CENTER: Active Crusade Alert Banner */}
+      {cr && cr.phase !== "dormant" && (
+        <div className="crusade-banner ck3-crusade-top">
+          <GiSkullCrack size={16} color="#ff8a94" />
+          <span>
+            <b>제{cr.count}차 {cr.name}</b> ({cr.phase === "preparing" ? "참전 서약 중" : `전쟁 점수 ${cr.warScore >= 0 ? "+" : ""}${cr.warScore}%`}) · 목표: <b>{world.duchies[cr.targetDuchyId]?.name}</b>
+          </span>
+          <button
+            className="btn primary"
+            style={{ minHeight: 24, padding: "2px 9px", fontSize: 11 }}
+            onClick={() => {
+              pledgeCrusade(world, "player_hero", true);
+              camp.renown = (camp.renown || 60) + 30;
+              flash("⚔ 십자군 참전 서약 완료! 기여도 1위 시 탈환 영지 하사!");
+              onWorldTick();
+            }}
+          >
+            참전 서약
+          </button>
+        </div>
+      )}
+
+      {/* CK3 TOP-RIGHT: Resource Ribbon (Treasury / Provisions / Intel / Renown / Domain) */}
+      <div className="ck3-top-right">
+        <div className="ck3-res-ribbon">
+          <div className="ck3-res-item" title="금화 (크라운)">
+            <span className="ck3-res-ic">🪙</span>
+            <b>{camp.crowns}</b>
+          </div>
+          <div className="ck3-res-item" title="군량 (행군 식량)">
+            <span className="ck3-res-ic">🌾</span>
+            <b>{camp.provisions ?? 40}</b>
+          </div>
+          <div className="ck3-res-item" title="첩보력" style={{ color: "#a8d2ff" }}>
+            <span className="ck3-res-ic">👁</span>
+            <b>{camp.intel ?? 20}</b>
+          </div>
+          <div className="ck3-res-item" title="가문·용병단 명성" style={{ color: "#f3d484" }}>
+            <span className="ck3-res-ic">⭐</span>
+            <b>{camp.renown ?? 60}</b>
+          </div>
+          <div className="ck3-res-item" title="직할 보유 영지">
+            <span className="ck3-res-ic">👑</span>
+            <b>{playerHeldCounties.length}/4</b>
+          </div>
+        </div>
+        <div className="ck3-sys-btns">
+          <button className="ck3-icon-btn" onClick={() => setSearchOpen(true)} title="대륙 검색 (C)"><Search size={15} /></button>
+          <button className="ck3-icon-btn" onClick={onOpenCodex} title="대륙 도감"><UI_ICONS.book size={15} /></button>
+          <button className="ck3-icon-btn" onClick={onGoTitle} title="타이틀 화면"><Home size={15} /></button>
+        </div>
+      </div>
+
+      {/* CK3 BOTTOM-LEFT: Ruler / Captain Portrait Medallion + Core Actions */}
+      <div className="ck3-bottom-left">
+        <div className="ck3-portrait-medallion" onClick={() => onOpenSheet(leader?.id, "perks")} title="용병단 시트 & 성좌 퍽 열기 (M)">
+          <img src={leaderPortrait} alt={leader?.name || "단장"} />
+          {unspentPts > 0 && <span className="ck3-medallion-badge">{unspentPts}</span>}
+        </div>
+        <div className="ck3-ruler-card">
+          <div className="ck3-ruler-title">
+            <b>{leader?.name || "무명의 단장"}</b>
+            <span className="ck3-rank-tag">{isPlayerLord ? `백작 영주` : "용병단장"}</span>
+          </div>
+          <div className="ck3-ruler-sub">
+            현재 위치: <b>{playerCounty?.name || "-"}</b> · 부대원 {camp.roster.length}명
+          </div>
+          <div className="ck3-ruler-actions">
+            <button className={`btn ${unspentPts ? "on" : ""}`} onClick={() => onOpenSheet(leader?.id, "perks")}>
+              <Users size={13} /> 용병단 <kbd>M</kbd>
+            </button>
+            <button className="btn primary" onClick={onOpenCamp}>
+              <UI_ICONS.campfire size={13} /> 야영지
+            </button>
+            <button className="btn" onClick={() => playerCounty && jumpTo(playerCounty.x, playerCounty.y, 0.44)} title="내 부대 위치로 이동">
+              <Compass size={13} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* CK3 BOTTOM-RIGHT: Map Modes + Minimap + Date & Speed Bar */}
+      <div className="ck3-bottom-right">
+        <div className="ck3-mapmode-strip">
+          {MAP_MODES.map((m) => (
+            <button key={m.id} className={`ck3-mode-btn ${mapMode === m.id ? "on" : ""}`} onClick={() => setMapMode(m.id)}>
+              {m.label}
+            </button>
+          ))}
         </div>
 
-        {/* CK3 Date & Speed Controls */}
-        <div className="meta">
-          <span className="pill" style={{ borderColor: "var(--gold)", color: "var(--gold2)" }}>
-            <b>{world.year}년 {world.month}월 {world.dayOfMonth}일</b>
-          </span>
+        <div className="ck3-minimap-box">
+          <svg
+            className="wm-minimap"
+            viewBox={`0 0 ${WORLD_W} ${WORLD_H}`}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              const wx = ((e.clientX - r.left) / r.width) * WORLD_W;
+              const wy = ((e.clientY - r.top) / r.height) * WORLD_H;
+              jumpTo(wx, wy, camRect.scale);
+            }}
+          >
+            <rect x="0" y="0" width={WORLD_W} height={WORLD_H} fill="#0a1724" />
+            {(world.lakePolygons || []).map((lp, li) => (
+              <polygon
+                key={`lk_${li}`}
+                points={lp.map((p) => p.join(",")).join(" ")}
+                fill="#1d658a"
+                stroke="#7fd2f2"
+                strokeWidth="22"
+              />
+            ))}
+            {Object.values(world.counties).map((c) =>
+              c.polygon ? (
+                <polygon
+                  key={c.id}
+                  points={c.polygon.map((p) => p.join(",")).join(" ")}
+                  fill={c.id === playerCountyId ? "#ffe89e" : world.factions[c.factionId]?.color || "#666"}
+                  fillOpacity="0.86"
+                  stroke="#080b10"
+                  strokeWidth="14"
+                />
+              ) : null
+            )}
+            <rect
+              x={camRect.vx}
+              y={camRect.vy}
+              width={camRect.vw}
+              height={camRect.vh}
+              fill="rgba(255,255,255,0.08)"
+              stroke="#edd08c"
+              strokeWidth="120"
+            />
+          </svg>
+          <div className="ck3-zoom-stack">
+            <button className="ck3-icon-btn" onClick={() => jumpTo(camRect.vx + camRect.vw / 2, camRect.vy + camRect.vh / 2, camRect.scale * 1.35)} title="확대"><ZoomIn size={13} /></button>
+            <button className="ck3-icon-btn" onClick={() => jumpTo(camRect.vx + camRect.vw / 2, camRect.vy + camRect.vh / 2, camRect.scale * 0.74)} title="축소"><ZoomOut size={13} /></button>
+            <button className="ck3-icon-btn" onClick={() => jumpTo(WORLD_W / 2, WORLD_H / 2, 0.11)} title="대륙 전체 보기"><Maximize2 size={13} /></button>
+          </div>
+        </div>
+
+        {/* CK3 Date & Speed Ribbon */}
+        <div className="ck3-time-bar">
+          <span className="ck3-date-txt">{world.year}년 {world.month}월 {world.dayOfMonth}일</span>
           <div className="speed-grp">
-            <button className={`btn ${speed === 0 ? "on" : ""}`} onClick={() => setSpeed(0)} title="일시정지"><Pause size={12} /></button>
-            <button className={`btn ${speed === 1 ? "on" : ""}`} onClick={() => setSpeed(1)} title="1배속"><Play size={12} />1×</button>
+            <button className={`btn ${speed === 0 ? "on" : ""}`} onClick={() => setSpeed(0)} title="일시정지 (Space)"><Pause size={12} /></button>
+            <button className={`btn ${speed === 1 ? "on" : ""}`} onClick={() => setSpeed(1)} title="1배속"><Play size={12} /></button>
             <button className={`btn ${speed === 2 ? "on" : ""}`} onClick={() => setSpeed(2)} title="2배속">2×</button>
-            <button className={`btn ${speed === 5 ? "on" : ""}`} onClick={() => setSpeed(5)} title="5배속"><FastForward size={12} />5×</button>
+            <button className={`btn ${speed === 5 ? "on" : ""}`} onClick={() => setSpeed(5)} title="5배속"><FastForward size={12} /></button>
             <button className="btn" onClick={() => { stepDays(world, 30); onWorldTick(); }} title="1개월 진행">+1월</button>
           </div>
-          <span className="pill">🪙 <b>{camp.crowns}</b></span>
-          <span className="pill">🌾 <b>{camp.provisions ?? 40}</b></span>
-          <span className="pill" style={{ color: "#b5d4ff" }}>👁 <b>{camp.intel ?? 20}</b></span>
-          <span className="pill" style={{ color: "#ffd970" }}>⭐ <b>{camp.renown ?? 60}</b></span>
         </div>
+      </div>
 
-        <div className="btns">
-          <button className={`btn ${unspentPts ? "on" : ""}`} onClick={() => onOpenSheet(camp.roster[0]?.id, "perks")}>
-            <Users size={14} /> 용병단 <kbd>M</kbd> {unspentPts > 0 && <span className="r-badge">{unspentPts}</span>}
-          </button>
-          <button className="btn" onClick={onOpenCodex}><UI_ICONS.book size={15} /> 도감</button>
-          <button className="btn" onClick={onGoTitle} title="타이틀"><Home size={14} /></button>
-        </div>
-      </header>
+      {/* CK3 RIGHT-EDGE VERTICAL ICON RAIL */}
+      <div className="ck3-right-rail">
+        <button className={`ck3-rail-btn ${drawerOpen && sideTab === "county" ? "on" : ""}`} onClick={() => openInspectorTab("county")} title="영지 정보">
+          <GiCastle size={18} />
+          <span>영지</span>
+        </button>
+        <button className={`ck3-rail-btn ${drawerOpen && sideTab === "lord" ? "on" : ""}`} onClick={() => openInspectorTab("lord")} title="영주 · 모략">
+          <GiCrown size={18} />
+          <span>영주</span>
+        </button>
+        <button className={`ck3-rail-btn ${drawerOpen && sideTab === "crusade" ? "on" : ""}`} onClick={() => openInspectorTab("crusade")} title="십자군 · 라이벌 영웅">
+          <GiCrossedSwords size={18} />
+          <span>성전</span>
+        </button>
+        <button className={`ck3-rail-btn ${drawerOpen && sideTab === "chronicle" ? "on" : ""}`} onClick={() => openInspectorTab("chronicle")} title="대륙 연대기">
+          <GiScrollUnfurled size={18} />
+          <span>연대기</span>
+        </button>
+        <button className={`ck3-rail-btn ${searchOpen ? "on" : ""}`} onClick={() => setSearchOpen(true)} title="대륙 검색 (C)">
+          <Search size={17} />
+          <span>검색</span>
+        </button>
+      </div>
 
-      {/* Main Split: 12000x8000 PixiJS WebGL Continent + CK3 Inspector */}
-      <div className="wm-main grand" style={{ gridRow: "span 2" }}>
-        <div className="wm-board gothic-frame">
-          {toast && <div className="wm-toast">{toast}</div>}
-
-          {/* Top-Left Semantic Zoom Badge */}
-          <div className="wm-zoom-badge">
-            GPU 12,000×8,000 · {zoomTierLabel} · 80 AI 군단 · 1,100+ NPC
-          </div>
-
-          {/* Live Crusade Banner (Top-Center when active/preparing) */}
-          {cr && cr.phase !== "dormant" && (
-            <div className="crusade-banner">
-              <GiSkullCrack size={16} color="#ff8a94" />
-              <span>
-                <b>제{cr.count}차 {cr.name}</b> ({cr.phase === "preparing" ? "참전 서약 중" : `전쟁 점수 ${cr.warScore >= 0 ? "+" : ""}${cr.warScore}%`}) · 목표: <b>{world.duchies[cr.targetDuchyId]?.name}</b>
-              </span>
-              <button
-                className="btn primary"
-                style={{ minHeight: 24, padding: "2px 8px", fontSize: 11 }}
-                onClick={() => {
-                  pledgeCrusade(world, "player_hero", true);
-                  camp.renown = (camp.renown || 60) + 30;
-                  flash("⚔ 십자군 참전 서약 완료! 기여도 1위 시 탈환 영지 하사!");
-                  onWorldTick();
-                }}
-              >
-                십자군 참전 서약
-              </button>
-            </div>
-          )}
-
-          {/* PixiJS v8 GPU Continent Canvas */}
-          <PixiContinent
-            world={world}
-            tickVersion={version}
-            mapMode={mapMode}
-            selectedCountyId={selCounty?.id}
-            playerCountyId={playerCountyId}
-            cameraCmd={camCmd}
-            onSelectCounty={(cid) => {
-              setSelCountyId(cid);
-              playSfx("click");
-            }}
-            onCameraChange={setCamRect}
-          />
-
-          {/* Bottom-Left Interactive Minimap */}
-          <div className="wm-minimap-wrap">
-            <svg
-              className="wm-minimap"
-              viewBox={`0 0 ${WORLD_W} ${WORLD_H}`}
-              onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                const wx = ((e.clientX - r.left) / r.width) * WORLD_W;
-                const wy = ((e.clientY - r.top) / r.height) * WORLD_H;
-                jumpTo(wx, wy, camRect.scale);
-              }}
-            >
-              <rect x="0" y="0" width={WORLD_W} height={WORLD_H} fill="#0c1b2a" />
-              {(world.lakePolygons || []).map((lp, li) => (
-                <polygon
-                  key={`lk_${li}`}
-                  points={lp.map((p) => p.join(",")).join(" ")}
-                  fill="#236b8e"
-                  stroke="#72c8ea"
-                  strokeWidth="22"
-                />
-              ))}
-              {Object.values(world.counties).map((c) =>
-                c.polygon ? (
-                  <polygon
-                    key={c.id}
-                    points={c.polygon.map((p) => p.join(",")).join(" ")}
-                    fill={c.id === playerCountyId ? "#ffe89e" : world.factions[c.factionId]?.color || "#666"}
-                    fillOpacity="0.85"
-                    stroke="#09070c"
-                    strokeWidth="18"
-                  />
-                ) : null
-              )}
-              <rect
-                x={camRect.vx}
-                y={camRect.vy}
-                width={camRect.vw}
-                height={camRect.vh}
-                fill="rgba(255,255,255,0.08)"
-                stroke="#ffe89e"
-                strokeWidth="120"
-              />
-            </svg>
-            <div className="wm-cam-btns">
-              <button className="btn" onClick={() => jumpTo(camRect.vx + camRect.vw / 2, camRect.vy + camRect.vh / 2, camRect.scale * 1.35)} title="확대"><ZoomIn size={13} /></button>
-              <button className="btn" onClick={() => jumpTo(camRect.vx + camRect.vw / 2, camRect.vy + camRect.vh / 2, camRect.scale * 0.74)} title="축소"><ZoomOut size={13} /></button>
-              <button className="btn" onClick={() => playerCounty && jumpTo(playerCounty.x, playerCounty.y, 0.42)} title="내 부대로"><Compass size={13} /></button>
-              <button className="btn" onClick={() => jumpTo(WORLD_W / 2, WORLD_H / 2, 0.11)} title="대륙 전체"><Maximize2 size={13} /></button>
-            </div>
-          </div>
-
-          {/* Bottom-Center 5 Map Mode Filter Bar */}
-          <div className="mapmode-bar">
-            {MAP_MODES.map((m) => (
-              <button key={m.id} className={`btn ${mapMode === m.id ? "on" : ""}`} onClick={() => setMapMode(m.id)}>
-                {m.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Right CK3 Contextual Inspector */}
-        <aside className="wm-side grand-side">
-          <div className="card" style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 6, marginBottom: 6 }}>
-              <div>
-                <h2 style={{ margin: 0, fontSize: 17.5 }}>{selCounty?.name}</h2>
-                <div style={{ fontSize: 11.5, color: selFaction?.color, fontWeight: 700 }}>
-                  {selFaction?.name} · {selDuchy?.name}
-                  {selCounty?.besiegedByArmyId && <span style={{ color: "#ff7878" }}> · 🔥 공성 중!</span>}
-                </div>
+      {/* CK3 FLOATING CONTEXTUAL INSPECTOR DRAWER */}
+      {drawerOpen && (
+        <aside className="ck3-drawer">
+          <div className="ck3-drawer-head">
+            <div>
+              <h2>{selCounty?.name}</h2>
+              <div style={{ fontSize: 11.5, color: selFaction?.color, fontWeight: 700 }}>
+                {selFaction?.name} · {selDuchy?.name}
+                {selCounty?.besiegedByArmyId && <span style={{ color: "#ff7878" }}> · 🔥 공성 중!</span>}
               </div>
-              <button className="btn primary" onClick={onOpenCamp}><UI_ICONS.campfire size={14} /> 야영</button>
             </div>
+            <button className="ck3-icon-btn" onClick={() => setDrawerOpen(false)} title="패널 접기">
+              <ChevronRight size={15} />
+            </button>
+          </div>
 
-            {/* Quick Contextual Action Row */}
-            <div style={{ display: "flex", gap: 6, marginBottom: 7, flexWrap: "wrap" }}>
-              {isAdjacent && (
-                <button className="btn primary" style={{ flex: 1 }} onClick={handleMarch}>
-                  🚩 행군 (3일 · 군량-3)
-                </button>
-              )}
-              {isAtSelected && (
-                <button className="btn primary" style={{ flex: 1 }} onClick={() => onStartTacticalBattle(selCounty)}>
-                  <GiCrossedSwords size={14} /> 전술 전투 출정
-                </button>
-              )}
-              {selCounty && !playerHeldCounties.includes(selCounty.id) && (
-                <button className="btn" style={{ borderColor: "var(--gold)", color: "var(--gold2)" }} onClick={handleClaimLordship} title="영주 봉작/성채 매입 (280G)">
-                  <GiCrown size={13} /> 영주 승격 (280G)
-                </button>
-              )}
-            </div>
+          {/* Quick Contextual Action Row */}
+          <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+            {isAdjacent && (
+              <button className="btn primary" style={{ flex: 1 }} onClick={handleMarch}>
+                🚩 행군 (3일 · 군량-3)
+              </button>
+            )}
+            {isAtSelected && (
+              <button className="btn primary" style={{ flex: 1 }} onClick={() => onStartTacticalBattle(selCounty)}>
+                <GiCrossedSwords size={14} /> 전술 전투 출정
+              </button>
+            )}
+            {selCounty && !playerHeldCounties.includes(selCounty.id) && (
+              <button className="btn" style={{ borderColor: "var(--gold)", color: "var(--gold2)" }} onClick={handleClaimLordship} title="영주 봉작/성채 매입 (280G)">
+                <GiCrown size={13} /> 영주 승격 (280G)
+              </button>
+            )}
+          </div>
 
-            <div className="tab-bar" style={{ margin: "2px 0 8px", paddingBottom: 6 }}>
-              <button className={`tab-btn ${sideTab === "county" ? "on" : ""}`} onClick={() => setSideTab("county")}>🏰 영지</button>
-              <button className={`tab-btn ${sideTab === "lord" ? "on" : ""}`} onClick={() => setSideTab("lord")}>👑 영주·모략</button>
-              <button className={`tab-btn ${sideTab === "crusade" ? "on" : ""}`} onClick={() => setSideTab("crusade")}>⚔ 십자군·영웅</button>
-              <button className={`tab-btn ${sideTab === "chronicle" ? "on" : ""}`} onClick={() => setSideTab("chronicle")}>📜 연대기</button>
-            </div>
+          <div className="tab-bar" style={{ margin: "0 0 8px", paddingBottom: 6 }}>
+            <button className={`tab-btn ${sideTab === "county" ? "on" : ""}`} onClick={() => setSideTab("county")}>🏰 영지</button>
+            <button className={`tab-btn ${sideTab === "lord" ? "on" : ""}`} onClick={() => setSideTab("lord")}>👑 영주</button>
+            <button className={`tab-btn ${sideTab === "crusade" ? "on" : ""}`} onClick={() => setSideTab("crusade")}>⚔ 성전</button>
+            <button className={`tab-btn ${sideTab === "chronicle" ? "on" : ""}`} onClick={() => setSideTab("chronicle")}>📜 연대기</button>
+          </div>
 
-            <div style={{ flex: 1, overflowY: "auto", paddingRight: 2 }}>
-              {sideTab === "county" && selCounty && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <div className="stats">
-                    <div className="stat"><span>월 세수</span><b>+{selCounty.monthlyTax}G</b></div>
-                    <div className="stat"><span>징집병</span><b>{selCounty.levies}/{selCounty.maxLevies}</b></div>
-                    <div className="stat"><span>치안/개발</span><b>{selCounty.control}% · Lv.{selCounty.development}</b></div>
-                    <div className="stat"><span>특산품</span><b>{GOOD_MAP[selCounty.tradeGood]?.name || selCounty.tradeGood}</b></div>
-                  </div>
-                  <div style={{ fontSize: 11.5, color: "var(--muted)" }}>
-                    지형: <b>{selCounty.terrain}</b> · 문화: <b>{selCounty.culture}</b> · 신앙: <b>{selCounty.faith}</b>
-                  </div>
-
-                  {localArmies.length > 0 && (
-                    <div className="mcard" style={{ borderColor: "#b88a48" }}>
-                      <b style={{ color: "var(--gold2)" }}>주둔 군단 ({localArmies.length})</b>
-                      {localArmies.map((a) => (
-                        <div key={a.id} style={{ fontSize: 11.5, display: "flex", justifyContent: "space-between" }}>
-                          <span>{a.isMercenary ? "◆ " : "■ "}{a.name}</span>
-                          <b>병력 {a.strength}</b>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <div style={{ fontSize: 11.5, fontWeight: 800, color: "var(--gold2)" }}>하위 남작령 ({selCounty.baronyIds.length}곳 · 슬롯 6)</div>
-                  {selCounty.baronyIds.map((bid) => {
-                    const b = world.baronies[bid];
-                    if (!b) return null;
-                    const nextBld = b.type === "castle" ? "stables_t1" : b.type === "city" ? "guildhall_t1" : "watchtower_t1";
-                    const canBuild = !b.buildings.includes(nextBld) && b.buildings.length < b.slots;
-                    return (
-                      <div key={bid} className="mcard">
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                          <b><GiCastle size={13} style={{ verticalAlign: "-2px", marginRight: 4 }} />{b.name}</b>
-                          <span style={{ fontSize: 10.5, color: "var(--muted)" }}>{b.buildings.length}/{b.slots} 슬롯</span>
-                        </div>
-                        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                          {b.buildings.map((bk) => (
-                            <span key={bk} className="pill" style={{ fontSize: 10.5 }}>{BUILDINGS[bk]?.name || bk}</span>
-                          ))}
-                        </div>
-                        {canBuild && (
-                          <button className="btn" style={{ marginTop: 4, minHeight: 26, fontSize: 11 }} onClick={() => handleBuild(bid, nextBld)}>
-                            ⚒ {BUILDINGS[nextBld]?.name} 건설 ({BUILDINGS[nextBld]?.cost}G)
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
+          <div className="ck3-drawer-body">
+            {sideTab === "county" && selCounty && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div className="stats">
+                  <div className="stat"><span>월 세수</span><b>+{selCounty.monthlyTax}G</b></div>
+                  <div className="stat"><span>징집병</span><b>{selCounty.levies}/{selCounty.maxLevies}</b></div>
+                  <div className="stat"><span>치안/개발</span><b>{selCounty.control}% · Lv.{selCounty.development}</b></div>
+                  <div className="stat"><span>특산품</span><b>{GOOD_MAP[selCounty.tradeGood]?.name || selCounty.tradeGood}</b></div>
                 </div>
-              )}
-
-              {sideTab === "lord" && selLord && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <div className="mcard" style={{ borderColor: selFaction?.color }}>
-                    <div style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 800 }}>
-                      {selDyn?.name || "독립 가문"} · {selLord.rank.toUpperCase()} · {selLord.age}세
-                    </div>
-                    <b style={{ fontSize: 15 }}>{selLord.name}</b>
-                    <div style={{ fontSize: 11.5, color: "var(--muted)" }}>
-                      성격: {selLord.traits.join(" · ")} | 호감도: <b>{selLord.opinionOfPlayer >= 0 ? `+${selLord.opinionOfPlayer}` : selLord.opinionOfPlayer}</b>
-                    </div>
-                    <div className="stats" style={{ marginTop: 4 }}>
-                      <div className="stat"><span>무력/전투</span><b>{selLord.stats.martial}/{selLord.stats.prowess}</b></div>
-                      <div className="stat"><span>외교/관리</span><b>{selLord.stats.diplomacy}/{selLord.stats.stewardship}</b></div>
-                      <div className="stat"><span>계략/학식</span><b>{selLord.stats.intrigue}/{selLord.stats.learning}</b></div>
-                      <div className="stat"><span>보유 금화</span><b>{selLord.gold}G</b></div>
-                    </div>
-                    {selLord.secretKnownByPlayer && selLord.secret && (
-                      <div style={{ fontSize: 11.5, padding: "6px 8px", borderRadius: 6, background: "rgba(0,0,0,0.45)", border: "1px solid #7c52a3", color: "#e6c8ff", marginTop: 4 }}>
-                        🗝 <b>포착된 비밀:</b> "{selLord.secret}"
-                      </div>
-                    )}
-                    <div className="mbtns" style={{ marginTop: 6 }}>
-                      <button className="btn" onClick={() => handleStartScheme("find_secret")}>👁 비밀 캐기 (첩보 15)</button>
-                      <button className="btn" onClick={() => handleStartScheme("sway")}>🤝 환심 사기</button>
-                      <button className="btn" style={{ borderColor: "#9c3844", color: "#ffa8b0" }} onClick={() => handleStartScheme("assassinate")}>🗡 암살 모략</button>
-                    </div>
-                  </div>
-
-                  <div style={{ fontSize: 11.5, fontWeight: 800, color: "var(--gold2)" }}>진행 중인 대륙 모략 ({world.schemes.filter((s) => s.active).length})</div>
-                  {world.schemes.filter((s) => s.active).slice(0, 6).map((s) => (
-                    <div key={s.id} className="mcard" style={{ padding: "6px 9px" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5 }}>
-                        <b>{s.type} → {world.characters[s.targetId]?.name}</b>
-                        <span style={{ color: "var(--gold2)" }}>{Math.min(100, s.progress)}%</span>
-                      </div>
-                      <div className="wm-hpbar"><i style={{ width: `${Math.min(100, s.progress)}%`, background: "#b370f2" }} /></div>
-                    </div>
-                  ))}
+                <div style={{ fontSize: 11.5, color: "var(--muted)" }}>
+                  지형: <b>{selCounty.terrain}</b> · 문화: <b>{selCounty.culture}</b> · 신앙: <b>{selCounty.faith}</b>
                 </div>
-              )}
 
-              {sideTab === "crusade" && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <div className="mcard" style={{ borderColor: "#e04858" }}>
-                    <b style={{ color: "#ff9494" }}>{cr.name}</b>
-                    <span className="mstat">
-                      상태: <b>{cr.phase === "dormant" ? `잠복 (${Math.max(0, cr.triggerDay - world.day)}일 후 발동 예정)` : cr.phase === "preparing" ? "참전 서약 진행 중" : `전면 성전 중 (점수 ${cr.warScore}%)`}</b>
-                    </span>
-                    <span className="mstat">참전 세력: {cr.pledgedFactionIds.length}개 · 누적 영웅 영주 봉작: {world.stats.heroesLanded}명</span>
-                  </div>
-
-                  <div style={{ fontSize: 11.5, fontWeight: 800, color: "var(--gold2)" }}>대륙 라이벌 영웅 용병단장 (상위 12명 / 총 40명)</div>
-                  {world.heroCaptainIds
-                    .map((id) => world.characters[id])
-                    .filter((h) => h && h.alive)
-                    .sort((a, b) => b.renown - a.renown)
-                    .slice(0, 12)
-                    .map((h) => (
-                      <div key={h.id} className="mcard" style={{ padding: "6px 9px", borderColor: h.rank !== "captain" ? "var(--gold)" : undefined }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
-                          <b>{h.rank !== "captain" ? "👑 " : "⚔ "}{h.name}</b>
-                          <span style={{ color: "var(--gold2)" }}>명성 {h.renown}</span>
-                        </div>
-                        <span className="mstat">
-                          {h.role} · 무력 {h.stats.martial} · {h.rank !== "captain" ? `영주 (${h.heldCountyIds.length}영지)` : "무토지 용병단장"}
-                        </span>
+                {localArmies.length > 0 && (
+                  <div className="mcard" style={{ borderColor: "var(--gold)" }}>
+                    <b style={{ color: "var(--gold2)" }}>주둔 군단 ({localArmies.length})</b>
+                    {localArmies.map((a) => (
+                      <div key={a.id} style={{ fontSize: 11.5, display: "flex", justifyContent: "space-between" }}>
+                        <span>{a.isMercenary ? "◆ " : "■ "}{a.name}</span>
+                        <b>병력 {a.strength}</b>
                       </div>
                     ))}
-                </div>
-              )}
-
-              {sideTab === "chronicle" && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <div className="mcard" style={{ padding: "6px 9px", fontSize: 11, color: "var(--muted)" }}>
-                    누적 역사: 전쟁 {world.stats.warsStarted} · 반란 {world.stats.rebellions} · 상속 {world.stats.successions} · 모략 {world.stats.schemesCompleted} · 영토 변동 {world.stats.countiesFlipped}
                   </div>
-                  {(world.chronicle || []).slice(0, 35).map((c, i) => (
-                    <div key={i} className="mcard" style={{ padding: "7px 9px" }}>
-                      <span style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 800 }}>{c.year}년 {c.month}월 (제 {c.day}일)</span>
-                      <span style={{ fontSize: 12 }}>{c.text}</span>
+                )}
+
+                <div style={{ fontSize: 11.5, fontWeight: 800, color: "var(--gold2)" }}>하위 남작령 ({selCounty.baronyIds.length}곳 · 슬롯 6)</div>
+                {selCounty.baronyIds.map((bid) => {
+                  const b = world.baronies[bid];
+                  if (!b) return null;
+                  const nextBld = b.type === "castle" ? "stables_t1" : b.type === "city" ? "guildhall_t1" : "watchtower_t1";
+                  const canBuild = !b.buildings.includes(nextBld) && b.buildings.length < b.slots;
+                  return (
+                    <div key={bid} className="mcard">
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <b><GiCastle size={13} style={{ verticalAlign: "-2px", marginRight: 4 }} />{b.name}</b>
+                        <span style={{ fontSize: 10.5, color: "var(--muted)" }}>{b.buildings.length}/{b.slots} 슬롯</span>
+                      </div>
+                      <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                        {b.buildings.map((bk) => (
+                          <span key={bk} className="pill" style={{ fontSize: 10.5 }}>{BUILDINGS[bk]?.name || bk}</span>
+                        ))}
+                      </div>
+                      {canBuild && (
+                        <button className="btn" style={{ marginTop: 4, minHeight: 26, fontSize: 11 }} onClick={() => handleBuild(bid, nextBld)}>
+                          ⚒ {BUILDINGS[nextBld]?.name} 건설 ({BUILDINGS[nextBld]?.cost}G)
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {sideTab === "lord" && selLord && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div className="mcard" style={{ borderColor: selFaction?.color }}>
+                  <div style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 800 }}>
+                    {selDyn?.name || "독립 가문"} · {selLord.rank.toUpperCase()} · {selLord.age}세
+                  </div>
+                  <b style={{ fontSize: 15 }}>{selLord.name}</b>
+                  <div style={{ fontSize: 11.5, color: "var(--muted)" }}>
+                    성격: {selLord.traits.join(" · ")} | 호감도: <b>{selLord.opinionOfPlayer >= 0 ? `+${selLord.opinionOfPlayer}` : selLord.opinionOfPlayer}</b>
+                  </div>
+                  <div className="stats" style={{ marginTop: 4 }}>
+                    <div className="stat"><span>무력/전투</span><b>{selLord.stats.martial}/{selLord.stats.prowess}</b></div>
+                    <div className="stat"><span>외교/관리</span><b>{selLord.stats.diplomacy}/{selLord.stats.stewardship}</b></div>
+                    <div className="stat"><span>계략/학식</span><b>{selLord.stats.intrigue}/{selLord.stats.learning}</b></div>
+                    <div className="stat"><span>보유 금화</span><b>{selLord.gold}G</b></div>
+                  </div>
+                  {selLord.secretKnownByPlayer && selLord.secret && (
+                    <div style={{ fontSize: 11.5, padding: "6px 8px", borderRadius: 6, background: "rgba(0,0,0,0.45)", border: "1px solid #7c52a3", color: "#e6c8ff", marginTop: 4 }}>
+                      🗝 <b>포착된 비밀:</b> "{selLord.secret}"
+                    </div>
+                  )}
+                  <div className="mbtns" style={{ marginTop: 6 }}>
+                    <button className="btn" onClick={() => handleStartScheme("find_secret")}>👁 비밀 캐기 (첩보 15)</button>
+                    <button className="btn" onClick={() => handleStartScheme("sway")}>🤝 환심 사기</button>
+                    <button className="btn" style={{ borderColor: "#9c3844", color: "#ffa8b0" }} onClick={() => handleStartScheme("assassinate")}>🗡 암살 모략</button>
+                  </div>
+                </div>
+
+                <div style={{ fontSize: 11.5, fontWeight: 800, color: "var(--gold2)" }}>진행 중인 대륙 모략 ({world.schemes.filter((s) => s.active).length})</div>
+                {world.schemes.filter((s) => s.active).slice(0, 6).map((s) => (
+                  <div key={s.id} className="mcard" style={{ padding: "6px 9px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5 }}>
+                      <b>{s.type} → {world.characters[s.targetId]?.name}</b>
+                      <span style={{ color: "var(--gold2)" }}>{Math.min(100, s.progress)}%</span>
+                    </div>
+                    <div className="wm-hpbar"><i style={{ width: `${Math.min(100, s.progress)}%`, background: "#b370f2" }} /></div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {sideTab === "crusade" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div className="mcard" style={{ borderColor: "#c44552" }}>
+                  <b style={{ color: "#ff9aa2" }}>{cr.name}</b>
+                  <span className="mstat">
+                    상태: <b>{cr.phase === "dormant" ? `잠복 (${Math.max(0, cr.triggerDay - world.day)}일 후 발동 예정)` : cr.phase === "preparing" ? "참전 서약 진행 중" : `전면 성전 중 (점수 ${cr.warScore}%)`}</b>
+                  </span>
+                  <span className="mstat">참전 세력: {cr.pledgedFactionIds.length}개 · 누적 영웅 영주 봉작: {world.stats.heroesLanded}명</span>
+                </div>
+
+                <div style={{ fontSize: 11.5, fontWeight: 800, color: "var(--gold2)" }}>대륙 라이벌 영웅 용병단장 (상위 12명 / 총 40명)</div>
+                {world.heroCaptainIds
+                  .map((id) => world.characters[id])
+                  .filter((h) => h && h.alive)
+                  .sort((a, b) => b.renown - a.renown)
+                  .slice(0, 12)
+                  .map((h) => (
+                    <div key={h.id} className="mcard" style={{ padding: "6px 9px", borderColor: h.rank !== "captain" ? "var(--gold)" : undefined }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                        <b>{h.rank !== "captain" ? "👑 " : "⚔ "}{h.name}</b>
+                        <span style={{ color: "var(--gold2)" }}>명성 {h.renown}</span>
+                      </div>
+                      <span className="mstat">
+                        {h.role} · 무력 {h.stats.martial} · {h.rank !== "captain" ? `영주 (${h.heldCountyIds.length}영지)` : "무토지 용병단장"}
+                      </span>
                     </div>
                   ))}
+              </div>
+            )}
+
+            {sideTab === "chronicle" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div className="mcard" style={{ padding: "6px 9px", fontSize: 11, color: "var(--muted)" }}>
+                  누적 역사: 전쟁 {world.stats.warsStarted} · 반란 {world.stats.rebellions} · 상속 {world.stats.successions} · 모략 {world.stats.schemesCompleted} · 영토 변동 {world.stats.countiesFlipped}
                 </div>
+                {(world.chronicle || []).slice(0, 35).map((c, i) => (
+                  <div key={i} className="mcard" style={{ padding: "7px 9px" }}>
+                    <span style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 800 }}>{c.year}년 {c.month}월 (제 {c.day}일)</span>
+                    <span style={{ fontSize: 12 }}>{c.text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </aside>
+      )}
+
+      {/* CK3 CHARACTER & TITLE FINDER MODAL (Shortcut: C or /) */}
+      {searchOpen && (
+        <div className="ck3-finder-backdrop" onClick={() => setSearchOpen(false)}>
+          <div className="ck3-finder-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ck3-finder-head">
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <Search size={17} color="var(--gold2)" />
+                <h3>대륙 통합 검색 (CK3 Finder)</h3>
+                <span className="ck3-finder-hint">영지 · 세력 · 공국 · 인물 · 가문 · 용병단 즉시 탐색</span>
+              </div>
+              <button className="ck3-icon-btn" onClick={() => setSearchOpen(false)} title="닫기 (Esc)"><X size={15} /></button>
+            </div>
+
+            <div className="ck3-finder-controls">
+              <div className="ck3-finder-input-wrap">
+                <Search size={14} color="var(--muted)" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="이름, 세력, 특산품(강철·은광석), 지형(mountain·forest), 성격 검색..."
+                />
+                {searchQuery && (
+                  <button className="ck3-clear-btn" onClick={() => setSearchQuery("")}><X size={13} /></button>
+                )}
+              </div>
+              <select className="ck3-sort-select" value={searchSort} onChange={(e) => setSearchSort(e.target.value)}>
+                <option value="power">영향력·능력순</option>
+                <option value="name">가나다순</option>
+              </select>
+            </div>
+
+            <div className="ck3-finder-cats">
+              {SEARCH_CATS.map((cat) => (
+                <button
+                  key={cat.id}
+                  className={`ck3-cat-pill ${searchCat === cat.id ? "on" : ""}`}
+                  onClick={() => setSearchCat(cat.id)}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="ck3-finder-list">
+              {searchResults.length === 0 ? (
+                <div className="ck3-finder-empty">일치하는 검색 결과가 없습니다.</div>
+              ) : (
+                searchResults.map((item, idx) => (
+                  <button key={`${item.kind}_${idx}`} className="ck3-finder-row" onClick={() => handleSelectSearchResult(item)}>
+                    <span className="ck3-finder-badge" style={{ borderColor: item.color, color: item.color }}>
+                      {item.badge}
+                    </span>
+                    <div className="ck3-finder-info">
+                      <b>{item.title}</b>
+                      <span>{item.sub}</span>
+                    </div>
+                    <span className="ck3-finder-go">이동 →</span>
+                  </button>
+                ))
               )}
             </div>
           </div>
-        </aside>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
