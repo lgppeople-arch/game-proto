@@ -73,3 +73,156 @@ export const BOOKMARKS = {
     ]
   }
 };
+
+
+// Playable Starting Heroes per Era (CK3 Roads to Power: Landless Mercenary Captains + Landed Lords!)
+export const STARTING_HEROES = {
+  dawn_360: [
+    {
+      id: "h_garen",
+      name: "가렌 철심장",
+      epithet: "검은 늑대 용병단장",
+      role: "knight",
+      portrait: "./portraits/knight.jpg",
+      isLanded: false,
+      startFactionId: "f_valkra",
+      bonus: { crowns: 180, provisions: 55, intel: 25, renown: 85 },
+      traits: ["용감함", "전술가", "의리파"],
+      desc: "발크라 왕국에서 기병대를 이끌고 출정하는 정통 무토지 용병단장. 높은 명성과 균형 잡힌 전력으로 영주 승격을 노린다."
+    },
+    {
+      id: "h_lianna",
+      name: "리안나 달그림자",
+      epithet: "성림 유격대장",
+      role: "bow",
+      portrait: "./portraits/bow.jpg",
+      isLanded: false,
+      startFactionId: "f_silvaren",
+      bonus: { crowns: 150, provisions: 50, intel: 65, renown: 70 },
+      traits: ["음모가", "기민함", "냉철함"],
+      desc: "실바렌 성림에서 출발하는 첩보·기습 특화 용병단장. 시작부터 막대한 첩보력(65)으로 영주들의 비밀을 캐고 약점을 쥔다."
+    },
+    {
+      id: "h_kaldrik",
+      name: "칼드릭 룬모루",
+      epithet: "황금 도끼 용병상단장",
+      role: "axe",
+      portrait: "./portraits/axe.jpg",
+      isLanded: false,
+      startFactionId: "f_kandol",
+      bonus: { crowns: 360, provisions: 60, intel: 20, renown: 65 },
+      traits: ["근면함", "탐욕", "강인함"],
+      desc: "칸돌 드워프 연맹에서 거액의 군자금(360G)을 쥐고 시작하는 부유한 용병단장. 초반 성채 매입과 영주 승격에 가장 유리하다."
+    },
+    {
+      id: "h_aldric",
+      name: "알드릭 발크라",
+      epithet: "발크라 변경 백작 (영주)",
+      role: "knight",
+      portrait: "./portraits/spear.jpg",
+      isLanded: true,
+      startFactionId: "f_valkra",
+      bonus: { crowns: 240, provisions: 65, intel: 30, renown: 120 },
+      traits: ["정의로움", "지휘관", "야망가"],
+      desc: "시작부터 발크라 왕국의 직할 백작령을 보유한 봉토 영주. 영지 세수·건물 건설과 정치 모략으로 왕좌를 노린다."
+    },
+    {
+      id: "h_seraphina",
+      name: "심문관 세라피나",
+      epithet: "성도 아르센 수도원장 (영주)",
+      role: "cleric",
+      portrait: "./portraits/cleric.jpg",
+      isLanded: true,
+      startFactionId: "f_arsen",
+      bonus: { crowns: 210, provisions: 55, intel: 45, renown: 140 },
+      traits: ["광신적", "카리스마", "결단력"],
+      desc: "성도 아르센 본산의 직할 영지를 다스리는 교단 영주. 대마왕 아자르에 맞선 여명 십자군의 선봉장이 되기에 최적화."
+    },
+    {
+      id: "h_bella",
+      name: "대마도사 벨라",
+      epithet: "유리곶 마도 백작 (영주)",
+      role: "mage",
+      portrait: "./portraits/mage.jpg",
+      isLanded: true,
+      startFactionId: "f_glasscape",
+      bonus: { crowns: 290, provisions: 45, intel: 55, renown: 110 },
+      traits: ["천재", "계략가", "신비주의"],
+      desc: "남부 유리곶 자유 해안의 마도 공국 영주. 부유한 교역 세수와 강력한 첩보망으로 대륙의 막후를 조종한다."
+    }
+  ],
+  old_demon_war: [
+    {
+      id: "h_kairon",
+      name: "초대 단장 카이론",
+      epithet: "자유 창병대장",
+      role: "spear",
+      portrait: "./portraits/spear.jpg",
+      isLanded: false,
+      startFactionId: "f_mercguild",
+      bonus: { crowns: 200, provisions: 60, intel: 30, renown: 90 },
+      traits: ["불굴", "전술가", "야망가"],
+      desc: "400년 전 최초의 자유 용병연맹을 창설한 전설의 무토지 용병단장."
+    },
+    {
+      id: "h_sylvia",
+      name: "감시자 실비아",
+      epithet: "원시 숲 궁수대장",
+      role: "bow",
+      portrait: "./portraits/bow.jpg",
+      isLanded: false,
+      startFactionId: "f_primalelf",
+      bonus: { crowns: 160, provisions: 55, intel: 60, renown: 85 },
+      traits: ["기민함", "숲의 수호자", "냉철함"],
+      desc: "구마족의 침략에 맞서 원시 대숲을 지키는 유격 용병단장."
+    },
+    {
+      id: "h_marcus",
+      name: "선봉장 마르쿠스",
+      epithet: "아르카디아 제국 변경백 (영주)",
+      role: "knight",
+      portrait: "./portraits/knight.jpg",
+      isLanded: true,
+      startFactionId: "f_oldemp",
+      bonus: { crowns: 260, provisions: 70, intel: 25, renown: 135 },
+      traits: ["용감함", "충성심", "지휘관"],
+      desc: "고대 아르카디아 제국의 직할 성채를 수호하는 황실 영주."
+    },
+    {
+      id: "h_orion",
+      name: "초대 단장 오리온",
+      epithet: "최초 여명 기사단 영주",
+      role: "cleric",
+      portrait: "./portraits/cleric.jpg",
+      isLanded: true,
+      startFactionId: "f_sunorder",
+      bonus: { crowns: 220, provisions: 55, intel: 40, renown: 150 },
+      traits: ["성자", "광신적", "카리스마"],
+      desc: "훗날 성도 아르센의 시초가 되는 최초의 여명 기사단 영주."
+    },
+    {
+      id: "h_torin",
+      name: "하이킹 토린",
+      epithet: "고대 칸돌 산왕 (영주)",
+      role: "axe",
+      portrait: "./portraits/axe.jpg",
+      isLanded: true,
+      startFactionId: "f_highdwarf",
+      bonus: { crowns: 380, provisions: 60, intel: 20, renown: 130 },
+      traits: ["강인함", "거부", "고집"],
+      desc: "북부 설산의 황금 광맥을 거느린 고대 드워프 대왕국의 영주."
+    },
+    {
+      id: "h_astrid",
+      name: "학장 아스트리드",
+      epithet: "고대 유리탑 대마도사 (영주)",
+      role: "mage",
+      portrait: "./portraits/mage.jpg",
+      isLanded: true,
+      startFactionId: "f_glassacad",
+      bonus: { crowns: 300, provisions: 50, intel: 65, renown: 120 },
+      traits: ["천재", "비전학자", "계략가"],
+      desc: "고대 마법 학회를 이끌며 구마족의 흑요석 군단에 맞서는 영주."
+    }
+  ]
+};

@@ -1560,3 +1560,263 @@ button { font: inherit; color: inherit; }
   .aaa-title-left { width: 100vw; padding: 36px 24px 24px; }
   .aaa-bm-grid, .aaa-diff-row { grid-template-columns: 1fr; }
 }
+
+
+/* ==========================================================================
+   STARTING HERO SELECTOR + CK3 CHARACTER & REALM STATUS MODALS
+   ========================================================================== */
+.aaa-setup-wide {
+  width: min(920px, 96vw);
+}
+.aaa-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.aaa-hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 166, 107, 0.24);
+  background: rgba(14, 20, 31, 0.88);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .14s, background .14s, transform .14s;
+}
+.aaa-hero-card:hover {
+  border-color: var(--gold);
+  background: rgba(22, 30, 46, 0.94);
+  transform: translateY(-1px);
+}
+.aaa-hero-card.sel {
+  border-color: var(--gold2);
+  background: linear-gradient(180deg, rgba(201, 166, 107, 0.22), rgba(16, 22, 34, 0.96));
+  box-shadow: 0 0 0 1px rgba(237, 208, 140, 0.36);
+}
+.aaa-hero-top {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.aaa-hero-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--gold);
+  flex-shrink: 0;
+}
+.aaa-hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.aaa-hero-meta b { font-size: 13.5px; color: #f6f0e4; }
+.aaa-hero-meta small { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aaa-hero-type {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+  margin-bottom: 2px;
+}
+.aaa-hero-type.landed {
+  background: rgba(201, 166, 107, 0.2);
+  border: 1px solid rgba(201, 166, 107, 0.5);
+  color: var(--gold2);
+}
+.aaa-hero-type.merc {
+  background: rgba(110, 178, 255, 0.14);
+  border: 1px solid rgba(110, 178, 255, 0.4);
+  color: #a8d4ff;
+}
+.aaa-hero-fac {
+  font-size: 11px;
+  font-weight: 700;
+}
+.aaa-hero-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #a8b3c4;
+  flex: 1;
+}
+.aaa-hero-stats {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e6dfd2;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* CK3 Character & Realm Status Modals */
+.ck3-sheet-modal {
+  width: min(780px, 96vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #141c2a, #0d121c);
+  border: 1.5px solid rgba(201, 166, 107, 0.56);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88);
+}
+.ck3-realm-modal {
+  width: min(840px, 96vw);
+}
+.ck3-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(201, 166, 107, 0.18);
+}
+.ck3-sheet-portrait {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+.ck3-realm-crest {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+  border: 2px solid;
+  background: rgba(10, 14, 22, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ck3-sheet-rank {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(201, 166, 107, 0.45);
+  background: rgba(10, 14, 22, 0.72);
+  color: var(--gold2);
+}
+.ck3-inline-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--gold2);
+  font-weight: 700;
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ck3-inline-link:hover { color: #fff; }
+
+.ck3-stat-bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.ck3-stat-box {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(10, 14, 22, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ck3-macro-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.ck3-macro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(10, 14, 22, 0.82);
+  border: 1px solid rgba(201, 166, 107, 0.22);
+}
+.ck3-macro-card span { font-size: 10.5px; color: var(--muted); }
+.ck3-macro-card b { font-size: 13px; color: #f6f0e4; }
+
+.ck3-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ck3-sheet-panel {
+  padding: 12px 13px;
+  border-radius: 10px;
+  background: rgba(10, 14, 22, 0.72);
+  border: 1px solid rgba(201, 166, 107, 0.2);
+}
+.ck3-sheet-panel h4 {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  color: var(--gold2);
+  letter-spacing: 0.03em;
+}
+.ck3-secret-box {
+  font-size: 11.5px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(45, 20, 62, 0.52);
+  border: 1px solid #8a5eb5;
+  color: #ead1ff;
+}
+.ck3-chip-btn {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 166, 107, 0.3);
+  background: rgba(20, 27, 40, 0.9);
+  color: #e6dfd2;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color .13s, background .13s;
+}
+.ck3-chip-btn:hover { border-color: var(--gold2); background: rgba(32, 42, 60, 0.96); }
+.ck3-chip-btn.war { border-color: #c94654; color: #ffa6ae; background: rgba(65, 18, 25, 0.72); }
+
+.ck3-vassal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(18, 24, 36, 0.85);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+.ck3-vassal-row:hover { border-color: var(--gold); background: rgba(28, 37, 54, 0.96); }
+.ck3-vassal-row small { color: var(--muted); }
+
+.ck3-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid rgba(201, 166, 107, 0.16);
+}
+
+@media (max-width: 860px) {
+  .aaa-hero-grid { grid-template-columns: 1fr; }
+  .ck3-stat-bars, .ck3-macro-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ck3-sheet-grid { grid-template-columns: 1fr; }
+}
