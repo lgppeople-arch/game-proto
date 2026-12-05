@@ -7,8 +7,9 @@ import { playSfx } from "../audio/sfx.js";
 import { UI_ICONS } from "./GameIcons.jsx";
 import { CharacterDetailModal, RealmDetailModal } from "./Ck3StatusModals.jsx";
 import { FmMercenaryModal, TradeContractModal } from "./MercenaryOpsModals.jsx";
+import { Ck3CouncilDecisionsModal } from "./Ck3CouncilDecisionsModal.jsx";
 import { ensureFmFields, getDailyWageTotal, rollRoadEvent } from "../sim/mercenaryOps.js";
-import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack, GiTowerFlag, GiScales } from "react-icons/gi";
+import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack, GiTowerFlag, GiScales, GiScrollQuill } from "react-icons/gi";
 
 const MAP_MODES = [
   { id: "faction", label: "세력" },
@@ -62,6 +63,7 @@ export default function GrandContinentScreen({
   const [inspectFactionId, setInspectFactionId] = useState(null);
   const [fmOpen, setFmOpen] = useState(false);
   const [tradeModal, setTradeModal] = useState(null); // null | "trade" | "contracts"
+  const [councilModal, setCouncilModal] = useState(null); // null | "council" | "decisions"
   const [roadEvent, setRoadEvent] = useState(null);
   ensureFmFields(camp);
   const [searchQuery, setSearchQuery] = useState("");
@@ -94,6 +96,7 @@ export default function GrandContinentScreen({
       const tag = e.target?.tagName;
       const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
       if (e.key === "Escape") {
+        if (councilModal) { setCouncilModal(null); return; }
         if (fmOpen) { setFmOpen(false); return; }
         if (tradeModal) { setTradeModal(null); return; }
         if (inspectCharId) { setInspectCharId(null); return; }
@@ -111,7 +114,7 @@ export default function GrandContinentScreen({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [searchOpen, inspectCharId, inspectFactionId, fmOpen, tradeModal]);
+  }, [searchOpen, inspectCharId, inspectFactionId, fmOpen, tradeModal, councilModal]);
 
   useEffect(() => {
     if (searchOpen && searchInputRef.current) {
@@ -558,6 +561,122 @@ export default function GrandContinentScreen({
     onWorldTick();
   };
 
+  // FM Team Talk / Captain / Tactics / Training Handlers
+  const handleTeamTalk = () => {
+    if (camp.teamTalkDay && world.day - camp.teamTalkDay < 15) {
+      flash(`라커룸 팀 토크는 15일마다 가능합니다 (${15 - (world.day - camp.teamTalkDay)}일 후).`);
+      return;
+    }
+    camp.teamTalkDay = world.day;
+    camp.roster.forEach((m) => { m.morale = Math.min(100, (m.morale || 75) + 10); });
+    camp.stress = Math.max(0, (camp.stress || 18) - 8);
+    playSfx("command");
+    flash("📣 라커룸 연설 성공! 전 용병 사기 +10% · 단장 스트레스 -8");
+    onWorldTick();
+  };
+
+  const handleSetCaptain = (id) => {
+    camp.captainId = id;
+    const m = camp.roster.find((x) => x.id === id);
+    if (m) m.morale = Math.min(100, (m.morale || 75) + 8);
+    playSfx("click");
+    flash(`★ ${m?.name || "용병"}을(를) 용병단 주장(Captain)으로 임명했습니다!`);
+    onWorldTick();
+  };
+
+  const handleChangeMentality = (mentalityId) => {
+    camp.tactics.mentality = mentalityId;
+    playSfx("click");
+    flash("♟ 전술 팀 성향이 변경되었습니다.");
+    onWorldTick();
+  };
+
+  const handleRunTraining = (modeId) => {
+    camp.trainingMode = modeId;
+    stepDays(world, 3);
+    if (modeId === "recovery") {
+      camp.roster.forEach((m) => { m.hp = Math.min(m.maxHp, m.hp + 18); m.morale = Math.min(100, (m.morale || 75) + 8); });
+      camp.stress = Math.max(0, (camp.stress || 18) - 8);
+      flash("🛌 휴식·회복 일정 완료! 전원 체력 +18 · 사기 +8% · 스트레스 -8 (3일 경과)");
+    } else if (modeId === "balanced") {
+      camp.roster.forEach((m) => { m.hp = Math.min(m.maxHp, m.hp + 8); m.xp = (m.xp || 0) + 15; });
+      camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 6);
+      flash("⚖ 균형 훈련 완료! 체력 +8 · 전술 숙련도 +6% · 경험치 +15 (3일 경과)");
+    } else if (modeId === "tactical") {
+      camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 14);
+      camp.renown = (camp.renown || 60) + 8;
+      camp.roster.forEach((m) => { m.morale = Math.min(100, (m.morale || 75) + 4); });
+      flash("🎯 전술 집중 훈련 완료! 전술 숙련도 +14% · 명성 +8 (3일 경과)");
+    } else {
+      camp.roster.forEach((m) => { m.hp = Math.max(10, m.hp - 4); m.morale = Math.max(30, (m.morale || 75) - 3); m.xp = (m.xp || 0) + 35; m.perkPoints = (m.perkPoints || 0) + 1; });
+      camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 10);
+      flash("🔥 지옥 특훈 완료! 전원 성좌 퍽 포인트 +1 · 경험치 +35 (체력 -4 · 3일 경과)");
+    }
+    playSfx("command");
+    onWorldTick();
+  };
+
+  // CK3 Council, Camp Purpose & Major Decisions Handlers
+  const handleAssignCouncil = (roleKey, mercId) => {
+    camp.council[roleKey] = mercId;
+    playSfx("click");
+    flash("🏛 평의회 참모 임명이 갱신되었습니다.");
+    onWorldTick();
+  };
+
+  const handleChangePurpose = (purposeId) => {
+    camp.campPurpose = purposeId;
+    playSfx("command");
+    flash("⛺ 용병단 캠프 목적이 전환되었습니다!");
+    onWorldTick();
+  };
+
+  const handleRunDecision = (decId) => {
+    if (decId === "feast") {
+      if (camp.crowns < 60) { flash("대연회 개최에 60G가 필요합니다."); return; }
+      camp.crowns -= 60;
+      camp.stress = Math.max(0, (camp.stress || 18) - 30);
+      camp.roster.forEach((m) => { m.morale = Math.min(100, (m.morale || 75) + 18); });
+      if (selLord) selLord.opinionOfPlayer = (selLord.opinionOfPlayer || 0) + 15;
+      stepDays(world, 3);
+      playSfx("command");
+      flash("🍷 대연회 개최! 스트레스 -30 · 전 용병 사기 +18% · 영주 호감 +15");
+    } else if (decId === "hunt") {
+      if (camp.crowns < 45) { flash("대사냥 원정에 45G가 필요합니다."); return; }
+      camp.crowns -= 45;
+      camp.stress = Math.max(0, (camp.stress || 18) - 25);
+      camp.renown = (camp.renown || 60) + 22;
+      camp.provisions = (camp.provisions || 40) + 15;
+      stepDays(world, 3);
+      playSfx("command");
+      flash("🦌 대사냥 성공! 스트레스 -25 · 명성 +22 · 군량 +15");
+    } else if (decId === "petition") {
+      if ((camp.renown || 0) < 100) { flash("군주 청원에는 명성 100 이상이 필요합니다."); return; }
+      camp.renown -= 20;
+      camp.crowns += 140;
+      camp.provisions = (camp.provisions || 40) + 12;
+      camp.stress = Math.min(100, (camp.stress || 18) + 10);
+      playSfx("command");
+      flash("🏛 군주 청원 수락! 후원금 +140G · 군량 +12 (명성 -20 · 스트레스 +10)");
+    } else if (decId === "marriage") {
+      if (camp.spouseName) return;
+      if (camp.crowns < 120) { flash("혼인 지참금 120G가 필요합니다."); return; }
+      camp.crowns -= 120;
+      const dyn = selLord?.dynastyId ? world.dynasties[selLord.dynastyId]?.name : "발크라 귀족가";
+      camp.spouseName = `${dyn} 영애 엘레나`;
+      camp.renown = (camp.renown || 60) + 45;
+      camp.stress = Math.max(0, (camp.stress || 18) - 20);
+      if (selLord) selLord.opinionOfPlayer = (selLord.opinionOfPlayer || 0) + 20;
+      world.chronicle.unshift({
+        day: world.day, year: world.year, month: world.month,
+        text: `[혼인 동맹] 플레이어 단장이 ${camp.spouseName}와 성대한 혼례를 올렸다.`
+      });
+      playSfx("command");
+      flash(`💍 ${camp.spouseName}와 혼인 동맹 체결! 명성 +45 · 스트레스 -20`);
+    }
+    onWorldTick();
+  };
+
   // Battle Brothers Regional Trade & Escort Contract Handlers
   const handleBuyGood = (item) => {
     if (camp.crowns < item.buyPrice) { flash("크라운이 부족합니다."); return; }
@@ -710,6 +829,25 @@ export default function GrandContinentScreen({
         </div>
       )}
 
+      {/* CK3 Top-Center Current Situation Alert Pills */}
+      <div className="ck3-alert-bar">
+        {Object.values(camp.council || {}).filter(Boolean).length < 5 && (
+          <button className="ck3-alert-pill" onClick={() => setCouncilModal("council")}>
+            🏛 미배정 평의회 ({5 - Object.values(camp.council || {}).filter(Boolean).length})
+          </button>
+        )}
+        {(camp.stress || 0) >= 55 && (
+          <button className="ck3-alert-pill danger" onClick={() => setCouncilModal("decisions")}>
+            💢 스트레스 높음 ({camp.stress}%) — 연회/사냥 권장
+          </button>
+        )}
+        {camp.crowns >= 1500 && (camp.renown || 0) >= 150 && (
+          <button className="ck3-alert-pill gold" onClick={() => { setDrawerOpen(true); setSideTab("county"); }}>
+            👑 영주 봉작 가능!
+          </button>
+        )}
+      </div>
+
       {/* Active Escort / Delivery Contract Live HUD Pill (Top-Center) */}
       {camp.activeContract && (
         <div className="crusade-banner ck3-escort-pill">
@@ -769,7 +907,7 @@ export default function GrandContinentScreen({
             <span className="ck3-rank-tag">{isPlayerLord ? `백작 영주` : "용병단장"}</span>
           </div>
           <div className="ck3-ruler-sub">
-            현재 위치: <b>{playerCounty?.name || "-"}</b> · 부대원 {camp.roster.length}명
+            현재 위치: <b>{playerCounty?.name || "-"}</b> · 부대원 {camp.roster.length}명 · 스트레스 <b style={{ color: (camp.stress || 0) >= 60 ? "#ff7a85" : "#8ef2b2" }}>{camp.stress || 0}%</b>
           </div>
           <div className="ck3-ruler-actions">
             <button className={`btn ${unspentPts ? "on" : ""}`} onClick={() => setFmOpen(true)}>
@@ -875,7 +1013,11 @@ export default function GrandContinentScreen({
           <GiTowerFlag size={18} />
           <span>국가</span>
         </button>
-        <button className={`ck3-rail-btn ${fmOpen ? "on" : ""}`} onClick={() => setFmOpen(true)} title="FM 용병단 관리 · 스카우트 영입">
+        <button className={`ck3-rail-btn ${councilModal ? "on" : ""}`} onClick={() => setCouncilModal("council")} title="CK3 평의회 · 캠프 결정 (연회·사냥·혼인)">
+          <GiScrollQuill size={18} />
+          <span>결정</span>
+        </button>
+        <button className={`ck3-rail-btn ${fmOpen ? "on" : ""}`} onClick={() => setFmOpen(true)} title="FM 용병단 관리 · 전술 · 훈련 · 스카우트 · 재정">
           <Users size={17} />
           <span>스쿼드</span>
         </button>
@@ -1253,7 +1395,7 @@ export default function GrandContinentScreen({
           onJumpCounty={handleJumpToCounty}
         />
       )}
-      {/* FM SQUAD MANAGEMENT & MERCENARY SCOUTING MODAL */}
+      {/* FM SQUAD MANAGEMENT, TACTICS, TRAINING, SCOUTING & FINANCE MODAL */}
       {fmOpen && (
         <FmMercenaryModal
           camp={camp}
@@ -1265,6 +1407,24 @@ export default function GrandContinentScreen({
           onExtendContract={handleExtendContract}
           onReleaseMerc={handleReleaseMerc}
           onOpenSheet={onOpenSheet}
+          onTeamTalk={handleTeamTalk}
+          onSetCaptain={handleSetCaptain}
+          onChangeMentality={handleChangeMentality}
+          onRunTraining={handleRunTraining}
+        />
+      )}
+
+      {/* CK3 COUNCIL, CAMP PURPOSE & MAJOR DECISIONS MODAL */}
+      {councilModal && (
+        <Ck3CouncilDecisionsModal
+          camp={camp}
+          world={world}
+          playerCountyId={playerCountyId}
+          initialTab={councilModal}
+          onClose={() => setCouncilModal(null)}
+          onAssignCouncil={handleAssignCouncil}
+          onChangePurpose={handleChangePurpose}
+          onRunDecision={handleRunDecision}
         />
       )}
 
