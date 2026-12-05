@@ -4,6 +4,13 @@ import { GAME_DATA } from "../data/gameData.js";
 import { BOOKMARKS, STARTING_HEROES } from "../sim/bookmarks.js";
 import { UI_ICONS } from "./GameIcons.jsx";
 
+const HERO_DIFF_STYLE = {
+  easy:    { bg: "rgba(56, 168, 102, 0.2)", border: "#52c982", color: "#8ef2b2", icon: "🟢" },
+  normal:  { bg: "rgba(218, 178, 86, 0.2)", border: "#d9b054", color: "#ffe08a", icon: "🟡" },
+  hard:    { bg: "rgba(224, 122, 62, 0.22)", border: "#e07a3e", color: "#ffb284", icon: "🟠" },
+  extreme: { bg: "rgba(214, 62, 78, 0.24)", border: "#e04c5c", color: "#ff99a4", icon: "🔴" },
+};
+
 export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue, onOpenCodex }) {
   const [difficulty, setDifficulty] = useState("normal");
   const [bookmarkId, setBookmarkId] = useState("dawn_360");
@@ -106,7 +113,14 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
       <div className="aaa-era-preview" onClick={() => setSetupOpen(true)} title="시작 영웅 · 시대 · 난이도 변경">
         <div className="aaa-era-head">
           <span className="aaa-era-badge">{activeHero.isLanded ? "👑 영주 스타트" : "⚔ 무토지 용병단장"}</span>
-          <span className="aaa-era-diff">{activeDiff?.name}</span>
+          <span
+            className="aaa-era-diff"
+            style={{
+              color: (HERO_DIFF_STYLE[activeHero.startDiff] || HERO_DIFF_STYLE.normal).color,
+            }}
+          >
+            {(HERO_DIFF_STYLE[activeHero.startDiff] || HERO_DIFF_STYLE.normal).icon} 난이도: {activeHero.startDiffLabel || "보통"} · 초기 {activeHero.startRosterSize || 4}인
+          </span>
         </div>
         <div style={{ display: "flex", gap: 11, alignItems: "center", marginBottom: 6 }}>
           <img
@@ -170,6 +184,7 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
               <div className="aaa-hero-grid">
                 {heroPool.map((h) => {
                   const startFac = activeBm.factions.find((f) => f.id === h.startFactionId);
+                  const ds = HERO_DIFF_STYLE[h.startDiff] || HERO_DIFF_STYLE.normal;
                   return (
                     <button
                       key={h.id}
@@ -179,15 +194,33 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
                       <div className="aaa-hero-top">
                         <img src={h.portrait} alt={h.name} className="aaa-hero-img" />
                         <div className="aaa-hero-meta">
-                          <span className={`aaa-hero-type ${h.isLanded ? "landed" : "merc"}`}>
-                            {h.isLanded ? "👑 영주" : "⚔ 용병단장"}
-                          </span>
+                          <div style={{ display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap", marginBottom: 2 }}>
+                            <span className={`aaa-hero-type ${h.isLanded ? "landed" : "merc"}`} style={{ marginBottom: 0 }}>
+                              {h.isLanded ? "👑 영주" : "⚔ 용병단장"}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: 10,
+                                fontWeight: 800,
+                                padding: "1px 6px",
+                                borderRadius: 99,
+                                background: ds.bg,
+                                border: `1px solid ${ds.border}`,
+                                color: ds.color,
+                              }}
+                            >
+                              {ds.icon} {h.startDiffLabel || "보통"}
+                            </span>
+                          </div>
                           <b>{h.name}</b>
                           <small>{h.epithet}</small>
                         </div>
                       </div>
                       <div className="aaa-hero-fac" style={{ color: startFac?.color || "var(--gold2)" }}>
-                        시작 세력: {startFac?.name || "대륙 변경"}
+                        시작 세력: {startFac?.name || "대륙 변경"} · 👥 초기 {h.startRosterSize || 4}인
+                      </div>
+                      <div style={{ fontSize: 10.5, color: ds.color, fontWeight: 600 }}>
+                        {h.startDiffReason}
                       </div>
                       <p className="aaa-hero-desc">{h.desc}</p>
                       <div className="aaa-hero-stats">

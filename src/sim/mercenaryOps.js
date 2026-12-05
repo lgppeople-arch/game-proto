@@ -58,42 +58,42 @@ export const FM_ATTR_GROUPS = [
     id: "tech",
     title: "⚔ 전투 기술 (Technical)",
     attrs: [
-      { key: "melee",     label: "근접전" },
-      { key: "ranged",    label: "사격술" },
-      { key: "shield",    label: "방패술" },
-      { key: "armor",     label: "갑옷운용" },
-      { key: "precision", label: "치명타" },
-      { key: "siege",     label: "공성술" },
-      { key: "riding",    label: "기마술" },
-      { key: "arcana",    label: "비전술" },
+      { key: "melee",     label: "근접전",   desc: "검·창·도끼 근접 명중률과 교전 숙련도" },
+      { key: "ranged",    label: "사격술",   desc: "활·석궁 원거리 명중률 및 유효 사거리 보정" },
+      { key: "shield",    label: "방패술",   desc: "방패 막기 확률 및 근접 회피 보너스" },
+      { key: "armor",     label: "갑옷운용", desc: "중갑 착용 시 피로·회피 패널티 경감" },
+      { key: "precision", label: "치명타",   desc: "급소 타격 치명타 확률과 추가 피해 배율" },
+      { key: "siege",     label: "공성술",   desc: "성채 공성 시 방어선 파괴 속도 가속" },
+      { key: "riding",    label: "기마술",   desc: "기병 돌격 위력 및 대륙 행군 효율" },
+      { key: "arcana",    label: "비전술",   desc: "마법·성광 치유 위력 및 저주 저항" },
     ],
   },
   {
     id: "mental",
     title: "🧠 정신 · 전술 (Mental)",
     attrs: [
-      { key: "bravery",       label: "용기" },
-      { key: "determination", label: "결단력" },
-      { key: "tactics",       label: "전술이해" },
-      { key: "leadership",    label: "리더십" },
-      { key: "teamwork",      label: "팀워크" },
-      { key: "concentration", label: "집중력" },
-      { key: "composure",     label: "침착성" },
-      { key: "bargaining",    label: "교역협상" },
+      { key: "bravery",       label: "용기",     desc: "피격·아군 쓰러짐 시 사기 붕괴(도주) 저항" },
+      { key: "determination", label: "결단력",   desc: "잠재력(PA) 도달 성장 속도 & 열세 반전력" },
+      { key: "tactics",       label: "전술이해", desc: "팀 전술 숙련도 기여 및 매복·반격 대처" },
+      { key: "leadership",    label: "리더십",   desc: "주장·참모 임명 시 부대 전체 사기 버프" },
+      { key: "teamwork",      label: "팀워크",   desc: "인접 아군 협공 명중 및 시너지 효과" },
+      { key: "concentration", label: "집중력",   desc: "전투 후반 실수(대실패) 방지 & 명중 유지" },
+      { key: "composure",     label: "침착성",   desc: "적 포위·저주 상황에서도 안정된 판단 유지" },
+      { key: "bargaining",    label: "교역협상", desc: "지역 교역 시세 할인·프리미엄 및 계약 보수" },
     ],
   },
   {
     id: "phys",
     title: "💪 신체 · 기량 (Physical)",
     attrs: [
-      { key: "stamina",   label: "체력" },
-      { key: "strength",  label: "근력" },
-      { key: "agility",   label: "민첩성" },
-      { key: "reflexes",  label: "반사신경" },
-      { key: "toughness", label: "강인함" },
-      { key: "recovery",  label: "회복력" },
-      { key: "pace",      label: "행군속도" },
-      { key: "balance",   label: "균형감" },
+      { key: "stamina",   label: "체력",     desc: "전투 피로도(AP) 유지력 및 장기전 지구력" },
+      { key: "strength",  label: "근력",     desc: "근접 물리 피해량 및 상단 화물 적재력" },
+      { key: "agility",   label: "민첩성",   desc: "적 공격 회피율 및 험지 기동성" },
+      { key: "reflexes",  label: "반사신경", desc: "행동 순서(선공권) 및 즉각 대응 능력" },
+      { key: "toughness", label: "강인함",   desc: "최대 체력 및 출혈·독·부상 내성" },
+      { key: "recovery",  label: "회복력",   desc: "전투·훈련 후 체력 및 부상 자연 회복 속도" },
+      { key: "pace",      label: "행군속도", desc: "대륙 이동·상단 호위 기동 속도" },
+      { key: "balance",   label: "균형감",   desc: "넉백·기절·돌격 충격 저항력" },
     ],
   },
 ];
@@ -246,6 +246,11 @@ export function applyCampaignDailyEconomy(world, camp, daysElapsed = 1) {
     }
   }
   return { wagePaid, taxEarned, aged };
+}
+
+export function getSquadCap(camp) {
+  const held = camp?.playerHeldCounties?.length || 0;
+  return held > 0 ? 30 : 24;
 }
 
 export function getCargoUsed(camp) {
