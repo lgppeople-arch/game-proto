@@ -157,12 +157,13 @@ export default function PixiContinent({
           PIXI.Assets.load("./ui/icon-church.png").catch(() => null),
           PIXI.Assets.load("./ui/icon-caravan.png").catch(() => null),
           PIXI.Assets.load("./ui/icon-galleon.png").catch(() => null),
-        ]).then(([capTex, casTex, dunTex, armTex, elfTex, dwfTex, demTex, chuTex, carTex, galTex]) => {
+          PIXI.Assets.load("./ui/icon-mercenary.png").catch(() => null),
+        ]).then(([capTex, casTex, dunTex, armTex, elfTex, dwfTex, demTex, chuTex, carTex, galTex, mercTex]) => {
           if (destroyed || !st.ready) return;
           st.textures = {
             capital: capTex, castle: casTex, dungeon: dunTex, army: armTex,
             elf: elfTex, dwarf: dwfTex, demon: demTex, church: chuTex,
-            caravan: carTex, galleon: galTex,
+            caravan: carTex, galleon: galTex, mercenary: mercTex,
           };
           st.builtWorldSeed = null;
           redrawWorld(st);
@@ -770,14 +771,16 @@ export default function PixiContinent({
       }
       const px = ax + ox;
       const py = ay + oy;
-      if (armTex) {
-        const aSp = new PIXI.Sprite(armTex);
+      const mercTex = st.textures?.mercenary;
+      const useTex = a.isMercenary && mercTex ? mercTex : armTex;
+      if (useTex) {
+        const aSp = new PIXI.Sprite(useTex);
         aSp.anchor.set(0.5, 0.8);
-        const asz = a.isMercenary ? 92 : 124;
+        const asz = a.isMercenary ? 112 : 124;
         aSp.width = asz;
         aSp.height = asz;
         aSp.position.set(px, py);
-        aSp.tint = col;
+        if (!a.isMercenary) aSp.tint = col;
         st.dynSpriteLayer.addChild(aSp);
       }
     }
