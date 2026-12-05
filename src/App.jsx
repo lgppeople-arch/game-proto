@@ -14,6 +14,7 @@ import GrandContinentScreen from "./ui/GrandContinentScreen.jsx";
 import { createWorld } from "./sim/simulation.js";
 import { STARTING_HEROES } from "./sim/bookmarks.js";
 import { applyPostBattleFmGrowth } from "./sim/mercenaryOps.js";
+import { preloadCodexRuntime, rollCodexBattleEvent, rollCodexLootItem, rollCodexDungeonBoss, rollCodexInjury } from "./engine/codexRuntime.js";
 import { CardArtIcon, AffixIcon, IntentIcon, UI_ICONS } from "./ui/GameIcons.jsx";
 
 const SPEEDS = [1, 2, 4];
@@ -55,8 +56,15 @@ export default function App() {
   const [speedIdx, setSpeedIdx] = useState(0);
   const [sfx, setSfx] = useState(isSfxEnabled());
   const [modal, setModal] = useState(null); // null | { type: "sheet"|"camp"|"levelup"|"result"|"codex", ... }
+  const [battleBanner, setBattleBanner] = useState(null);
   const battleRecordedRef = useRef(false);
+  const lastAmbushRoundRef = useRef(0);
   const aiTimerRef = useRef(null);
+
+  // Preload the 23,355 Codex assets once into live runtime pools (ambushes, loot, bosses, injuries)
+  useEffect(() => {
+    preloadCodexRuntime();
+  }, []);
 
   const saved = loadCampaign();
   const saveMeta = saved
@@ -141,26 +149,57 @@ export default function App() {
     setModal(c.status === "camp" ? { type: "camp" } : null);
   };
 
-  const handleStartTacticalFromCounty = (county) => {
+  const handleStartTacticalFromCounty = (county, battleOpts = {}) => {
     if (!camp || !county) return;
     const f = simWorld?.factions[county.factionId];
+    const isDungeon = !!battleOpts.isDungeon;
+    const site = battleOpts.site || null;
+    const biome = isDungeon
+      ? "dungeon"
+      : county.besiegedByArmyId
+      ? "siege"
+      : f?.group === "demon" || county.terrain === "wasteland"
+      ? "demon"
+      : f?.group === "elf" || county.terrain === "forest"
+      ? "elf"
+      : f?.group === "dwarf" || county.terrain === "mountain" || county.terrain === "hills"
+      ? "dwarf"
+      : "plains";
     const biomeBg =
-      f?.group === "demon" || county.terrain === "wasteland"
+      biome === "demon" || biome === "dungeon"
         ? "./ui/bg-demon.jpg"
-        : f?.group === "elf" || county.terrain === "forest"
+        : biome === "elf"
         ? "./ui/bg-elf.jpg"
-        : f?.group === "dwarf" || county.terrain === "mountain" || county.terrain === "hills"
+        : biome === "dwarf" || biome === "siege"
         ? "./ui/bg-dwarf.jpg"
         : "./ui/camp-bg.jpg";
-    camp.stageIndex = f?.group === "demon" ? 2 : county.development >= 12 ? 1 : 0;
+    const bossInfo = isDungeon
+      ? rollCodexDungeonBoss((camp.seed || 1001) + (simWorld?.day || 1) * 37, biome, site?.danger || 2)
+      : null;
+    camp.stageIndex = isDungeon ? Math.min(2, Math.max(0, (site?.danger || 2) - 1)) : f?.group === "demon" ? 2 : county.development >= 12 ? 1 : 0;
     camp.activeWorldNode = {
       id: county.id,
       name: county.name,
       region: simWorld?.duchies[county.duchyId]?.name || "",
-      type: f?.group === "demon" ? "elite" : "battle",
+      type: isDungeon ? "dungeon" : f?.group === "demon" ? "elite" : "battle",
       stageIdx: camp.stageIndex,
+      biome,
       biomeBg,
+      isDungeon,
+      siteId: site?.id || null,
+      siteName: site?.name || null,
+      siteDanger: site?.danger || 1,
+      siteRewardGold: site?.rewardGold || 200,
+      siteRewardRenown: site?.rewardRenown || 25,
+      bossName: bossInfo?.name || null,
+      seedOffset: ((simWorld?.day || 1) * 131 + (county.x || 17)) >>> 0,
     };
+    setBattleBanner(
+      isDungeon && bossInfo
+        ? { badge: `🏰 던전 토벌 · 위험도 ${site?.danger || 2}`, title: `${site?.name} — 보스 「${bossInfo.name}」`, desc: `고유기: ${bossInfo.signatureSkill}` }
+        : null
+    );
+    lastAmbushRoundRef.current = 0;
     setScreen("battle");
     setModal(null);
     startStage(camp, auto);
@@ -192,14 +231,76 @@ export default function App() {
     });
 
     const newLines = evs.map((ev) => formatEventLine(battle, ev)).filter(Boolean);
+
+    // Mid-battle Codex Surprise / Ambush / Weather Event (from 489 battle-events-ambushes pool!)
+    const roundEv = evs.find((e) => e.t === "round");
+    if (roundEv && (roundEv.round === 2 || roundEv.round === 4) && lastAmbushRoundRef.current < roundEv.round && !battle.over) {
+      lastAmbushRoundRef.current = roundEv.round;
+      const amb = rollCodexBattleEvent(battle.seed, battle.biome, roundEv.round);
+      if (amb) {
+        if (amb.mechType === "ally_rally") {
+          battle.units.forEach((u) => { if (u.side === "ally" && u.alive) u.morale = Math.min(100, (u.morale || 70) + 8); });
+        } else if (amb.mechType === "enemy_shock") {
+          battle.units.forEach((u) => { if (u.side === "enemy" && u.alive) u.morale = Math.max(10, (u.morale || 70) - 10); });
+        } else if (amb.mechType === "ambush_chip") {
+          battle.units.forEach((u) => {
+            if (!u.alive) return;
+            u.hp = Math.max(1, u.hp - (u.side === "enemy" ? 6 : 4));
+          });
+        } else if (amb.mechType === "ap_surge") {
+          battle.units.forEach((u) => { if (u.side === "ally" && u.alive) u.fatigue = Math.max(0, (u.fatigue || 0) - 4); });
+        }
+        setBattleBanner({ badge: `⚡ ${amb.group}`, title: amb.title, desc: `${amb.summary} — ${amb.effect}` });
+        newLines.push({ cls: "crit", text: `⚡ [전장 돌발] ${amb.title}: ${amb.summary}` });
+      }
+    }
+
     if (newLines.length) setLogs((prev) => [...prev, ...newLines].slice(-180));
 
     if (battle.over && camp && !battleRecordedRef.current) {
       Engine.finishStageBattle(camp, battle);
+      const extraLogs = [];
       const fmGrew = applyPostBattleFmGrowth(camp, battle.stageName || "야전");
       if (fmGrew.length) {
-        setLogs((prev) => [...prev, ...fmGrew.map((t) => ({ cls: "crit", text: `📈 [실전 성장] ${t}` }))].slice(-180));
+        fmGrew.forEach((t) => extraLogs.push({ cls: "crit", text: `📈 [실전 성장] ${t}` }));
       }
+      // Codex Loot Drops & Dungeon Completion Hoard!
+      if (battle.winner === "ally") {
+        const dropCount = battle.isDungeon ? 2 : 1;
+        for (let di = 0; di < dropCount; di++) {
+          const dropped = rollCodexLootItem(camp, (battle.seed || 1) + di * 97 + (simWorld?.day || 1), {
+            isDungeon: battle.isDungeon,
+            minDanger: battle.siteDanger || 1,
+          });
+          if (dropped) {
+            extraLogs.push({ cls: "crit", text: `💎 [전리품 획득] [${dropped.codexRarityLabel}] ${dropped.name} (${dropped.slot}) — 캐릭터 시트에서 장착 가능!` });
+          }
+        }
+        if (battle.isDungeon && battle.siteId && simWorld?.sites) {
+          const stSite = simWorld.sites.find((s) => s.id === battle.siteId);
+          if (stSite) stSite.cleared = true;
+          const bonusG = camp.activeWorldNode?.siteRewardGold || 240;
+          const bonusR = camp.activeWorldNode?.siteRewardRenown || 30;
+          camp.crowns += bonusG;
+          camp.renown = (camp.renown || 60) + bonusR;
+          extraLogs.push({ cls: "round", text: `🏆 [던전 정복!] ${battle.siteName} 완전 토벌! 보물 상자 +${bonusG}G · 명성 +${bonusR}` });
+          if (simWorld.chronicle) {
+            simWorld.chronicle.unshift({
+              day: simWorld.day, year: simWorld.year, month: simWorld.month,
+              text: `[던전 정복] 플레이어 용병단이 '${battle.siteName}' 던전 보스를 격파하고 고대 전리품을 손에 넣었다!`,
+            });
+          }
+        }
+      }
+      // Roll Codex Injury flavor if any ally ended critically wounded
+      const wounded = battle.units.find((u) => u.side === "ally" && u.alive && u.hp < u.maxHp * 0.35);
+      if (wounded) {
+        const inj = rollCodexInjury((battle.seed || 1) + wounded.hp * 13);
+        if (inj) {
+          extraLogs.push({ cls: "break", text: `🩹 [전투 중상] ${wounded.name}: 「${inj.name}」 (${inj.effect})` });
+        }
+      }
+      if (extraLogs.length) setLogs((prev) => [...prev, ...extraLogs].slice(-180));
       battleRecordedRef.current = true;
       saveCampaign(camp);
       setModal({ type: "result" });
@@ -464,11 +565,47 @@ export default function App() {
           }}
         >
           <div className="legend-bar">
-            <span><i style={{ background: "#2a2530" }} />평지</span>
-            <span><i style={{ background: "#264a36" }} />숲(회피+15)</span>
-            <span><i style={{ background: "#6e5a44" }} />언덕(명중+10)</span>
-            <span>휠 확대/축소 · 우클릭 드래그 이동 · 더블클릭 초기화</span>
+            {battle?.isDungeon ? (
+              <>
+                <span><i style={{ background: "#2b2a34" }} />석판 바닥</span>
+                <span><i style={{ background: "#4d4b5c" }} />석조 기둥(회피+15)</span>
+                <span><i style={{ background: "#7c5838" }} />고대 제단(명중+10)</span>
+                <span style={{ color: "#f6c967", fontWeight: 700 }}>🏰 던전 모드</span>
+              </>
+            ) : (
+              <>
+                <span><i style={{ background: "#2a2530" }} />평지</span>
+                <span><i style={{ background: "#264a36" }} />{battle?.biome === "demon" ? "용암 암반" : battle?.biome === "dwarf" ? "빙벽 엄폐" : "숲"}(회피+15)</span>
+                <span><i style={{ background: "#6e5a44" }} />{battle?.biome === "dwarf" ? "설산 고지" : "언덕"}(명중+10)</span>
+              </>
+            )}
+            <span>휠 확대/축소 · 우클릭 드래그 · 더블클릭 초기화</span>
           </div>
+          {battleBanner && (
+            <div
+              onClick={() => setBattleBanner(null)}
+              title="클릭하여 닫기"
+              style={{
+                position: "absolute",
+                top: 40,
+                left: "50%",
+                transform: "translateX(-50%)",
+                zIndex: 18,
+                maxWidth: 560,
+                padding: "8px 14px",
+                borderRadius: 10,
+                background: "linear-gradient(180deg, rgba(22, 16, 26, 0.94), rgba(11, 13, 20, 0.94))",
+                border: "1px solid rgba(235, 188, 96, 0.65)",
+                boxShadow: "0 10px 28px rgba(0,0,0,0.7)",
+                cursor: "pointer",
+                textAlign: "center",
+              }}
+            >
+              <div style={{ fontSize: 10.5, color: "#f3c76b", fontWeight: 800, letterSpacing: "0.04em" }}>{battleBanner.badge}</div>
+              <div style={{ fontSize: 13.5, color: "#fff4dc", fontWeight: 800, margin: "2px 0" }}>{battleBanner.title}</div>
+              <div style={{ fontSize: 11.5, color: "#cbd6e8", lineHeight: 1.4 }}>{battleBanner.desc}</div>
+            </div>
+          )}
           {battle && (
             <PixiBattlefield
               battleState={battle}

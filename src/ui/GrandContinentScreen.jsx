@@ -433,15 +433,14 @@ export default function GrandContinentScreen({
       onWorldTick();
       return;
     }
-    site.cleared = true;
-    camp.crowns += Math.round(site.rewardGold * 0.4);
-    camp.renown = (camp.renown || 60) + site.rewardRenown;
+    camp.crowns += Math.round(site.rewardGold * 0.25);
+    camp.renown = (camp.renown || 60) + Math.round(site.rewardRenown * 0.5);
     world.chronicle.unshift({
       day: world.day, year: world.year, month: world.month,
-      text: `[모험] 플레이어 용병단이 '${site.name}' 토벌전에 돌입했다!`
+      text: `[던전 돌입] 플레이어 용병단이 '${site.name}' (위험도 ${site.danger || 1}) 지하 던전 토벌전에 돌입했다!`
     });
-    flash(`⚔ ${site.name} 소탕 출정! (선금 +${Math.round(site.rewardGold * 0.4)}G · 명성 +${site.rewardRenown})`);
-    onStartTacticalBattle(selCounty);
+    flash(`🏰 [던전 돌입] ${site.name} 지하 석실로 진입합니다!`);
+    onStartTacticalBattle(selCounty, { isDungeon: true, site });
   };
 
   const handleArmyAction = (army, action) => {

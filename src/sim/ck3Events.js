@@ -1,4 +1,6 @@
-// 15 Rich CK3 x Battle Brothers Narrative Events (Road, Trade, Squad, Intrigue, Crusade)
+// 15 Rich CK3 x Battle Brothers Narrative Events + 217 DeepSeek/GPT Camp & Journey Events = 232 Live Events!
+import { GAME_DATA } from "../data/gameData.js";
+
 export const CK3_EVENTS = [
   {
     id: "ev_001",
@@ -182,16 +184,76 @@ export const CK3_EVENTS = [
   }
 ];
 
+function convertCampEventsToNarrative() {
+  const list = GAME_DATA?.campEvents || [];
+  return list.map((ev, idx) => {
+    const region = ev.region || "대륙 변경";
+    let category = "road";
+    if (/마족|심연|균열|화산|황무지/.test(region + ev.title)) category = "crusade";
+    else if (/상단|교역|시장|항구|도시/.test(region + ev.title)) category = "trade";
+    else if (/야영|용병|동료|훈련/.test(region + ev.title)) category = "squad";
+    else if (/궁정|밀서|암살|첩보|귀족/.test(region + ev.title)) category = "intrigue";
+
+    const choices = (ev.choices || []).map((ch, ci) => {
+      const ef = ch.effects || {};
+      const crowns = Number(ef.crowns) || 0;
+      const morale = Number(ef.moraleAll) || 0;
+      const heal = Number(ef.healAll) || 0;
+      const addCurse = !!ef.addCurse;
+      const parts = [];
+      if (crowns) parts.push(`금화 ${crowns > 0 ? "+" : ""}${crowns}`);
+      if (morale) parts.push(`사기 ${morale > 0 ? "+" : ""}${morale}`);
+      if (heal) parts.push(`체력 ${heal > 0 ? "+" : ""}${heal}`);
+      if (addCurse) parts.push("저주 주의");
+      const suffix = parts.length ? ` (${parts.join(", ")})` : "";
+      return {
+        id: `c${ci + 1}`,
+        label: `${ch.label}${suffix}`,
+        resultText: ch.resultText || "",
+        tone: ci === 0 ? "primary" : addCurse ? "danger" : "normal",
+        effects: {
+          crowns,
+          provisions: 0,
+          renown: morale > 5 ? 6 : 0,
+          intel: category === "intrigue" ? 6 : 0,
+          stress: morale < 0 ? 6 : morale > 5 ? -5 : 0,
+          morale,
+          healAll: heal,
+          startBattle: false,
+        },
+      };
+    });
+
+    return {
+      id: `camp_${ev.id || idx}`,
+      category,
+      badge: `🏕 여정 사건 · ${region}`,
+      title: ev.title,
+      desc: ev.text,
+      choices: choices.length ? choices : [{ id: "c1", label: "지나친다", tone: "normal", effects: { crowns: 0, provisions: 0, renown: 0, intel: 0, stress: 0, morale: 0, startBattle: false } }],
+    };
+  });
+}
+
+let ALL_EVENTS_CACHE = null;
+export function getAllContinentEvents() {
+  if (!ALL_EVENTS_CACHE) {
+    ALL_EVENTS_CACHE = [...CK3_EVENTS, ...convertCampEventsToNarrative()];
+  }
+  return ALL_EVENTS_CACHE;
+}
+
 export function rollNarrativeEvent(world, countyId, camp, force = false) {
   const c = world?.counties?.[countyId];
   if (!c) return null;
   if (!force && Math.random() > 0.55) return null;
 
+  const allEvents = getAllContinentEvents();
   if (!camp.seenEventIds) camp.seenEventIds = [];
-  let pool = CK3_EVENTS.filter((e) => !camp.seenEventIds.includes(e.id));
+  let pool = allEvents.filter((e) => !camp.seenEventIds.includes(e.id));
   if (pool.length === 0) {
     camp.seenEventIds = [];
-    pool = CK3_EVENTS;
+    pool = allEvents;
   }
 
   // Contextual weighting based on region & faction

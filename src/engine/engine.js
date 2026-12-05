@@ -44,7 +44,42 @@ const _scope = { GAME_DATA };
   function generateMap(state) {
     var cols = D.map.cols, rows = D.map.rows, tiles = [];
     for (var i = 0; i < cols * rows; i++) tiles.push("plain");
-    state.map = { cols: cols, rows: rows, tiles: tiles };
+    state.map = { cols: cols, rows: rows, tiles: tiles, props: [] };
+    if (state.isDungeon) {
+      // Dedicated Dungeon Chamber Layout: symmetrical nave pillars (cover), elevated central altar dais, braziers & boss chest
+      var midR = Math.floor(rows / 2);
+      var midC = Math.floor(cols / 2);
+      // Symmetrical carved stone pillars (use "forest" cover bonus: evasion +15)
+      var pillarCols = [3, 6, cols - 4];
+      var pillarRows = [1, rows - 2];
+      for (var pi = 0; pi < pillarCols.length; pi++) {
+        for (var pj = 0; pj < pillarRows.length; pj++) {
+          var pc = pillarCols[pi], pr = pillarRows[pj];
+          if (pc >= 2 && pc <= cols - 3 && pr >= 0 && pr < rows) {
+            tiles[pr * cols + pc] = "forest";
+            state.map.props.push({ col: pc, row: pr, kind: "pillar" });
+          }
+        }
+      }
+      // Central elevated stone dais / ritual altar ("hill": accuracy +10)
+      for (var dc = -1; dc <= 1; dc++) {
+        for (var dr = -1; dr <= 1; dr++) {
+          var hc = midC + dc, hr = midR + dr;
+          if (hc >= 2 && hc <= cols - 3 && hr >= 0 && hr < rows && Math.abs(dc) + Math.abs(dr) <= 1) {
+            tiles[hr * cols + hc] = "hill";
+          }
+        }
+      }
+      state.map.props.push({ col: midC, row: midR, kind: "altar" });
+      // Flickering wall braziers along the chamber
+      state.map.props.push({ col: 2, row: 0, kind: "brazier" });
+      state.map.props.push({ col: 2, row: rows - 1, kind: "brazier" });
+      state.map.props.push({ col: cols - 3, row: 0, kind: "brazier" });
+      state.map.props.push({ col: cols - 3, row: rows - 1, kind: "brazier" });
+      // Boss treasure chest in the rear crypt
+      state.map.props.push({ col: cols - 1, row: midR, kind: "chest" });
+      return;
+    }
     function grow(type, clusters) {
       var n = rRange(state, clusters);
       for (var k = 0; k < n; k++) {
@@ -309,6 +344,11 @@ const _scope = { GAME_DATA };
     var state = {
       seed: seed, rng: seed, round: 0, units: [], order: [], turnIndex: -1, activeId: null,
       over: false, winner: null, endReason: null, log: [], seq: 0, stageName: opts.stageName || null,
+      biome: opts.biome || "plains",
+      isDungeon: !!opts.isDungeon,
+      siteId: opts.siteId || null,
+      siteName: opts.siteName || null,
+      siteDanger: opts.siteDanger || 1,
       control: { ally: (opts.control && opts.control.ally) || "human", enemy: (opts.control && opts.control.enemy) || "ai" }
     };
     generateMap(state);
@@ -339,8 +379,16 @@ const _scope = { GAME_DATA };
     // 적
     var g = opts.enemyGroup || D.enemyGroup, count = rRange(state, g.count);
     var lt = D.enemyTypes[g.leader];
-    var leaderUnit = makeUnit(state, "enemy", lt, { name: lt.name, role: lt.short, typeKey: g.leader, traits: (lt.traits || []).slice() });
+    var leaderName = opts.bossName || lt.name;
+    var leaderUnit = makeUnit(state, "enemy", lt, { name: leaderName, role: opts.isDungeon ? "던전 보스" : lt.short, typeKey: g.leader, traits: (lt.traits || []).slice() });
     if (opts.leaderBonusHp) { leaderUnit.maxHp += opts.leaderBonusHp; leaderUnit.hp += opts.leaderBonusHp; }
+    if (opts.isDungeon) {
+      var dBonus = 18 + (opts.siteDanger || 1) * 12;
+      leaderUnit.maxHp += dBonus;
+      leaderUnit.hp += dBonus;
+      leaderUnit.maxArmor = (leaderUnit.maxArmor || 0) + 15 + (opts.siteDanger || 1) * 6;
+      leaderUnit.armor = leaderUnit.maxArmor;
+    }
     var totalW = g.pool.reduce(function (a, p) { return a + p[1]; }, 0);
     var tally = {};
     for (var e = 1; e < count; e++) {
@@ -1380,13 +1428,23 @@ const _scope = { GAME_DATA };
     opts = opts || {};
     var stage = EX.stages[camp.stageIndex];
     if (!stage) throw new Error("진행할 원정 단계가 없음: " + camp.stageIndex);
-    var battleSeed = ((camp.seed * 31 + camp.stageIndex * 997 + 17) >>> 0);
+    var node = camp.activeWorldNode || {};
+    var isDungeon = !!(opts.isDungeon || node.isDungeon);
+    var biome = opts.biome || node.biome || (isDungeon ? "dungeon" : "plains");
+    var battleSeed = ((camp.seed * 31 + camp.stageIndex * 997 + 17 + (node.seedOffset || 0)) >>> 0);
     camp.status = "battle";
     var starters = camp.roster.filter(function (m) { return m.starter !== false; }).slice(0, 6);
     var battleRoster = starters.length ? starters : camp.roster.slice(0, 6);
     var st = createBattle({
       seed: battleSeed, control: opts.control, allyMercs: battleRoster,
-      enemyGroup: stage.enemyGroup, leaderBonusHp: stage.leaderBonusHp || 0, stageName: stage.name
+      enemyGroup: stage.enemyGroup, leaderBonusHp: stage.leaderBonusHp || 0,
+      stageName: node.siteName ? ("[던전] " + node.siteName) : (node.name ? (node.name + " 전장") : stage.name),
+      biome: biome,
+      isDungeon: isDungeon,
+      siteId: node.siteId || null,
+      siteName: node.siteName || null,
+      siteDanger: node.siteDanger || 1,
+      bossName: node.bossName || null,
     });
     // Wire FM 24-Attributes (1-20) & Team Mentality into live tactical combat stats!
     var capMerc = camp.roster.find(function (m) { return m.id === camp.captainId; }) || battleRoster[0];

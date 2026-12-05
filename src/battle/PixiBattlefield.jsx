@@ -278,49 +278,114 @@ export default function PixiBattlefield({
     const { battleState: S, cursor: cur, selCard: sc, selCmd: cmdKey } = propsRef.current;
     if (!st || !st.ready || !S) return;
 
-    // Rebuild static terrain tiles only when seed/map changes
-    const mKey = `${S.seed}_${S.map.cols}_${S.map.rows}_${S.stageName || ""}`;
+    // Rebuild static terrain tiles only when seed/map/biome changes
+    const biome = S.isDungeon ? "dungeon" : (S.biome || "plains");
+    const mKey = `${S.seed}_${S.map.cols}_${S.map.rows}_${S.stageName || ""}_${biome}`;
     if (st.mapKey !== mKey) {
       st.mapKey = mKey;
       st.tileLayer.removeChildren().forEach((c) => c.destroy());
       st.unitLayer.removeChildren().forEach((c) => c.destroy());
       st.unitNodes.clear();
 
+      const BIOME_PALETTES = {
+        plains:  { plain: [0x2a3328, 0x252d24], forest: [0x1b3324, 0x162b1e], hill: [0x473c2e, 0x3d3326], rim: 0x121611, stroke: 0x5c6b54, alpha: 0.84 },
+        elf:     { plain: [0x1c2c2b, 0x182626], forest: [0x133229, 0x0f2921], hill: [0x2b3e3b, 0x243533], rim: 0x0b1615, stroke: 0x4b8779, alpha: 0.84 },
+        dwarf:   { plain: [0x2d3540, 0x272e38], forest: [0x3b4858, 0x333f4d], hill: [0x4e5968, 0x434d5b], rim: 0x141920, stroke: 0x8ea4bd, alpha: 0.86 },
+        demon:   { plain: [0x24191c, 0x1e1518], forest: [0x3a1c19, 0x301614], hill: [0x3d2622, 0x331f1b], rim: 0x110a0c, stroke: 0x993e2e, alpha: 0.85 },
+        dungeon: { plain: [0x23222b, 0x1d1c24], forest: [0x353342, 0x2c2b38], hill: [0x45352b, 0x3a2c24], rim: 0x0d0c12, stroke: 0x6f6880, alpha: 0.90 },
+        siege:   { plain: [0x2f2d2c, 0x282625], forest: [0x3e352b, 0x342c24], hill: [0x4b443c, 0x403a33], rim: 0x141210, stroke: 0x8a7d6c, alpha: 0.86 },
+      };
+      const pal = BIOME_PALETTES[biome] || BIOME_PALETTES.plains;
+      const propMap = new Map();
+      (S.map.props || []).forEach((pr) => propMap.set(`${pr.col},${pr.row}`, pr.kind));
+
       const gTiles = new PIXI.Graphics();
       const gDeco = new PIXI.Graphics();
+
       for (let r = 0; r < S.map.rows; r++) {
         for (let c = 0; c < S.map.cols; c++) {
           const p = hexToWorld(c, r);
           const t = Engine.terrainAt(S, c, r);
-          const fill = t === "forest" ? 0x17291f : t === "hill" ? 0x332922 : 0x201c24;
-          const pts = hexPolyPoints(p.x, p.y, HEX - 0.8);
-          gTiles.poly(pts).fill({ color: fill }).stroke({ color: 0x09070c, width: 1.4 });
+          const h = ((c * 73 + r * 137 + (S.seed & 255)) & 1);
+          const fill = (pal[t] || pal.plain)[h];
 
-          if (t === "forest") {
-            [
-              [-7, 4, 1],
-              [6, -3, 0.9],
-              [1, 8, 0.82],
-            ].forEach(([ox, oy, scF]) => {
-              const tx = p.x + ox;
-              const ty = p.y + oy;
-              gDeco
-                .poly([tx, ty - 10 * scF, tx + 6 * scF, ty + 2 * scF, tx - 6 * scF, ty + 2 * scF])
-                .fill({ color: 0x284a36 })
-                .stroke({ color: 0x0b140f, width: 1 });
-              gDeco
-                .poly([tx, ty - 13 * scF, tx + 4.5 * scF, ty - 4 * scF, tx - 4.5 * scF, ty - 4 * scF])
-                .fill({ color: 0x3a6b4d });
-            });
+          // 2.5D Hex Slab extruded lower rim for tabletop depth
+          const rimPts = hexPolyPoints(p.x, p.y + 4.5, HEX - 0.8);
+          gTiles.poly(rimPts).fill({ color: pal.rim, alpha: 0.82 });
+
+          // Main top hex surface (elevated slightly on hills/altars)
+          const yLift = t === "hill" ? -2.5 : 0;
+          const pts = hexPolyPoints(p.x, p.y + yLift, HEX - 1.0);
+          gTiles.poly(pts).fill({ color: fill, alpha: pal.alpha }).stroke({ color: pal.stroke, alpha: 0.42, width: 1.2 });
+
+          // Subtle inner stone/flagstone/frost detail
+          if (biome === "dungeon" || biome === "siege") {
+            gTiles.moveTo(p.x - 10, p.y + yLift - 4).lineTo(p.x + 10, p.y + yLift - 4).stroke({ color: 0x0a090e, alpha: 0.35, width: 1 });
+            gTiles.moveTo(p.x, p.y + yLift - 4).lineTo(p.x, p.y + yLift + 10).stroke({ color: 0x0a090e, alpha: 0.35, width: 1 });
+          } else if (biome === "demon" && ((c + r) % 3 === 0)) {
+            gDeco.moveTo(p.x - 9, p.y + 3).lineTo(p.x - 1, p.y - 2).lineTo(p.x + 8, p.y + 4)
+              .stroke({ color: 0xff5a24, alpha: 0.55, width: 1.6 });
+          }
+
+          // Biome-specific terrain props
+          const propKind = propMap.get(`${c},${r}`);
+          if (propKind === "pillar") {
+            // 3D Carved Stone Dungeon Pillar
+            gDeco.ellipse(p.x + 3, p.y + 9, 13, 6).fill({ color: 0x050508, alpha: 0.6 });
+            gDeco.rect(p.x - 9, p.y - 16, 18, 24).fill({ color: 0x575468 }).stroke({ color: 0x1b1a24, width: 1.4 });
+            gDeco.rect(p.x - 11, p.y - 19, 22, 5).fill({ color: 0x76728a }).stroke({ color: 0x1b1a24, width: 1.2 });
+            gDeco.rect(p.x - 11, p.y + 5, 22, 5).fill({ color: 0x454354 }).stroke({ color: 0x1b1a24, width: 1.2 });
+          } else if (propKind === "altar") {
+            // Glowing Ancient Ritual Altar Dais
+            gDeco.circle(p.x, p.y - 2, 14).stroke({ color: 0xe6b85c, alpha: 0.72, width: 1.8 });
+            gDeco.circle(p.x, p.y - 2, 8).fill({ color: 0x8f2d2d, alpha: 0.45 }).stroke({ color: 0xffd780, alpha: 0.8, width: 1.2 });
+          } else if (propKind === "brazier") {
+            // Flickering Torch Brazier with warm radial glow
+            gDeco.circle(p.x, p.y - 2, 26).fill({ color: 0xff7b29, alpha: 0.14 });
+            gDeco.circle(p.x, p.y - 2, 13).fill({ color: 0xffa73b, alpha: 0.24 });
+            gDeco.ellipse(p.x, p.y + 4, 8, 4.5).fill({ color: 0x2b252a }).stroke({ color: 0x78685c, width: 1.2 });
+            gDeco.poly([p.x, p.y - 11, p.x + 5, p.y + 2, p.x - 5, p.y + 2]).fill({ color: 0xff6a1a });
+            gDeco.poly([p.x, p.y - 7, p.x + 2.8, p.y + 1, p.x - 2.8, p.y + 1]).fill({ color: 0xffe066 });
+          } else if (propKind === "chest") {
+            // Gilded Boss Treasure Chest in rear crypt
+            gDeco.circle(p.x, p.y, 18).fill({ color: 0xffd264, alpha: 0.16 });
+            gDeco.roundRect(p.x - 11, p.y - 7, 22, 14, 3).fill({ color: 0x6b4423 }).stroke({ color: 0xf2c663, width: 1.8 });
+            gDeco.moveTo(p.x - 11, p.y - 1).lineTo(p.x + 11, p.y - 1).stroke({ color: 0xf2c663, width: 1.6 });
+            gDeco.rect(p.x - 2.5, p.y - 3, 5, 5).fill({ color: 0xffe699 });
+          } else if (t === "forest") {
+            if (biome === "demon") {
+              // Obsidian volcanic crags + magma pool
+              gDeco.ellipse(p.x, p.y + 4, 14, 7).fill({ color: 0xff491c, alpha: 0.45 });
+              gDeco.poly([p.x - 10, p.y + 5, p.x - 3, p.y - 12, p.x + 4, p.y + 5]).fill({ color: 0x1c1417 }).stroke({ color: 0xff6e38, alpha: 0.65, width: 1 });
+              gDeco.poly([p.x + 1, p.y + 6, p.x + 8, p.y - 8, p.x + 13, p.y + 6]).fill({ color: 0x261a1e }).stroke({ color: 0x80382a, width: 1 });
+            } else if (biome === "dwarf") {
+              // Frosted granite boulders & ice shards
+              gDeco.poly([p.x - 11, p.y + 6, p.x - 4, p.y - 10, p.x + 5, p.y - 5, p.x + 11, p.y + 6]).fill({ color: 0x5c6d80 }).stroke({ color: 0x1d2530, width: 1.2 });
+              gDeco.poly([p.x - 4, p.y - 10, p.x + 5, p.y - 5, p.x + 1, p.y + 1, p.x - 6, p.y - 2]).fill({ color: 0xcfe2f5, alpha: 0.82 });
+            } else if (biome === "siege") {
+              // Wooden siege barricades / cheval-de-frise
+              gDeco.moveTo(p.x - 11, p.y + 6).lineTo(p.x + 11, p.y - 6).stroke({ color: 0x7c5a38, width: 3.2 });
+              gDeco.moveTo(p.x - 11, p.y - 6).lineTo(p.x + 11, p.y + 6).stroke({ color: 0x9c764e, width: 2.6 });
+            } else {
+              // Lush 2.5D Pine / Elven Redwood Canopy
+              const c1 = biome === "elf" ? 0x1f5946 : 0x284a36;
+              const c2 = biome === "elf" ? 0x38856b : 0x3a6b4d;
+              [[-7, 4, 1.05], [6, -3, 0.92], [1, 8, 0.85]].forEach(([ox, oy, scF]) => {
+                const tx = p.x + ox, ty = p.y + oy;
+                gDeco.ellipse(tx + 2, ty + 3, 6 * scF, 3 * scF).fill({ color: 0x050a07, alpha: 0.45 });
+                gDeco.poly([tx, ty - 11 * scF, tx + 6.5 * scF, ty + 2 * scF, tx - 6.5 * scF, ty + 2 * scF])
+                  .fill({ color: c1 }).stroke({ color: 0x0b140f, width: 1 });
+                gDeco.poly([tx, ty - 14 * scF, tx + 4.8 * scF, ty - 4 * scF, tx - 4.8 * scF, ty - 4 * scF])
+                  .fill({ color: c2 });
+              });
+              if (biome === "elf") {
+                gDeco.circle(p.x - 1, p.y - 4, 2.2).fill({ color: 0x7fffe0, alpha: 0.8 });
+              }
+            }
           } else if (t === "hill") {
-            gDeco
-              .moveTo(p.x - 12, p.y + 6)
-              .quadraticCurveTo(p.x, p.y - 10, p.x + 12, p.y + 6)
-              .stroke({ color: 0x856d54, width: 1.6 });
-            gDeco
-              .moveTo(p.x - 7, p.y + 1)
-              .quadraticCurveTo(p.x, p.y - 7, p.x + 7, p.y + 1)
-              .stroke({ color: 0xa88c6c, width: 1.2 });
+            const ridgeCol = biome === "dwarf" ? 0xd9e8f7 : biome === "demon" ? 0xc45a3b : biome === "dungeon" ? 0xc79c5e : 0xa88c6c;
+            gDeco.moveTo(p.x - 13, p.y + 5).quadraticCurveTo(p.x, p.y - 11, p.x + 13, p.y + 5).stroke({ color: ridgeCol, alpha: 0.72, width: 1.8 });
+            gDeco.moveTo(p.x - 8, p.y).quadraticCurveTo(p.x, p.y - 8, p.x + 8, p.y).stroke({ color: ridgeCol, alpha: 0.9, width: 1.3 });
           }
         }
       }
