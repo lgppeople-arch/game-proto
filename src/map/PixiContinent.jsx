@@ -185,15 +185,7 @@ export default function PixiContinent({
           redrawWorld(st);
         });
 
-        // 60 FPS Living Atmospheric FX Ticker (Drifting Clouds, Volcanic Embers, Ocean Glints & Hero Bob!)
-        const clouds = Array.from({ length: 16 }, (_, i) => ({
-          x: (i * 830) % WORLD_W,
-          y: 650 + ((i * 547) % (WORLD_H - 1300)),
-          rx: 280 + (i % 4) * 110,
-          ry: 95 + (i % 3) * 38,
-          spd: 0.45 + (i % 5) * 0.14,
-          alpha: 0.045 + (i % 3) * 0.014,
-        }));
+        // 60 FPS Living Atmospheric FX Ticker (Volcanic Embers, Ocean Glints & Hero Bob)
         const embers = Array.from({ length: 42 }, (_, i) => ({
           x: 8200 + ((i * 193) % 3200),
           y: 1400 + ((i * 311) % 5400),
@@ -215,17 +207,7 @@ export default function PixiContinent({
           const fx = st.fxGfx;
           fx.clear();
 
-          // 1) Drifting soft cloud wisps + subtle ground shadows
-          for (let i = 0; i < clouds.length; i++) {
-            const cl = clouds[i];
-            cl.x += cl.spd * dt;
-            if (cl.x - cl.rx > WORLD_W + 200) cl.x = -cl.rx - 150;
-            fx.ellipse(cl.x + 55, cl.y + 42, cl.rx * 0.9, cl.ry * 0.75).fill({ color: 0x050912, alpha: cl.alpha * 1.15 });
-            fx.ellipse(cl.x, cl.y, cl.rx, cl.ry).fill({ color: 0xf0f4fa, alpha: cl.alpha });
-            fx.ellipse(cl.x + cl.rx * 0.32, cl.y - cl.ry * 0.22, cl.rx * 0.58, cl.ry * 0.65).fill({ color: 0xf0f4fa, alpha: cl.alpha * 0.85 });
-          }
-
-          // 2) Rising volcanic embers over the Eastern Demon Wastes
+          // 1) Rising volcanic embers over the Eastern Demon Wastes
           for (let i = 0; i < embers.length; i++) {
             const em = embers[i];
             em.y -= em.vy * dt;
