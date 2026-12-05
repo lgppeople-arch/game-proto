@@ -7,7 +7,7 @@ import { playSfx } from "../audio/sfx.js";
 import { UI_ICONS } from "./GameIcons.jsx";
 import { CharacterDetailModal, RealmDetailModal } from "./Ck3StatusModals.jsx";
 import { FmMercenaryModal, TradeContractModal } from "./MercenaryOpsModals.jsx";
-import { ensureFmFields, getDailyWageTotal } from "../sim/mercenaryOps.js";
+import { ensureFmFields, getDailyWageTotal, rollRoadEvent } from "../sim/mercenaryOps.js";
 import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack, GiTowerFlag, GiScales } from "react-icons/gi";
 
 const MAP_MODES = [
@@ -62,6 +62,7 @@ export default function GrandContinentScreen({
   const [inspectFactionId, setInspectFactionId] = useState(null);
   const [fmOpen, setFmOpen] = useState(false);
   const [tradeModal, setTradeModal] = useState(null); // null | "trade" | "contracts"
+  const [roadEvent, setRoadEvent] = useState(null);
   ensureFmFields(camp);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchCat, setSearchCat] = useState("all");
@@ -131,7 +132,22 @@ export default function GrandContinentScreen({
   const playerHeldCounties = camp.playerHeldCounties || [];
   const isPlayerLord = playerHeldCounties.length > 0;
   const localArmies = world.armies.filter((a) => a.countyId === selCounty?.id);
+  const localSite = (world.sites || []).find((s) => s.countyId === selCounty?.id && !s.cleared);
+  const isSelCapital = selFaction?.capitalCountyId === selCounty?.id;
+  const lordshipGoldCost = isSelCapital ? 2400 : 1500;
+  const lordshipRenownReq = isSelCapital ? 250 : 150;
   const cr = world.crusade;
+
+  const formatBldEffects = (def) => {
+    if (!def) return "";
+    const parts = [];
+    if (def.tax) parts.push(`월세수 +${def.tax}G`);
+    if (def.levy) parts.push(`징집병 +${def.levy}`);
+    if (def.fort) parts.push(`요새 +${def.fort}`);
+    if (def.food) parts.push(`군량 +${def.food}`);
+    if (def.intel) parts.push(`첩보 +${def.intel}`);
+    return parts.join(" · ");
+  };
   const leader = camp.roster[0];
   const leaderPortrait = camp.playerHero?.portrait || ROLE_PORTRAIT[leader?.role] || "./portraits/knight.jpg";
 
@@ -319,13 +335,112 @@ export default function GrandContinentScreen({
     stepDays(world, 3);
     playSfx("command");
     flash(`${selCounty.name}(${selFaction?.name})으로 행군 완료! (3일 경과)`);
+    const ev = rollRoadEvent(world, selCounty.id);
+    if (ev) setRoadEvent({ ...ev, county: selCounty });
     onWorldTick();
+  };
+
+  const handleResolveRoadEvent = (choiceId) => {
+    if (!roadEvent) return;
+    const targetC = roadEvent.county || playerCounty;
+    setRoadEvent(null);
+    if (choiceId === "fight" || choiceId === "dungeon_fight") {
+      camp.crowns += choiceId === "dungeon_fight" ? 60 : 30;
+      camp.renown = (camp.renown || 60) + (choiceId === "dungeon_fight" ? 25 : 15);
+      flash(choiceId === "dungeon_fight" ? "💀 고대 던전 심부로 돌입합니다!" : "⚔ 산적 매복대와 전술 전투 개시!");
+      onStartTacticalBattle(targetC);
+      return;
+    }
+    if (choiceId === "bribe") {
+      const paid = Math.min(camp.crowns, 45);
+      camp.crowns -= paid;
+      flash(`🪙 통행료 ${paid}G를 지불하고 무사히 통과했습니다.`);
+    } else if (choiceId === "evade") {
+      camp.provisions = Math.max(0, (camp.provisions || 0) - 6);
+      flash("🏃 험로로 우회해 매복을 피했습니다 (군량 -6).");
+    } else if (choiceId === "loot_edge") {
+      camp.crowns += 45;
+      camp.intel = (camp.intel || 20) + 8;
+      flash("🔦 던전 입구 유물 회수! (+45G · 첩보 +8)");
+    } else if (choiceId === "help") {
+      camp.crowns += 75;
+      camp.renown = (camp.renown || 60) + 12;
+      camp.provisions = (camp.provisions || 40) + 6;
+      flash("🛡 상단 구조 완료! (+75G · 명성 +12 · 군량 +6)");
+    } else if (choiceId === "extort") {
+      camp.crowns += 140;
+      camp.renown = Math.max(0, (camp.renown || 60) - 18);
+      flash("🗡 상단에서 140G를 강탈했습니다 (명성 -18).");
+    } else if (choiceId === "spar") {
+      camp.roster.forEach((m) => { m.morale = Math.min(100, (m.morale || 75) + 10); });
+      camp.renown = (camp.renown || 60) + 10;
+      flash("⚔ 베테랑 검객과 모의 대련! (전원 사기 +10% · 명성 +10)");
+    } else if (choiceId === "intel") {
+      if (camp.crowns >= 25) {
+        camp.crowns -= 25;
+        camp.intel = (camp.intel || 20) + 18;
+        flash("👁 대륙 첩보망 정보 입수! (-25G · 첩보 +18)");
+      } else {
+        flash("크라운이 부족해 정보를 사지 못했습니다.");
+      }
+    }
+    playSfx("click");
+    onWorldTick();
+  };
+
+  const handleExploreSite = (site) => {
+    if (!site || site.cleared) return;
+    if (site.type === "shrine") {
+      site.cleared = true;
+      camp.crowns += site.rewardGold;
+      camp.renown = (camp.renown || 60) + site.rewardRenown;
+      camp.roster.forEach((m) => { m.hp = m.maxHp; m.morale = Math.min(100, (m.morale || 75) + 15); });
+      playSfx("command");
+      flash(`⛩ ${site.name} 축복 수령! 전원 완전 회복 · +${site.rewardGold}G · 명성 +${site.rewardRenown}`);
+      onWorldTick();
+      return;
+    }
+    site.cleared = true;
+    camp.crowns += Math.round(site.rewardGold * 0.4);
+    camp.renown = (camp.renown || 60) + site.rewardRenown;
+    world.chronicle.unshift({
+      day: world.day, year: world.year, month: world.month,
+      text: `[모험] 플레이어 용병단이 '${site.name}' 토벌전에 돌입했다!`
+    });
+    flash(`⚔ ${site.name} 소탕 출정! (선금 +${Math.round(site.rewardGold * 0.4)}G · 명성 +${site.rewardRenown})`);
+    onStartTacticalBattle(selCounty);
+  };
+
+  const handleArmyAction = (army, action) => {
+    if (action === "intercept") {
+      army.strength = Math.max(40, Math.round(army.strength * 0.72));
+      camp.renown = (camp.renown || 60) + 20;
+      flash(`⚔ ${army.name} 요격 출정! 전술 전투로 격파하세요!`);
+      onStartTacticalBattle(selCounty);
+    } else if (action === "contract") {
+      camp.crowns += 85;
+      camp.renown = (camp.renown || 60) + 10;
+      stepDays(world, 2);
+      playSfx("command");
+      flash(`🤝 ${army.name} 용병 지원 계약 체결! (+85G · 명성 +10 · 2일 경과)`);
+      onWorldTick();
+    } else if (action === "intel") {
+      if (camp.crowns < 20) { flash("정보 교류에 20G가 필요합니다."); return; }
+      camp.crowns -= 20;
+      camp.intel = (camp.intel || 20) + 14;
+      playSfx("click");
+      flash(`👁 ${army.name}와 정찰 정보 교류 완료! (첩보 +14)`);
+      onWorldTick();
+    }
   };
 
   const handleClaimLordship = () => {
     if (!selCounty) return;
-    if (camp.crowns < 280) { flash("영주 봉작/성채 매입에 280 크라운이 필요합니다."); return; }
-    camp.crowns -= 280;
+    if (camp.crowns < lordshipGoldCost || (camp.renown || 0) < lordshipRenownReq) {
+      flash(`영주 봉작/성채 매입 조건: 금화 ${lordshipGoldCost.toLocaleString()}G & 명성 ${lordshipRenownReq} 이상 (현재 ${camp.crowns}G · 명성 ${camp.renown || 0})`);
+      return;
+    }
+    camp.crowns -= lordshipGoldCost;
     if (!camp.playerHeldCounties) camp.playerHeldCounties = [];
     if (!camp.playerHeldCounties.includes(selCounty.id)) camp.playerHeldCounties.push(selCounty.id);
     camp.renown = (camp.renown || 50) + 120;
@@ -819,8 +934,13 @@ export default function GrandContinentScreen({
               </button>
             )}
             {selCounty && !playerHeldCounties.includes(selCounty.id) && (
-              <button className="btn" style={{ borderColor: "var(--gold)", color: "var(--gold2)" }} onClick={handleClaimLordship} title="영주 봉작/성채 매입 (280G)">
-                <GiCrown size={13} /> 영주 승격 (280G)
+              <button
+                className="btn"
+                style={{ borderColor: "var(--gold)", color: "var(--gold2)" }}
+                onClick={handleClaimLordship}
+                title={`영주 봉작/성채 매입 (${lordshipGoldCost.toLocaleString()}G · 명성 ${lordshipRenownReq} 필요)`}
+              >
+                <GiCrown size={13} /> 영주 봉작 ({lordshipGoldCost.toLocaleString()}G · ⭐{lordshipRenownReq})
               </button>
             )}
           </div>
@@ -845,15 +965,66 @@ export default function GrandContinentScreen({
                   지형: <b>{selCounty.terrain}</b> · 문화: <b>{selCounty.culture}</b> · 신앙: <b>{selCounty.faith}</b>
                 </div>
 
+                {localSite && (
+                  <div className="mcard" style={{ borderColor: localSite.type === "shrine" ? "#f0c969" : "#d95b66" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <b style={{ color: localSite.type === "shrine" ? "#ffe38e" : "#ff9fa6" }}>
+                        {localSite.type === "bandit" ? "🏴 " : localSite.type === "dungeon" ? "💀 " : localSite.type === "rift" ? "🔥 " : "⛩ "}
+                        {localSite.name}
+                      </b>
+                      <span className="pill" style={{ fontSize: 10 }}>{localSite.danger}</span>
+                    </div>
+                    <div style={{ fontSize: 11, color: "var(--muted)" }}>
+                      예상 보상: 🪙 {localSite.rewardGold}G · ⭐ 명성 +{localSite.rewardRenown}
+                    </div>
+                    <button
+                      className="btn primary"
+                      style={{ marginTop: 4, minHeight: 28, fontSize: 11.5 }}
+                      disabled={!isAtSelected}
+                      onClick={() => handleExploreSite(localSite)}
+                    >
+                      {!isAtSelected
+                        ? "이 영지로 행군 후 탐험 가능"
+                        : localSite.type === "shrine"
+                          ? "⛩ 고대 성소 참배 (전원 회복 · 보상)"
+                          : "⚔ 장소 소탕 · 탐험 출정"}
+                    </button>
+                  </div>
+                )}
+
                 {localArmies.length > 0 && (
                   <div className="mcard" style={{ borderColor: "var(--gold)" }}>
-                    <b style={{ color: "var(--gold2)" }}>주둔 군단 ({localArmies.length})</b>
-                    {localArmies.map((a) => (
-                      <div key={a.id} style={{ fontSize: 11.5, display: "flex", justifyContent: "space-between" }}>
-                        <span>{a.isMercenary ? "◆ " : "■ "}{a.name}</span>
-                        <b>병력 {a.strength}</b>
-                      </div>
-                    ))}
+                    <b style={{ color: "var(--gold2)" }}>주둔 군단 · 용병단 ({localArmies.length})</b>
+                    <div style={{ fontSize: 10.5, color: "var(--muted)", marginBottom: 4 }}>
+                      군단은 영지를 공성·점령하거나 국경을 순찰합니다. 용병단으로 요격하거나 참전 계약을 맺을 수 있습니다.
+                    </div>
+                    {localArmies.map((a) => {
+                      const af = a.factionId ? world.factions[a.factionId] : null;
+                      const isDemon = af?.group === "demon";
+                      return (
+                        <div key={a.id} style={{ padding: "5px 0", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                          <div style={{ fontSize: 11.5, display: "flex", justifyContent: "space-between" }}>
+                            <span>{a.isMercenary ? "🚩 " : "🛡 "}{a.name}</span>
+                            <b>병력 {a.strength}</b>
+                          </div>
+                          <div style={{ display: "flex", gap: 4, marginTop: 4, flexWrap: "wrap" }}>
+                            <button className="ck3-chip-btn war" onClick={() => handleArmyAction(a, "intercept")}>
+                              ⚔ 요격 전투
+                            </button>
+                            {!isDemon && (
+                              <button className="ck3-chip-btn" onClick={() => handleArmyAction(a, "contract")}>
+                                🤝 용병 참전 (+85G)
+                              </button>
+                            )}
+                            {a.isMercenary && (
+                              <button className="ck3-chip-btn" onClick={() => handleArmyAction(a, "intel")}>
+                                👁 정보 교류 (-20G)
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 
@@ -862,6 +1033,7 @@ export default function GrandContinentScreen({
                   const b = world.baronies[bid];
                   if (!b) return null;
                   const nextBld = b.type === "castle" ? "stables_t1" : b.type === "city" ? "guildhall_t1" : "watchtower_t1";
+                  const nextDef = BUILDINGS[nextBld];
                   const canBuild = !b.buildings.includes(nextBld) && b.buildings.length < b.slots;
                   return (
                     <div key={bid} className="mcard">
@@ -871,13 +1043,20 @@ export default function GrandContinentScreen({
                       </div>
                       <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                         {b.buildings.map((bk) => (
-                          <span key={bk} className="pill" style={{ fontSize: 10.5 }}>{BUILDINGS[bk]?.name || bk}</span>
+                          <span key={bk} className="pill" style={{ fontSize: 10.5 }} title={formatBldEffects(BUILDINGS[bk])}>
+                            {BUILDINGS[bk]?.name || bk}
+                          </span>
                         ))}
                       </div>
-                      {canBuild && (
-                        <button className="btn" style={{ marginTop: 4, minHeight: 26, fontSize: 11 }} onClick={() => handleBuild(bid, nextBld)}>
-                          ⚒ {BUILDINGS[nextBld]?.name} 건설 ({BUILDINGS[nextBld]?.cost}G)
-                        </button>
+                      {canBuild && nextDef && (
+                        <div style={{ marginTop: 5, display: "flex", flexDirection: "column", gap: 3 }}>
+                          <div style={{ fontSize: 10.5, color: "#9bf2ba" }}>
+                            건설 효과: <b>{formatBldEffects(nextDef)}</b>
+                          </div>
+                          <button className="btn" style={{ minHeight: 27, fontSize: 11 }} onClick={() => handleBuild(bid, nextBld)}>
+                            ⚒ {nextDef.name} 건설 ({nextDef.cost}G)
+                          </button>
+                        </div>
                       )}
                     </div>
                   );
@@ -1103,6 +1282,32 @@ export default function GrandContinentScreen({
           onAdvanceContract={handleAdvanceContract}
           onAbandonContract={handleAbandonContract}
         />
+      )}
+      {/* BATTLE BROTHERS ROAD / TRAVEL EVENT POPUP */}
+      {roadEvent && (
+        <div className="ck3-finder-backdrop">
+          <div className="ck3-sheet-modal" style={{ width: "min(540px, 94vw)" }} onClick={(e) => e.stopPropagation()}>
+            <div className="ck3-sheet-header">
+              <div>
+                <span className="ck3-sheet-rank">{roadEvent.badge}</span>
+                <h2 style={{ margin: "6px 0 0", fontSize: 19, color: "var(--gold2)" }}>{roadEvent.title}</h2>
+              </div>
+            </div>
+            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: "#dce2ec" }}>{roadEvent.desc}</p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 7, marginTop: 6 }}>
+              {roadEvent.choices.map((ch) => (
+                <button
+                  key={ch.id}
+                  className={`btn ${ch.tone === "primary" ? "primary" : ""}`}
+                  style={ch.tone === "danger" ? { borderColor: "#9c3844", color: "#ffa8b0", justifyContent: "flex-start" } : { justifyContent: "flex-start" }}
+                  onClick={() => handleResolveRoadEvent(ch.id)}
+                >
+                  {ch.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

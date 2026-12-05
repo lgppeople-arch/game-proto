@@ -716,6 +716,41 @@ export function generateContinent(rng, bookmark) {
     });
   });
 
+  // 7) Generate 42 Battle Brothers-style World Adventure Sites (Bandit Camps, Dungeons, Demon Rifts, Ancient Shrines)
+  const SITE_DEFS = [
+    { type: "bandit",  prefix: ["붉은 칼날", "까마귀", "검은 숲", "도적왕의", "잿빛 협곡"], suffix: "산적 소굴", danger: "보통", rewardGold: 165, rewardRenown: 22 },
+    { type: "dungeon", prefix: ["잊혀진", "저주받은", "고대 왕의", "침묵의", "깊은"], suffix: "지하 던전", danger: "위험", rewardGold: 260, rewardRenown: 36 },
+    { type: "rift",    prefix: ["심연의", "피빛", "타오르는", "균열된", "어둠의"], suffix: "마족 균열", danger: "극위험", rewardGold: 340, rewardRenown: 52 },
+    { type: "shrine",  prefix: ["여명의", "별빛", "고대 수호자의", "성스러운", "황금"], suffix: "고대 성소", danger: "탐험", rewardGold: 110, rewardRenown: 28 }
+  ];
+  const nonCapCounties = countyArr.filter((c) => factions[c.factionId]?.capitalCountyId !== c.id);
+  const sites = [];
+  const usedSiteCounties = new Set();
+  for (let i = 0; i < 42 && i < nonCapCounties.length; i++) {
+    const c = nonCapCounties[(i * 7 + rng.int(0, 5)) % nonCapCounties.length];
+    if (!c || usedSiteCounties.has(c.id)) continue;
+    usedSiteCounties.add(c.id);
+    const fac = factions[c.factionId];
+    let defIdx = i % 4;
+    if (fac?.group === "demon") defIdx = 2; // Demon territory gets Rifts!
+    else if (c.terrain === "mountain" || c.terrain === "marsh") defIdx = 1; // Dungeons in mountains/marshes!
+    else if (c.terrain === "forest") defIdx = (i % 2 === 0 ? 0 : 3); // Bandit camps & shrines in forests!
+    const def = SITE_DEFS[defIdx];
+    const ang = rng.next() * Math.PI * 2;
+    sites.push({
+      id: `site_${i + 1}`,
+      countyId: c.id,
+      type: def.type,
+      name: `${def.prefix[i % def.prefix.length]} ${def.suffix}`,
+      danger: def.danger,
+      rewardGold: def.rewardGold + rng.int(0, 55),
+      rewardRenown: def.rewardRenown,
+      cleared: false,
+      x: Math.round(c.x + Math.cos(ang) * 58),
+      y: Math.round(c.y + Math.sin(ang) * 46)
+    });
+  }
+
   return {
     width: WORLD_W,
     height: WORLD_H,
@@ -724,6 +759,7 @@ export function generateContinent(rng, bookmark) {
     counties,
     baronies,
     roads,
+    sites,
     oceanPolygons,
     lakePolygons,
     lakeCenters,
