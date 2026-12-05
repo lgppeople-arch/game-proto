@@ -29,6 +29,22 @@ function flattenPoly(poly) {
   return out;
 }
 
+function strokePolyline(gfx, pts, style) {
+  if (!pts || pts.length < 2) return;
+  gfx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) gfx.lineTo(pts[i][0], pts[i][1]);
+  gfx.stroke(style);
+}
+
+const TERRAIN_COLORS = {
+  plains:    0x4b5d3f, // Lush temperate meadow
+  forest:    0x274030, // Deep boreal pine forest
+  hills:     0x63573d, // Warm highland ochre
+  mountain:  0x5f646d, // Alpine granite ridge
+  marsh:     0x2d4847, // Misty peat fen
+  wasteland: 0x3b3033, // Ashen demon frontier
+};
+
 export default function PixiContinent({
   world,
   tickVersion,
@@ -251,22 +267,43 @@ export default function PixiContinent({
     st.hitCountyIds = countyArr.map((c) => c.id);
     st.hitDelaunay = Delaunay.from(countyArr.map((c) => [c.x, c.y]));
 
-    // 2) Deep Prussian Sea, Turquoise Coastal Shallows & Subtle Cartographic Grid
+    // 2) Deep Prussian Sea, 3-Ring Bathymetry, Compass Rose & Luminous Sapphire Inland Lakes
     const og = st.oceanGfx;
     og.clear();
-    og.rect(0, 0, WORLD_W, WORLD_H).fill({ color: 0x0c1b2a });
-    for (let x = 0; x <= WORLD_W; x += 600) {
-      og.moveTo(x, 0).lineTo(x, WORLD_H).stroke({ color: 0x203c56, alpha: 0.24, width: 2 });
+    og.rect(0, 0, WORLD_W, WORLD_H).fill({ color: 0x0a1724 });
+    // Subtle antique cartographic graticule
+    for (let x = 0; x <= WORLD_W; x += 800) {
+      og.moveTo(x, 0).lineTo(x, WORLD_H).stroke({ color: 0x1e3852, alpha: 0.22, width: 2 });
     }
-    for (let y = 0; y <= WORLD_H; y += 600) {
-      og.moveTo(0, y).lineTo(WORLD_W, y).stroke({ color: 0x203c56, alpha: 0.24, width: 2 });
+    for (let y = 0; y <= WORLD_H; y += 800) {
+      og.moveTo(0, y).lineTo(WORLD_W, y).stroke({ color: 0x1e3852, alpha: 0.22, width: 2 });
     }
-    // Soft turquoise coastal shallow water halo along coastlines
+    // Antique Sea Compass Rose & Rhumb Lines in NW Ocean corner
+    const crx = 920, cry = 920;
+    for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2;
+      og.moveTo(crx, cry).lineTo(crx + Math.cos(ang) * 1400, cry + Math.sin(ang) * 1400)
+        .stroke({ color: 0xc9a66b, alpha: a % 4 === 0 ? 0.14 : 0.06, width: a % 4 === 0 ? 2.5 : 1.2 });
+    }
+    og.circle(crx, cry, 160).stroke({ color: 0xc9a66b, alpha: 0.22, width: 3 });
+    og.circle(crx, cry, 128).stroke({ color: 0xc9a66b, alpha: 0.14, width: 1.5 });
+    for (let a = 0; a < 8; a++) {
+      const ang = (a / 8) * Math.PI * 2;
+      const len = a % 2 === 0 ? 155 : 98;
+      og.moveTo(crx, cry).lineTo(crx + Math.cos(ang) * len, cry + Math.sin(ang) * len)
+        .stroke({ color: 0xedd08c, alpha: a % 2 === 0 ? 0.34 : 0.2, width: a % 2 === 0 ? 5 : 2.5 });
+    }
+
+    // 3-Ring Organic Coastal Bathymetry (Deep Shelf → Mid Sea → Turquoise Shallows)
     if (W.coastEdges && W.coastEdges.length) {
       for (let i = 0; i < W.coastEdges.length; i++) {
-        const [x1, y1, x2, y2] = W.coastEdges[i];
-        og.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x1e5370, alpha: 0.42, width: 68, cap: "round" });
-        og.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x307799, alpha: 0.36, width: 26, cap: "round" });
+        strokePolyline(og, W.coastEdges[i], { color: 0x123047, alpha: 0.45, width: 145, cap: "round", join: "round" });
+      }
+      for (let i = 0; i < W.coastEdges.length; i++) {
+        strokePolyline(og, W.coastEdges[i], { color: 0x1b4c68, alpha: 0.48, width: 72, cap: "round", join: "round" });
+      }
+      for (let i = 0; i < W.coastEdges.length; i++) {
+        strokePolyline(og, W.coastEdges[i], { color: 0x2e7696, alpha: 0.42, width: 28, cap: "round", join: "round" });
       }
     }
     // Luminous Sapphire Inland Lakes / Great Seas!
@@ -274,7 +311,7 @@ export default function PixiContinent({
       for (let i = 0; i < W.lakePolygons.length; i++) {
         const lp = W.lakePolygons[i];
         if (lp && lp.length >= 3) {
-          og.poly(flattenPoly(lp)).fill({ color: 0x174864, alpha: 0.96 });
+          og.poly(flattenPoly(lp)).fill({ color: 0x164a68, alpha: 0.96 });
         }
       }
     }
@@ -355,13 +392,17 @@ export default function PixiContinent({
     for (let i = 0; i < counties.length; i++) {
       const c = counties[i];
       const f = W.factions[c.factionId];
+      const baseTerrain = TERRAIN_COLORS[c.terrain] || 0x45523b;
       let col = hexToNum(f?.color);
-      let alpha = 0.56;
+      let alpha = 0.46; // Let natural terrain relief breathe through political colors like CK3!
 
-      if (mode === "duchy") {
+      if (mode === "terrain") {
+        col = baseTerrain;
+        alpha = 0.2;
+      } else if (mode === "duchy") {
         const dNum = parseInt(c.duchyId.replace("d_", ""), 10) || 0;
         col = DUCHY_PALETTE[dNum % DUCHY_PALETTE.length];
-        alpha = 0.6;
+        alpha = 0.52;
       } else if (mode === "economy") {
         col = heatColor((c.monthlyTax - 4) / 36, 0x262030, 0xf7d663);
         alpha = 0.72;
@@ -386,68 +427,76 @@ export default function PixiContinent({
 
       if (c.polygon && c.polygon.length >= 3) {
         const flat = flattenPoly(c.polygon);
-        // Subtle dark parchment base + faction tint fill + crisp internal county border
-        tg.poly(flat).fill({ color: 0x1e1a18, alpha: 0.92 });
+        // Natural biome terrain relief base + translucent geopolitical tint + subtle county boundary
+        tg.poly(flat).fill({ color: baseTerrain, alpha: 0.94 });
         tg.poly(flat)
-          .fill({ color: col, alpha: c.id === selId ? Math.min(0.9, alpha + 0.25) : alpha })
-          .stroke({ color: 0x0b090e, alpha: 0.55, width: 2.2 });
+          .fill({ color: col, alpha: c.id === selId ? Math.min(0.88, alpha + 0.24) : alpha })
+          .stroke({ color: 0x0c1118, alpha: 0.36, width: 1.8 });
       }
     }
 
-    // 2) Dynamic Geopolitical Borders (Duchy Borders + Bold Kingdom/Realm Borders + Antique Coastlines!)
+    // 2) Dynamic Organic Borders (Duchy Borders + Bold Kingdom/Realm Borders + Antique Coastlines!)
     const brd = st.borderGfx;
     brd.clear();
     if (W.sharedEdges) {
       for (let i = 0; i < W.sharedEdges.length; i++) {
-        const [aId, bId, x1, y1, x2, y2] = W.sharedEdges[i];
+        const [aId, bId, pts] = W.sharedEdges[i];
         const ca = W.counties[aId];
         const cb = W.counties[bId];
-        if (!ca || !cb) continue;
+        if (!ca || !cb || !pts) continue;
         if (ca.factionId !== cb.factionId) {
           // Bold Kingdom/Realm Border!
-          brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x050408, width: 12, cap: "round" });
-          brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0xf7d683, alpha: 0.78, width: 4, cap: "round" });
+          strokePolyline(brd, pts, { color: 0x06080c, width: 11, cap: "round", join: "round" });
+          strokePolyline(brd, pts, { color: 0xe8c980, alpha: 0.82, width: 3.6, cap: "round", join: "round" });
         } else if (ca.duchyId !== cb.duchyId) {
           // Medium Duchy Border
-          brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x0a080d, alpha: 0.75, width: 5, cap: "round" });
+          strokePolyline(brd, pts, { color: 0x0c1016, alpha: 0.65, width: 4.5, cap: "round", join: "round" });
         }
       }
     }
     if (W.coastEdges) {
       for (let i = 0; i < W.coastEdges.length; i++) {
-        const [x1, y1, x2, y2] = W.coastEdges[i];
-        brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x081018, width: 11, cap: "round" });
-        brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0xdec89c, alpha: 0.78, width: 3.5, cap: "round" });
+        strokePolyline(brd, W.coastEdges[i], { color: 0x08131d, width: 10, cap: "round", join: "round" });
+        strokePolyline(brd, W.coastEdges[i], { color: 0xe3cfab, alpha: 0.82, width: 3.2, cap: "round", join: "round" });
       }
     }
     if (W.lakeEdges) {
       for (let i = 0; i < W.lakeEdges.length; i++) {
-        const [x1, y1, x2, y2] = W.lakeEdges[i];
-        brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x0a1c28, width: 9, cap: "round" });
-        brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x72c8ea, alpha: 0.85, width: 3.2, cap: "round" });
+        strokePolyline(brd, W.lakeEdges[i], { color: 0x0b2232, width: 9, cap: "round", join: "round" });
+        strokePolyline(brd, W.lakeEdges[i], { color: 0x7fd2f2, alpha: 0.88, width: 3.2, cap: "round", join: "round" });
       }
     }
-    // Major Continental Rivers flowing downhill to Seas & Lakes
+    // Major Smooth Continental Rivers (tapering wider from mountain headwaters to sea/lakes)
     if (W.rivers && W.rivers.length) {
       for (let i = 0; i < W.rivers.length; i++) {
         const rv = W.rivers[i];
         if (!rv || rv.length < 2) continue;
-        brd.moveTo(rv[0][0], rv[0][1]);
-        for (let k = 1; k < rv.length; k++) brd.lineTo(rv[k][0], rv[k][1]);
-        brd.stroke({ color: 0x3b8fb8, alpha: 0.75, width: 12, cap: "round", join: "round" });
-        brd.moveTo(rv[0][0], rv[0][1]);
-        for (let k = 1; k < rv.length; k++) brd.lineTo(rv[k][0], rv[k][1]);
-        brd.stroke({ color: 0x89d4f5, alpha: 0.5, width: 4, cap: "round", join: "round" });
+        for (let k = 0; k < rv.length - 1; k++) {
+          const t = k / Math.max(1, rv.length - 1);
+          const wOuter = 5 + t * 11;
+          const wInner = 2 + t * 4.5;
+          brd.moveTo(rv[k][0], rv[k][1]).lineTo(rv[k + 1][0], rv[k + 1][1])
+            .stroke({ color: 0x26749c, alpha: 0.82, width: wOuter, cap: "round" });
+          brd.moveTo(rv[k][0], rv[k][1]).lineTo(rv[k + 1][0], rv[k + 1][1])
+            .stroke({ color: 0x89d6f7, alpha: 0.52, width: wInner, cap: "round" });
+        }
       }
     }
-    // Subtle Mountain Ridge Chevrons on high-elevation mountain counties
+    // Natural Cartographic Mountain Ridges & Forest Canopy Accents
     for (let i = 0; i < counties.length; i++) {
       const c = counties[i];
-      if (c.terrain !== "mountain") continue;
-      brd.moveTo(c.x - 32, c.y + 8).lineTo(c.x - 10, c.y - 24).lineTo(c.x + 12, c.y + 8)
-        .stroke({ color: 0xe6dac4, alpha: 0.42, width: 4, cap: "round", join: "round" });
-      brd.moveTo(c.x - 4, c.y + 12).lineTo(c.x + 18, c.y - 18).lineTo(c.x + 40, c.y + 12)
-        .stroke({ color: 0xe6dac4, alpha: 0.34, width: 3.5, cap: "round", join: "round" });
+      if (c.terrain === "mountain") {
+        brd.poly([c.x - 36, c.y + 12, c.x - 12, c.y - 26, c.x + 12, c.y + 12])
+          .fill({ color: 0x2c3038, alpha: 0.55 })
+          .stroke({ color: 0xe6dac4, alpha: 0.45, width: 3 });
+        brd.poly([c.x - 6, c.y + 16, c.x + 18, c.y - 20, c.x + 42, c.y + 16])
+          .fill({ color: 0x353942, alpha: 0.5 })
+          .stroke({ color: 0xf1e8d6, alpha: 0.4, width: 2.5 });
+      } else if (c.terrain === "forest") {
+        brd.circle(c.x - 24, c.y - 16, 12).fill({ color: 0x162b1f, alpha: 0.42 });
+        brd.circle(c.x - 10, c.y - 22, 14).fill({ color: 0x1c3626, alpha: 0.42 });
+        brd.circle(c.x + 4, c.y - 15, 11).fill({ color: 0x162b1f, alpha: 0.4 });
+      }
     }
 
     // Highlight selected County polygon rim
