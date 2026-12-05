@@ -48,17 +48,18 @@ const TERRAIN_COLORS = {
 export default function PixiContinent({
   world,
   tickVersion,
-  mapMode, // faction | duchy | economy | levies | crusade
+  mapMode, // faction | duchy | terrain | economy | levies | crusade
   selectedCountyId,
   playerCountyId,
+  activeContract,
   cameraCmd,
   onSelectCounty,
   onCameraChange,
 }) {
   const hostRef = useRef(null);
   const stateRef = useRef(null);
-  const propsRef = useRef({ world, mapMode, selectedCountyId, playerCountyId, onSelectCounty, onCameraChange });
-  propsRef.current = { world, mapMode, selectedCountyId, playerCountyId, onSelectCounty, onCameraChange };
+  const propsRef = useRef({ world, mapMode, selectedCountyId, playerCountyId, activeContract, onSelectCounty, onCameraChange });
+  propsRef.current = { world, mapMode, selectedCountyId, playerCountyId, activeContract, onSelectCounty, onCameraChange };
 
   useEffect(() => {
     let destroyed = false;
@@ -75,6 +76,7 @@ export default function PixiContinent({
       roadGfx: new PIXI.Graphics(),
       baronyGfx: new PIXI.Graphics(),
       countyGfx: new PIXI.Graphics(),
+      caravanGfx: new PIXI.Graphics(),
       armyGfx: new PIXI.Graphics(),
       labelLayer: new PIXI.Container(),
       factionLabels: [],
@@ -114,6 +116,7 @@ export default function PixiContinent({
           st.roadGfx,
           st.baronyGfx,
           st.countyGfx,
+          st.caravanGfx,
           st.armyGfx,
           st.labelLayer
         );
@@ -259,6 +262,7 @@ export default function PixiContinent({
     st.duchyLabels.forEach((t) => { t.visible = showDuchies; });
     st.countyLabels.forEach((t) => { t.visible = showCounties; });
     st.baronyGfx.visible = showBaronies;
+    st.caravanGfx.visible = sc >= 0.19; // Show gliding trade caravans & trails when zoomed in!
   }
 
   function rebuildStaticWorld(st, W) {
@@ -336,7 +340,7 @@ export default function PixiContinent({
   }
 
   function redrawWorld(st) {
-    const { world: W, mapMode: mode, selectedCountyId: selId, playerCountyId: pId } = propsRef.current;
+    const { world: W, mapMode: mode, selectedCountyId: selId, playerCountyId: pId, activeContract } = propsRef.current;
     if (!st || !st.ready || !W) return;
 
     const worldKey = `${W.seed}_${W.bookmarkId}`;
@@ -468,22 +472,70 @@ export default function PixiContinent({
         .stroke({ color: isPlayer ? 0xffe89e : 0xf4e4c4, width: isCap ? 4 : 2.2 });
     }
 
-    // 6) 80 Roaming AI Armies
+    // 6) Active Escort / Delivery Contract Route + 30 Living Gliding Trade Caravans (visible on zoom!)
+    const cvg = st.caravanGfx;
+    cvg.clear();
+    if (activeContract && activeContract.path && activeContract.path.length >= 2) {
+      const pts = activeContract.path.map((cid) => W.counties[cid]).filter(Boolean);
+      if (pts.length >= 2) {
+        cvg.moveTo(pts[0].x, pts[0].y);
+        for (let k = 1; k < pts.length; k++) cvg.lineTo(pts[k].x, pts[k].y);
+        cvg.stroke({ color: 0x0b1610, alpha: 0.85, width: 16, cap: "round", join: "round" });
+        cvg.moveTo(pts[0].x, pts[0].y);
+        for (let k = 1; k < pts.length; k++) cvg.lineTo(pts[k].x, pts[k].y);
+        cvg.stroke({ color: 0x62f29c, alpha: 0.92, width: 7, cap: "round", join: "round" });
+        const dest = pts[pts.length - 1];
+        cvg.circle(dest.x, dest.y, 32).stroke({ color: 0x62f29c, width: 6 });
+      }
+    }
+    if (W.caravans && W.caravans.length) {
+      for (let i = 0; i < W.caravans.length; i++) {
+        const cv = W.caravans[i];
+        const cFrom = W.counties[cv.fromCountyId];
+        const cTo = W.counties[cv.toCountyId];
+        if (!cFrom || !cTo) continue;
+        const t = Math.max(0, Math.min(1, cv.progress ?? 0.5));
+        const cx = cFrom.x + (cTo.x - cFrom.x) * t;
+        const cy = cFrom.y + (cTo.y - cFrom.y) * t;
+        // Subtle trade trail from origin to current wagon position
+        cvg.moveTo(cFrom.x, cFrom.y).lineTo(cx, cy).stroke({ color: 0xf5cb6c, alpha: 0.45, width: 3.5 });
+        // Caravan wagon marker (amber-gold cart + 2 pack-mule dots trailing behind)
+        const dx = cTo.x - cFrom.x;
+        const dy = cTo.y - cFrom.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        cvg.circle(cx - ux * 16, cy - uy * 16, 4.5).fill({ color: 0xd9a84e }).stroke({ color: 0x100c08, width: 1.5 });
+        cvg.roundRect(cx - 8, cy - 6, 16, 12, 3)
+          .fill({ color: 0xffdf7a })
+          .stroke({ color: 0x120d08, width: 2.5 });
+      }
+    }
+
+    // 7) 80 Roaming AI Armies & Mercenary Bands (smoothly interpolated along roads!)
     const ag = st.armyGfx;
     ag.clear();
     for (let i = 0; i < W.armies.length; i++) {
       const a = W.armies[i];
-      const c = W.counties[a.countyId];
-      if (!c) continue;
+      const cTo = W.counties[a.toCountyId || a.countyId];
+      const cFrom = W.counties[a.fromCountyId || a.countyId] || cTo;
+      if (!cTo) continue;
+      const t = Math.max(0, Math.min(1, a.moveProgress ?? 1));
+      const ax = cFrom.x + (cTo.x - cFrom.x) * t;
+      const ay = cFrom.y + (cTo.y - cFrom.y) * t;
       const col = a.factionId ? hexToNum(W.factions[a.factionId]?.color) : 0xffe29a;
-      const ox = a.isMercenary ? -28 : 28;
-      const oy = -24;
+      const ox = t < 0.99 ? 0 : (a.isMercenary ? -28 : 28);
+      const oy = t < 0.99 ? 0 : -24;
+
+      // Draw marching arrow/trail when visibly moving between counties!
+      if (t < 0.99 && cFrom.id !== cTo.id) {
+        ag.moveTo(cFrom.x, cFrom.y).lineTo(ax, ay).stroke({ color: col, alpha: 0.52, width: 4 });
+      }
       if (a.isMercenary) {
-        ag.poly([c.x + ox, c.y + oy - 11, c.x + ox + 10, c.y + oy, c.x + ox, c.y + oy + 11, c.x + ox - 10, c.y + oy])
+        ag.poly([ax + ox, ay + oy - 11, ax + ox + 10, ay + oy, ax + ox, ay + oy + 11, ax + ox - 10, ay + oy])
           .fill({ color: col })
           .stroke({ color: 0x09070c, width: 2.5 });
       } else {
-        ag.roundRect(c.x + ox - 11, c.y + oy - 11, 22, 22, 4)
+        ag.roundRect(ax + ox - 11, ay + oy - 11, 22, 22, 4)
           .fill({ color: col })
           .stroke({ color: 0x09070c, width: 3 });
       }
@@ -494,7 +546,7 @@ export default function PixiContinent({
 
   useEffect(() => {
     redrawWorld(stateRef.current);
-  }, [world, tickVersion, mapMode, selectedCountyId, playerCountyId]);
+  }, [world, tickVersion, mapMode, selectedCountyId, playerCountyId, activeContract]);
 
   useEffect(() => {
     if (!cameraCmd || !stateRef.current?.ready) return;
