@@ -145,7 +145,7 @@ export default function PixiContinent({
           })
           .catch(() => {});
 
-        // Preload ALL 8 Hand-Painted Race/Faction Map Sprites!
+        // Preload ALL 10 Hand-Painted Race/Faction/Caravan/Ship Map Sprites!
         Promise.all([
           PIXI.Assets.load("./ui/icon-capital.png").catch(() => null),
           PIXI.Assets.load("./ui/icon-castle.png").catch(() => null),
@@ -155,11 +155,14 @@ export default function PixiContinent({
           PIXI.Assets.load("./ui/icon-dwarf.png").catch(() => null),
           PIXI.Assets.load("./ui/icon-demon.png").catch(() => null),
           PIXI.Assets.load("./ui/icon-church.png").catch(() => null),
-        ]).then(([capTex, casTex, dunTex, armTex, elfTex, dwfTex, demTex, chuTex]) => {
+          PIXI.Assets.load("./ui/icon-caravan.png").catch(() => null),
+          PIXI.Assets.load("./ui/icon-galleon.png").catch(() => null),
+        ]).then(([capTex, casTex, dunTex, armTex, elfTex, dwfTex, demTex, chuTex, carTex, galTex]) => {
           if (destroyed || !st.ready) return;
           st.textures = {
             capital: capTex, castle: casTex, dungeon: dunTex, army: armTex,
             elf: elfTex, dwarf: dwfTex, demon: demTex, church: chuTex,
+            caravan: carTex, galleon: galTex,
           };
           st.builtWorldSeed = null;
           redrawWorld(st);
@@ -398,8 +401,9 @@ export default function PixiContinent({
         else if (grp === "church" && tx.church) tex = isCap ? tx.church : tx.castle;
 
         const sp = new PIXI.Sprite(tex);
-        sp.anchor.set(0.5, 0.58);
-        const sz = isCap ? 128 : (grp === "elf" || grp === "dwarf" || grp === "demon" ? 72 : 64);
+        sp.anchor.set(0.5, 0.62);
+        // Heroic 2.5D miniature scale so every hand-painted fortress is unmistakably crisp & detailed!
+        const sz = isCap ? 235 : (grp === "elf" || grp === "dwarf" || grp === "demon" ? 132 : 122);
         sp.width = sz;
         sp.height = sz;
         sp.position.set(c.x, c.y);
@@ -410,14 +414,27 @@ export default function PixiContinent({
       W.sites.forEach((s) => {
         if (s.cleared) return;
         const sp = new PIXI.Sprite(tx.dungeon);
-        sp.anchor.set(0.5, 0.55);
-        sp.width = 62;
-        sp.height = 62;
+        sp.anchor.set(0.5, 0.58);
+        sp.width = 112;
+        sp.height = 112;
         sp.position.set(s.x, s.y);
         if (s.type === "bandit") sp.tint = 0xffa899;
         else if (s.type === "rift") sp.tint = 0xff78b4;
         else if (s.type === "shrine") sp.tint = 0xffe69c;
         st.staticSpriteLayer.addChild(sp);
+      });
+    }
+
+    if (tx.galleon) {
+      // Hand-painted medieval sailing galleons cruising the outer oceans!
+      [[10980, 960, 440, 1], [1050, 7120, 420, -1]].forEach(([gx, gy, gsz, flip]) => {
+        const gSp = new PIXI.Sprite(tx.galleon);
+        gSp.anchor.set(0.5, 0.55);
+        gSp.width = gsz * flip;
+        gSp.height = gsz;
+        gSp.position.set(gx, gy);
+        gSp.alpha = 0.92;
+        st.staticSpriteLayer.addChild(gSp);
       });
     }
 
@@ -604,7 +621,7 @@ export default function PixiContinent({
       }
     }
 
-    // Antique Compass Rose (NW Outer Sea)
+    // Clean Antique Compass Rose (NW Outer Sea) — removed crude vector sea-serpent & vector ship!
     const crx = 920, cry = 1120;
     for (let a = 0; a < 16; a++) {
       const ang = (a / 16) * Math.PI * 2;
@@ -619,40 +636,6 @@ export default function PixiContinent({
       brd.moveTo(crx, cry).lineTo(crx + Math.cos(ang) * len, cry + Math.sin(ang) * len)
         .stroke({ color: 0xedd08c, alpha: a % 2 === 0 ? 0.56 : 0.32, width: a % 2 === 0 ? 6 : 3 });
     }
-
-    // Medieval Sea Serpent ("Here Be Dragons") in SW Outer Ocean!
-    const sx = 860, sy = 7160;
-    // Coiling serpent body arches rising from the sea
-    brd.moveTo(sx - 220, sy + 10)
-      .lineTo(sx - 170, sy - 65).lineTo(sx - 110, sy + 10)
-      .lineTo(sx - 50, sy - 75).lineTo(sx + 10, sy + 10)
-      .lineTo(sx + 75, sy - 58).lineTo(sx + 130, sy + 10)
-      .stroke({ color: 0x8bc4d6, alpha: 0.46, width: 16, cap: "round", join: "round" });
-    // Horned serpent head & dorsal spines
-    brd.poly([sx + 115, sy - 10, sx + 185, sy - 68, sx + 225, sy - 42, sx + 178, sy - 18, sx + 195, sy + 6, sx + 132, sy + 12])
-      .fill({ color: 0x224a5e, alpha: 0.72 })
-      .stroke({ color: 0xc9a66b, alpha: 0.55, width: 3.5 });
-    brd.circle(sx + 186, sy - 44, 5).fill({ color: 0xffd275, alpha: 0.85 });
-    // Sea foam beneath serpent
-    brd.moveTo(sx - 250, sy + 22).lineTo(sx + 230, sy + 22).stroke({ color: 0x8bc4d6, alpha: 0.34, width: 4 });
-
-    // Medieval Sailing Galleon in NE Outer Ocean!
-    const gx = 10980, gy = 980;
-    // Hull
-    brd.poly([gx - 110, gy + 24, gx + 115, gy + 24, gx + 82, gy + 66, gx - 84, gy + 66])
-      .fill({ color: 0x2b2018, alpha: 0.78 })
-      .stroke({ color: 0xc9a66b, alpha: 0.65, width: 3.5 });
-    // Masts & billowing sails
-    brd.moveTo(gx - 22, gy + 24).lineTo(gx - 22, gy - 115).stroke({ color: 0xd9b87a, alpha: 0.65, width: 4.5 });
-    brd.moveTo(gx + 36, gy + 24).lineTo(gx + 36, gy - 82).stroke({ color: 0xd9b87a, alpha: 0.6, width: 3.5 });
-    brd.poly([gx - 22, gy - 105, gx + 34, gy - 55, gx - 22, gy - 4])
-      .fill({ color: 0xe8d9bc, alpha: 0.52 })
-      .stroke({ color: 0xc9a66b, alpha: 0.55, width: 2.5 });
-    brd.poly([gx + 36, gy - 76, gx + 82, gy - 38, gx + 36, gy - 2])
-      .fill({ color: 0xe8d9bc, alpha: 0.44 })
-      .stroke({ color: 0xc9a66b, alpha: 0.5, width: 2 });
-    // Wake waves under galleon
-    brd.moveTo(gx - 140, gy + 74).lineTo(gx + 140, gy + 74).stroke({ color: 0x8bc4d6, alpha: 0.38, width: 4 });
 
     // 3) Roads
     const rg = st.roadGfx;
@@ -670,26 +653,14 @@ export default function PixiContinent({
       });
     }
 
-    // 4) 900 Baronies (Tier 4 Zoom — Distinct Castle / Town / Mine / Temple Architectural Silhouettes!)
+    // 4) 900 Baronies (Tier 4 Zoom — Subtle brass settlement markers, no crude cartoon triangles!)
     const bg = st.baronyGfx;
     bg.clear();
     const baronies = Object.values(W.baronies);
     for (let i = 0; i < baronies.length; i++) {
       const b = baronies[i];
-      if (b.type === "castle") {
-        bg.rect(b.x - 9, b.y - 8, 18, 15).fill({ color: 0x26211c }).stroke({ color: 0xe6b85c, width: 2.2 });
-        bg.rect(b.x - 10, b.y - 13, 6, 5).fill({ color: 0xe6b85c });
-        bg.rect(b.x + 4, b.y - 13, 6, 5).fill({ color: 0xe6b85c });
-      } else if (b.type === "city" || b.type === "market") {
-        bg.poly([b.x - 10, b.y - 2, b.x, b.y - 12, b.x + 10, b.y - 2, b.x + 10, b.y + 8, b.x - 10, b.y + 8])
-          .fill({ color: 0x1e2620 }).stroke({ color: b.type === "market" ? 0xc8a0f0 : 0x76e39c, width: 2.2 });
-      } else if (b.type === "temple") {
-        bg.poly([b.x, b.y - 15, b.x + 9, b.y + 7, b.x - 9, b.y + 7])
-          .fill({ color: 0x1a2230 }).stroke({ color: 0x8cc4ff, width: 2.2 });
-      } else {
-        bg.poly([b.x - 10, b.y + 7, b.x - 5, b.y - 8, b.x + 5, b.y - 8, b.x + 10, b.y + 7])
-          .fill({ color: 0x261d18 }).stroke({ color: 0xd99252, width: 2.2 });
-      }
+      const bCol = b.type === "castle" ? 0xe6b85c : b.type === "city" ? 0x76e39c : b.type === "temple" ? 0x8cc4ff : 0xd99252;
+      bg.circle(b.x, b.y, 7).fill({ color: 0x101520, alpha: 0.85 }).stroke({ color: bCol, alpha: 0.8, width: 2 });
     }
 
     // 5) Ground Ambient-Occlusion Drop Shadows + Siege & Player Rings
@@ -704,40 +675,40 @@ export default function PixiContinent({
       const fCol = hexToNum(f?.color);
 
       // Soft elliptical ground contact shadow under every painted fortress!
-      cg.ellipse(c.x, c.y + (isCap ? 28 : 14), isCap ? 52 : 28, isCap ? 22 : 12).fill({ color: 0x05080f, alpha: 0.48 });
+      cg.ellipse(c.x, c.y + (isCap ? 46 : 22), isCap ? 96 : 52, isCap ? 38 : 22).fill({ color: 0x05080f, alpha: 0.52 });
 
       if (c.besiegedByArmyId) {
-        cg.circle(c.x, c.y, isCap ? 58 : 38).stroke({ color: 0xff4242, width: 6 });
+        cg.circle(c.x, c.y, isCap ? 105 : 64).stroke({ color: 0xff4242, width: 7 });
       }
       if (!hasPaintedIcons) {
         cg.circle(c.x, c.y, isCap ? 22 : 12).fill({ color: 0x1a1e26 }).stroke({ color: fCol, width: 3 });
       }
       if (isPlayer) {
-        cg.circle(c.x, c.y, isCap ? 60 : 44).stroke({ color: 0xffe89e, width: 6 });
+        cg.circle(c.x, c.y, isCap ? 112 : 76).stroke({ color: 0xffe89e, width: 7 });
       }
     }
     if (W.sites) {
       for (let i = 0; i < W.sites.length; i++) {
         const s = W.sites[i];
-        if (!s.cleared) cg.ellipse(s.x, s.y + 15, 24, 10).fill({ color: 0x05080f, alpha: 0.45 });
+        if (!s.cleared) cg.ellipse(s.x, s.y + 24, 44, 18).fill({ color: 0x05080f, alpha: 0.48 });
       }
     }
 
-    // 7) Dynamic Painted Commander Miniature Tokens (Player Company + 80 Roaming AI Armies!)
+    // 7) Dynamic Painted Commander Miniature Tokens (Player Company + ALL 80 Roaming AI Armies & Mercenaries!)
     st.dynSpriteLayer.removeChildren().forEach((c) => c.destroy());
     st.playerSprite = null;
     const armTex = st.textures?.army;
     const playerC = W.counties[pId];
     if (armTex && playerC) {
-      cg.ellipse(playerC.x + 24, playerC.y + 10, 26, 11).fill({ color: 0x05080f, alpha: 0.55 });
+      cg.ellipse(playerC.x + 42, playerC.y + 18, 44, 18).fill({ color: 0x05080f, alpha: 0.58 });
       const pSp = new PIXI.Sprite(armTex);
-      pSp.anchor.set(0.5, 0.8);
-      pSp.width = 98;
-      pSp.height = 98;
-      pSp.position.set(playerC.x + 24, playerC.y + 6);
+      pSp.anchor.set(0.5, 0.82);
+      pSp.width = 185;
+      pSp.height = 185;
+      pSp.position.set(playerC.x + 42, playerC.y + 12);
       st.dynSpriteLayer.addChild(pSp);
       st.playerSprite = pSp;
-      st.playerBaseY = playerC.y + 6;
+      st.playerBaseY = playerC.y + 12;
     }
 
     // 6) Active Escort / Delivery Contract Route + 30 Living Gliding Trade Caravans (visible on zoom!)
@@ -756,6 +727,7 @@ export default function PixiContinent({
         cvg.circle(dest.x, dest.y, 32).stroke({ color: 0x62f29c, width: 6 });
       }
     }
+    const carTex = st.textures?.caravan;
     if (W.caravans && W.caravans.length) {
       for (let i = 0; i < W.caravans.length; i++) {
         const cv = W.caravans[i];
@@ -765,17 +737,15 @@ export default function PixiContinent({
         const t = Math.max(0, Math.min(1, cv.progress ?? 0.5));
         const cx = cFrom.x + (cTo.x - cFrom.x) * t;
         const cy = cFrom.y + (cTo.y - cFrom.y) * t;
-        // Subtle trade trail from origin to current wagon position
-        cvg.moveTo(cFrom.x, cFrom.y).lineTo(cx, cy).stroke({ color: 0xf5cb6c, alpha: 0.45, width: 3.5 });
-        // Caravan wagon marker (amber-gold cart + 2 pack-mule dots trailing behind)
-        const dx = cTo.x - cFrom.x;
-        const dy = cTo.y - cFrom.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const ux = dx / len, uy = dy / len;
-        cvg.circle(cx - ux * 16, cy - uy * 16, 4.5).fill({ color: 0xd9a84e }).stroke({ color: 0x100c08, width: 1.5 });
-        cvg.roundRect(cx - 8, cy - 6, 16, 12, 3)
-          .fill({ color: 0xffdf7a })
-          .stroke({ color: 0x120d08, width: 2.5 });
+        cvg.moveTo(cFrom.x, cFrom.y).lineTo(cx, cy).stroke({ color: 0xf5cb6c, alpha: 0.42, width: 3.5 });
+        if (carTex) {
+          const cSp = new PIXI.Sprite(carTex);
+          cSp.anchor.set(0.5, 0.72);
+          cSp.width = 96;
+          cSp.height = 96;
+          cSp.position.set(cx, cy);
+          st.dynSpriteLayer.addChild(cSp);
+        }
       }
     }
 
@@ -800,22 +770,15 @@ export default function PixiContinent({
       }
       const px = ax + ox;
       const py = ay + oy;
-      if (armTex && !a.isMercenary) {
+      if (armTex) {
         const aSp = new PIXI.Sprite(armTex);
-        aSp.anchor.set(0.5, 0.78);
-        aSp.width = 62;
-        aSp.height = 62;
+        aSp.anchor.set(0.5, 0.8);
+        const asz = a.isMercenary ? 92 : 124;
+        aSp.width = asz;
+        aSp.height = asz;
         aSp.position.set(px, py);
         aSp.tint = col;
         st.dynSpriteLayer.addChild(aSp);
-      } else if (a.isMercenary) {
-        // Rival Mercenary Company: Swallowtail Pennant Standard
-        ag.moveTo(px - 8, py + 12).lineTo(px - 8, py - 18).stroke({ color: 0xe8d5a8, width: 3 });
-        ag.poly([px - 8, py - 18, px + 16, py - 12, px + 8, py - 6, px + 16, py, px - 8, py + 2])
-          .fill({ color: col }).stroke({ color: 0x0b090e, width: 2.2 });
-      } else {
-        ag.poly([px - 9, py - 6, px + 11, py - 6, px + 11, py + 5, px + 1, py + 14, px - 9, py + 5])
-          .fill({ color: col }).stroke({ color: 0x09070c, width: 2.8 });
       }
     }
 
