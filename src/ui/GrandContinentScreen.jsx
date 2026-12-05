@@ -9,6 +9,7 @@ import { CharacterDetailModal, RealmDetailModal } from "./Ck3StatusModals.jsx";
 import { FmMercenaryModal, TradeContractModal } from "./MercenaryOpsModals.jsx";
 import { Ck3CouncilDecisionsModal } from "./Ck3CouncilDecisionsModal.jsx";
 import { applyCampaignDailyEconomy, ensureFmFields, FM_TRAININGS, getDailyWageTotal, getSquadCap, retireMercToCouncil, rollRoadEvent, tryGrowFmAttr } from "../sim/mercenaryOps.js";
+import { rollNarrativeEvent } from "../sim/ck3Events.js";
 import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack, GiTowerFlag, GiScales, GiScrollQuill } from "react-icons/gi";
 
 const MAP_MODES = [
@@ -340,7 +341,7 @@ export default function GrandContinentScreen({
     applyCampaignDailyEconomy(world, camp, 3);
     playSfx("command");
     flash(`${selCounty.name}(${selFaction?.name})으로 행군 완료! (3일 경과)`);
-    const ev = rollRoadEvent(world, selCounty.id);
+    const ev = rollNarrativeEvent(world, selCounty.id, camp) || rollRoadEvent(world, selCounty.id);
     if (ev) setRoadEvent({ ...ev, county: selCounty });
     onWorldTick();
   };
@@ -348,7 +349,34 @@ export default function GrandContinentScreen({
   const handleResolveRoadEvent = (choiceId) => {
     if (!roadEvent) return;
     const targetC = roadEvent.county || playerCounty;
+    const chosen = roadEvent.choices?.find((c) => c.id === choiceId);
+    const evTitle = roadEvent.title;
     setRoadEvent(null);
+
+    // Rich CK3 JSON event with structured `effects` object!
+    if (chosen && chosen.effects) {
+      const ef = chosen.effects;
+      if (ef.crowns) camp.crowns = Math.max(0, camp.crowns + ef.crowns);
+      if (ef.provisions) camp.provisions = Math.max(0, (camp.provisions || 40) + ef.provisions);
+      if (ef.renown) camp.renown = Math.max(0, (camp.renown || 60) + ef.renown);
+      if (ef.intel) camp.intel = Math.max(0, (camp.intel || 20) + ef.intel);
+      if (ef.stress) camp.stress = Math.max(0, Math.min(100, (camp.stress || 18) + ef.stress));
+      if (ef.morale) camp.roster.forEach((m) => { m.morale = Math.max(10, Math.min(100, (m.morale || 75) + ef.morale)); });
+      world.chronicle.unshift({
+        day: world.day, year: world.year, month: world.month,
+        text: `[사건] '${evTitle}' — ${chosen.label.split("(")[0].trim()}`
+      });
+      if (ef.startBattle) {
+        playSfx("command");
+        flash(`⚔ ${evTitle} — 전투 돌입!`);
+        onStartTacticalBattle(targetC);
+        return;
+      }
+      playSfx("click");
+      flash(`📜 ${evTitle} 처리 완료!`);
+      onWorldTick();
+      return;
+    }
     if (choiceId === "fight" || choiceId === "dungeon_fight") {
       camp.crowns += choiceId === "dungeon_fight" ? 60 : 30;
       camp.renown = (camp.renown || 60) + (choiceId === "dungeon_fight" ? 25 : 15);
