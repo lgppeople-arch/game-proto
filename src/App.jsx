@@ -12,6 +12,7 @@ import LevelUpModal from "./ui/LevelUpModal.jsx";
 import CodexModal from "./ui/CodexModal.jsx";
 import GrandContinentScreen from "./ui/GrandContinentScreen.jsx";
 import { createWorld } from "./sim/simulation.js";
+import { STARTING_HEROES } from "./sim/bookmarks.js";
 import { CardArtIcon, AffixIcon, IntentIcon, UI_ICONS } from "./ui/GameIcons.jsx";
 
 const SPEEDS = [1, 2, 4];
@@ -76,15 +77,45 @@ export default function App() {
     saveCampaign(c);
   }, [auto]);
 
-  const handleStartNew = (difficulty, bookmarkId = "dawn_360") => {
+  const handleStartNew = (difficulty, bookmarkId = "dawn_360", heroId = null) => {
     const c = Engine.createCampaign({ difficulty });
     const w = createWorld({ seed: c.seed, bookmarkId });
+    const pool = STARTING_HEROES[bookmarkId] || STARTING_HEROES.dawn_360;
+    const hero = pool.find((h) => h.id === heroId) || pool[0];
+    const startFac = w.factions[hero.startFactionId];
+    const startCountyId = startFac?.capitalCountyId || Object.keys(w.counties)[0];
+
     c.bookmarkId = bookmarkId;
-    c.playerCountyId = Object.keys(w.counties)[0];
-    c.playerHeldCounties = [];
-    c.provisions = 45;
-    c.intel = 25;
-    c.renown = 60;
+    c.playerHero = hero;
+    if (c.roster && c.roster[0]) {
+      c.roster[0].name = hero.name;
+      c.roster[0].role = hero.role;
+      c.roster[0].portrait = hero.portrait;
+    }
+    c.playerCountyId = startCountyId;
+    c.playerHeldCounties = hero.isLanded ? [startCountyId] : [];
+    c.crowns = hero.bonus.crowns;
+    c.provisions = hero.bonus.provisions;
+    c.intel = hero.bonus.intel;
+    c.renown = hero.bonus.renown;
+
+    if (hero.isLanded && w.counties[startCountyId]) {
+      const lord = w.characters[w.counties[startCountyId].holderId];
+      if (lord) {
+        lord.name = hero.name;
+        lord.traits = hero.traits || lord.traits;
+      }
+      w.chronicle.unshift({
+        day: w.day, year: w.year, month: w.month,
+        text: `[출정] ${hero.epithet} ${hero.name}이(가) ${w.counties[startCountyId].name} 영지의 영주로 대륙사를 열었다.`
+      });
+    } else if (w.counties[startCountyId]) {
+      w.chronicle.unshift({
+        day: w.day, year: w.year, month: w.month,
+        text: `[출정] ${hero.epithet} ${hero.name}이(가) ${w.counties[startCountyId].name}에서 용병단을 일으켰다.`
+      });
+    }
+
     setCamp(c);
     setSimWorld(w);
     setBattle(null);

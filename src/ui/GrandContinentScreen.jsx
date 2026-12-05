@@ -5,7 +5,8 @@ import { WORLD_W, WORLD_H, BUILDINGS, TRADE_GOODS } from "../sim/worldGen.js";
 import { stepDay, stepDays, startScheme, pledgeCrusade, constructBuilding } from "../sim/simulation.js";
 import { playSfx } from "../audio/sfx.js";
 import { UI_ICONS } from "./GameIcons.jsx";
-import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack } from "react-icons/gi";
+import { CharacterDetailModal, RealmDetailModal } from "./Ck3StatusModals.jsx";
+import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack, GiTowerFlag } from "react-icons/gi";
 
 const MAP_MODES = [
   { id: "faction", label: "세력" },
@@ -55,6 +56,8 @@ export default function GrandContinentScreen({
   const [sideTab, setSideTab] = useState("county"); // county | lord | crusade | chronicle
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [inspectCharId, setInspectCharId] = useState(null);
+  const [inspectFactionId, setInspectFactionId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchCat, setSearchCat] = useState("all");
   const [searchSort, setSearchSort] = useState("power"); // power | name
@@ -84,9 +87,10 @@ export default function GrandContinentScreen({
     const onKey = (e) => {
       const tag = e.target?.tagName;
       const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-      if (e.key === "Escape" && searchOpen) {
-        setSearchOpen(false);
-        return;
+      if (e.key === "Escape") {
+        if (inspectCharId) { setInspectCharId(null); return; }
+        if (inspectFactionId) { setInspectFactionId(null); return; }
+        if (searchOpen) { setSearchOpen(false); return; }
       }
       if (inInput) return;
       if (e.key === "c" || e.key === "C" || e.key === "/") {
@@ -99,7 +103,7 @@ export default function GrandContinentScreen({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [searchOpen]);
+  }, [searchOpen, inspectCharId, inspectFactionId]);
 
   useEffect(() => {
     if (searchOpen && searchInputRef.current) {
@@ -122,7 +126,7 @@ export default function GrandContinentScreen({
   const localArmies = world.armies.filter((a) => a.countyId === selCounty?.id);
   const cr = world.crusade;
   const leader = camp.roster[0];
-  const leaderPortrait = ROLE_PORTRAIT[leader?.role] || "./portraits/knight.jpg";
+  const leaderPortrait = camp.playerHero?.portrait || ROLE_PORTRAIT[leader?.role] || "./portraits/knight.jpg";
 
   const zoomTierLabel =
     camRect.scale < 0.16 ? "대륙 (20세력)"
@@ -150,6 +154,7 @@ export default function GrandContinentScreen({
             title: f.name,
             sub: `영지 ${f.countyIds.length}곳 · 금고 ${Math.round(f.treasury || 0)}G · 수도 ${cap?.name || "-"}`,
             score: f.countyIds.length * 100,
+            factionId: f.id,
             countyId: f.capitalCountyId,
             x: cap?.x ?? f.x,
             y: cap?.y ?? f.y,
@@ -219,6 +224,7 @@ export default function GrandContinentScreen({
             title: h.name,
             sub: `${h.role} · 무력 ${h.stats.martial} · 명성 ${h.renown} · ${h.rank !== "captain" ? `${h.heldCountyIds.length}영지` : "무토지"}`,
             score: h.renown * 3 + h.stats.martial * 12,
+            charId: h.id,
             countyId: cId,
             x: c?.x ?? WORLD_W / 2,
             y: c?.y ?? WORLD_H / 2,
@@ -244,6 +250,7 @@ export default function GrandContinentScreen({
             title: `${ch.name} (${ch.age}세)`,
             sub: `${dyn?.name || "독립"} · ${f?.name || "-"} · 무력 ${ch.stats.martial} / 계략 ${ch.stats.intrigue} · 호감 ${ch.opinionOfPlayer >= 0 ? `+${ch.opinionOfPlayer}` : ch.opinionOfPlayer}`,
             score: (ch.rank === "king" ? 500 : ch.rank === "duke" ? 300 : ch.rank === "count" ? 150 : 40) + ch.stats.martial * 5,
+            charId: ch.id,
             countyId: cId,
             x: c?.x ?? WORLD_W / 2,
             y: c?.y ?? WORLD_H / 2,
@@ -288,6 +295,8 @@ export default function GrandContinentScreen({
     setDrawerOpen(true);
     jumpTo(item.x, item.y, item.scale || 0.45);
     setSearchOpen(false);
+    if (item.kind === "faction" && item.factionId) setInspectFactionId(item.factionId);
+    else if ((item.kind === "character" || item.kind === "hero") && item.charId) setInspectCharId(item.charId);
     playSfx("click");
     flash(`🔍 ${item.title} 위치로 이동했습니다.`);
   };
@@ -322,15 +331,24 @@ export default function GrandContinentScreen({
     onWorldTick();
   };
 
-  const handleStartScheme = (type) => {
-    if (!selLord) return;
+  const handleStartScheme = (type, targetOverride = null) => {
+    const tgt = targetOverride || selLord;
+    if (!tgt) return;
     if (type === "find_secret" && (camp.intel || 0) < 15) { flash("첩보력 15가 필요합니다."); return; }
     if (type === "find_secret") camp.intel -= 15;
     const actorId = world.heroCaptainIds[0];
-    startScheme(world, { type, actorId, targetId: selLord.id, power: 22 });
+    startScheme(world, { type, actorId, targetId: tgt.id, power: 22 });
     playSfx("card");
-    flash(`${selLord.name} 대상 '${type === "find_secret" ? "비밀 캐기" : type === "assassinate" ? "암살 모략" : "환심 사기"}' 모략 개시!`);
+    flash(`${tgt.name} 대상 '${type === "find_secret" ? "비밀 캐기" : type === "assassinate" ? "암살 모략" : "환심 사기"}' 모략 개시!`);
     onWorldTick();
+  };
+
+  const handleJumpToCounty = (cid) => {
+    const c = world.counties[cid];
+    if (!c) return;
+    setSelCountyId(cid);
+    setDrawerOpen(true);
+    jumpTo(c.x, c.y, 0.46);
   };
 
   const handleBuild = (baronyId, bldId) => {
@@ -560,6 +578,10 @@ export default function GrandContinentScreen({
           <GiCrown size={18} />
           <span>영주</span>
         </button>
+        <button className={`ck3-rail-btn ${inspectFactionId ? "on" : ""}`} onClick={() => selFaction && setInspectFactionId(selFaction.id)} title="국가 · 세력 상세 현황">
+          <GiTowerFlag size={18} />
+          <span>국가</span>
+        </button>
         <button className={`ck3-rail-btn ${drawerOpen && sideTab === "crusade" ? "on" : ""}`} onClick={() => openInspectorTab("crusade")} title="십자군 · 라이벌 영웅">
           <GiCrossedSwords size={18} />
           <span>성전</span>
@@ -580,9 +602,17 @@ export default function GrandContinentScreen({
           <div className="ck3-drawer-head">
             <div>
               <h2>{selCounty?.name}</h2>
-              <div style={{ fontSize: 11.5, color: selFaction?.color, fontWeight: 700 }}>
-                {selFaction?.name} · {selDuchy?.name}
-                {selCounty?.besiegedByArmyId && <span style={{ color: "#ff7878" }}> · 🔥 공성 중!</span>}
+              <div style={{ fontSize: 11.5, color: selFaction?.color, fontWeight: 700, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
+                <button
+                  className="ck3-inline-link"
+                  style={{ color: selFaction?.color, fontWeight: 800, fontSize: 12 }}
+                  onClick={() => selFaction && setInspectFactionId(selFaction.id)}
+                  title="국가 상세 현황 보기"
+                >
+                  🏛 {selFaction?.name}
+                </button>
+                <span style={{ opacity: 0.7 }}>· {selDuchy?.name}</span>
+                {selCounty?.besiegedByArmyId && <span style={{ color: "#ff7878" }}>· 🔥 공성 중!</span>}
               </div>
             </div>
             <button className="ck3-icon-btn" onClick={() => setDrawerOpen(false)} title="패널 접기">
@@ -675,7 +705,12 @@ export default function GrandContinentScreen({
                   <div style={{ fontSize: 10.5, color: "var(--gold2)", fontWeight: 800 }}>
                     {selDyn?.name || "독립 가문"} · {selLord.rank.toUpperCase()} · {selLord.age}세
                   </div>
-                  <b style={{ fontSize: 15 }}>{selLord.name}</b>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                    <b style={{ fontSize: 15, cursor: "pointer" }} onClick={() => setInspectCharId(selLord.id)}>{selLord.name}</b>
+                    <button className="btn" style={{ minHeight: 24, padding: "2px 8px", fontSize: 11 }} onClick={() => setInspectCharId(selLord.id)}>
+                      👤 인물 상세
+                    </button>
+                  </div>
                   <div style={{ fontSize: 11.5, color: "var(--muted)" }}>
                     성격: {selLord.traits.join(" · ")} | 호감도: <b>{selLord.opinionOfPlayer >= 0 ? `+${selLord.opinionOfPlayer}` : selLord.opinionOfPlayer}</b>
                   </div>
@@ -727,7 +762,13 @@ export default function GrandContinentScreen({
                   .sort((a, b) => b.renown - a.renown)
                   .slice(0, 12)
                   .map((h) => (
-                    <div key={h.id} className="mcard" style={{ padding: "6px 9px", borderColor: h.rank !== "captain" ? "var(--gold)" : undefined }}>
+                    <div
+                      key={h.id}
+                      className="mcard"
+                      style={{ padding: "6px 9px", cursor: "pointer", borderColor: h.rank !== "captain" ? "var(--gold)" : undefined }}
+                      onClick={() => setInspectCharId(h.id)}
+                      title="클릭하여 인물 상세 보기"
+                    >
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
                         <b>{h.rank !== "captain" ? "👑 " : "⚔ "}{h.name}</b>
                         <span style={{ color: "var(--gold2)" }}>명성 {h.renown}</span>
@@ -822,6 +863,30 @@ export default function GrandContinentScreen({
             </div>
           </div>
         </div>
+      )}
+      {/* CK3 CHARACTER DETAIL SHEET MODAL */}
+      {inspectCharId && (
+        <CharacterDetailModal
+          world={world}
+          charId={inspectCharId}
+          onClose={() => setInspectCharId(null)}
+          onOpenChar={(id) => { setInspectFactionId(null); setInspectCharId(id); }}
+          onOpenRealm={(fid) => { setInspectCharId(null); setInspectFactionId(fid); }}
+          onJumpCounty={handleJumpToCounty}
+          onStartScheme={(type, ch) => handleStartScheme(type, ch)}
+        />
+      )}
+
+      {/* CK3 REALM / NATION DETAIL SHEET MODAL */}
+      {inspectFactionId && (
+        <RealmDetailModal
+          world={world}
+          factionId={inspectFactionId}
+          onClose={() => setInspectFactionId(null)}
+          onOpenChar={(id) => { setInspectFactionId(null); setInspectCharId(id); }}
+          onOpenRealm={(fid) => setInspectFactionId(fid)}
+          onJumpCounty={handleJumpToCounty}
+        />
       )}
     </div>
   );
