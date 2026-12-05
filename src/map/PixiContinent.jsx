@@ -133,9 +133,12 @@ export default function PixiContinent({
         st.ready = true;
         stateRef.current = st;
 
-        // Dual-Layer CK3 World Map:
-        //  - Layer 1: 4K Hand-Painted Physical Relief Map (zoomed-in tactical view)
-        //  - Layer 2: 4K CK3 Antique Paper Map (zoomed-out strategic overview with smooth cross-fade!)
+        // Dual-Layer CK3 World Map + 8K 4x4 Seamless Tile Pyramid:
+        //  - Layer 1: 4K Hand-Painted Physical Relief Map (instant preview base)
+        //  - Layer 2: 8K (8192x5496) 4x4 Ultra-HD Nano Banana Tile Pyramid (zoomed-in tactical view)
+        //  - Layer 3: 4K CK3 Antique Paper Map (zoomed-out strategic overview with smooth cross-fade!)
+        const tileGridContainer = new PIXI.Container();
+        st.tileGridContainer = tileGridContainer;
         Promise.all([
           PIXI.Assets.load("./ui/continent-relief.jpg").catch(() => null),
           PIXI.Assets.load("./ui/continent-paper.jpg").catch(() => null),
@@ -150,6 +153,7 @@ export default function PixiContinent({
             st.reliefSprite = sp;
             st.worldLayer.addChildAt(sp, insertIdx++);
           }
+          st.worldLayer.addChildAt(tileGridContainer, insertIdx++);
           if (paperTex) {
             const psp = new PIXI.Sprite(paperTex);
             psp.width = WORLD_W;
@@ -159,6 +163,26 @@ export default function PixiContinent({
             st.worldLayer.addChildAt(psp, insertIdx++);
           }
           updateSemanticZoom(st);
+
+          // Stream 4x4 8K map tiles cleanly into tileGridContainer
+          const tileW = WORLD_W / 4;
+          const tileH = WORLD_H / 4;
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              PIXI.Assets.load(`./ui/map-tiles/r${r}_c${c}.jpg`)
+                .then((tTex) => {
+                  if (destroyed || !st.ready || !tTex) return;
+                  const tsp = new PIXI.Sprite(tTex);
+                  tsp.x = c * tileW;
+                  tsp.y = r * tileH;
+                  // +1px slight bleed eliminates any subpixel GPU seam between adjacent tiles
+                  tsp.width = tileW + 1;
+                  tsp.height = tileH + 1;
+                  tileGridContainer.addChild(tsp);
+                })
+                .catch(() => {});
+            }
+          }
         });
 
         // Preload ALL 10 Hand-Painted Race/Faction/Caravan/Ship Map Sprites!
