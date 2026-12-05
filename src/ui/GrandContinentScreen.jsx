@@ -226,7 +226,16 @@ export default function GrandContinentScreen({
                 jumpTo(wx, wy, camRect.scale);
               }}
             >
-              <rect x="0" y="0" width={WORLD_W} height={WORLD_H} fill="#0b1520" />
+              <rect x="0" y="0" width={WORLD_W} height={WORLD_H} fill="#0c1b2a" />
+              {(world.lakePolygons || []).map((lp, li) => (
+                <polygon
+                  key={`lk_${li}`}
+                  points={lp.map((p) => p.join(",")).join(" ")}
+                  fill="#236b8e"
+                  stroke="#72c8ea"
+                  strokeWidth="22"
+                />
+              ))}
               {Object.values(world.counties).map((c) =>
                 c.polygon ? (
                   <polygon
