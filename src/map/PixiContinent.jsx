@@ -133,17 +133,33 @@ export default function PixiContinent({
         st.ready = true;
         stateRef.current = st;
 
-        // Hand-painted Inverted Asia Physical Relief Map (matching all 20 faction biomes!)
-        PIXI.Assets.load("./ui/continent-relief.jpg")
-          .then((tex) => {
-            if (destroyed || !st.ready || !tex) return;
-            const sp = new PIXI.Sprite(tex);
+        // Dual-Layer CK3 World Map:
+        //  - Layer 1: 4K Hand-Painted Physical Relief Map (zoomed-in tactical view)
+        //  - Layer 2: 4K CK3 Antique Paper Map (zoomed-out strategic overview with smooth cross-fade!)
+        Promise.all([
+          PIXI.Assets.load("./ui/continent-relief.jpg").catch(() => null),
+          PIXI.Assets.load("./ui/continent-paper.jpg").catch(() => null),
+        ]).then(([reliefTex, paperTex]) => {
+          if (destroyed || !st.ready) return;
+          let insertIdx = 1;
+          if (reliefTex) {
+            const sp = new PIXI.Sprite(reliefTex);
             sp.width = WORLD_W;
             sp.height = WORLD_H;
             sp.alpha = 1.0;
-            st.worldLayer.addChildAt(sp, 1);
-          })
-          .catch(() => {});
+            st.reliefSprite = sp;
+            st.worldLayer.addChildAt(sp, insertIdx++);
+          }
+          if (paperTex) {
+            const psp = new PIXI.Sprite(paperTex);
+            psp.width = WORLD_W;
+            psp.height = WORLD_H;
+            psp.alpha = 0.0;
+            st.paperSprite = psp;
+            st.worldLayer.addChildAt(psp, insertIdx++);
+          }
+          updateSemanticZoom(st);
+        });
 
         // Preload ALL 10 Hand-Painted Race/Faction/Caravan/Ship Map Sprites!
         Promise.all([
@@ -366,6 +382,18 @@ export default function PixiContinent({
     st.countyLabels.forEach((t) => { t.visible = showCounties; });
     st.baronyGfx.visible = showBaronies;
     st.caravanGfx.visible = sc >= 0.19; // Show gliding trade caravans & trails when zoomed in!
+
+    // CK3-style Paper Map <-> 3D Terrain Relief cross-fade on zoom
+    if (st.paperSprite) {
+      const mode = propsRef.current.mapMode;
+      if (mode === "terrain") {
+        st.paperSprite.alpha = 0;
+      } else {
+        // Zoomed out (sc <= 0.17) => 100% CK3 antique parchment map; Zoomed in (sc >= 0.29) => 100% 4K 3D terrain relief
+        const paperAlpha = Math.max(0, Math.min(1, 1 - (sc - 0.17) / 0.12));
+        st.paperSprite.alpha = paperAlpha;
+      }
+    }
   }
 
   function rebuildStaticWorld(st, W) {

@@ -144,6 +144,14 @@ export default function App() {
   const handleStartTacticalFromCounty = (county) => {
     if (!camp || !county) return;
     const f = simWorld?.factions[county.factionId];
+    const biomeBg =
+      f?.group === "demon" || county.terrain === "wasteland"
+        ? "./ui/bg-demon.jpg"
+        : f?.group === "elf" || county.terrain === "forest"
+        ? "./ui/bg-elf.jpg"
+        : f?.group === "dwarf" || county.terrain === "mountain" || county.terrain === "hills"
+        ? "./ui/bg-dwarf.jpg"
+        : "./ui/camp-bg.jpg";
     camp.stageIndex = f?.group === "demon" ? 2 : county.development >= 12 ? 1 : 0;
     camp.activeWorldNode = {
       id: county.id,
@@ -151,6 +159,7 @@ export default function App() {
       region: simWorld?.duchies[county.duchyId]?.name || "",
       type: f?.group === "demon" ? "elite" : "battle",
       stageIdx: camp.stageIndex,
+      biomeBg,
     };
     setScreen("battle");
     setModal(null);
@@ -446,7 +455,14 @@ export default function App() {
 
       {/* Main Battlefield + Right Inspector */}
       <section className="main">
-        <div className="board">
+        <div
+          className="board"
+          style={{
+            backgroundImage: `radial-gradient(ellipse at center, rgba(10, 12, 18, 0.42) 0%, rgba(7, 9, 14, 0.86) 100%), url("${camp?.activeWorldNode?.biomeBg || "./ui/camp-bg.jpg"}")`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
           <div className="legend-bar">
             <span><i style={{ background: "#2a2530" }} />평지</span>
             <span><i style={{ background: "#264a36" }} />숲(회피+15)</span>

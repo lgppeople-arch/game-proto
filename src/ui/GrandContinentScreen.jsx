@@ -1141,26 +1141,51 @@ export default function GrandContinentScreen({
       {/* CK3 FLOATING CONTEXTUAL INSPECTOR DRAWER */}
       {drawerOpen && (
         <aside className="ck3-drawer">
-          <div className="ck3-drawer-head">
-            <div>
-              <h2>{selCounty?.name}</h2>
-              <div style={{ fontSize: 11.5, color: selFaction?.color, fontWeight: 700, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
-                <button
-                  className="ck3-inline-link"
-                  style={{ color: selFaction?.color, fontWeight: 800, fontSize: 12 }}
-                  onClick={() => selFaction && setInspectFactionId(selFaction.id)}
-                  title="국가 상세 현황 보기"
-                >
-                  🏛 {selFaction?.name}
-                </button>
-                <span style={{ opacity: 0.7 }}>· {selDuchy?.name}</span>
-                {selCounty?.besiegedByArmyId && <span style={{ color: "#ff7878" }}>· 🔥 공성 중!</span>}
+          {selCounty && (
+            <div
+              style={{
+                height: 88,
+                margin: "-12px -12px 10px -12px",
+                borderRadius: "10px 10px 0 0",
+                backgroundImage: `linear-gradient(180deg, rgba(11,15,24,0.18) 0%, rgba(13,18,28,0.92) 100%), url("${
+                  selFaction?.group === "demon" || selCounty.terrain === "wasteland"
+                    ? "./ui/bg-demon.jpg"
+                    : selFaction?.group === "elf" || selCounty.terrain === "forest"
+                    ? "./ui/bg-elf.jpg"
+                    : selFaction?.group === "dwarf" || selCounty.terrain === "mountain" || selCounty.terrain === "hills"
+                    ? "./ui/bg-dwarf.jpg"
+                    : "./ui/camp-bg.jpg"
+                }")`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                borderBottom: "1px solid rgba(212,175,98,0.28)",
+                position: "relative",
+                display: "flex",
+                alignItems: "flex-end",
+                justifyContent: "space-between",
+                padding: "8px 12px",
+              }}
+            >
+              <div>
+                <h2 style={{ margin: 0, textShadow: "0 2px 8px rgba(0,0,0,0.95)" }}>{selCounty?.name}</h2>
+                <div style={{ fontSize: 11.5, color: selFaction?.color, fontWeight: 700, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", textShadow: "0 1px 4px rgba(0,0,0,0.95)" }}>
+                  <button
+                    className="ck3-inline-link"
+                    style={{ color: selFaction?.color, fontWeight: 800, fontSize: 12 }}
+                    onClick={() => selFaction && setInspectFactionId(selFaction.id)}
+                    title="국가 상세 현황 보기"
+                  >
+                    🏛 {selFaction?.name}
+                  </button>
+                  <span style={{ opacity: 0.85, color: "#dce4f2" }}>· {selDuchy?.name}</span>
+                  {selCounty?.besiegedByArmyId && <span style={{ color: "#ff7878" }}>· 🔥 공성 중!</span>}
+                </div>
               </div>
+              <button className="ck3-icon-btn" onClick={() => setDrawerOpen(false)} title="패널 접기">
+                <ChevronRight size={15} />
+              </button>
             </div>
-            <button className="ck3-icon-btn" onClick={() => setDrawerOpen(false)} title="패널 접기">
-              <ChevronRight size={15} />
-            </button>
-          </div>
+          )}
 
           {/* Quick Contextual Action Row */}
           <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
