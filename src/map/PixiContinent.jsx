@@ -80,8 +80,11 @@ export default function PixiContinent({
       caravanGfx: new PIXI.Graphics(),
       armyGfx: new PIXI.Graphics(),
       dynSpriteLayer: new PIXI.Container(),
+      fxGfx: new PIXI.Graphics(),
       labelLayer: new PIXI.Container(),
       textures: {},
+      playerSprite: null,
+      fxParticles: null,
       factionLabels: [],
       duchyLabels: [],
       countyLabels: [],
@@ -123,6 +126,7 @@ export default function PixiContinent({
           st.caravanGfx,
           st.armyGfx,
           st.dynSpriteLayer,
+          st.fxGfx,
           st.labelLayer
         );
         app.stage.addChild(st.worldLayer);
@@ -141,18 +145,93 @@ export default function PixiContinent({
           })
           .catch(() => {});
 
-        // Preload Hand-Painted Map Sprites (Capitals, Fortresses, Dungeons, Commander Tokens!)
+        // Preload ALL 8 Hand-Painted Race/Faction Map Sprites!
         Promise.all([
           PIXI.Assets.load("./ui/icon-capital.png").catch(() => null),
           PIXI.Assets.load("./ui/icon-castle.png").catch(() => null),
           PIXI.Assets.load("./ui/icon-dungeon.png").catch(() => null),
           PIXI.Assets.load("./ui/icon-army.png").catch(() => null),
-        ]).then(([capTex, casTex, dunTex, armTex]) => {
+          PIXI.Assets.load("./ui/icon-elf.png").catch(() => null),
+          PIXI.Assets.load("./ui/icon-dwarf.png").catch(() => null),
+          PIXI.Assets.load("./ui/icon-demon.png").catch(() => null),
+          PIXI.Assets.load("./ui/icon-church.png").catch(() => null),
+        ]).then(([capTex, casTex, dunTex, armTex, elfTex, dwfTex, demTex, chuTex]) => {
           if (destroyed || !st.ready) return;
-          st.textures = { capital: capTex, castle: casTex, dungeon: dunTex, army: armTex };
+          st.textures = {
+            capital: capTex, castle: casTex, dungeon: dunTex, army: armTex,
+            elf: elfTex, dwarf: dwfTex, demon: demTex, church: chuTex,
+          };
           st.builtWorldSeed = null;
           redrawWorld(st);
         });
+
+        // 60 FPS Living Atmospheric FX Ticker (Drifting Clouds, Volcanic Embers, Ocean Glints & Hero Bob!)
+        const clouds = Array.from({ length: 16 }, (_, i) => ({
+          x: (i * 830) % WORLD_W,
+          y: 650 + ((i * 547) % (WORLD_H - 1300)),
+          rx: 280 + (i % 4) * 110,
+          ry: 95 + (i % 3) * 38,
+          spd: 0.45 + (i % 5) * 0.14,
+          alpha: 0.045 + (i % 3) * 0.014,
+        }));
+        const embers = Array.from({ length: 42 }, (_, i) => ({
+          x: 8200 + ((i * 193) % 3200),
+          y: 1400 + ((i * 311) % 5400),
+          vy: 0.7 + (i % 4) * 0.35,
+          vx: -0.25 + (i % 3) * 0.25,
+          r: 4 + (i % 3) * 2.5,
+          phase: i * 0.7,
+        }));
+        const glints = Array.from({ length: 30 }, (_, i) => ({
+          x: i < 15 ? 250 + ((i * 680) % 11400) : (i % 2 === 0 ? 350 + (i * 41) : 11200 + (i * 22)),
+          y: i < 15 ? (i % 2 === 0 ? 280 + (i * 26) : 7480 + (i * 14)) : 1200 + ((i * 420) % 5600),
+          phase: i * 1.1,
+        }));
+        let fxTime = 0;
+        const onFxTick = (ticker) => {
+          if (destroyed || !st.ready) return;
+          const dt = Math.min(2, ticker.deltaTime || 1);
+          fxTime += 0.025 * dt;
+          const fx = st.fxGfx;
+          fx.clear();
+
+          // 1) Drifting soft cloud wisps + subtle ground shadows
+          for (let i = 0; i < clouds.length; i++) {
+            const cl = clouds[i];
+            cl.x += cl.spd * dt;
+            if (cl.x - cl.rx > WORLD_W + 200) cl.x = -cl.rx - 150;
+            fx.ellipse(cl.x + 55, cl.y + 42, cl.rx * 0.9, cl.ry * 0.75).fill({ color: 0x050912, alpha: cl.alpha * 1.15 });
+            fx.ellipse(cl.x, cl.y, cl.rx, cl.ry).fill({ color: 0xf0f4fa, alpha: cl.alpha });
+            fx.ellipse(cl.x + cl.rx * 0.32, cl.y - cl.ry * 0.22, cl.rx * 0.58, cl.ry * 0.65).fill({ color: 0xf0f4fa, alpha: cl.alpha * 0.85 });
+          }
+
+          // 2) Rising volcanic embers over the Eastern Demon Wastes
+          for (let i = 0; i < embers.length; i++) {
+            const em = embers[i];
+            em.y -= em.vy * dt;
+            em.x += (em.vx + Math.sin(fxTime + em.phase) * 0.3) * dt;
+            if (em.y < 1100) { em.y = 6800; em.x = 8200 + ((i * 193) % 3200); }
+            const pulse = 0.45 + 0.45 * Math.sin(fxTime * 2.2 + em.phase);
+            fx.circle(em.x, em.y, em.r).fill({ color: i % 3 === 0 ? 0xffcf6b : 0xff5a36, alpha: pulse * 0.72 });
+          }
+
+          // 3) Sparkling ocean sun-glints
+          for (let i = 0; i < glints.length; i++) {
+            const gl = glints[i];
+            const tw = Math.max(0, Math.sin(fxTime * 1.6 + gl.phase));
+            if (tw > 0.35) {
+              const a = (tw - 0.35) * 0.65;
+              fx.moveTo(gl.x - 18, gl.y).lineTo(gl.x + 18, gl.y).stroke({ color: 0xc2ebff, alpha: a, width: 3 });
+              fx.moveTo(gl.x, gl.y - 10).lineTo(gl.x, gl.y + 10).stroke({ color: 0xffffff, alpha: a * 0.85, width: 2.2 });
+            }
+          }
+
+          // 4) Gentle living bob on the Player Commander miniature token
+          if (st.playerSprite && st.playerBaseY != null) {
+            st.playerSprite.y = st.playerBaseY + Math.sin(fxTime * 2.4) * 5;
+          }
+        };
+        app.ticker.add(onFxTick);
 
         const applyCamera = () => {
           const sw = host.clientWidth || 1000;
@@ -304,29 +383,36 @@ export default function PixiContinent({
     }
     // Note: ornate border, sea waves, compass roses, sea serpent & galleon are drawn on borderGfx so they render OVER the relief map edges!
 
-    // 3) Painted Capital Citadels, Regional Stone Fortresses & Dungeon Sprites (Static GPU Layer)
+    // 3) Race-Specific Hand-Painted Citadels, Keeps, Cathedrals, Elven Trees, Dwarf Holds & Dungeons!
     st.staticSpriteLayer.removeChildren().forEach((c) => c.destroy());
-    const { capital: capTex, castle: casTex, dungeon: dunTex } = st.textures || {};
-    if (capTex && casTex) {
+    const tx = st.textures || {};
+    if (tx.capital && tx.castle) {
       countyArr.forEach((c) => {
         const f = W.factions[c.factionId];
         const isCap = f && f.capitalCountyId === c.id;
-        const sp = new PIXI.Sprite(isCap ? capTex : casTex);
-        sp.anchor.set(0.5, 0.56);
-        const sz = isCap ? 118 : 64;
+        const grp = f?.group;
+        let tex = isCap ? tx.capital : tx.castle;
+        if (grp === "elf" && tx.elf) tex = tx.elf;
+        else if (grp === "dwarf" && tx.dwarf) tex = tx.dwarf;
+        else if (grp === "demon" && tx.demon) tex = tx.demon;
+        else if (grp === "church" && tx.church) tex = isCap ? tx.church : tx.castle;
+
+        const sp = new PIXI.Sprite(tex);
+        sp.anchor.set(0.5, 0.58);
+        const sz = isCap ? 128 : (grp === "elf" || grp === "dwarf" || grp === "demon" ? 72 : 64);
         sp.width = sz;
         sp.height = sz;
         sp.position.set(c.x, c.y);
         st.staticSpriteLayer.addChild(sp);
       });
     }
-    if (dunTex && W.sites) {
+    if (tx.dungeon && W.sites) {
       W.sites.forEach((s) => {
         if (s.cleared) return;
-        const sp = new PIXI.Sprite(dunTex);
+        const sp = new PIXI.Sprite(tx.dungeon);
         sp.anchor.set(0.5, 0.55);
-        sp.width = 60;
-        sp.height = 60;
+        sp.width = 62;
+        sp.height = 62;
         sp.position.set(s.x, s.y);
         if (s.type === "bandit") sp.tint = 0xffa899;
         else if (s.type === "rift") sp.tint = 0xff78b4;
@@ -606,7 +692,7 @@ export default function PixiContinent({
       }
     }
 
-    // 5) Status Rings (Siege & Player Highlight) + Fallback Pins when PNG sprites are loading
+    // 5) Ground Ambient-Occlusion Drop Shadows + Siege & Player Rings
     const cg = st.countyGfx;
     cg.clear();
     const hasPaintedIcons = Boolean(st.textures?.capital && st.textures?.castle);
@@ -617,28 +703,41 @@ export default function PixiContinent({
       const isPlayer = c.id === pId;
       const fCol = hexToNum(f?.color);
 
+      // Soft elliptical ground contact shadow under every painted fortress!
+      cg.ellipse(c.x, c.y + (isCap ? 28 : 14), isCap ? 52 : 28, isCap ? 22 : 12).fill({ color: 0x05080f, alpha: 0.48 });
+
       if (c.besiegedByArmyId) {
-        cg.circle(c.x, c.y, isCap ? 56 : 36).stroke({ color: 0xff4242, width: 6 });
+        cg.circle(c.x, c.y, isCap ? 58 : 38).stroke({ color: 0xff4242, width: 6 });
       }
       if (!hasPaintedIcons) {
         cg.circle(c.x, c.y, isCap ? 22 : 12).fill({ color: 0x1a1e26 }).stroke({ color: fCol, width: 3 });
       }
       if (isPlayer) {
-        cg.circle(c.x, c.y, isCap ? 58 : 42).stroke({ color: 0xffe89e, width: 6 });
+        cg.circle(c.x, c.y, isCap ? 60 : 44).stroke({ color: 0xffe89e, width: 6 });
+      }
+    }
+    if (W.sites) {
+      for (let i = 0; i < W.sites.length; i++) {
+        const s = W.sites[i];
+        if (!s.cleared) cg.ellipse(s.x, s.y + 15, 24, 10).fill({ color: 0x05080f, alpha: 0.45 });
       }
     }
 
     // 7) Dynamic Painted Commander Miniature Tokens (Player Company + 80 Roaming AI Armies!)
     st.dynSpriteLayer.removeChildren().forEach((c) => c.destroy());
+    st.playerSprite = null;
     const armTex = st.textures?.army;
     const playerC = W.counties[pId];
     if (armTex && playerC) {
+      cg.ellipse(playerC.x + 24, playerC.y + 10, 26, 11).fill({ color: 0x05080f, alpha: 0.55 });
       const pSp = new PIXI.Sprite(armTex);
       pSp.anchor.set(0.5, 0.8);
-      pSp.width = 96;
-      pSp.height = 96;
+      pSp.width = 98;
+      pSp.height = 98;
       pSp.position.set(playerC.x + 24, playerC.y + 6);
       st.dynSpriteLayer.addChild(pSp);
+      st.playerSprite = pSp;
+      st.playerBaseY = playerC.y + 6;
     }
 
     // 6) Active Escort / Delivery Contract Route + 30 Living Gliding Trade Caravans (visible on zoom!)
