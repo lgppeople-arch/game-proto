@@ -76,7 +76,7 @@ export default function PixiContinent({
       .init({
         resizeTo: host,
         antialias: true,
-        backgroundColor: 0x0b1520, // Deep antique cartographic sea
+        backgroundColor: 0x0c1b2a, // Deep Prussian cartographic sea
         resolution: Math.min(window.devicePixelRatio || 1, 2),
         autoDensity: true,
       })
@@ -251,21 +251,31 @@ export default function PixiContinent({
     st.hitCountyIds = countyArr.map((c) => c.id);
     st.hitDelaunay = Delaunay.from(countyArr.map((c) => [c.x, c.y]));
 
-    // 2) Antique Sea & Subtle Cartographic Grid
+    // 2) Deep Prussian Sea, Turquoise Coastal Shallows & Subtle Cartographic Grid
     const og = st.oceanGfx;
     og.clear();
-    og.rect(0, 0, WORLD_W, WORLD_H).fill({ color: 0x0b1520 });
+    og.rect(0, 0, WORLD_W, WORLD_H).fill({ color: 0x0c1b2a });
     for (let x = 0; x <= WORLD_W; x += 600) {
-      og.moveTo(x, 0).lineTo(x, WORLD_H).stroke({ color: 0x1b334a, alpha: 0.22, width: 2 });
+      og.moveTo(x, 0).lineTo(x, WORLD_H).stroke({ color: 0x203c56, alpha: 0.24, width: 2 });
     }
     for (let y = 0; y <= WORLD_H; y += 600) {
-      og.moveTo(0, y).lineTo(WORLD_W, y).stroke({ color: 0x1b334a, alpha: 0.22, width: 2 });
+      og.moveTo(0, y).lineTo(WORLD_W, y).stroke({ color: 0x203c56, alpha: 0.24, width: 2 });
     }
-    // Soft coastal shallow water halo along coastlines
+    // Soft turquoise coastal shallow water halo along coastlines
     if (W.coastEdges && W.coastEdges.length) {
       for (let i = 0; i < W.coastEdges.length; i++) {
         const [x1, y1, x2, y2] = W.coastEdges[i];
-        og.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x265470, alpha: 0.32, width: 42, cap: "round" });
+        og.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x1e5370, alpha: 0.42, width: 68, cap: "round" });
+        og.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x307799, alpha: 0.36, width: 26, cap: "round" });
+      }
+    }
+    // Luminous Sapphire Inland Lakes / Great Seas!
+    if (W.lakePolygons && W.lakePolygons.length) {
+      for (let i = 0; i < W.lakePolygons.length; i++) {
+        const lp = W.lakePolygons[i];
+        if (lp && lp.length >= 3) {
+          og.poly(flattenPoly(lp)).fill({ color: 0x174864, alpha: 0.96 });
+        }
       }
     }
 
@@ -406,9 +416,38 @@ export default function PixiContinent({
     if (W.coastEdges) {
       for (let i = 0; i < W.coastEdges.length; i++) {
         const [x1, y1, x2, y2] = W.coastEdges[i];
-        brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x070a10, width: 10, cap: "round" });
-        brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0xdcc59b, alpha: 0.72, width: 3.2, cap: "round" });
+        brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x081018, width: 11, cap: "round" });
+        brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0xdec89c, alpha: 0.78, width: 3.5, cap: "round" });
       }
+    }
+    if (W.lakeEdges) {
+      for (let i = 0; i < W.lakeEdges.length; i++) {
+        const [x1, y1, x2, y2] = W.lakeEdges[i];
+        brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x0a1c28, width: 9, cap: "round" });
+        brd.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x72c8ea, alpha: 0.85, width: 3.2, cap: "round" });
+      }
+    }
+    // Major Continental Rivers flowing downhill to Seas & Lakes
+    if (W.rivers && W.rivers.length) {
+      for (let i = 0; i < W.rivers.length; i++) {
+        const rv = W.rivers[i];
+        if (!rv || rv.length < 2) continue;
+        brd.moveTo(rv[0][0], rv[0][1]);
+        for (let k = 1; k < rv.length; k++) brd.lineTo(rv[k][0], rv[k][1]);
+        brd.stroke({ color: 0x3b8fb8, alpha: 0.75, width: 12, cap: "round", join: "round" });
+        brd.moveTo(rv[0][0], rv[0][1]);
+        for (let k = 1; k < rv.length; k++) brd.lineTo(rv[k][0], rv[k][1]);
+        brd.stroke({ color: 0x89d4f5, alpha: 0.5, width: 4, cap: "round", join: "round" });
+      }
+    }
+    // Subtle Mountain Ridge Chevrons on high-elevation mountain counties
+    for (let i = 0; i < counties.length; i++) {
+      const c = counties[i];
+      if (c.terrain !== "mountain") continue;
+      brd.moveTo(c.x - 32, c.y + 8).lineTo(c.x - 10, c.y - 24).lineTo(c.x + 12, c.y + 8)
+        .stroke({ color: 0xe6dac4, alpha: 0.42, width: 4, cap: "round", join: "round" });
+      brd.moveTo(c.x - 4, c.y + 12).lineTo(c.x + 18, c.y - 18).lineTo(c.x + 40, c.y + 12)
+        .stroke({ color: 0xe6dac4, alpha: 0.34, width: 3.5, cap: "round", join: "round" });
     }
 
     // Highlight selected County polygon rim

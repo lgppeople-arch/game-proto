@@ -108,19 +108,48 @@ function findSharedEdge(polyA, polyB) {
   return matches.length >= 2 ? [matches[0][0], matches[0][1], matches[1][0], matches[1][1]] : null;
 }
 
-// Multi-frequency organic continental heightmap (sculpts bays, peninsulas, mountain ridges, and ocean perimeter)
+// Inverted Asia Continent Heightmap (North <-> South flipped):
+// - Wide southern Eurasian/Siberian landmass across the bottom
+// - Three iconic northern peninsulas jutting upward (Inverted Arabia NW, Inverted India N-Center, Inverted Indochina NE-Center)
+// - Northeast peninsula & coastal sea (Inverted East Asia)
+// - Two unmistakable inland seas/lakes carved inside the continent (Inverted Caspian Sea & Lake Baikal)
 function continentElevation(x, y, phaseA, phaseB) {
-  const nx = (x / WORLD_W) * 2 - 1; // -1..1
-  const ny = (y / WORLD_H) * 2 - 1; // -1..1
-  // Elliptical landmass falloff
-  const edgeDist = Math.sqrt(nx * nx * 1.08 + ny * ny * 1.18);
-  const wave1 = Math.sin(nx * 3.1 + phaseA) * Math.cos(ny * 2.6 + phaseB) * 0.24;
-  const wave2 = Math.sin((nx * 5.8 - ny * 4.2) + phaseB * 1.7) * 0.13;
-  const wave3 = Math.cos((nx * 9.4 + ny * 8.1) + phaseA * 2.3) * 0.06;
-  // Carve a dramatic southern gulf & northern fjord
-  const southGulf = Math.exp(-((nx - 0.06) ** 2 / 0.08 + (ny - 0.78) ** 2 / 0.12)) * 0.42;
-  const northFjord = Math.exp(-((nx + 0.22) ** 2 / 0.07 + (ny + 0.82) ** 2 / 0.1)) * 0.34;
-  return 1.0 - edgeDist + wave1 + wave2 + wave3 - southGulf - northFjord;
+  const nx = (x / WORLD_W) * 2 - 1; // -1 (west) .. +1 (east)
+  const ny = (y / WORLD_H) * 2 - 1; // -1 (north) .. +1 (south)
+
+  function gauss(cx, cy, rx, ry, h) {
+    return h * Math.exp(-(((nx - cx) ** 2) / (rx * rx) + ((ny - cy) ** 2) / (ry * ry)));
+  }
+
+  // Broad southern mainland (flipped Siberia + Central Asia + China mainland)
+  let e = -0.32;
+  e += gauss(0.0,   0.46, 0.96, 0.44, 1.05); // Main wide southern continent
+  e += gauss(-0.56, 0.25, 0.42, 0.42, 0.62); // Western steppe mass
+  e += gauss(0.54,  0.24, 0.42, 0.44, 0.64); // Eastern mainland mass
+  e += gauss(0.05,  0.05, 0.50, 0.34, 0.62); // Central Tibetan/Himalayan plateau spine
+
+  // 3 Iconic Northern Peninsulas (flipped Arabia, India, SE Asia) + NE peninsula
+  e += gauss(-0.62, -0.34, 0.22, 0.34, 0.78); // NW Peninsula (Inverted Arabia)
+  e += gauss(-0.08, -0.44, 0.20, 0.40, 0.88); // N-Center Triangular Peninsula (Inverted India)
+  e += gauss(0.36,  -0.36, 0.17, 0.36, 0.76); // NE-Center Peninsula (Inverted Indochina)
+  e += gauss(0.72,  -0.22, 0.16, 0.30, 0.68); // Far NE Peninsula (Inverted Korea/East coast)
+
+  // Deep Northern Seas/Gulfs separating the peninsulas (Inverted Arabian Sea, Bay of Bengal, South China Sea)
+  e -= gauss(-0.36, -0.58, 0.15, 0.32, 0.72); // Inverted Arabian Sea gulf
+  e -= gauss(0.16,  -0.56, 0.14, 0.34, 0.75); // Inverted Bay of Bengal gulf
+  e -= gauss(0.56,  -0.54, 0.14, 0.32, 0.68); // Inverted South China Sea gulf
+
+  // 2 Iconic Inland Seas / Great Lakes carved deeply inside the southern landmass!
+  e -= gauss(-0.36,  0.22, 0.13, 0.14, 2.45); // 거울 내해 (Inverted Caspian Sea)
+  e -= gauss(0.34,   0.36, 0.11, 0.11, 2.35); // 푸른 내해 (Inverted Lake Baikal)
+
+  // Organic coastline noise
+  e += Math.sin(nx * 5.2 + phaseA) * Math.cos(ny * 4.4 + phaseB) * 0.08;
+  e += Math.cos((nx * 9.5 - ny * 7.8) + phaseA * 1.5) * 0.04;
+
+  // Keep map border edges cleanly ocean
+  const borderFade = Math.max(0, Math.max(Math.abs(nx) - 0.84, Math.abs(ny) - 0.82)) * 3.2;
+  return e - borderFade;
 }
 
 export function generateContinent(rng, bookmark) {
@@ -167,7 +196,40 @@ export function generateContinent(rng, bookmark) {
   const sortedByElev = cells.slice().sort((a, b) => b.elev - a.elev);
   const landCells = sortedByElev.slice(0, 300);
   landCells.forEach((c) => { c.isLand = true; });
-  const oceanPolygons = sortedByElev.slice(300).map((c) => c.poly);
+  const waterCells = sortedByElev.slice(300);
+
+  // Flood-fill outer ocean from map boundary cells so inland water cells are classified as Great Lakes / Inland Seas!
+  const oceanIdxSet = new Set();
+  const queue = [];
+  waterCells.forEach((wc) => {
+    const onBorder = wc.poly.some(([px, py]) => px <= 45 || py <= 45 || px >= WORLD_W - 45 || py >= WORLD_H - 45);
+    if (onBorder) {
+      oceanIdxSet.add(wc.idx);
+      queue.push(wc.idx);
+    }
+  });
+  while (queue.length) {
+    const cur = queue.shift();
+    for (const nb of delaunay.neighbors(cur)) {
+      if (!cells[nb].isLand && !oceanIdxSet.has(nb)) {
+        oceanIdxSet.add(nb);
+        queue.push(nb);
+      }
+    }
+  }
+  const oceanPolygons = [];
+  const lakePolygons = [];
+  const lakeCenters = [];
+  waterCells.forEach((wc) => {
+    if (oceanIdxSet.has(wc.idx)) {
+      wc.waterKind = "ocean";
+      oceanPolygons.push(wc.poly);
+    } else {
+      wc.waterKind = "lake";
+      lakePolygons.push(wc.poly);
+      lakeCenters.push({ x: wc.x, y: wc.y });
+    }
+  });
 
   // 4) Partition the 300 Land Cells into 20 Factions (15 Counties each) → 60 Duchies (5 Counties each)
   const factions = {};
@@ -364,12 +426,14 @@ export function generateContinent(rng, bookmark) {
     faction.capitalCountyId = capId;
   });
 
-  // 5) Extract True Voronoi Topological Adjacency, Shared Borders, and Coastlines!
+  // 5) Extract True Voronoi Topological Adjacency, Shared Borders, Coastlines & Lake Shores!
   const roads = [];
   const roadSet = new Set();
   const sharedEdges = []; // [countyAId, countyBId, x1, y1, x2, y2]
   const coastEdges = [];  // [x1, y1, x2, y2]
+  const lakeEdges = [];   // [x1, y1, x2, y2]
   const coastSet = new Set();
+  const lakeSet = new Set();
 
   landCells.forEach((cell) => {
     const cA = counties[cell.countyId];
@@ -381,9 +445,10 @@ export function generateContinent(rng, bookmark) {
         const edge = findSharedEdge(cell.poly, nbCell.poly);
         if (edge) {
           const ek = edge.join(",");
-          if (!coastSet.has(ek)) {
-            coastSet.add(ek);
-            coastEdges.push(edge);
+          if (nbCell.waterKind === "lake") {
+            if (!lakeSet.has(ek)) { lakeSet.add(ek); lakeEdges.push(edge); }
+          } else {
+            if (!coastSet.has(ek)) { coastSet.add(ek); coastEdges.push(edge); }
           }
         }
         continue;
@@ -419,6 +484,33 @@ export function generateContinent(rng, bookmark) {
     }
   });
 
+  // 5-b) Trace 6 Major Continental Rivers flowing downhill from highest peaks to Ocean/Lakes
+  const rivers = [];
+  const peaks = countyArr.filter((c) => !c.isCoastal).sort((a, b) => b.elevation - a.elevation).slice(0, 45);
+  for (let i = 0; i < peaks.length && rivers.length < 6; i++) {
+    let cur = peaks[i];
+    if (rivers.some((rv) => rv.some((pt) => dist2(pt[0], pt[1], cur.x, cur.y) < 950 * 950))) continue;
+    const path = [[cur.x, cur.y]];
+    const visited = new Set([cur.id]);
+    for (let step = 0; step < 14; step++) {
+      if (cur.isCoastal) break;
+      let nextC = null;
+      let minElev = cur.elevation + 0.015;
+      cur.neighbors.forEach((nid) => {
+        const nc = counties[nid];
+        if (nc && !visited.has(nid) && nc.elevation < minElev) {
+          minElev = nc.elevation;
+          nextC = nc;
+        }
+      });
+      if (!nextC) break;
+      visited.add(nextC.id);
+      path.push([nextC.x, nextC.y]);
+      cur = nextC;
+    }
+    if (path.length >= 3) rivers.push(path);
+  }
+
   // 6) Pairwise faction relations
   const fIds = Object.keys(factions);
   fIds.forEach((aId) => {
@@ -444,7 +536,11 @@ export function generateContinent(rng, bookmark) {
     baronies,
     roads,
     oceanPolygons,
+    lakePolygons,
+    lakeCenters,
     sharedEdges,
-    coastEdges
+    coastEdges,
+    lakeEdges,
+    rivers
   };
 }
