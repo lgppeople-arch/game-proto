@@ -6,7 +6,9 @@ import { stepDay, stepDays, startScheme, pledgeCrusade, constructBuilding } from
 import { playSfx } from "../audio/sfx.js";
 import { UI_ICONS } from "./GameIcons.jsx";
 import { CharacterDetailModal, RealmDetailModal } from "./Ck3StatusModals.jsx";
-import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack, GiTowerFlag } from "react-icons/gi";
+import { FmMercenaryModal, TradeContractModal } from "./MercenaryOpsModals.jsx";
+import { ensureFmFields, getDailyWageTotal } from "../sim/mercenaryOps.js";
+import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack, GiTowerFlag, GiScales } from "react-icons/gi";
 
 const MAP_MODES = [
   { id: "faction", label: "세력" },
@@ -58,6 +60,9 @@ export default function GrandContinentScreen({
   const [searchOpen, setSearchOpen] = useState(false);
   const [inspectCharId, setInspectCharId] = useState(null);
   const [inspectFactionId, setInspectFactionId] = useState(null);
+  const [fmOpen, setFmOpen] = useState(false);
+  const [tradeModal, setTradeModal] = useState(null); // null | "trade" | "contracts"
+  ensureFmFields(camp);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchCat, setSearchCat] = useState("all");
   const [searchSort, setSearchSort] = useState("power"); // power | name
@@ -88,6 +93,8 @@ export default function GrandContinentScreen({
       const tag = e.target?.tagName;
       const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
       if (e.key === "Escape") {
+        if (fmOpen) { setFmOpen(false); return; }
+        if (tradeModal) { setTradeModal(null); return; }
         if (inspectCharId) { setInspectCharId(null); return; }
         if (inspectFactionId) { setInspectFactionId(null); return; }
         if (searchOpen) { setSearchOpen(false); return; }
@@ -103,7 +110,7 @@ export default function GrandContinentScreen({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [searchOpen, inspectCharId, inspectFactionId]);
+  }, [searchOpen, inspectCharId, inspectFactionId, fmOpen, tradeModal]);
 
   useEffect(() => {
     if (searchOpen && searchInputRef.current) {
@@ -365,6 +372,157 @@ export default function GrandContinentScreen({
     }
   };
 
+  // FM Mercenary Management Handlers
+  const handleRecruitMerc = (rec) => {
+    if (camp.crowns < rec.signingFee) { flash(`계약금 부족 (${rec.signingFee}G 필요)`); return; }
+    if (camp.roster.length >= 14) { flash("최대 용병 정원(14명)에 도달했습니다."); return; }
+    camp.crowns -= rec.signingFee;
+    camp.roster.push({
+      id: rec.id,
+      name: rec.name,
+      role: rec.role,
+      portrait: rec.portrait,
+      level: rec.level,
+      xp: 0,
+      hp: rec.maxHp,
+      maxHp: rec.maxHp,
+      atk: rec.atk,
+      def: rec.def,
+      acc: rec.acc,
+      eva: rec.eva,
+      ap: 4,
+      fatigue: 0,
+      dailyWage: rec.dailyWage,
+      morale: 82,
+      contractDays: 60,
+      starter: camp.roster.filter((m) => m.starter).length < 6,
+      stars: rec.stars,
+      potential: rec.potential,
+      fmTrait: rec.fmTrait,
+      age: rec.age,
+      perkPoints: 1,
+      perks: [],
+      deck: [],
+      relics: {},
+    });
+    playSfx("command");
+    flash(`✍ ${rec.name} (${rec.stars}★ ${rec.roleLabel}) 용병단 합류! (일급 ${rec.dailyWage}G)`);
+    onWorldTick();
+  };
+
+  const handleToggleStarter = (id) => {
+    const m = camp.roster.find((x) => x.id === id);
+    if (!m) return;
+    if (!m.starter && camp.roster.filter((x) => x.starter).length >= 6) {
+      flash("선발 출전조는 최대 6명입니다. 다른 용병을 후보로 내려주세요.");
+      return;
+    }
+    m.starter = !m.starter;
+    playSfx("click");
+    onWorldTick();
+  };
+
+  const handleExtendContract = (id) => {
+    const m = camp.roster.find((x) => x.id === id);
+    if (!m) return;
+    if (camp.crowns < 35) { flash("계약 연장 보너스 35G가 필요합니다."); return; }
+    camp.crowns -= 35;
+    m.contractDays = (m.contractDays || 30) + 30;
+    m.morale = Math.min(100, (m.morale || 75) + 15);
+    playSfx("click");
+    flash(`✍ ${m.name} 계약 +30일 연장 완료 (사기 +15%)`);
+    onWorldTick();
+  };
+
+  const handleReleaseMerc = (id) => {
+    const idx = camp.roster.findIndex((x) => x.id === id);
+    if (idx <= 0) return;
+    const removed = camp.roster.splice(idx, 1)[0];
+    playSfx("click");
+    flash(`${removed.name}의 계약을 해지했습니다.`);
+    onWorldTick();
+  };
+
+  // Battle Brothers Regional Trade & Escort Contract Handlers
+  const handleBuyGood = (item) => {
+    if (camp.crowns < item.buyPrice) { flash("크라운이 부족합니다."); return; }
+    camp.crowns -= item.buyPrice;
+    camp.cargo[item.id] = (camp.cargo[item.id] || 0) + 1;
+    playSfx("click");
+    onWorldTick();
+  };
+
+  const handleSellGood = (item) => {
+    if (!(camp.cargo[item.id] > 0)) return;
+    camp.cargo[item.id] -= 1;
+    camp.crowns += item.sellPrice;
+    playSfx("click");
+    onWorldTick();
+  };
+
+  const handleAcceptContract = (ct) => {
+    if (ct.type === "bounty") {
+      camp.crowns += Math.round(ct.rewardGold * 0.25);
+      camp.renown = (camp.renown || 60) + Math.round(ct.rewardRenown * 0.5);
+      camp.completedContracts = (camp.completedContracts || 0) + 1;
+      setTradeModal(null);
+      flash(`⚔ 토벌 의뢰 수락! 착수금 지급 후 전투로 출정합니다.`);
+      onStartTacticalBattle(playerCounty);
+      return;
+    }
+    camp.activeContract = { ...ct, stepIndex: 0 };
+    playSfx("command");
+    flash(`🐪 의뢰 수락! ${ct.title} — 지도에 녹색 호위 경로가 표시됩니다.`);
+    if (playerCounty) jumpTo(playerCounty.x, playerCounty.y, 0.34);
+    onWorldTick();
+  };
+
+  const handleAdvanceContract = () => {
+    const act = camp.activeContract;
+    if (!act || !act.path) return;
+    const nextIdx = act.stepIndex + 1;
+    if (nextIdx >= act.path.length) return;
+
+    const nextCid = act.path[nextIdx];
+    const nextC = world.counties[nextCid];
+    if (!nextC) return;
+
+    // Deduct daily wages for 2-day travel
+    const travelWage = Math.min(camp.crowns, Math.round(getDailyWageTotal(camp) * 0.5));
+    camp.crowns -= travelWage;
+    camp.playerCountyId = nextCid;
+    setSelCountyId(nextCid);
+    act.stepIndex = nextIdx;
+    stepDays(world, 2);
+    jumpTo(nextC.x, nextC.y, Math.max(camRect.scale, 0.38));
+
+    if (nextIdx >= act.path.length - 1) {
+      // Contract Completed!
+      camp.crowns += act.rewardGold;
+      camp.renown = (camp.renown || 60) + (act.rewardRenown || 15);
+      if (act.rewardProvisions) camp.provisions = (camp.provisions || 40) + act.rewardProvisions;
+      camp.completedContracts = (camp.completedContracts || 0) + 1;
+      world.chronicle.unshift({
+        day: world.day, year: world.year, month: world.month,
+        text: `[의뢰 완료] 플레이어 용병단이 '${act.title}'을(를) 완수하고 ${act.rewardGold}G를 수령했다.`
+      });
+      camp.activeContract = null;
+      playSfx("command");
+      flash(`🎉 ${act.title} 완수! 보수 +${act.rewardGold}G · 명성 +${act.rewardRenown}`);
+    } else {
+      playSfx("click");
+      flash(`🐪 ${nextC.name} 통과 (${nextIdx}/${act.path.length - 1}구간 · 2일 경과 · 급료 -${travelWage}G)`);
+    }
+    onWorldTick();
+  };
+
+  const handleAbandonContract = () => {
+    camp.activeContract = null;
+    camp.renown = Math.max(0, (camp.renown || 60) - 10);
+    flash("의뢰를 포기했습니다 (명성 -10).");
+    onWorldTick();
+  };
+
   const openInspectorTab = (tab) => {
     if (drawerOpen && sideTab === tab) {
       setDrawerOpen(false);
@@ -385,6 +543,7 @@ export default function GrandContinentScreen({
           mapMode={mapMode}
           selectedCountyId={selCounty?.id}
           playerCountyId={playerCountyId}
+          activeContract={camp.activeContract}
           cameraCmd={camCmd}
           onSelectCounty={(cid) => {
             setSelCountyId(cid);
@@ -436,6 +595,22 @@ export default function GrandContinentScreen({
         </div>
       )}
 
+      {/* Active Escort / Delivery Contract Live HUD Pill (Top-Center) */}
+      {camp.activeContract && (
+        <div className="crusade-banner ck3-escort-pill">
+          <span>
+            <b>{camp.activeContract.title}</b> ({camp.activeContract.stepIndex}/{Math.max(1, camp.activeContract.path.length - 1)}구간 · 보수 {camp.activeContract.rewardGold}G)
+          </span>
+          <button
+            className="btn primary"
+            style={{ minHeight: 24, padding: "2px 10px", fontSize: 11 }}
+            onClick={handleAdvanceContract}
+          >
+            🐪 다음 구간 호위 (+2일)
+          </button>
+        </div>
+      )}
+
       {/* CK3 TOP-RIGHT: Resource Ribbon (Treasury / Provisions / Intel / Renown / Domain) */}
       <div className="ck3-top-right">
         <div className="ck3-res-ribbon">
@@ -482,11 +657,14 @@ export default function GrandContinentScreen({
             현재 위치: <b>{playerCounty?.name || "-"}</b> · 부대원 {camp.roster.length}명
           </div>
           <div className="ck3-ruler-actions">
-            <button className={`btn ${unspentPts ? "on" : ""}`} onClick={() => onOpenSheet(leader?.id, "perks")}>
-              <Users size={13} /> 용병단 <kbd>M</kbd>
+            <button className={`btn ${unspentPts ? "on" : ""}`} onClick={() => setFmOpen(true)}>
+              <Users size={13} /> 스쿼드/영입
+            </button>
+            <button className="btn" onClick={() => setTradeModal("trade")}>
+              <GiScales size={13} /> 교역/호위
             </button>
             <button className="btn primary" onClick={onOpenCamp}>
-              <UI_ICONS.campfire size={13} /> 야영지
+              <UI_ICONS.campfire size={13} /> 야영
             </button>
             <button className="btn" onClick={() => playerCounty && jumpTo(playerCounty.x, playerCounty.y, 0.44)} title="내 부대 위치로 이동">
               <Compass size={13} />
@@ -581,6 +759,14 @@ export default function GrandContinentScreen({
         <button className={`ck3-rail-btn ${inspectFactionId ? "on" : ""}`} onClick={() => selFaction && setInspectFactionId(selFaction.id)} title="국가 · 세력 상세 현황">
           <GiTowerFlag size={18} />
           <span>국가</span>
+        </button>
+        <button className={`ck3-rail-btn ${fmOpen ? "on" : ""}`} onClick={() => setFmOpen(true)} title="FM 용병단 관리 · 스카우트 영입">
+          <Users size={17} />
+          <span>스쿼드</span>
+        </button>
+        <button className={`ck3-rail-btn ${tradeModal ? "on" : ""}`} onClick={() => setTradeModal("trade")} title="배틀브라더스 교역 · 상단 호위 의뢰">
+          <GiScales size={18} />
+          <span>교역</span>
         </button>
         <button className={`ck3-rail-btn ${drawerOpen && sideTab === "crusade" ? "on" : ""}`} onClick={() => openInspectorTab("crusade")} title="십자군 · 라이벌 영웅">
           <GiCrossedSwords size={18} />
@@ -886,6 +1072,36 @@ export default function GrandContinentScreen({
           onOpenChar={(id) => { setInspectFactionId(null); setInspectCharId(id); }}
           onOpenRealm={(fid) => setInspectFactionId(fid)}
           onJumpCounty={handleJumpToCounty}
+        />
+      )}
+      {/* FM SQUAD MANAGEMENT & MERCENARY SCOUTING MODAL */}
+      {fmOpen && (
+        <FmMercenaryModal
+          camp={camp}
+          world={world}
+          playerCountyId={playerCountyId}
+          onClose={() => setFmOpen(false)}
+          onRecruit={handleRecruitMerc}
+          onToggleStarter={handleToggleStarter}
+          onExtendContract={handleExtendContract}
+          onReleaseMerc={handleReleaseMerc}
+          onOpenSheet={onOpenSheet}
+        />
+      )}
+
+      {/* BATTLE BROTHERS REGIONAL TRADE & ESCORT CONTRACTS MODAL */}
+      {tradeModal && (
+        <TradeContractModal
+          camp={camp}
+          world={world}
+          playerCountyId={playerCountyId}
+          initialTab={tradeModal}
+          onClose={() => setTradeModal(null)}
+          onBuyGood={handleBuyGood}
+          onSellGood={handleSellGood}
+          onAcceptContract={handleAcceptContract}
+          onAdvanceContract={handleAdvanceContract}
+          onAbandonContract={handleAbandonContract}
         />
       )}
     </div>

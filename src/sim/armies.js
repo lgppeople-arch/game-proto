@@ -15,6 +15,9 @@ export function initArmies(rng, world) {
         commanderId: f.rulerId,
         isMercenary: false,
         countyId: startC,
+        fromCountyId: startC,
+        toCountyId: startC,
+        moveProgress: 1,
         strength: f.group === "demon" ? 650 + rng.int(0, 200) : 420 + rng.int(0, 180),
         maxStrength: f.group === "demon" ? 850 : 600,
         provisions: 60
@@ -33,6 +36,9 @@ export function initArmies(rng, world) {
       commanderId: h.id,
       isMercenary: true,
       countyId: h.locationCountyId,
+      fromCountyId: h.locationCountyId,
+      toCountyId: h.locationCountyId,
+      moveProgress: 1,
       strength: 180 + rng.int(0, 140),
       maxStrength: 340,
       provisions: 45
@@ -40,11 +46,60 @@ export function initArmies(rng, world) {
   });
 
   world.armies = armies;
+
+  // 3) 30 Living Continental Trade Caravans gliding along county roads!
+  const countyIds = Object.keys(world.counties);
+  const caravans = [];
+  const GOOD_LABELS = ["겨울밀", "북부 강철", "은광석", "암염", "성도 포도주", "유리탑 수정", "설원 모피", "푸른 약초"];
+  for (let i = 0; i < 30; i++) {
+    const startId = rng.pick(countyIds);
+    const curC = world.counties[startId];
+    const nextId = curC?.neighbors?.length ? rng.pick(curC.neighbors) : startId;
+    caravans.push({
+      id: `car_${i + 1}`,
+      name: `${GOOD_LABELS[i % GOOD_LABELS.length]} 상단`,
+      goodLabel: GOOD_LABELS[i % GOOD_LABELS.length],
+      fromCountyId: startId,
+      toCountyId: nextId,
+      progress: rng.next(),
+      speed: 0.22 + rng.next() * 0.14,
+      value: 90 + rng.int(0, 140),
+      guards: 12 + rng.int(0, 24)
+    });
+  }
+  world.caravans = caravans;
   return armies;
 }
 
+export function tickCaravans(rng, world) {
+  if (!world.caravans) return;
+  for (let i = 0; i < world.caravans.length; i++) {
+    const cv = world.caravans[i];
+    cv.progress += cv.speed;
+    if (cv.progress >= 1) {
+      cv.progress -= 1;
+      const prev = cv.fromCountyId;
+      cv.fromCountyId = cv.toCountyId;
+      const curC = world.counties[cv.fromCountyId];
+      if (curC && curC.neighbors && curC.neighbors.length) {
+        const fwd = curC.neighbors.filter((n) => n !== prev);
+        cv.toCountyId = fwd.length ? rng.pick(fwd) : rng.pick(curC.neighbors);
+      }
+    }
+  }
+}
+
 export function tickArmies(rng, world) {
-  // Move armies every 5 days for realistic continental marching speed
+  // Smooth daily road interpolation for zoomed-in visibility!
+  for (let i = 0; i < world.armies.length; i++) {
+    const a = world.armies[i];
+    if (a.moveProgress != null && a.moveProgress < 1) {
+      a.moveProgress = Math.min(1, a.moveProgress + 0.2);
+    }
+  }
+  tickCaravans(rng, world);
+
+  // Choose new destinations & resolve sieges/battles every 5 days
   if (world.day % 5 !== 0) return;
 
   const armiesByCounty = new Map();
@@ -92,6 +147,9 @@ export function tickArmies(rng, world) {
         });
       }
     } else {
+      a.fromCountyId = a.countyId;
+      a.toCountyId = nextId;
+      a.moveProgress = 0.05;
       a.countyId = nextId;
       if (a.isMercenary && world.characters[a.commanderId]) {
         world.characters[a.commanderId].locationCountyId = nextId;

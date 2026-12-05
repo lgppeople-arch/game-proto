@@ -1,0 +1,283 @@
+// Football Manager (Squad/Scouting/Wages) × Battle Brothers (Regional Trade & Escort Contracts)
+import { TRADE_GOODS } from "./worldGen.js";
+
+const RECRUIT_FIRST = [
+  "로한", "바르크", "에리나", "토르발", "셀린", "카스파", "미라", "오르릭",
+  "브렌다", "다리오", "이솔데", "가릭", "노아", "프레야", "발터", "시온"
+];
+const RECRUIT_NICK = [
+  "철벽", "붉은매", "은화살", "도끼손", "침묵", "새벽별", "잿빛칼날", "방패부수기",
+  "광풍", "성광", "그림자", "강철심장", "사냥개", "유리눈"
+];
+const RECRUIT_ROLES = [
+  { role: "knight", label: "기사", portrait: "./portraits/knight.jpg", baseWage: 9, baseFee: 95, hp: 58, atk: 12, def: 10 },
+  { role: "spear",  label: "창병", portrait: "./portraits/spear.jpg",  baseWage: 7, baseFee: 75, hp: 52, atk: 11, def: 8 },
+  { role: "axe",    label: "도끼", portrait: "./portraits/axe.jpg",    baseWage: 8, baseFee: 85, hp: 56, atk: 14, def: 7 },
+  { role: "bow",    label: "궁수", portrait: "./portraits/bow.jpg",    baseWage: 7, baseFee: 80, hp: 44, atk: 13, def: 5 },
+  { role: "cleric", label: "성직", portrait: "./portraits/cleric.jpg", baseWage: 8, baseFee: 90, hp: 48, atk: 9,  def: 7 },
+  { role: "mage",   label: "마도", portrait: "./portraits/mage.jpg",   baseWage: 10, baseFee: 110, hp: 42, atk: 15, def: 4 },
+];
+const FM_TRAITS = [
+  "강철멘탈", "급료협상가", "야전전문", "결벽증", "충성심", "약탈선호",
+  "호위베테랑", "선봉기질", "냉철함", "교역안목", "부상내성", "대기만성"
+];
+
+function detHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h >>> 0);
+}
+
+// Ensure every roster member & campaign has FM + Trade + Contract fields
+export function ensureFmFields(camp) {
+  if (!camp) return camp;
+  if (!camp.cargo) camp.cargo = {};
+  if (camp.activeContract === undefined) camp.activeContract = null;
+  if (!camp.completedContracts) camp.completedContracts = 0;
+  if (!camp.roster) return camp;
+
+  camp.roster.forEach((m, idx) => {
+    if (m.dailyWage == null) m.dailyWage = 6 + (m.level || 1) * 2 + (idx === 0 ? 0 : 2);
+    if (m.morale == null) m.morale = 78;
+    if (m.contractDays == null) m.contractDays = 60;
+    if (m.starter == null) m.starter = idx < 6;
+    if (m.stars == null) m.stars = Math.min(5, Math.max(2, Math.round((m.level || 1) + 1.5)));
+    if (m.potential == null) m.potential = Math.min(5, Math.max(m.stars, 3 + (idx % 3)));
+    if (!m.fmTrait) m.fmTrait = FM_TRAITS[detHash(m.id || m.name || String(idx)) % FM_TRAITS.length];
+    if (m.age == null) m.age = 20 + (detHash(m.name || String(idx)) % 17);
+  });
+  return camp;
+}
+
+export function getCargoUsed(camp) {
+  if (!camp?.cargo) return 0;
+  return Object.values(camp.cargo).reduce((s, n) => s + (n || 0), 0);
+}
+
+export function getCargoCapacity(camp) {
+  const n = camp?.roster?.length || 6;
+  return 12 + n * 3;
+}
+
+export function getDailyWageTotal(camp) {
+  if (!camp?.roster) return 0;
+  // Leader (index 0) doesn't charge daily wage
+  return camp.roster.reduce((s, m, i) => s + (i === 0 ? 0 : (m.dailyWage || 6)), 0);
+}
+
+// BFS shortest road path across 300-county graph
+export function findCountyPath(world, startId, endId, maxDepth = 8) {
+  if (!world?.counties?.[startId] || !world?.counties?.[endId]) return [];
+  if (startId === endId) return [startId];
+  const visited = new Set([startId]);
+  const queue = [[startId]];
+  while (queue.length) {
+    const path = queue.shift();
+    if (path.length > maxDepth) continue;
+    const last = path[path.length - 1];
+    const c = world.counties[last];
+    if (!c) continue;
+    for (const nb of c.neighbors || []) {
+      if (nb === endId) return path.concat(nb);
+      if (!visited.has(nb)) {
+        visited.add(nb);
+        queue.push(path.concat(nb));
+      }
+    }
+  }
+  return [];
+}
+
+// Battle Brothers-style Dynamic Regional Market Prices
+export function getCountyMarket(world, countyId) {
+  const c = world?.counties?.[countyId];
+  if (!c) return [];
+  const f = world.factions[c.factionId];
+  const monthSeed = `${world.seed}_${c.id}_${world.year}_${world.month}`;
+
+  return TRADE_GOODS.map((g) => {
+    const h = detHash(`${monthSeed}_${g.id}`);
+    const noise = ((h % 21) - 10) / 100; // -0.10 .. +0.10
+    let mult = 1.0 + noise;
+    let tag = "보통";
+
+    // Local specialty is CHEAP to buy!
+    if (c.tradeGood === g.id) {
+      mult *= 0.68;
+      tag = "산지 특가";
+    } else if (c.terrain === "mountain" && (g.id === "iron" || g.id === "silver" || g.id === "gems")) {
+      mult *= 0.78;
+      tag = "광산 공급";
+    } else if (c.terrain === "forest" && (g.id === "timber" || g.id === "herbs" || g.id === "furs")) {
+      mult *= 0.78;
+      tag = "삼림 풍부";
+    } else if (c.besiegedByArmyId && (g.id === "grain" || g.id === "iron" || g.id === "herbs")) {
+      mult *= 1.55;
+      tag = "공성 폭등!";
+    } else if (f?.group === "free" && (g.id === "silver" || g.id === "gems" || g.id === "relics" || g.id === "wine")) {
+      mult *= 1.35;
+      tag = "자유시 고가";
+    } else if (f?.group === "demon" && (g.id === "grain" || g.id === "wine" || g.id === "herbs")) {
+      mult *= 1.42;
+      tag = "물자 부족";
+    } else if (mult >= 1.07) {
+      mult *= 1.18;
+      tag = "수요 높음";
+    }
+
+    const buyPrice = Math.max(6, Math.round(g.basePrice * mult));
+    const sellPrice = Math.max(5, Math.round(buyPrice * 0.92));
+    const stock = c.tradeGood === g.id ? 8 + (h % 6) : 2 + (h % 5);
+
+    return {
+      ...g,
+      buyPrice,
+      sellPrice,
+      stock,
+      tag,
+      isCheap: mult < 0.85,
+      isExpensive: mult > 1.2,
+    };
+  });
+}
+
+// Battle Brothers-style Local Contracts (Escort Caravan / Urgent Delivery / Bounty Hunt)
+export function getCountyContracts(world, countyId) {
+  const c = world?.counties?.[countyId];
+  if (!c) return [];
+  const seedKey = `${world.seed}_${c.id}_${world.year}_${world.month}`;
+
+  // Collect candidate destinations 2..4 hops away
+  const visited = new Map([[c.id, 0]]);
+  const q = [c.id];
+  const hop2 = [];
+  const hop34 = [];
+  while (q.length) {
+    const cur = q.shift();
+    const d = visited.get(cur);
+    if (d >= 4) continue;
+    const nbList = world.counties[cur]?.neighbors || [];
+    for (const nb of nbList) {
+      if (!visited.has(nb)) {
+        visited.set(nb, d + 1);
+        q.push(nb);
+        if (d + 1 === 2) hop2.push(nb);
+        if (d + 1 >= 3) hop34.push(nb);
+      }
+    }
+  }
+
+  const contracts = [];
+  const h1 = detHash(seedKey + "_escort");
+  const escortPool = hop34.length ? hop34 : hop2;
+  if (escortPool.length) {
+    const destId = escortPool[h1 % escortPool.length];
+    const destC = world.counties[destId];
+    const path = findCountyPath(world, c.id, destId, 6);
+    const hops = Math.max(1, path.length - 1);
+    const rewardGold = 95 + hops * 58 + (h1 % 35);
+    contracts.push({
+      id: `ct_escort_${c.id}_${destId}_${world.month}`,
+      type: "escort",
+      title: `🐪 상단 호위: ${c.name} → ${destC.name}`,
+      employer: `${world.factions[c.factionId]?.name || "상인 길드"} 대상단`,
+      fromCountyId: c.id,
+      toCountyId: destId,
+      path,
+      stepIndex: 0,
+      hops,
+      rewardGold,
+      rewardRenown: 18 + hops * 5,
+      danger: hops >= 3 ? "높음 (매복 가능)" : "보통",
+      desc: `귀중품을 실은 마차 상단을 ${destC.name}까지 안전하게 호위합니다. 이동 경로가 지도에 표시되며, 도중 약탈대 습격이 발생할 수 있습니다.`
+    });
+  }
+
+  const h2 = detHash(seedKey + "_delivery");
+  if (hop2.length) {
+    const destId = hop2[h2 % hop2.length];
+    const destC = world.counties[destId];
+    const path = findCountyPath(world, c.id, destId, 5);
+    const hops = Math.max(1, path.length - 1);
+    contracts.push({
+      id: `ct_deliv_${c.id}_${destId}_${world.month}`,
+      type: "delivery",
+      title: `📦 긴급 군수품 운송: → ${destC.name}`,
+      employer: `${c.name} 수비대장`,
+      fromCountyId: c.id,
+      toCountyId: destId,
+      path,
+      stepIndex: 0,
+      hops,
+      rewardGold: 75 + hops * 36,
+      rewardProvisions: 14,
+      rewardRenown: 12,
+      danger: "낮음",
+      desc: `군량과 봉인 서신을 ${destC.name} 성채로 신속 배달합니다. 완료 시 금화와 군량을 함께 받습니다.`
+    });
+  }
+
+  const h3 = detHash(seedKey + "_bounty");
+  contracts.push({
+    id: `ct_bounty_${c.id}_${world.month}`,
+    type: "bounty",
+    title: `⚔ 약탈대 토벌: ${c.name} 외곽`,
+    employer: `${c.name} 백작 영주`,
+    fromCountyId: c.id,
+    toCountyId: c.id,
+    path: [c.id],
+    stepIndex: 0,
+    hops: 0,
+    rewardGold: 135 + (h3 % 65),
+    rewardRenown: 24,
+    danger: "전투 필수",
+    desc: `${c.name} 교역로를 위협하는 약탈대를 전술 전투로 격파합니다. 승리 시 즉시 현상금과 명성을 수령합니다.`
+  });
+
+  return contracts;
+}
+
+// Football Manager-style Local Tavern/Guild Mercenary Scouting Pool
+export function getLocalRecruits(world, countyId) {
+  const c = world?.counties?.[countyId];
+  if (!c) return [];
+  const baseKey = `${world.seed}_${c.id}_${world.year}_${world.month}`;
+  const out = [];
+
+  for (let i = 0; i < 5; i++) {
+    const h = detHash(`${baseKey}_rec_${i}`);
+    const roleMeta = RECRUIT_ROLES[(h >> 2) % RECRUIT_ROLES.length];
+    const stars = 1 + ((h >> 5) % 5); // 1..5 stars (FM Current Ability)
+    const potential = Math.min(5, stars + ((h >> 8) % 2)); // FM Potential Ability
+    const age = 18 + ((h >> 10) % 18);
+    const name = `${RECRUIT_FIRST[h % RECRUIT_FIRST.length]} '${RECRUIT_NICK[(h >> 4) % RECRUIT_NICK.length]}'`;
+    const fmTrait = FM_TRAITS[(h >> 7) % FM_TRAITS.length];
+    const level = Math.max(1, stars - 1);
+    const signingFee = Math.round(roleMeta.baseFee * (0.65 + stars * 0.34));
+    const dailyWage = Math.round(roleMeta.baseWage * (0.7 + stars * 0.28));
+
+    out.push({
+      id: `rec_${c.id}_${world.month}_${i}`,
+      name,
+      role: roleMeta.role,
+      roleLabel: roleMeta.label,
+      portrait: roleMeta.portrait,
+      age,
+      stars,
+      potential,
+      level,
+      fmTrait,
+      signingFee,
+      dailyWage,
+      maxHp: roleMeta.hp + stars * 5,
+      atk: roleMeta.atk + stars * 2,
+      def: roleMeta.def + Math.floor(stars * 1.4),
+      acc: 68 + stars * 4,
+      eva: 8 + stars * 2,
+    });
+  }
+  return out;
+}
