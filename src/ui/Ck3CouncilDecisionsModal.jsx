@@ -58,7 +58,8 @@ export function Ck3CouncilDecisionsModal({
             <div className="aaa-hero-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
               {COUNCIL_ROLES.map((cr) => {
                 const curId = camp.council?.[cr.key] || "";
-                const curMerc = camp.roster.find((m) => m.id === curId);
+                const allCandidates = [...camp.roster, ...(camp.retiredAdvisors || [])];
+                const curMerc = allCandidates.find((m) => m.id === curId);
                 return (
                   <div key={cr.key} className="ck3-sheet-panel" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -78,7 +79,12 @@ export function Ck3CouncilDecisionsModal({
                       <option value="">— 공석 (미배정) —</option>
                       {camp.roster.map((m) => (
                         <option key={m.id} value={m.id}>
-                          {m.name} (Lv.{m.level || 1} · {m.stars || 3}★ · {m.fmTrait})
+                          [현역] {m.name} ({m.age || 24}세 · {m.stars || 3}★ · {m.fmTrait})
+                        </option>
+                      ))}
+                      {(camp.retiredAdvisors || []).map((adv) => (
+                        <option key={adv.id} value={adv.id}>
+                          [은퇴 교관 · 무급] {adv.name} (전술 {adv.fmAttrs?.tactics || 14} · 리더십 {adv.fmAttrs?.leadership || 14})
                         </option>
                       ))}
                     </select>

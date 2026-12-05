@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { X, Users, UserPlus, Coins, Package, Shield, ArrowRight, CheckCircle2, Star } from "lucide-react";
 import {
+  computeFmCA,
   ensureFmFields,
   FM_ATTR_GROUPS,
   FM_MENTALITIES,
@@ -57,6 +58,8 @@ export function FmMercenaryModal({
   onSetCaptain,
   onChangeMentality,
   onRunTraining,
+  onSetFocusAttr,
+  onRetireToCouncil,
 }) {
   ensureFmFields(camp);
   const [tab, setTab] = useState("squad"); // squad | tactics | training | scout | finance
@@ -204,6 +207,16 @@ export function FmMercenaryModal({
                               <button className="ck3-chip-btn" onClick={() => onExtendContract(m.id)} title="30일 계약 연장 & 사기 +15 (35G)">
                                 +30일
                               </button>
+                              {(m.age || 24) >= 39 && (
+                                <button
+                                  className="ck3-chip-btn"
+                                  style={{ borderColor: "#f0c969", color: "#ffe08a" }}
+                                  onClick={() => onRetireToCouncil(m.id)}
+                                  title="39세+ 베테랑 은퇴 → 무급 평의회 교관/참모로 영구 전직!"
+                                >
+                                  🎖 교관 전직
+                                </button>
+                              )}
                               <button className="ck3-chip-btn war" onClick={() => onReleaseMerc(m.id)} title="계약 해지 방출">
                                 방출
                               </button>
@@ -407,15 +420,38 @@ export function FmMercenaryModal({
                       </span>
                     </div>
                     <h2 style={{ margin: "3px 0 2px", fontSize: 20 }}>{profileMerc.name}</h2>
-                    <div style={{ display: "flex", gap: 10, fontSize: 11.5 }}>
+                    <div style={{ display: "flex", gap: 10, fontSize: 11.5, flexWrap: "wrap", alignItems: "center" }}>
                       <span>현재 {renderStars(profileMerc.stars || 3)}</span>
                       <span style={{ color: "#8cc4ff" }}>잠재 {renderStars(profileMerc.potential || 4, 5, "#8cc4ff")}</span>
+                      <span>CA <b style={{ color: "#8ef2b2" }}>{computeFmCA(profileMerc.fmAttrs)}</b> / PA <b style={{ color: "#8cc4ff" }}>{profileMerc.pa || 160}</b></span>
                       <span>일급 <b>{profileMerc.dailyWage}G</b></span>
                     </div>
                   </div>
                 </div>
                 <button className="ck3-icon-btn" onClick={() => setProfileMerc(null)}><X size={16} /></button>
               </div>
+
+              {/* Individual Training Focus Selector (FM Individual Focus!) */}
+              {camp.roster.some((x) => x.id === profileMerc.id) && (
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "8px 11px", borderRadius: 8, background: "rgba(10,14,22,0.8)", border: "1px solid rgba(201,166,107,0.28)" }}>
+                  <span style={{ fontSize: 12, color: "var(--gold2)", fontWeight: 700 }}>
+                    🎯 개별 집중 훈련 목표 (전투·주간 훈련 시 우선 성장, PA 상한까지)
+                  </span>
+                  <select
+                    className="ck3-sort-select"
+                    style={{ height: 30 }}
+                    value={profileMerc.focusAttr || "melee"}
+                    onChange={(e) => {
+                      onSetFocusAttr(profileMerc.id, e.target.value);
+                      setProfileMerc({ ...profileMerc, focusAttr: e.target.value });
+                    }}
+                  >
+                    {FM_ATTR_GROUPS.flatMap((g) => g.attrs).map((a) => (
+                      <option key={a.key} value={a.key}>{a.label} ({profileMerc.fmAttrs[a.key]}/20)</option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               {/* 3-Column × 8-Row = 24 FM Attributes (1-20 Scale) */}
               <div className="fm-attr-grid">
@@ -442,9 +478,18 @@ export function FmMercenaryModal({
                   </div>
                 ))}
               </div>
-              <div style={{ fontSize: 11, color: "var(--muted)", textAlign: "right" }}>
-                FM 1~20 스케일: <b style={{ color: "#62f29c" }}>16~20 월드클래스</b> · <b style={{ color: "#f3d484" }}>12~15 우수</b> · <span>1~11 보통</span>
+              <div style={{ fontSize: 11, color: "var(--muted)", display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                <span>각 능력치에 마우스를 올리면 상세 효과가 표시됩니다.</span>
+                <span>FM 1~20 스케일: <b style={{ color: "#62f29c" }}>16~20 월드클래스</b> · <b style={{ color: "#f3d484" }}>12~15 우수</b> · <span>1~11 보통</span></span>
               </div>
+              {camp.growthLog && camp.growthLog.length > 0 && (
+                <div className="ck3-sheet-panel" style={{ padding: "8px 10px" }}>
+                  <div style={{ fontSize: 11, fontWeight: 800, color: "var(--gold2)", marginBottom: 4 }}>📈 최근 실전·훈련 능력치 성장 로그</div>
+                  {camp.growthLog.slice(0, 4).map((line, i) => (
+                    <div key={i} style={{ fontSize: 11, color: "#9bf2ba" }}>{line}</div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -468,7 +513,7 @@ export function TradeContractModal({
   ensureFmFields(camp);
   const [tab, setTab] = useState(initialTab); // trade | contracts
   const county = world.counties[playerCountyId];
-  const market = useMemo(() => getCountyMarket(world, playerCountyId), [world, playerCountyId, world.month]);
+  const market = useMemo(() => getCountyMarket(world, playerCountyId, camp), [world, playerCountyId, world.month, camp.roster.length, camp.campPurpose]);
   const contracts = useMemo(() => getCountyContracts(world, playerCountyId), [world, playerCountyId, world.month]);
   const cargoUsed = getCargoUsed(camp);
   const cargoCap = getCargoCapacity(camp);

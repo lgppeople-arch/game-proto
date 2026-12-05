@@ -8,7 +8,7 @@ import { UI_ICONS } from "./GameIcons.jsx";
 import { CharacterDetailModal, RealmDetailModal } from "./Ck3StatusModals.jsx";
 import { FmMercenaryModal, TradeContractModal } from "./MercenaryOpsModals.jsx";
 import { Ck3CouncilDecisionsModal } from "./Ck3CouncilDecisionsModal.jsx";
-import { applyCampaignDailyEconomy, ensureFmFields, FM_TRAININGS, getDailyWageTotal, getSquadCap, rollRoadEvent } from "../sim/mercenaryOps.js";
+import { applyCampaignDailyEconomy, ensureFmFields, FM_TRAININGS, getDailyWageTotal, getSquadCap, retireMercToCouncil, rollRoadEvent, tryGrowFmAttr } from "../sim/mercenaryOps.js";
 import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack, GiTowerFlag, GiScales, GiScrollQuill } from "react-icons/gi";
 
 const MAP_MODES = [
@@ -621,40 +621,59 @@ export default function GrandContinentScreen({
     applyCampaignDailyEconomy(world, camp, 3);
 
     if (modeId === "recovery") {
-      camp.roster.forEach((m) => { m.hp = Math.min(m.maxHp, m.hp + 18); m.morale = Math.min(100, (m.morale || 75) + 8); });
+      camp.roster.forEach((m) => {
+        const recBonus = Math.round(((m.fmAttrs?.recovery ?? 10) - 10) * 1.2);
+        m.hp = Math.min(m.maxHp, m.hp + 18 + Math.max(0, recBonus));
+        m.morale = Math.min(100, (m.morale || 75) + 8);
+      });
       camp.stress = Math.max(0, (camp.stress || 18) - 8);
-      flash(`🛌 휴식·회복 완료! 전원 체력 +18 · 사기 +8% (-${def.cost}G · 군량-${def.food} · 3일 경과)`);
+      flash(`🛌 휴식·회복 완료! 회복력 비례 체력 회복 · 사기 +8% (-${def.cost}G · 군량-${def.food})`);
     } else if (modeId === "balanced") {
       camp.roster.forEach((m) => {
         m.hp = Math.min(m.maxHp, m.hp + 8);
         m.xp = (m.xp || 0) + 15;
-        if (m.fmAttrs && (m.age || 24) < 34) m.fmAttrs.teamwork = Math.min(20, (m.fmAttrs.teamwork || 10) + 1);
+        if ((m.age || 24) < 34) tryGrowFmAttr(m, m.focusAttr || "teamwork", 1);
       });
       camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 5);
-      flash(`⚖ 균형 훈련 완료! 팀워크 +1 · 전술 숙련도 +5% (-${def.cost}G · 3일 경과)`);
+      flash(`⚖ 균형 훈련 완료! 개별 집중 능력치 성장(PA 상한 내) · 숙련도 +5% (-${def.cost}G)`);
     } else if (modeId === "tactical") {
       camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 10);
       camp.roster.forEach((m) => {
-        if (m.fmAttrs) {
-          m.fmAttrs.tactics = Math.min(20, (m.fmAttrs.tactics || 10) + 1);
-          m.fmAttrs.concentration = Math.min(20, (m.fmAttrs.concentration || 10) + 1);
-        }
+        tryGrowFmAttr(m, "tactics", 1);
+        tryGrowFmAttr(m, m.focusAttr || "concentration", 1);
       });
-      flash(`🎯 전술 집중 훈련 완료! 전술이해·집중력 +1 · 숙련도 +10% (-${def.cost}G · 3일 경과)`);
+      flash(`🎯 전술 집중 훈련 완료! 전술이해·집중 훈련 성장(PA 상한 내) · 숙련도 +10% (-${def.cost}G)`);
     } else {
       camp.roster.forEach((m) => {
         m.hp = Math.max(10, m.hp - 6);
         m.morale = Math.max(30, (m.morale || 75) - 4);
         m.xp = (m.xp || 0) + 35;
-        if (m.fmAttrs && (m.age || 24) < 35) {
-          m.fmAttrs.melee = Math.min(20, (m.fmAttrs.melee || 10) + 1);
-          m.fmAttrs.stamina = Math.min(20, (m.fmAttrs.stamina || 10) + 1);
+        if ((m.age || 24) < 35) {
+          tryGrowFmAttr(m, m.focusAttr || "melee", 1);
+          tryGrowFmAttr(m, "stamina", 1);
         }
       });
       camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 7);
-      flash(`🔥 지옥 특훈 완료! 근접전·체력 +1 · 경험치 +35 (-${def.cost}G · 체력 -6 · 3일 경과)`);
+      flash(`🔥 지옥 특훈 완료! 집중 능력치·체력 성장(PA 상한 내) · 경험치 +35 (-${def.cost}G)`);
     }
     playSfx("command");
+    onWorldTick();
+  };
+
+  const handleSetFocusAttr = (mercId, attrKey) => {
+    const m = camp.roster.find((x) => x.id === mercId);
+    if (!m) return;
+    m.focusAttr = attrKey;
+    playSfx("click");
+    flash(`🎯 ${m.name}의 개별 집중 훈련 목표가 변경되었습니다.`);
+    onWorldTick();
+  };
+
+  const handleRetireToCouncil = (mercId) => {
+    const adv = retireMercToCouncil(camp, mercId);
+    if (!adv) return;
+    playSfx("command");
+    flash(`🎖 ${adv.name}이(가) 현역에서 은퇴해 무급 평의회 교관/참모로 전직했습니다! (급료 절감)`);
     onWorldTick();
   };
 
@@ -1463,6 +1482,8 @@ export default function GrandContinentScreen({
           onSetCaptain={handleSetCaptain}
           onChangeMentality={handleChangeMentality}
           onRunTraining={handleRunTraining}
+          onSetFocusAttr={handleSetFocusAttr}
+          onRetireToCouncil={handleRetireToCouncil}
         />
       )}
 

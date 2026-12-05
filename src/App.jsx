@@ -13,6 +13,7 @@ import CodexModal from "./ui/CodexModal.jsx";
 import GrandContinentScreen from "./ui/GrandContinentScreen.jsx";
 import { createWorld } from "./sim/simulation.js";
 import { STARTING_HEROES } from "./sim/bookmarks.js";
+import { applyPostBattleFmGrowth } from "./sim/mercenaryOps.js";
 import { CardArtIcon, AffixIcon, IntentIcon, UI_ICONS } from "./ui/GameIcons.jsx";
 
 const SPEEDS = [1, 2, 4];
@@ -186,6 +187,10 @@ export default function App() {
 
     if (battle.over && camp && !battleRecordedRef.current) {
       Engine.finishStageBattle(camp, battle);
+      const fmGrew = applyPostBattleFmGrowth(camp, battle.stageName || "야전");
+      if (fmGrew.length) {
+        setLogs((prev) => [...prev, ...fmGrew.map((t) => ({ cls: "crit", text: `📈 [실전 성장] ${t}` }))].slice(-180));
+      }
       battleRecordedRef.current = true;
       saveCampaign(camp);
       setModal({ type: "result" });
