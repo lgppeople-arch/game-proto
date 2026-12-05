@@ -53,14 +53,93 @@ export const FM_MENTALITIES = [
   { id: "allout",    label: "🔥 전면 돌격",   desc: "압도적 화력 집중! 빠른 승부, 단 피로·부상 위험 증가." },
 ];
 
-export const FM_TRAININGS = [
-  { id: "recovery", label: "🛌 휴식 · 부상 회복", desc: "전원 체력 +18 회복 · 사기 +8% · 스트레스 -8" },
-  { id: "balanced", label: "⚖ 균형 훈련",        desc: "체력 +8 · 전술 숙련도 +6% · 전원 경험치 소폭 증가" },
-  { id: "tactical", label: "🎯 전술 집중",        desc: "전술 숙련도 +14% · 명성 +8 · 사기 +4%" },
-  { id: "intense",  label: "🔥 지옥 특훈",        desc: "전원 경험치 대폭 상승 & 퍽 성장 가속 (체력 -4 · 사기 -3%)" },
+export const FM_ATTR_GROUPS = [
+  {
+    id: "tech",
+    title: "⚔ 전투 기술 (Technical)",
+    attrs: [
+      { key: "melee",     label: "근접전" },
+      { key: "ranged",    label: "사격술" },
+      { key: "shield",    label: "방패술" },
+      { key: "armor",     label: "갑옷운용" },
+      { key: "precision", label: "치명타" },
+      { key: "siege",     label: "공성술" },
+      { key: "riding",    label: "기마술" },
+      { key: "arcana",    label: "비전술" },
+    ],
+  },
+  {
+    id: "mental",
+    title: "🧠 정신 · 전술 (Mental)",
+    attrs: [
+      { key: "bravery",       label: "용기" },
+      { key: "determination", label: "결단력" },
+      { key: "tactics",       label: "전술이해" },
+      { key: "leadership",    label: "리더십" },
+      { key: "teamwork",      label: "팀워크" },
+      { key: "concentration", label: "집중력" },
+      { key: "composure",     label: "침착성" },
+      { key: "bargaining",    label: "교역협상" },
+    ],
+  },
+  {
+    id: "phys",
+    title: "💪 신체 · 기량 (Physical)",
+    attrs: [
+      { key: "stamina",   label: "체력" },
+      { key: "strength",  label: "근력" },
+      { key: "agility",   label: "민첩성" },
+      { key: "reflexes",  label: "반사신경" },
+      { key: "toughness", label: "강인함" },
+      { key: "recovery",  label: "회복력" },
+      { key: "pace",      label: "행군속도" },
+      { key: "balance",   label: "균형감" },
+    ],
+  },
 ];
 
-// Ensure every roster member & campaign has FM + CK3 Council/Stress + Trade + Contract fields
+const ROLE_ATTR_BIAS = {
+  knight: { melee: 5, shield: 5, armor: 5, riding: 5, bravery: 4, leadership: 4, strength: 4, toughness: 4 },
+  spear:  { melee: 4, shield: 4, tactics: 4, concentration: 4, teamwork: 4, stamina: 4, balance: 4, reflexes: 3 },
+  axe:    { melee: 5, precision: 4, siege: 4, bravery: 5, strength: 6, toughness: 5, determination: 4 },
+  bow:    { ranged: 6, precision: 5, concentration: 5, composure: 4, agility: 5, reflexes: 5, pace: 4 },
+  cleric: { arcana: 4, shield: 3, leadership: 5, teamwork: 5, composure: 5, determination: 4, recovery: 5 },
+  mage:   { arcana: 7, precision: 5, tactics: 5, concentration: 5, composure: 4, bargaining: 3 },
+};
+
+const ROLE_DEFAULT_WEAPON = {
+  knight: "sword",
+  spear: "spear",
+  axe: "axe",
+  bow: "bow",
+  cleric: "mace",
+  mage: "staff",
+};
+
+export function generateFmAttributes(seedStr, role = "knight", stars = 3) {
+  const bias = ROLE_ATTR_BIAS[role] || ROLE_ATTR_BIAS.knight;
+  const base = 5 + Math.round(stars * 1.9); // 1★ -> ~7, 3★ -> ~11, 5★ -> ~15
+  const out = {};
+  let idx = 0;
+  FM_ATTR_GROUPS.forEach((grp) => {
+    grp.attrs.forEach((a) => {
+      const h = detHash(`${seedStr}_${a.key}_${idx++}`);
+      const jitter = (h % 5) - 2; // -2 .. +2
+      const val = base + (bias[a.key] || 0) + jitter;
+      out[a.key] = Math.max(1, Math.min(20, val));
+    });
+  });
+  return out;
+}
+
+export const FM_TRAININGS = [
+  { id: "recovery", label: "🛌 휴식 · 부상 회복", cost: 10, food: 4, desc: "주 1회(7일 쿨) · 전원 체력 +18 · 사기 +8% · 스트레스 -8 (비용 10G · 군량 -4)" },
+  { id: "balanced", label: "⚖ 균형 훈련",        cost: 22, food: 6, desc: "주 1회(7일 쿨) · 체력 +8 · 전술 숙련도 +5% · 무작위 능력치 +1 (비용 22G · 군량 -6)" },
+  { id: "tactical", label: "🎯 전술 집중",        cost: 28, food: 6, desc: "주 1회(7일 쿨) · 전술 숙련도 +10% · 정신 능력치(전술·집중) +1 (비용 28G · 군량 -6)" },
+  { id: "intense",  label: "🔥 지옥 특훈",        cost: 35, food: 8, desc: "주 1회(7일 쿨) · 전투/신체 능력치 +1 · 경험치 +35 (체력 -6 · 사기 -4% · 비용 35G)" },
+];
+
+// Ensure every roster member & campaign has Engine-safe fields + FM 24-Attributes + Cooldowns
 export function ensureFmFields(camp) {
   if (!camp) return camp;
   if (!camp.cargo) camp.cargo = {};
@@ -71,10 +150,20 @@ export function ensureFmFields(camp) {
   if (!camp.council) camp.council = { chancellor: null, marshal: null, steward: null, spymaster: null, chaplain: null };
   if (!camp.tactics) camp.tactics = { mentality: "balanced", familiarity: 68 };
   if (!camp.trainingMode) camp.trainingMode = "balanced";
+  if (!camp.cooldowns) camp.cooldowns = {};
   if (!camp.roster) return camp;
   if (!camp.captainId && camp.roster[0]) camp.captainId = camp.roster[0].id;
 
   camp.roster.forEach((m, idx) => {
+    if (!m.equip) m.equip = { head: null, body: null, offhand: null, relic: null };
+    if (!m.weapon) m.weapon = ROLE_DEFAULT_WEAPON[m.role] || "sword";
+    if (!m.race) m.race = "human";
+    if (!m.personality) m.personality = "stoic";
+    if (!m.ethos) m.ethos = "order";
+    if (!m.perkNodes) m.perkNodes = ["n0"];
+    if (!m.perks) m.perks = [];
+    if (!m.deck) m.deck = [];
+    if (!m.talents) m.talents = { atk: 1, def: 1, hp: 1, acc: 1 };
     if (m.dailyWage == null) m.dailyWage = 6 + (m.level || 1) * 2 + (idx === 0 ? 0 : 2);
     if (m.morale == null) m.morale = 78;
     if (m.contractDays == null) m.contractDays = 60;
@@ -83,8 +172,80 @@ export function ensureFmFields(camp) {
     if (m.potential == null) m.potential = Math.min(5, Math.max(m.stars, 3 + (idx % 3)));
     if (!m.fmTrait) m.fmTrait = FM_TRAITS[detHash(m.id || m.name || String(idx)) % FM_TRAITS.length];
     if (m.age == null) m.age = 20 + (detHash(m.name || String(idx)) % 17);
+    if (!m.fmAttrs) m.fmAttrs = generateFmAttributes(m.id || m.name || String(idx), m.role, m.stars);
   });
   return camp;
+}
+
+// 50-Year Economic & Aging Tick: called whenever world days advance!
+export function applyCampaignDailyEconomy(world, camp, daysElapsed = 1) {
+  if (!world || !camp || daysElapsed <= 0) return { wagePaid: 0, taxEarned: 0, aged: false };
+  ensureFmFields(camp);
+  const stewardAssigned = Boolean(camp.council?.steward);
+  const dailyWageRaw = getDailyWageTotal(camp);
+  const dailyWage = stewardAssigned ? Math.max(0, Math.round(dailyWageRaw * 0.88)) : dailyWageRaw;
+
+  let wagePaid = 0;
+  let taxEarned = 0;
+  let aged = false;
+  const prevDay = world.day - daysElapsed;
+
+  for (let d = prevDay + 1; d <= world.day; d++) {
+    // Pay daily wages every 5 days (smooth & transparent)
+    if (d % 5 === 0 && dailyWage > 0) {
+      const bill = dailyWage * 5;
+      if (camp.crowns >= bill) {
+        camp.crowns -= bill;
+        wagePaid += bill;
+      } else {
+        wagePaid += camp.crowns;
+        camp.crowns = 0;
+        camp.stress = Math.min(100, (camp.stress || 18) + 4);
+        camp.roster.forEach((m) => { m.morale = Math.max(15, (m.morale || 75) - 6); });
+      }
+      // Contract days countdown
+      camp.roster.forEach((m, i) => {
+        if (i > 0 && m.contractDays > 0) m.contractDays = Math.max(0, m.contractDays - 5);
+      });
+    }
+    // Consume provisions every 4 days
+    if (d % 4 === 0) {
+      if ((camp.provisions || 0) > 0) camp.provisions -= 1;
+      else camp.roster.forEach((m) => { m.morale = Math.max(15, (m.morale || 75) - 3); });
+    }
+    // Monthly tax income from player-held counties + council passive bonuses (every 30 days)
+    if (d % 30 === 0) {
+      const baseTax = (camp.playerHeldCounties || []).reduce((s, cid) => s + (world.counties[cid]?.monthlyTax || 0), 0);
+      const mult = stewardAssigned ? 1.15 : 1.0;
+      const netTax = Math.round(baseTax * mult);
+      if (netTax > 0) {
+        camp.crowns += netTax;
+        taxEarned += netTax;
+      }
+      if (camp.council?.spymaster) camp.intel = (camp.intel || 20) + 6;
+      if (camp.council?.chancellor) camp.renown = (camp.renown || 60) + 8;
+      if (camp.council?.chaplain) camp.stress = Math.max(0, (camp.stress || 18) - 5);
+    }
+    // Annual 50-Year Aging & Veteran Curve (every 360 days)
+    if (d % 360 === 0) {
+      aged = true;
+      camp.roster.forEach((m) => {
+        m.age = (m.age || 24) + 1;
+        if (m.fmAttrs) {
+          if (m.age >= 33) {
+            // Veterans gain mental wisdom while physical attributes slowly decline (realistic 50-year FM curve!)
+            m.fmAttrs.tactics = Math.min(20, (m.fmAttrs.tactics || 10) + 1);
+            m.fmAttrs.composure = Math.min(20, (m.fmAttrs.composure || 10) + 1);
+            if (m.age >= 35) {
+              m.fmAttrs.stamina = Math.max(4, (m.fmAttrs.stamina || 10) - 1);
+              m.fmAttrs.pace = Math.max(4, (m.fmAttrs.pace || 10) - 1);
+            }
+          }
+        }
+      });
+    }
+  }
+  return { wagePaid, taxEarned, aged };
 }
 
 export function getCargoUsed(camp) {
@@ -312,6 +473,7 @@ export function getLocalRecruits(world, countyId) {
       def: roleMeta.def + Math.floor(stars * 1.4),
       acc: 68 + stars * 4,
       eva: 8 + stars * 2,
+      fmAttrs: generateFmAttributes(`rec_${c.id}_${world.month}_${i}`, roleMeta.role, stars),
     });
   }
   return out;

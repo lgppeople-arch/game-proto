@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { X, Users, UserPlus, Coins, Package, Shield, ArrowRight, CheckCircle2, Star } from "lucide-react";
 import {
   ensureFmFields,
+  FM_ATTR_GROUPS,
   FM_MENTALITIES,
   FM_TRAININGS,
   getCargoCapacity,
@@ -59,7 +60,9 @@ export function FmMercenaryModal({
   ensureFmFields(camp);
   const [tab, setTab] = useState("squad"); // squad | tactics | training | scout | finance
   const [roleFilter, setRoleFilter] = useState("all");
+  const [profileMerc, setProfileMerc] = useState(null);
   const county = world.counties[playerCountyId];
+  const trainCdLeft = Math.max(0, 7 - (world.day - (camp.cooldowns?.training || -99)));
   const recruits = useMemo(() => getLocalRecruits(world, playerCountyId), [world, playerCountyId, world.month]);
   const filteredRecruits = roleFilter === "all" ? recruits : recruits.filter((r) => r.role === roleFilter);
 
@@ -185,6 +188,9 @@ export function FmMercenaryModal({
                           >
                             {m.starter ? "선발" : "후보"}
                           </button>
+                          <button className="ck3-chip-btn" style={{ borderColor: "#6ec4ff", color: "#9fd6ff" }} onClick={() => setProfileMerc(m)} title="FM 24개 세부 능력치(1~20) 보기">
+                            📊 24능력치
+                          </button>
                           <button className="ck3-chip-btn" onClick={() => onSetCaptain(m.id)} title="라커룸 주장 임명">
                             {camp.captainId === m.id ? "★ 주장" : "주장"}
                           </button>
@@ -268,16 +274,26 @@ export function FmMercenaryModal({
 
         {tab === "training" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ fontSize: 12, color: "var(--muted)" }}>
-              주간 훈련 강도를 선택하고 실행하면 3일이 경과하며 부상 회복·전술 숙련도·사기·경험치가 즉시 반영됩니다.
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 12, color: "var(--muted)" }}>
+                주간 훈련은 <b>7일에 1회</b>만 실행 가능하며, 3일치 급료·군량·훈련비가 실제로 소모됩니다.
+              </span>
+              <span className="pill" style={{ borderColor: trainCdLeft > 0 ? "#d95b66" : "#62f29c", color: trainCdLeft > 0 ? "#ffa6ae" : "#9bf2ba" }}>
+                {trainCdLeft > 0 ? `⏳ 다음 훈련까지 ${trainCdLeft}일 남음` : "✓ 이번 주 훈련 가능"}
+              </span>
             </div>
             <div className="aaa-hero-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
               {FM_TRAININGS.map((tr) => (
                 <div key={tr.id} className="ck3-sheet-panel" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   <b style={{ fontSize: 14, color: "var(--gold2)" }}>{tr.label}</b>
                   <p style={{ margin: 0, fontSize: 11.5, color: "#bac5d6", flex: 1 }}>{tr.desc}</p>
-                  <button className="btn primary" style={{ minHeight: 29, fontSize: 11.5 }} onClick={() => onRunTraining(tr.id)}>
-                    🏋 이 일정으로 주간 훈련 실행 (+3일)
+                  <button
+                    className="btn primary"
+                    style={{ minHeight: 29, fontSize: 11.5 }}
+                    disabled={trainCdLeft > 0 || camp.crowns < tr.cost}
+                    onClick={() => onRunTraining(tr.id)}
+                  >
+                    {trainCdLeft > 0 ? `⏳ ${trainCdLeft}일 후 가능` : `🏋 주간 훈련 실행 (${tr.cost}G · 군량-${tr.food} · +3일)`}
                   </button>
                 </div>
               ))}
@@ -349,18 +365,84 @@ export function FmMercenaryModal({
                       <span style={{ fontSize: 11.5 }}>
                         계약금 <b style={{ color: "var(--gold2)" }}>{r.signingFee}G</b> · 일급 <b>{r.dailyWage}G</b>
                       </span>
-                      <button
-                        className="btn primary"
-                        style={{ minHeight: 28, padding: "3px 10px", fontSize: 11.5 }}
-                        disabled={alreadyHired || camp.roster.length >= 14}
-                        onClick={() => onRecruit(r)}
-                      >
-                        <UserPlus size={13} /> {alreadyHired ? "영입 완료" : "영입 계약"}
-                      </button>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <button className="ck3-chip-btn" style={{ borderColor: "#6ec4ff", color: "#9fd6ff" }} onClick={() => setProfileMerc(r)}>
+                          📊 24능력치
+                        </button>
+                        <button
+                          className="btn primary"
+                          style={{ minHeight: 28, padding: "3px 10px", fontSize: 11.5 }}
+                          disabled={alreadyHired || camp.roster.length >= 14}
+                          onClick={() => onRecruit(r)}
+                        >
+                          <UserPlus size={13} /> {alreadyHired ? "영입 완료" : "영입 계약"}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
               })}
+            </div>
+          </div>
+        )}
+
+        {/* FM 24-Attribute (1-20 Scale) Detailed Mercenary Profile Overlay */}
+        {profileMerc && profileMerc.fmAttrs && (
+          <div className="ck3-finder-backdrop" onClick={() => setProfileMerc(null)}>
+            <div className="ck3-sheet-modal ck3-realm-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="ck3-sheet-header">
+                <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                  <img
+                    src={profileMerc.portrait || ROLE_PORTRAIT[profileMerc.role] || "./portraits/knight.jpg"}
+                    alt={profileMerc.name}
+                    className="ck3-sheet-portrait"
+                  />
+                  <div>
+                    <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                      <span className="ck3-sheet-rank">{ROLE_LABEL[profileMerc.role] || profileMerc.role}</span>
+                      <span style={{ fontSize: 11.5, color: "var(--muted)" }}>
+                        {profileMerc.age || 24}세 ({(profileMerc.age || 24) <= 26 ? "유망주" : (profileMerc.age || 24) <= 32 ? "전성기" : "베테랑"}) · {profileMerc.fmTrait}
+                      </span>
+                    </div>
+                    <h2 style={{ margin: "3px 0 2px", fontSize: 20 }}>{profileMerc.name}</h2>
+                    <div style={{ display: "flex", gap: 10, fontSize: 11.5 }}>
+                      <span>현재 {renderStars(profileMerc.stars || 3)}</span>
+                      <span style={{ color: "#8cc4ff" }}>잠재 {renderStars(profileMerc.potential || 4, 5, "#8cc4ff")}</span>
+                      <span>일급 <b>{profileMerc.dailyWage}G</b></span>
+                    </div>
+                  </div>
+                </div>
+                <button className="ck3-icon-btn" onClick={() => setProfileMerc(null)}><X size={16} /></button>
+              </div>
+
+              {/* 3-Column × 8-Row = 24 FM Attributes (1-20 Scale) */}
+              <div className="fm-attr-grid">
+                {FM_ATTR_GROUPS.map((grp) => (
+                  <div key={grp.id} className="ck3-sheet-panel" style={{ padding: "10px 12px" }}>
+                    <h4 style={{ marginBottom: 8 }}>{grp.title}</h4>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                      {grp.attrs.map((a) => {
+                        const v = profileMerc.fmAttrs[a.key] ?? 10;
+                        const col = v >= 16 ? "#62f29c" : v >= 12 ? "#f3d484" : "#9ba7ba";
+                        return (
+                          <div key={a.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12 }}>
+                            <span style={{ color: "#cfd8e5" }}>{a.label}</span>
+                            <span style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                              <span className="wm-hpbar" style={{ width: 54, marginTop: 0 }}>
+                                <i style={{ width: `${(v / 20) * 100}%`, background: col }} />
+                              </span>
+                              <b style={{ color: col, minWidth: 20, textAlign: "right" }}>{v}</b>
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ fontSize: 11, color: "var(--muted)", textAlign: "right" }}>
+                FM 1~20 스케일: <b style={{ color: "#62f29c" }}>16~20 월드클래스</b> · <b style={{ color: "#f3d484" }}>12~15 우수</b> · <span>1~11 보통</span>
+              </div>
             </div>
           </div>
         )}

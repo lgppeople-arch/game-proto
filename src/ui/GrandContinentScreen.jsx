@@ -8,7 +8,7 @@ import { UI_ICONS } from "./GameIcons.jsx";
 import { CharacterDetailModal, RealmDetailModal } from "./Ck3StatusModals.jsx";
 import { FmMercenaryModal, TradeContractModal } from "./MercenaryOpsModals.jsx";
 import { Ck3CouncilDecisionsModal } from "./Ck3CouncilDecisionsModal.jsx";
-import { ensureFmFields, getDailyWageTotal, rollRoadEvent } from "../sim/mercenaryOps.js";
+import { applyCampaignDailyEconomy, ensureFmFields, FM_TRAININGS, getDailyWageTotal, rollRoadEvent } from "../sim/mercenaryOps.js";
 import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack, GiTowerFlag, GiScales, GiScrollQuill } from "react-icons/gi";
 
 const MAP_MODES = [
@@ -79,16 +79,17 @@ export default function GrandContinentScreen({
     setTimeout(() => setToast(""), 3800);
   };
 
-  // Real-time CK3 day ticker (Pause / 1x / 2x / 5x)
+  // Real-time CK3 day ticker (Pause / 1x / 2x / 5x) with 50-year daily economy & aging
   useEffect(() => {
     if (!speed || !world) return;
     const ms = SPEED_MS[speed] || 400;
     const id = setInterval(() => {
       stepDay(world);
+      applyCampaignDailyEconomy(world, camp, 1);
       onWorldTick();
     }, ms);
     return () => clearInterval(id);
-  }, [speed, world, onWorldTick]);
+  }, [speed, world, camp, onWorldTick]);
 
   // CK3 Keyboard Shortcuts: C or / opens Global Finder, Space toggles Pause, Escape closes Finder
   useEffect(() => {
@@ -336,6 +337,7 @@ export default function GrandContinentScreen({
     }
     camp.playerCountyId = selCounty.id;
     stepDays(world, 3);
+    applyCampaignDailyEconomy(world, camp, 3);
     playSfx("command");
     flash(`${selCounty.name}(${selFaction?.name})으로 행군 완료! (3일 경과)`);
     const ev = rollRoadEvent(world, selCounty.id);
@@ -495,11 +497,18 @@ export default function GrandContinentScreen({
     if (camp.crowns < rec.signingFee) { flash(`계약금 부족 (${rec.signingFee}G 필요)`); return; }
     if (camp.roster.length >= 14) { flash("최대 용병 정원(14명)에 도달했습니다."); return; }
     camp.crowns -= rec.signingFee;
+    const weaponByRole = { knight: "sword", spear: "spear", axe: "axe", bow: "bow", cleric: "mace", mage: "staff" };
     camp.roster.push({
       id: rec.id,
       name: rec.name,
       role: rec.role,
       portrait: rec.portrait,
+      race: "human",
+      personality: "stoic",
+      ethos: "order",
+      weapon: weaponByRole[rec.role] || "sword",
+      equip: { head: null, body: null, offhand: null, relic: null },
+      talents: { atk: 1, def: 1, hp: 1, acc: 1 },
       level: rec.level,
       xp: 0,
       hp: rec.maxHp,
@@ -517,8 +526,10 @@ export default function GrandContinentScreen({
       stars: rec.stars,
       potential: rec.potential,
       fmTrait: rec.fmTrait,
+      fmAttrs: rec.fmAttrs,
       age: rec.age,
       perkPoints: 1,
+      perkNodes: ["n0"],
       perks: [],
       deck: [],
       relics: {},
@@ -592,25 +603,55 @@ export default function GrandContinentScreen({
   };
 
   const handleRunTraining = (modeId) => {
+    const cd = 7 - (world.day - (camp.cooldowns?.training || -99));
+    if (cd > 0) {
+      flash(`주간 훈련은 7일에 1회만 가능합니다 (${cd}일 후 가능).`);
+      return;
+    }
+    const def = FM_TRAININGS.find((t) => t.id === modeId) || FM_TRAININGS[1];
+    if (camp.crowns < def.cost) { flash(`훈련 비용 ${def.cost}G가 필요합니다.`); return; }
+    if ((camp.provisions || 0) < def.food) { flash(`군량 ${def.food}이 필요합니다.`); return; }
+
+    camp.crowns -= def.cost;
+    camp.provisions -= def.food;
+    camp.cooldowns.training = world.day + 3;
     camp.trainingMode = modeId;
     stepDays(world, 3);
+    applyCampaignDailyEconomy(world, camp, 3);
+
     if (modeId === "recovery") {
       camp.roster.forEach((m) => { m.hp = Math.min(m.maxHp, m.hp + 18); m.morale = Math.min(100, (m.morale || 75) + 8); });
       camp.stress = Math.max(0, (camp.stress || 18) - 8);
-      flash("🛌 휴식·회복 일정 완료! 전원 체력 +18 · 사기 +8% · 스트레스 -8 (3일 경과)");
+      flash(`🛌 휴식·회복 완료! 전원 체력 +18 · 사기 +8% (-${def.cost}G · 군량-${def.food} · 3일 경과)`);
     } else if (modeId === "balanced") {
-      camp.roster.forEach((m) => { m.hp = Math.min(m.maxHp, m.hp + 8); m.xp = (m.xp || 0) + 15; });
-      camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 6);
-      flash("⚖ 균형 훈련 완료! 체력 +8 · 전술 숙련도 +6% · 경험치 +15 (3일 경과)");
+      camp.roster.forEach((m) => {
+        m.hp = Math.min(m.maxHp, m.hp + 8);
+        m.xp = (m.xp || 0) + 15;
+        if (m.fmAttrs && (m.age || 24) < 34) m.fmAttrs.teamwork = Math.min(20, (m.fmAttrs.teamwork || 10) + 1);
+      });
+      camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 5);
+      flash(`⚖ 균형 훈련 완료! 팀워크 +1 · 전술 숙련도 +5% (-${def.cost}G · 3일 경과)`);
     } else if (modeId === "tactical") {
-      camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 14);
-      camp.renown = (camp.renown || 60) + 8;
-      camp.roster.forEach((m) => { m.morale = Math.min(100, (m.morale || 75) + 4); });
-      flash("🎯 전술 집중 훈련 완료! 전술 숙련도 +14% · 명성 +8 (3일 경과)");
-    } else {
-      camp.roster.forEach((m) => { m.hp = Math.max(10, m.hp - 4); m.morale = Math.max(30, (m.morale || 75) - 3); m.xp = (m.xp || 0) + 35; m.perkPoints = (m.perkPoints || 0) + 1; });
       camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 10);
-      flash("🔥 지옥 특훈 완료! 전원 성좌 퍽 포인트 +1 · 경험치 +35 (체력 -4 · 3일 경과)");
+      camp.roster.forEach((m) => {
+        if (m.fmAttrs) {
+          m.fmAttrs.tactics = Math.min(20, (m.fmAttrs.tactics || 10) + 1);
+          m.fmAttrs.concentration = Math.min(20, (m.fmAttrs.concentration || 10) + 1);
+        }
+      });
+      flash(`🎯 전술 집중 훈련 완료! 전술이해·집중력 +1 · 숙련도 +10% (-${def.cost}G · 3일 경과)`);
+    } else {
+      camp.roster.forEach((m) => {
+        m.hp = Math.max(10, m.hp - 6);
+        m.morale = Math.max(30, (m.morale || 75) - 4);
+        m.xp = (m.xp || 0) + 35;
+        if (m.fmAttrs && (m.age || 24) < 35) {
+          m.fmAttrs.melee = Math.min(20, (m.fmAttrs.melee || 10) + 1);
+          m.fmAttrs.stamina = Math.min(20, (m.fmAttrs.stamina || 10) + 1);
+        }
+      });
+      camp.tactics.familiarity = Math.min(100, (camp.tactics.familiarity || 68) + 7);
+      flash(`🔥 지옥 특훈 완료! 근접전·체력 +1 · 경험치 +35 (-${def.cost}G · 체력 -6 · 3일 경과)`);
     }
     playSfx("command");
     onWorldTick();
@@ -632,32 +673,42 @@ export default function GrandContinentScreen({
   };
 
   const handleRunDecision = (decId) => {
+    const cdMap = { feast: 60, hunt: 45, petition: 90 };
+    if (cdMap[decId]) {
+      const rem = cdMap[decId] - (world.day - (camp.cooldowns?.[decId] || -999));
+      if (rem > 0) { flash(`이 결정은 ${rem}일 후에 다시 실행할 수 있습니다.`); return; }
+    }
     if (decId === "feast") {
       if (camp.crowns < 60) { flash("대연회 개최에 60G가 필요합니다."); return; }
       camp.crowns -= 60;
+      camp.cooldowns.feast = world.day;
       camp.stress = Math.max(0, (camp.stress || 18) - 30);
       camp.roster.forEach((m) => { m.morale = Math.min(100, (m.morale || 75) + 18); });
       if (selLord) selLord.opinionOfPlayer = (selLord.opinionOfPlayer || 0) + 15;
       stepDays(world, 3);
+      applyCampaignDailyEconomy(world, camp, 3);
       playSfx("command");
-      flash("🍷 대연회 개최! 스트레스 -30 · 전 용병 사기 +18% · 영주 호감 +15");
+      flash("🍷 대연회 개최! 스트레스 -30 · 전 용병 사기 +18% · 영주 호감 +15 (60일 쿨타임)");
     } else if (decId === "hunt") {
       if (camp.crowns < 45) { flash("대사냥 원정에 45G가 필요합니다."); return; }
       camp.crowns -= 45;
+      camp.cooldowns.hunt = world.day;
       camp.stress = Math.max(0, (camp.stress || 18) - 25);
       camp.renown = (camp.renown || 60) + 22;
       camp.provisions = (camp.provisions || 40) + 15;
       stepDays(world, 3);
+      applyCampaignDailyEconomy(world, camp, 3);
       playSfx("command");
-      flash("🦌 대사냥 성공! 스트레스 -25 · 명성 +22 · 군량 +15");
+      flash("🦌 대사냥 성공! 스트레스 -25 · 명성 +22 · 군량 +15 (45일 쿨타임)");
     } else if (decId === "petition") {
       if ((camp.renown || 0) < 100) { flash("군주 청원에는 명성 100 이상이 필요합니다."); return; }
+      camp.cooldowns.petition = world.day;
       camp.renown -= 20;
       camp.crowns += 140;
       camp.provisions = (camp.provisions || 40) + 12;
       camp.stress = Math.min(100, (camp.stress || 18) + 10);
       playSfx("command");
-      flash("🏛 군주 청원 수락! 후원금 +140G · 군량 +12 (명성 -20 · 스트레스 +10)");
+      flash("🏛 군주 청원 수락! 후원금 +140G · 군량 +12 (90일 쿨타임)");
     } else if (decId === "marriage") {
       if (camp.spouseName) return;
       if (camp.crowns < 120) { flash("혼인 지참금 120G가 필요합니다."); return; }
@@ -994,7 +1045,7 @@ export default function GrandContinentScreen({
             <button className={`btn ${speed === 1 ? "on" : ""}`} onClick={() => setSpeed(1)} title="1배속"><Play size={12} /></button>
             <button className={`btn ${speed === 2 ? "on" : ""}`} onClick={() => setSpeed(2)} title="2배속">2×</button>
             <button className={`btn ${speed === 5 ? "on" : ""}`} onClick={() => setSpeed(5)} title="5배속"><FastForward size={12} /></button>
-            <button className="btn" onClick={() => { stepDays(world, 30); onWorldTick(); }} title="1개월 진행">+1월</button>
+            <button className="btn" onClick={() => { stepDays(world, 30); applyCampaignDailyEconomy(world, camp, 30); onWorldTick(); }} title="1개월 진행 (+30일 · 급료/세수 정산)">+1월</button>
           </div>
         </div>
       </div>
