@@ -2,6 +2,8 @@ import React, { useMemo, useState } from "react";
 import { X, Users, UserPlus, Coins, Package, Shield, ArrowRight, CheckCircle2, Star } from "lucide-react";
 import {
   ensureFmFields,
+  FM_MENTALITIES,
+  FM_TRAININGS,
   getCargoCapacity,
   getCargoUsed,
   getCountyContracts,
@@ -9,6 +11,7 @@ import {
   getDailyWageTotal,
   getLocalRecruits,
 } from "../sim/mercenaryOps.js";
+import { TRADE_GOODS } from "../sim/worldGen.js";
 
 const ROLE_PORTRAIT = {
   knight: "./portraits/knight.jpg",
@@ -48,16 +51,29 @@ export function FmMercenaryModal({
   onExtendContract,
   onReleaseMerc,
   onOpenSheet,
+  onTeamTalk,
+  onSetCaptain,
+  onChangeMentality,
+  onRunTraining,
 }) {
   ensureFmFields(camp);
-  const [tab, setTab] = useState("squad"); // squad | scout
+  const [tab, setTab] = useState("squad"); // squad | tactics | training | scout | finance
   const [roleFilter, setRoleFilter] = useState("all");
   const county = world.counties[playerCountyId];
   const recruits = useMemo(() => getLocalRecruits(world, playerCountyId), [world, playerCountyId, world.month]);
   const filteredRecruits = roleFilter === "all" ? recruits : recruits.filter((r) => r.role === roleFilter);
 
   const wageTotal = getDailyWageTotal(camp);
-  const starters = camp.roster.filter((m) => m.starter).length;
+  const monthlyWage = wageTotal * 30;
+  const heldCountyTax = (camp.playerHeldCounties || []).reduce((s, cid) => s + (world.counties[cid]?.monthlyTax || 0), 0);
+  const netMonthly = heldCountyTax - monthlyWage;
+  const runwayDays = wageTotal > 0 ? Math.floor(camp.crowns / wageTotal) : 999;
+  const goodMap = Object.fromEntries(TRADE_GOODS.map((g) => [g.id, g]));
+  const cargoEstValue = Object.entries(camp.cargo || {}).reduce((s, [gid, qty]) => s + (goodMap[gid]?.basePrice || 15) * (qty || 0), 0);
+
+  const starterList = camp.roster.filter((m) => m.starter).slice(0, 6);
+  const frontline = starterList.filter((m) => ["knight", "spear", "axe"].includes(m.role));
+  const backline = starterList.filter((m) => !["knight", "spear", "axe"].includes(m.role));
   const avgMorale = Math.round(
     camp.roster.reduce((s, m) => s + (m.morale ?? 75), 0) / Math.max(1, camp.roster.length)
   );
@@ -82,23 +98,31 @@ export function FmMercenaryModal({
 
         {/* FM Summary Strip */}
         <div className="ck3-macro-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
-          <div className="ck3-macro-card"><span>총 용병 수</span><b>👥 {camp.roster.length} / 14명</b></div>
-          <div className="ck3-macro-card"><span>선발 출전조</span><b>⚔ {starters} / 6명</b></div>
-          <div className="ck3-macro-card"><span>평균 사기</span><b style={{ color: avgMorale >= 70 ? "#82e6a4" : "#f0c969" }}>🔥 {avgMorale}%</b></div>
-          <div className="ck3-macro-card"><span>일일 급료 지출</span><b style={{ color: "#ffb28a" }}>🪙 {wageTotal}G / 일</b></div>
+          <div className="ck3-macro-card"><span>총 용병 / 선발</span><b>👥 {camp.roster.length}명 (선발 {starterList.length}/6)</b></div>
+          <div className="ck3-macro-card"><span>라커룸 사기</span><b style={{ color: avgMorale >= 70 ? "#82e6a4" : "#f0c969" }}>🔥 {avgMorale}%</b></div>
+          <div className="ck3-macro-card"><span>전술 숙련도</span><b style={{ color: "#8cc4ff" }}>♟ {camp.tactics?.familiarity ?? 68}%</b></div>
+          <div className="ck3-macro-card"><span>자금 런웨이</span><b style={{ color: runwayDays < 15 ? "#ff7a85" : "#ffe08a" }}>🪙 {runwayDays >= 999 ? "무제한" : `${runwayDays}일`} (-{wageTotal}G/일)</b></div>
         </div>
 
         <div className="tab-bar" style={{ margin: 0, paddingBottom: 6 }}>
-          <button className={`tab-btn ${tab === "squad" ? "on" : ""}`} onClick={() => setTab("squad")}>
-            📋 스쿼드 · 계약 관리 ({camp.roster.length})
-          </button>
-          <button className={`tab-btn ${tab === "scout" ? "on" : ""}`} onClick={() => setTab("scout")}>
-            🔎 {county?.name} 주점 스카우트 · 영입 ({recruits.length})
-          </button>
+          <button className={`tab-btn ${tab === "squad" ? "on" : ""}`} onClick={() => setTab("squad")}>📋 스쿼드</button>
+          <button className={`tab-btn ${tab === "tactics" ? "on" : ""}`} onClick={() => setTab("tactics")}>♟ 전술·포메이션</button>
+          <button className={`tab-btn ${tab === "training" ? "on" : ""}`} onClick={() => setTab("training")}>🏋 훈련·회복</button>
+          <button className={`tab-btn ${tab === "scout" ? "on" : ""}`} onClick={() => setTab("scout")}>🔎 스카우트 ({recruits.length})</button>
+          <button className={`tab-btn ${tab === "finance" ? "on" : ""}`} onClick={() => setTab("finance")}>💰 재정·급료</button>
         </div>
 
         {tab === "squad" && (
-          <div className="fm-table-wrap">
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <span style={{ fontSize: 11.5, color: "var(--muted)" }}>
+                주장(Captain): <b style={{ color: "var(--gold2)" }}>{camp.roster.find((m) => m.id === camp.captainId)?.name || camp.roster[0]?.name}</b> · 라커룸 결속력 유지가 전투 사기 붕괴를 막습니다.
+              </span>
+              <button className="btn primary" style={{ minHeight: 28, fontSize: 11.5 }} onClick={onTeamTalk}>
+                📣 라커룸 팀 토크 (전원 사기 +10%)
+              </button>
+            </div>
+            <div className="fm-table-wrap">
             <table className="fm-table">
               <thead>
                 <tr>
@@ -161,6 +185,9 @@ export function FmMercenaryModal({
                           >
                             {m.starter ? "선발" : "후보"}
                           </button>
+                          <button className="ck3-chip-btn" onClick={() => onSetCaptain(m.id)} title="라커룸 주장 임명">
+                            {camp.captainId === m.id ? "★ 주장" : "주장"}
+                          </button>
                           <button className="ck3-chip-btn" onClick={() => { onClose(); onOpenSheet(m.id, "perks"); }}>
                             성좌/장비
                           </button>
@@ -181,6 +208,109 @@ export function FmMercenaryModal({
                 })}
               </tbody>
             </table>
+          </div>
+          </div>
+        )}
+
+        {tab === "tactics" && (
+          <div className="ck3-sheet-grid">
+            <div className="ck3-sheet-panel">
+              <h4>♟ 선발 6인 전술 포메이션 보드</h4>
+              <div className="fm-pitch">
+                <div className="fm-pitch-row">
+                  <span className="fm-pitch-lbl">전열 (돌파 · 방패선)</span>
+                  <div className="fm-pitch-slots">
+                    {frontline.length === 0 ? <span style={{ fontSize: 11, color: "var(--muted)" }}>전열 용병 없음</span> : frontline.map((m) => (
+                      <div key={m.id} className="fm-pitch-chip">
+                        <img src={m.portrait || ROLE_PORTRAIT[m.role] || "./portraits/knight.jpg"} alt={m.name} />
+                        <b>{m.name.split(" ")[0]}</b>
+                        <small>{ROLE_LABEL[m.role] || m.role}</small>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="fm-pitch-row">
+                  <span className="fm-pitch-lbl">후열 (원거리 · 치유 · 마도)</span>
+                  <div className="fm-pitch-slots">
+                    {backline.length === 0 ? <span style={{ fontSize: 11, color: "var(--muted)" }}>후열 용병 없음</span> : backline.map((m) => (
+                      <div key={m.id} className="fm-pitch-chip">
+                        <img src={m.portrait || ROLE_PORTRAIT[m.role] || "./portraits/bow.jpg"} alt={m.name} />
+                        <b>{m.name.split(" ")[0]}</b>
+                        <small>{ROLE_LABEL[m.role] || m.role}</small>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div style={{ marginTop: 8, fontSize: 11.5, color: "var(--muted)" }}>
+                전술 숙련도: <b style={{ color: "#8cc4ff" }}>{camp.tactics?.familiarity ?? 68}%</b> (훈련 탭에서 숙련도를 올릴 수 있습니다)
+              </div>
+            </div>
+
+            <div className="ck3-sheet-panel">
+              <h4>⚔ 팀 성향 (FM Team Mentality)</h4>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                {FM_MENTALITIES.map((mt) => (
+                  <button
+                    key={mt.id}
+                    className={`aaa-bm-card ${camp.tactics?.mentality === mt.id ? "sel" : ""}`}
+                    style={{ padding: "9px 11px" }}
+                    onClick={() => onChangeMentality(mt.id)}
+                  >
+                    <b>{mt.label}</b>
+                    <p>{mt.desc}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === "training" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>
+              주간 훈련 강도를 선택하고 실행하면 3일이 경과하며 부상 회복·전술 숙련도·사기·경험치가 즉시 반영됩니다.
+            </div>
+            <div className="aaa-hero-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+              {FM_TRAININGS.map((tr) => (
+                <div key={tr.id} className="ck3-sheet-panel" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <b style={{ fontSize: 14, color: "var(--gold2)" }}>{tr.label}</b>
+                  <p style={{ margin: 0, fontSize: 11.5, color: "#bac5d6", flex: 1 }}>{tr.desc}</p>
+                  <button className="btn primary" style={{ minHeight: 29, fontSize: 11.5 }} onClick={() => onRunTraining(tr.id)}>
+                    🏋 이 일정으로 주간 훈련 실행 (+3일)
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === "finance" && (
+          <div className="ck3-sheet-grid">
+            <div className="ck3-sheet-panel">
+              <h4>💰 용병단 월간 손익 요약 (P&amp;L)</h4>
+              <div className="stats" style={{ gridTemplateColumns: "1fr 1fr" }}>
+                <div className="stat"><span>보유 현금 (크라운)</span><b style={{ color: "var(--gold2)" }}>{camp.crowns.toLocaleString()}G</b></div>
+                <div className="stat"><span>보유 화물 평가액</span><b>~{cargoEstValue.toLocaleString()}G</b></div>
+                <div className="stat"><span>직할 영지 월 세수</span><b style={{ color: "#82e6a4" }}>+{heldCountyTax.toLocaleString()}G</b></div>
+                <div className="stat"><span>월간 급료 지출 (30일)</span><b style={{ color: "#ff8a8a" }}>-{monthlyWage.toLocaleString()}G</b></div>
+                <div className="stat"><span>고정 순 현금흐름</span><b style={{ color: netMonthly >= 0 ? "#82e6a4" : "#ffb28a" }}>{netMonthly >= 0 ? `+${netMonthly}` : netMonthly}G/월</b></div>
+                <div className="stat"><span>자금 버팀 런웨이</span><b>{runwayDays >= 999 ? "무제한" : `${runwayDays}일`}</b></div>
+              </div>
+            </div>
+            <div className="ck3-sheet-panel">
+              <h4>📊 재무 건전성 진단</h4>
+              <p style={{ margin: "0 0 8px", fontSize: 12, lineHeight: 1.55, color: "#cfd8e5" }}>
+                {netMonthly >= 0
+                  ? "직할 영지 세수가 용병단 급료를 완전히 충당하는 흑자 구조입니다! 정예 용병 영입이나 성채 건설에 재투자할 수 있습니다."
+                  : runwayDays < 15
+                    ? "⚠ 경고: 보유 현금이 15일치 급료 미만입니다! 즉시 교역품 매각, 상단 호위 의뢰, 또는 후보 용병 방출로 현금을 확보하세요."
+                    : "무토지 용병단 특성상 고정 급료가 발생합니다. 지역 특산품 교역과 상단 호위/토벌 의뢰로 월간 현금흐름을 플러스(+)로 유지하세요."}
+              </p>
+              <div style={{ fontSize: 11.5, color: "var(--muted)" }}>
+                누적 완료 의뢰: <b>{camp.completedContracts || 0}건</b> · 보유 영지: <b>{(camp.playerHeldCounties || []).length}곳</b>
+              </div>
+            </div>
           </div>
         )}
 

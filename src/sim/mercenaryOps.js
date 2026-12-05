@@ -31,13 +31,48 @@ function detHash(str) {
   return Math.abs(h >>> 0);
 }
 
-// Ensure every roster member & campaign has FM + Trade + Contract fields
+export const COUNCIL_ROLES = [
+  { key: "chancellor", label: "재상 (외교)", task: "영주 호감도·명성 증진 (+8/월)", bonus: "외교·계약 호감 보너스" },
+  { key: "marshal",    label: "원수 (군사)", task: "부대 훈련·사기 회복 (+6%/행군)", bonus: "전투·징집 효율 +15%" },
+  { key: "steward",    label: "관리관 (재정)", task: "교역 마진·영지 세수 증대 (+15%)", bonus: "급료 절감 & 세수 증가" },
+  { key: "spymaster",  label: "첩보장 (계략)", task: "대륙 첩보망 구축 (첩보 +6/월)", bonus: "비밀 탐색·모략 속도 +25%" },
+  { key: "chaplain",   label: "대사제 (신앙)", task: "십자군 기여·스트레스 완화", bonus: "성전 명성 & 사기 보호" },
+];
+
+export const CAMP_PURPOSES = [
+  { id: "mercenary", label: "⚔ 청부 용병단", desc: "토벌·호위 의뢰 보수 +20%, 군단 참전 계약 수익 증가" },
+  { id: "trader",    label: "⚖ 대상단 교역", desc: "지역 교역 시세 이윤 +18%, 화물칸 +6 추가 확보" },
+  { id: "explorer",  label: "🗺 유적 탐험대", desc: "던전·산적 소굴·성소 보상 +25%, 도로 매복 회피 유리" },
+  { id: "shadow",    label: "🗡 그림자 결사", desc: "첩보력 획득 +30%, 영주 비밀 탐색·암살 모략 효율 상승" },
+];
+
+export const FM_MENTALITIES = [
+  { id: "defensive", label: "🛡 방패벽 수비", desc: "전열 방어력·피해 감소 중시. 사상자 최소화 & 장기전 특화." },
+  { id: "balanced",  label: "⚖ 균형 전술",   desc: "공수 균형과 피로도 관리. 대부분의 야전·호위전에 안정적." },
+  { id: "attacking", label: "⚔ 공격적 돌파", desc: "선공 명중·치명타 우선. 적 지휘관 조기 격파 노림." },
+  { id: "allout",    label: "🔥 전면 돌격",   desc: "압도적 화력 집중! 빠른 승부, 단 피로·부상 위험 증가." },
+];
+
+export const FM_TRAININGS = [
+  { id: "recovery", label: "🛌 휴식 · 부상 회복", desc: "전원 체력 +18 회복 · 사기 +8% · 스트레스 -8" },
+  { id: "balanced", label: "⚖ 균형 훈련",        desc: "체력 +8 · 전술 숙련도 +6% · 전원 경험치 소폭 증가" },
+  { id: "tactical", label: "🎯 전술 집중",        desc: "전술 숙련도 +14% · 명성 +8 · 사기 +4%" },
+  { id: "intense",  label: "🔥 지옥 특훈",        desc: "전원 경험치 대폭 상승 & 퍽 성장 가속 (체력 -4 · 사기 -3%)" },
+];
+
+// Ensure every roster member & campaign has FM + CK3 Council/Stress + Trade + Contract fields
 export function ensureFmFields(camp) {
   if (!camp) return camp;
   if (!camp.cargo) camp.cargo = {};
   if (camp.activeContract === undefined) camp.activeContract = null;
   if (!camp.completedContracts) camp.completedContracts = 0;
+  if (camp.stress == null) camp.stress = 18;
+  if (!camp.campPurpose) camp.campPurpose = "mercenary";
+  if (!camp.council) camp.council = { chancellor: null, marshal: null, steward: null, spymaster: null, chaplain: null };
+  if (!camp.tactics) camp.tactics = { mentality: "balanced", familiarity: 68 };
+  if (!camp.trainingMode) camp.trainingMode = "balanced";
   if (!camp.roster) return camp;
+  if (!camp.captainId && camp.roster[0]) camp.captainId = camp.roster[0].id;
 
   camp.roster.forEach((m, idx) => {
     if (m.dailyWage == null) m.dailyWage = 6 + (m.level || 1) * 2 + (idx === 0 ? 0 : 2);

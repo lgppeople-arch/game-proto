@@ -95,7 +95,7 @@ export default function PixiContinent({
         resizeTo: host,
         antialias: true,
         backgroundColor: 0x0c1b2a, // Deep Prussian cartographic sea
-        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        resolution: Math.min(window.devicePixelRatio || 1, 3),
         autoDensity: true,
       })
       .then(() => {
@@ -295,6 +295,7 @@ export default function PixiContinent({
     Object.values(W.factions).forEach((f) => {
       const txt = new PIXI.Text({
         text: f.name,
+        resolution: 2,
         style: {
           fontSize: 108,
           fill: f.color,
@@ -313,6 +314,7 @@ export default function PixiContinent({
       const f = W.factions[d.factionId];
       const txt = new PIXI.Text({
         text: d.name,
+        resolution: 2,
         style: {
           fontSize: 48,
           fill: f ? f.color : "#e8dfd2",
@@ -329,6 +331,7 @@ export default function PixiContinent({
     countyArr.forEach((c) => {
       const txt = new PIXI.Text({
         text: c.name,
+        resolution: 2,
         style: {
           fontSize: 21,
           fill: 0xf4ead9,
