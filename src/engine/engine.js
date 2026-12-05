@@ -1382,9 +1382,38 @@ const _scope = { GAME_DATA };
     if (!stage) throw new Error("진행할 원정 단계가 없음: " + camp.stageIndex);
     var battleSeed = ((camp.seed * 31 + camp.stageIndex * 997 + 17) >>> 0);
     camp.status = "battle";
+    var starters = camp.roster.filter(function (m) { return m.starter !== false; }).slice(0, 6);
+    var battleRoster = starters.length ? starters : camp.roster.slice(0, 6);
     var st = createBattle({
-      seed: battleSeed, control: opts.control, allyMercs: camp.roster,
+      seed: battleSeed, control: opts.control, allyMercs: battleRoster,
       enemyGroup: stage.enemyGroup, leaderBonusHp: stage.leaderBonusHp || 0, stageName: stage.name
+    });
+    // Wire FM 24-Attributes (1-20) & Team Mentality into live tactical combat stats!
+    var capMerc = camp.roster.find(function (m) { return m.id === camp.captainId; }) || battleRoster[0];
+    var capLead = capMerc && capMerc.fmAttrs ? ((capMerc.fmAttrs.leadership || 10) - 10) : 0;
+    var ment = camp.tactics && camp.tactics.mentality ? camp.tactics.mentality : "balanced";
+    st.units.forEach(function (u) {
+      if (u.side !== "ally") return;
+      var m = camp.roster.find(function (x) { return x.id === u.mercId; });
+      if (!m || !m.fmAttrs) return;
+      var a = m.fmAttrs;
+      var atkAttr = m.role === "bow" ? (a.ranged || 10) : (m.role === "mage" || m.role === "cleric") ? (a.arcana || 10) : (a.melee || 10);
+      var atkBonus = Math.round((atkAttr - 10) * 1.4 + ((a.concentration || 10) - 10) * 0.6);
+      var defBonus = Math.round(((a.shield || 10) - 10) * 1.0 + ((a.agility || 10) - 10) * 0.9 + ((a.armor || 10) - 10) * 0.5);
+      var hpBonus = Math.round(((a.toughness || 10) - 10) * 2);
+      var resBonus = Math.round(((a.bravery || 10) - 10) * 1.6 + ((a.composure || 10) - 10) * 0.8 + capLead * 0.7);
+      var initBonus = Math.round(((a.reflexes || 10) - 10) * 1.2 + ((a.pace || 10) - 10) * 0.5);
+      if (ment === "defensive") { defBonus += 5; atkBonus -= 2; }
+      else if (ment === "attacking") { atkBonus += 5; defBonus -= 2; }
+      else if (ment === "allout") { atkBonus += 9; defBonus -= 5; }
+      u.meleeAtk = Math.max(20, (u.meleeAtk || 60) + atkBonus);
+      u.rangedAtk = Math.max(20, (u.rangedAtk || 60) + atkBonus);
+      u.meleeDef = Math.max(0, (u.meleeDef || 10) + defBonus);
+      u.rangedDef = Math.max(0, (u.rangedDef || 10) + defBonus);
+      u.maxHp = Math.max(20, u.maxHp + hpBonus);
+      u.hp = Math.min(u.maxHp, Math.max(1, u.hp + Math.max(0, hpBonus)));
+      u.resolve = Math.max(25, (u.resolve || 50) + resBonus);
+      u.init = Math.max(10, (u.init || 50) + initBonus);
     });
     if (camp.nextDmgBonus > 0) {
       st.units.forEach(function (u) { if (u.side === "ally") u.nextDmg = Math.max(u.nextDmg, 1 + camp.nextDmgBonus); });

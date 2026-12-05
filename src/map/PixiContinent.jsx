@@ -76,9 +76,12 @@ export default function PixiContinent({
       roadGfx: new PIXI.Graphics(),
       baronyGfx: new PIXI.Graphics(),
       countyGfx: new PIXI.Graphics(),
+      staticSpriteLayer: new PIXI.Container(),
       caravanGfx: new PIXI.Graphics(),
       armyGfx: new PIXI.Graphics(),
+      dynSpriteLayer: new PIXI.Container(),
       labelLayer: new PIXI.Container(),
+      textures: {},
       factionLabels: [],
       duchyLabels: [],
       countyLabels: [],
@@ -116,8 +119,10 @@ export default function PixiContinent({
           st.roadGfx,
           st.baronyGfx,
           st.countyGfx,
+          st.staticSpriteLayer,
           st.caravanGfx,
           st.armyGfx,
+          st.dynSpriteLayer,
           st.labelLayer
         );
         app.stage.addChild(st.worldLayer);
@@ -135,6 +140,19 @@ export default function PixiContinent({
             st.worldLayer.addChildAt(sp, 1);
           })
           .catch(() => {});
+
+        // Preload Hand-Painted Map Sprites (Capitals, Fortresses, Dungeons, Commander Tokens!)
+        Promise.all([
+          PIXI.Assets.load("./ui/icon-capital.png").catch(() => null),
+          PIXI.Assets.load("./ui/icon-castle.png").catch(() => null),
+          PIXI.Assets.load("./ui/icon-dungeon.png").catch(() => null),
+          PIXI.Assets.load("./ui/icon-army.png").catch(() => null),
+        ]).then(([capTex, casTex, dunTex, armTex]) => {
+          if (destroyed || !st.ready) return;
+          st.textures = { capital: capTex, castle: casTex, dungeon: dunTex, army: armTex };
+          st.builtWorldSeed = null;
+          redrawWorld(st);
+        });
 
         const applyCamera = () => {
           const sw = host.clientWidth || 1000;
@@ -286,7 +304,38 @@ export default function PixiContinent({
     }
     // Note: ornate border, sea waves, compass roses, sea serpent & galleon are drawn on borderGfx so they render OVER the relief map edges!
 
-    // 3) Labels
+    // 3) Painted Capital Citadels, Regional Stone Fortresses & Dungeon Sprites (Static GPU Layer)
+    st.staticSpriteLayer.removeChildren().forEach((c) => c.destroy());
+    const { capital: capTex, castle: casTex, dungeon: dunTex } = st.textures || {};
+    if (capTex && casTex) {
+      countyArr.forEach((c) => {
+        const f = W.factions[c.factionId];
+        const isCap = f && f.capitalCountyId === c.id;
+        const sp = new PIXI.Sprite(isCap ? capTex : casTex);
+        sp.anchor.set(0.5, 0.56);
+        const sz = isCap ? 118 : 64;
+        sp.width = sz;
+        sp.height = sz;
+        sp.position.set(c.x, c.y);
+        st.staticSpriteLayer.addChild(sp);
+      });
+    }
+    if (dunTex && W.sites) {
+      W.sites.forEach((s) => {
+        if (s.cleared) return;
+        const sp = new PIXI.Sprite(dunTex);
+        sp.anchor.set(0.5, 0.55);
+        sp.width = 60;
+        sp.height = 60;
+        sp.position.set(s.x, s.y);
+        if (s.type === "bandit") sp.tint = 0xffa899;
+        else if (s.type === "rift") sp.tint = 0xff78b4;
+        else if (s.type === "shrine") sp.tint = 0xffe69c;
+        st.staticSpriteLayer.addChild(sp);
+      });
+    }
+
+    // 4) Labels
     st.labelLayer.removeChildren().forEach((c) => c.destroy());
     st.factionLabels = [];
     st.duchyLabels = [];
@@ -557,9 +606,10 @@ export default function PixiContinent({
       }
     }
 
-    // 5) 300 County Fortresses/Towns + 42 World Adventure Sites (Dungeons, Bandit Camps, Rifts, Shrines!)
+    // 5) Status Rings (Siege & Player Highlight) + Fallback Pins when PNG sprites are loading
     const cg = st.countyGfx;
     cg.clear();
+    const hasPaintedIcons = Boolean(st.textures?.capital && st.textures?.castle);
     for (let i = 0; i < counties.length; i++) {
       const c = counties[i];
       const f = W.factions[c.factionId];
@@ -568,64 +618,27 @@ export default function PixiContinent({
       const fCol = hexToNum(f?.color);
 
       if (c.besiegedByArmyId) {
-        cg.circle(c.x, c.y, isCap ? 44 : 30).stroke({ color: 0xff4242, width: 6 });
+        cg.circle(c.x, c.y, isCap ? 56 : 36).stroke({ color: 0xff4242, width: 6 });
       }
-
-      if (isCap) {
-        // Grand Capital Citadel Silhouette (3-Tower Fortress Keep + Golden Banner!)
-        cg.rect(c.x - 26, c.y - 12, 52, 26).fill({ color: 0x1a1614 }).stroke({ color: 0xedd08c, width: 3.5 });
-        // Left & right battlements + central tall keep
-        cg.rect(c.x - 30, c.y - 24, 14, 38).fill({ color: 0x241f1b }).stroke({ color: 0xedd08c, width: 3 });
-        cg.rect(c.x + 16, c.y - 24, 14, 38).fill({ color: 0x241f1b }).stroke({ color: 0xedd08c, width: 3 });
-        cg.poly([c.x - 12, c.y - 12, c.x, c.y - 38, c.x + 12, c.y - 12])
-          .fill({ color: fCol }).stroke({ color: 0x0b090e, width: 2.5 });
-        // Arched gate
-        cg.roundRect(c.x - 7, c.y - 2, 14, 16, 6).fill({ color: 0x08070a });
-      } else {
-        // Regional County Castle / Town Silhouette
-        cg.rect(c.x - 14, c.y - 8, 28, 18).fill({ color: 0x171b22 }).stroke({ color: 0xe6dac4, width: 2.4 });
-        cg.poly([c.x - 16, c.y - 8, c.x, c.y - 21, c.x + 16, c.y - 8])
-          .fill({ color: fCol, alpha: 0.88 }).stroke({ color: 0x0c0e14, width: 2 });
-        cg.rect(c.x - 4, c.y, 8, 10).fill({ color: 0x090b10 });
+      if (!hasPaintedIcons) {
+        cg.circle(c.x, c.y, isCap ? 22 : 12).fill({ color: 0x1a1e26 }).stroke({ color: fCol, width: 3 });
       }
-
-      // Player Mercenary Company Golden War Standard!
       if (isPlayer) {
-        cg.circle(c.x, c.y, isCap ? 46 : 32).stroke({ color: 0xffe89e, width: 5.5 });
-        cg.moveTo(c.x, c.y - 24).lineTo(c.x, c.y - 68).stroke({ color: 0xffe89e, width: 5 });
-        cg.poly([c.x, c.y - 68, c.x + 36, c.y - 54, c.x, c.y - 40])
-          .fill({ color: 0xffe07a }).stroke({ color: 0x141008, width: 2.5 });
+        cg.circle(c.x, c.y, isCap ? 58 : 42).stroke({ color: 0xffe89e, width: 6 });
       }
     }
 
-    // 5-b) 42 Adventure Sites (Bandit Camps, Dungeons, Demon Rifts, Ancient Shrines!)
-    if (W.sites && W.sites.length) {
-      for (let i = 0; i < W.sites.length; i++) {
-        const s = W.sites[i];
-        if (s.cleared) continue;
-        if (s.type === "bandit") {
-          // Crimson Bandit Tent + Campfire
-          cg.poly([s.x, s.y - 18, s.x + 17, s.y + 12, s.x - 17, s.y + 12])
-            .fill({ color: 0x8f242c }).stroke({ color: 0xffa899, width: 2.5 });
-          cg.circle(s.x, s.y + 8, 4.5).fill({ color: 0xffc857 });
-        } else if (s.type === "dungeon") {
-          // Dark Stone Crypt Archway
-          cg.roundRect(s.x - 14, s.y - 16, 28, 28, 10)
-            .fill({ color: 0x1a1e28 }).stroke({ color: 0x9fb8d4, width: 2.8 });
-          cg.roundRect(s.x - 7, s.y - 6, 14, 18, 6).fill({ color: 0x05070a });
-          cg.circle(s.x, s.y - 10, 3.5).fill({ color: 0x82e6ff });
-        } else if (s.type === "rift") {
-          // Glowing Abyssal Demon Rift
-          cg.poly([s.x, s.y - 20, s.x + 13, s.y, s.x, s.y + 20, s.x - 13, s.y])
-            .fill({ color: 0x6b1442 }).stroke({ color: 0xff5484, width: 3 });
-          cg.circle(s.x, s.y, 5).fill({ color: 0xffb3c8 });
-        } else {
-          // Golden Ancient Shrine Obelisk
-          cg.poly([s.x, s.y - 20, s.x + 9, s.y + 12, s.x - 9, s.y + 12])
-            .fill({ color: 0x2e2a1e }).stroke({ color: 0xffe48c, width: 2.8 });
-          cg.circle(s.x, s.y - 8, 4).fill({ color: 0xfff2b2 });
-        }
-      }
+    // 7) Dynamic Painted Commander Miniature Tokens (Player Company + 80 Roaming AI Armies!)
+    st.dynSpriteLayer.removeChildren().forEach((c) => c.destroy());
+    const armTex = st.textures?.army;
+    const playerC = W.counties[pId];
+    if (armTex && playerC) {
+      const pSp = new PIXI.Sprite(armTex);
+      pSp.anchor.set(0.5, 0.8);
+      pSp.width = 96;
+      pSp.height = 96;
+      pSp.position.set(playerC.x + 24, playerC.y + 6);
+      st.dynSpriteLayer.addChild(pSp);
     }
 
     // 6) Active Escort / Delivery Contract Route + 30 Living Gliding Trade Caravans (visible on zoom!)
@@ -688,16 +701,20 @@ export default function PixiContinent({
       }
       const px = ax + ox;
       const py = ay + oy;
-      if (a.isMercenary) {
-        // Rival Mercenary Company: Swallowtail Pennant Standard + Camp Shield
+      if (armTex && !a.isMercenary) {
+        const aSp = new PIXI.Sprite(armTex);
+        aSp.anchor.set(0.5, 0.78);
+        aSp.width = 62;
+        aSp.height = 62;
+        aSp.position.set(px, py);
+        aSp.tint = col;
+        st.dynSpriteLayer.addChild(aSp);
+      } else if (a.isMercenary) {
+        // Rival Mercenary Company: Swallowtail Pennant Standard
         ag.moveTo(px - 8, py + 12).lineTo(px - 8, py - 18).stroke({ color: 0xe8d5a8, width: 3 });
         ag.poly([px - 8, py - 18, px + 16, py - 12, px + 8, py - 6, px + 16, py, px - 8, py + 2])
           .fill({ color: col }).stroke({ color: 0x0b090e, width: 2.2 });
       } else {
-        // Faction Regular Army: Heraldic Heater Shield + Tall War Banner!
-        ag.moveTo(px - 10, py + 14).lineTo(px - 10, py - 24).stroke({ color: 0xf4e4c4, width: 3.5 });
-        ag.poly([px - 10, py - 24, px + 14, py - 16, px - 10, py - 8])
-          .fill({ color: col }).stroke({ color: 0x09070c, width: 2 });
         ag.poly([px - 9, py - 6, px + 11, py - 6, px + 11, py + 5, px + 1, py + 14, px - 9, py + 5])
           .fill({ color: col }).stroke({ color: 0x09070c, width: 2.8 });
       }

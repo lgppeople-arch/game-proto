@@ -151,6 +151,8 @@ export function ensureFmFields(camp) {
   if (!camp.tactics) camp.tactics = { mentality: "balanced", familiarity: 68 };
   if (!camp.trainingMode) camp.trainingMode = "balanced";
   if (!camp.cooldowns) camp.cooldowns = {};
+  if (!camp.retiredAdvisors) camp.retiredAdvisors = [];
+  if (!camp.growthLog) camp.growthLog = [];
   if (!camp.roster) return camp;
   if (!camp.captainId && camp.roster[0]) camp.captainId = camp.roster[0].id;
 
@@ -173,8 +175,90 @@ export function ensureFmFields(camp) {
     if (!m.fmTrait) m.fmTrait = FM_TRAITS[detHash(m.id || m.name || String(idx)) % FM_TRAITS.length];
     if (m.age == null) m.age = 20 + (detHash(m.name || String(idx)) % 17);
     if (!m.fmAttrs) m.fmAttrs = generateFmAttributes(m.id || m.name || String(idx), m.role, m.stars);
+    if (m.pa == null) m.pa = Math.min(200, Math.max(computeFmCA(m.fmAttrs) + 12, 85 + m.potential * 22));
+    if (!m.focusAttr) m.focusAttr = m.role === "bow" ? "ranged" : m.role === "mage" ? "arcana" : "melee";
   });
   return camp;
+}
+
+// Weighted FM Current Ability (CA, 1..200) matching core vs auxiliary attribute weights!
+const ATTR_WEIGHTS = {
+  melee: 1.8, ranged: 1.8, arcana: 1.8, reflexes: 1.7, determination: 1.6,
+  shield: 1.3, armor: 1.3, precision: 1.3, bravery: 1.3, tactics: 1.3, stamina: 1.3, strength: 1.3, agility: 1.3, toughness: 1.3,
+  siege: 0.8, riding: 0.8, leadership: 0.9, teamwork: 0.9, concentration: 1.0, composure: 1.0, bargaining: 0.8, recovery: 0.9, pace: 0.9, balance: 0.8,
+};
+
+export function computeFmCA(fmAttrs) {
+  if (!fmAttrs) return 100;
+  let wSum = 0, wTotal = 0;
+  Object.entries(ATTR_WEIGHTS).forEach(([k, w]) => {
+    wSum += (fmAttrs[k] ?? 10) * w;
+    wTotal += 20 * w;
+  });
+  return Math.max(20, Math.min(200, Math.round((wSum / wTotal) * 200)));
+}
+
+// Grow 1 attribute on a mercenary respecting CA < PA ceiling!
+export function tryGrowFmAttr(m, attrKey, amount = 1) {
+  if (!m || !m.fmAttrs || !attrKey) return false;
+  const cur = m.fmAttrs[attrKey] ?? 10;
+  if (cur >= 20) return false;
+  const ca = computeFmCA(m.fmAttrs);
+  const pa = m.pa || 160;
+  if (ca >= pa) return false; // Hit FM Potential Ability ceiling!
+  m.fmAttrs[attrKey] = Math.min(20, cur + amount);
+  return true;
+}
+
+// Post-Battle Match Experience Growth (FM Match Exp -> grows focusAttr & role attribute respecting PA!)
+export function applyPostBattleFmGrowth(camp, stageName = "야전") {
+  if (!camp?.roster) return [];
+  ensureFmFields(camp);
+  const logs = [];
+  const labelMap = {};
+  FM_ATTR_GROUPS.forEach((g) => g.attrs.forEach((a) => { labelMap[a.key] = a.label; }));
+
+  camp.roster.forEach((m) => {
+    if (!m.starter || !m.fmAttrs || m.hp <= 0) return;
+    const det = m.fmAttrs.determination ?? 10;
+    const ageFactor = (m.age || 24) <= 26 ? 0.85 : (m.age || 24) <= 32 ? 0.55 : 0.25;
+    const chance = Math.min(0.95, ageFactor + (det - 10) * 0.03);
+    if (Math.random() <= chance) {
+      const targetKey = m.focusAttr || (m.role === "bow" ? "ranged" : m.role === "mage" ? "arcana" : "melee");
+      if (tryGrowFmAttr(m, targetKey, 1)) {
+        const line = `[${stageName}] ${m.name}: ${labelMap[targetKey] || targetKey} +1 (${m.fmAttrs[targetKey]}/20)`;
+        logs.push(line);
+        camp.growthLog.unshift(line);
+      }
+    }
+  });
+  if (camp.growthLog.length > 30) camp.growthLog.length = 30;
+  return logs;
+}
+
+// 39세+ Veteran Retirement to Permanent Unpaid Council Advisor/Coach!
+export function retireMercToCouncil(camp, mercId) {
+  if (!camp?.roster) return null;
+  ensureFmFields(camp);
+  const idx = camp.roster.findIndex((m) => m.id === mercId);
+  if (idx <= 0) return null; // Leader cannot retire via roster button
+  const m = camp.roster.splice(idx, 1)[0];
+  const advisor = {
+    id: `adv_${m.id}`,
+    name: `${m.name} (은퇴 교관)`,
+    role: m.role,
+    age: m.age,
+    stars: m.stars,
+    fmTrait: m.fmTrait,
+    fmAttrs: m.fmAttrs,
+    isRetiredAdvisor: true,
+  };
+  camp.retiredAdvisors.push(advisor);
+  // Migrate any existing council assignment to the retired advisor id
+  Object.keys(camp.council || {}).forEach((k) => {
+    if (camp.council[k] === m.id) camp.council[k] = advisor.id;
+  });
+  return advisor;
 }
 
 // 50-Year Economic & Aging Tick: called whenever world days advance!
@@ -260,7 +344,11 @@ export function getCargoUsed(camp) {
 
 export function getCargoCapacity(camp) {
   const n = camp?.roster?.length || 6;
-  return 12 + n * 3;
+  const avgStr = camp?.roster?.length
+    ? camp.roster.reduce((s, m) => s + (m.fmAttrs?.strength ?? 10), 0) / camp.roster.length
+    : 10;
+  const purposeBonus = camp?.campPurpose === "trader" ? 6 : 0;
+  return Math.max(12, Math.round(12 + n * 3 + (avgStr - 10) * 1.5 + purposeBonus));
 }
 
 export function getDailyWageTotal(camp) {
@@ -292,12 +380,18 @@ export function findCountyPath(world, startId, endId, maxDepth = 8) {
   return [];
 }
 
-// Battle Brothers-style Dynamic Regional Market Prices
-export function getCountyMarket(world, countyId) {
+// Battle Brothers-style Dynamic Regional Market Prices (wired to Squad/Steward Bargaining attribute!)
+export function getCountyMarket(world, countyId, camp = null) {
   const c = world?.counties?.[countyId];
   if (!c) return [];
   const f = world.factions[c.factionId];
   const monthSeed = `${world.seed}_${c.id}_${world.year}_${world.month}`;
+  // Best bargaining attribute in squad (or Steward) improves buy discount & sell premium!
+  const bestBargain = camp?.roster?.length
+    ? Math.max(...camp.roster.map((m) => m.fmAttrs?.bargaining ?? 10))
+    : 10;
+  const traderBonus = camp?.campPurpose === "trader" ? 0.06 : 0;
+  const bargainEdge = Math.max(-0.04, Math.min(0.14, (bestBargain - 10) * 0.012 + traderBonus));
 
   return TRADE_GOODS.map((g) => {
     const h = detHash(`${monthSeed}_${g.id}`);
@@ -329,8 +423,8 @@ export function getCountyMarket(world, countyId) {
       tag = "수요 높음";
     }
 
-    const buyPrice = Math.max(6, Math.round(g.basePrice * mult));
-    const sellPrice = Math.max(5, Math.round(buyPrice * 0.92));
+    const buyPrice = Math.max(6, Math.round(g.basePrice * mult * (1 - bargainEdge)));
+    const sellPrice = Math.max(5, Math.round(g.basePrice * mult * (0.92 + bargainEdge)));
     const stock = c.tradeGood === g.id ? 8 + (h % 6) : 2 + (h % 5);
 
     return {
