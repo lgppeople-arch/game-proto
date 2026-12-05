@@ -281,3 +281,61 @@ export function getLocalRecruits(world, countyId) {
   }
   return out;
 }
+
+
+// Battle Brothers-style Road & Travel Events triggered when marching across the continent!
+export function rollRoadEvent(world, countyId, force = false) {
+  const c = world?.counties?.[countyId];
+  if (!c) return null;
+  const h = detHash(`${world.seed}_${c.id}_${world.day}_${world.month}`);
+  // ~48% chance of an exciting road encounter on march
+  if (!force && (h % 100) > 48) return null;
+
+  const events = [
+    {
+      id: "ev_bandit_ambush",
+      badge: "🏴 도로 매복",
+      title: `${c.name} 협곡의 산적 매복!`,
+      desc: `행군 도중 무장한 산적 무리가 마차 길을 가로막았습니다. 통행세를 요구하며 무기를 겨누고 있습니다.`,
+      choices: [
+        { id: "fight", label: "⚔ 전술 전투로 격파 (전리품 · 명성+15)", tone: "primary" },
+        { id: "bribe", label: "🪙 통행료 45G 지불 후 안전 통과", tone: "normal" },
+        { id: "evade", label: "🏃 우회 기동 (군량 -6, 전투 회피)", tone: "normal" },
+      ]
+    },
+    {
+      id: "ev_hidden_crypt",
+      badge: "💀 고대 던전 발견",
+      title: `${c.name} 외곽의 봉인된 납골당`,
+      desc: `정찰병이 무너진 석조 아치 아래로 이어지는 고대 지하 던전 입구를 발견했습니다. 안에서 냉기와 보물의 기운이 느껴집니다.`,
+      choices: [
+        { id: "dungeon_fight", label: "💀 던전 탐험 전투 (보물 +180G · 명성+25)", tone: "primary" },
+        { id: "loot_edge", label: "🔦 입구만 수색 (+45G · 첩보+8)", tone: "normal" },
+        { id: "ignore", label: "지나친다", tone: "normal" },
+      ]
+    },
+    {
+      id: "ev_merchant_wreck",
+      badge: "🐪 조난 상단",
+      title: `바퀴가 부러진 대상단의 구조 요청`,
+      desc: `귀중품을 실은 상인 마차가 진흙탕에 빠져 약탈의 위협에 처해 있습니다. 상단주가 다급히 도움을 청합니다.`,
+      choices: [
+        { id: "help", label: "🛡 수리 및 호위 지원 (+75G · 명성+12 · 군량+6)", tone: "primary" },
+        { id: "extort", label: "🗡 보호비 강탈 (+140G · 명성-18)", tone: "danger" },
+      ]
+    },
+    {
+      id: "ev_wandering_knight",
+      badge: "⚔ 떠돌이 용병",
+      title: `길가의 베테랑 방랑 검객`,
+      desc: `전쟁터를 떠돌던 숙련된 용병이 모닥불 옆에서 당신의 깃발을 알아보고 합류나 대련을 제안합니다.`,
+      choices: [
+        { id: "spar", label: "⚔ 모의 대련 훈련 (전원 사기 +10% · 명성+10)", tone: "primary" },
+        { id: "intel", label: "👁 대륙 첩보 구매 (-25G · 첩보+18)", tone: "normal" },
+        { id: "pass", label: "정중히 작별한다", tone: "normal" },
+      ]
+    }
+  ];
+
+  return events[(h >> 3) % events.length];
+}

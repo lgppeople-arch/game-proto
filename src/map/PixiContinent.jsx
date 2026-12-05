@@ -190,9 +190,11 @@ export default function PixiContinent({
           applyCamera();
         };
         const onUp = (ev) => {
-          const wasMoved = st.drag && st.drag.moved;
+          // Only trigger map click if drag actually originated on the WebGL canvas (prevents click-through from UI buttons!)
+          if (!st.drag) return;
+          const wasMoved = st.drag.moved;
           st.drag = null;
-          if (wasMoved || ev.button === 2) return;
+          if (wasMoved || ev.button === 2 || ev.target !== canvas) return;
           const W = propsRef.current.world;
           if (!W || !st.hitDelaunay) return;
           const rect = canvas.getBoundingClientRect();
@@ -271,16 +273,18 @@ export default function PixiContinent({
     st.hitCountyIds = countyArr.map((c) => c.id);
     st.hitDelaunay = Delaunay.from(countyArr.map((c) => [c.x, c.y]));
 
-    // 2) Deep Prussian Sea Fallback & Subtle Antique Graticule (Painted relief sprite renders at layer 1)
+    // 2) Deep Prussian Sea Fallback + Medieval Cartographic Map Border, Waves, Compass Roses & Sea Monsters!
     const og = st.oceanGfx;
     og.clear();
     og.rect(0, 0, WORLD_W, WORLD_H).fill({ color: 0x091624 });
+    // Subtle graticule lines
     for (let x = 0; x <= WORLD_W; x += 1000) {
       og.moveTo(x, 0).lineTo(x, WORLD_H).stroke({ color: 0xc9a66b, alpha: 0.08, width: 2 });
     }
     for (let y = 0; y <= WORLD_H; y += 1000) {
       og.moveTo(0, y).lineTo(WORLD_W, y).stroke({ color: 0xc9a66b, alpha: 0.08, width: 2 });
     }
+    // Note: ornate border, sea waves, compass roses, sea serpent & galleon are drawn on borderGfx so they render OVER the relief map edges!
 
     // 3) Labels
     st.labelLayer.removeChildren().forEach((c) => c.destroy());
@@ -426,6 +430,92 @@ export default function PixiContinent({
       brd.poly(flattenPoly(selC.polygon)).stroke({ color: 0x8ff5a8, width: 7 });
     }
 
+    // 2-b) Medieval Cartographic Edge Finishing: Antique Brass Frame, Ocean Waves, Compass Roses, Sea Serpent & Sailing Ship!
+    // Ornate Double Brass Map Frame with degree ticks
+    brd.rect(60, 60, WORLD_W - 120, WORLD_H - 120).stroke({ color: 0xc9a66b, alpha: 0.48, width: 8 });
+    brd.rect(96, 96, WORLD_W - 192, WORLD_H - 192).stroke({ color: 0xedd08c, alpha: 0.28, width: 3 });
+    for (let tx = 200; tx < WORLD_W - 200; tx += 400) {
+      brd.moveTo(tx, 60).lineTo(tx, 96).stroke({ color: 0xc9a66b, alpha: 0.42, width: 3 });
+      brd.moveTo(tx, WORLD_H - 96).lineTo(tx, WORLD_H - 60).stroke({ color: 0xc9a66b, alpha: 0.42, width: 3 });
+    }
+    for (let ty = 200; ty < WORLD_H - 200; ty += 400) {
+      brd.moveTo(60, ty).lineTo(96, ty).stroke({ color: 0xc9a66b, alpha: 0.42, width: 3 });
+      brd.moveTo(WORLD_W - 96, ty).lineTo(WORLD_W - 60, ty).stroke({ color: 0xc9a66b, alpha: 0.42, width: 3 });
+    }
+    // Corner Filigree Medallions
+    [[110, 110], [WORLD_W - 110, 110], [110, WORLD_H - 110], [WORLD_W - 110, WORLD_H - 110]].forEach(([cx, cy]) => {
+      brd.circle(cx, cy, 42).stroke({ color: 0xedd08c, alpha: 0.45, width: 4 });
+      brd.circle(cx, cy, 24).stroke({ color: 0xc9a66b, alpha: 0.35, width: 2.5 });
+    });
+
+    // Stylized Antique Ocean Wave Crests (~ ~ ~) around the outer seas
+    const waveSpots = [
+      [820, 620], [1480, 520], [2600, 480], [4200, 540], [7200, 580], [9900, 620], [11100, 1100],
+      [620, 2600], [520, 4300], [560, 6200], [11350, 2900], [11400, 4800], [11200, 6900],
+      [1800, 7480], [4400, 7520], [7800, 7540], [10200, 7460]
+    ];
+    for (let i = 0; i < waveSpots.length; i++) {
+      const [wx, wy] = waveSpots[i];
+      for (let r = 0; r < 2; r++) {
+        const y0 = wy + r * 28;
+        brd.moveTo(wx - 70, y0)
+          .lineTo(wx - 45, y0 - 11).lineTo(wx - 20, y0)
+          .lineTo(wx + 5, y0 - 11).lineTo(wx + 30, y0)
+          .lineTo(wx + 55, y0 - 11).lineTo(wx + 80, y0)
+          .stroke({ color: 0x7fb4d6, alpha: 0.28, width: 3.5, cap: "round", join: "round" });
+      }
+    }
+
+    // Antique Compass Rose (NW Outer Sea)
+    const crx = 920, cry = 1120;
+    for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2;
+      brd.moveTo(crx, cry).lineTo(crx + Math.cos(ang) * 900, cry + Math.sin(ang) * 900)
+        .stroke({ color: 0xc9a66b, alpha: a % 4 === 0 ? 0.14 : 0.06, width: a % 4 === 0 ? 2.5 : 1.2 });
+    }
+    brd.circle(crx, cry, 165).stroke({ color: 0xc9a66b, alpha: 0.42, width: 4 });
+    brd.circle(crx, cry, 132).stroke({ color: 0xedd08c, alpha: 0.25, width: 2 });
+    for (let a = 0; a < 8; a++) {
+      const ang = (a / 8) * Math.PI * 2;
+      const len = a % 2 === 0 ? 165 : 104;
+      brd.moveTo(crx, cry).lineTo(crx + Math.cos(ang) * len, cry + Math.sin(ang) * len)
+        .stroke({ color: 0xedd08c, alpha: a % 2 === 0 ? 0.56 : 0.32, width: a % 2 === 0 ? 6 : 3 });
+    }
+
+    // Medieval Sea Serpent ("Here Be Dragons") in SW Outer Ocean!
+    const sx = 860, sy = 7160;
+    // Coiling serpent body arches rising from the sea
+    brd.moveTo(sx - 220, sy + 10)
+      .lineTo(sx - 170, sy - 65).lineTo(sx - 110, sy + 10)
+      .lineTo(sx - 50, sy - 75).lineTo(sx + 10, sy + 10)
+      .lineTo(sx + 75, sy - 58).lineTo(sx + 130, sy + 10)
+      .stroke({ color: 0x8bc4d6, alpha: 0.46, width: 16, cap: "round", join: "round" });
+    // Horned serpent head & dorsal spines
+    brd.poly([sx + 115, sy - 10, sx + 185, sy - 68, sx + 225, sy - 42, sx + 178, sy - 18, sx + 195, sy + 6, sx + 132, sy + 12])
+      .fill({ color: 0x224a5e, alpha: 0.72 })
+      .stroke({ color: 0xc9a66b, alpha: 0.55, width: 3.5 });
+    brd.circle(sx + 186, sy - 44, 5).fill({ color: 0xffd275, alpha: 0.85 });
+    // Sea foam beneath serpent
+    brd.moveTo(sx - 250, sy + 22).lineTo(sx + 230, sy + 22).stroke({ color: 0x8bc4d6, alpha: 0.34, width: 4 });
+
+    // Medieval Sailing Galleon in NE Outer Ocean!
+    const gx = 10980, gy = 980;
+    // Hull
+    brd.poly([gx - 110, gy + 24, gx + 115, gy + 24, gx + 82, gy + 66, gx - 84, gy + 66])
+      .fill({ color: 0x2b2018, alpha: 0.78 })
+      .stroke({ color: 0xc9a66b, alpha: 0.65, width: 3.5 });
+    // Masts & billowing sails
+    brd.moveTo(gx - 22, gy + 24).lineTo(gx - 22, gy - 115).stroke({ color: 0xd9b87a, alpha: 0.65, width: 4.5 });
+    brd.moveTo(gx + 36, gy + 24).lineTo(gx + 36, gy - 82).stroke({ color: 0xd9b87a, alpha: 0.6, width: 3.5 });
+    brd.poly([gx - 22, gy - 105, gx + 34, gy - 55, gx - 22, gy - 4])
+      .fill({ color: 0xe8d9bc, alpha: 0.52 })
+      .stroke({ color: 0xc9a66b, alpha: 0.55, width: 2.5 });
+    brd.poly([gx + 36, gy - 76, gx + 82, gy - 38, gx + 36, gy - 2])
+      .fill({ color: 0xe8d9bc, alpha: 0.44 })
+      .stroke({ color: 0xc9a66b, alpha: 0.5, width: 2 });
+    // Wake waves under galleon
+    brd.moveTo(gx - 140, gy + 74).lineTo(gx + 140, gy + 74).stroke({ color: 0x8bc4d6, alpha: 0.38, width: 4 });
+
     // 3) Roads
     const rg = st.roadGfx;
     rg.clear();
@@ -442,17 +532,29 @@ export default function PixiContinent({
       });
     }
 
-    // 4) 900 Baronies (Tier 4 Zoom)
+    // 4) 900 Baronies (Tier 4 Zoom — Distinct Castle / Town / Mine / Temple Architectural Silhouettes!)
     const bg = st.baronyGfx;
     bg.clear();
     const baronies = Object.values(W.baronies);
     for (let i = 0; i < baronies.length; i++) {
       const b = baronies[i];
-      const bCol = b.type === "castle" ? 0xe6b85c : b.type === "city" ? 0x76e39c : b.type === "mine" ? 0xd99252 : b.type === "temple" ? 0x8cc4ff : b.type === "market" ? 0xc8a0f0 : 0xa09488;
-      bg.circle(b.x, b.y, 10).fill({ color: 0x141018 }).stroke({ color: bCol, width: 2.5 });
+      if (b.type === "castle") {
+        bg.rect(b.x - 9, b.y - 8, 18, 15).fill({ color: 0x26211c }).stroke({ color: 0xe6b85c, width: 2.2 });
+        bg.rect(b.x - 10, b.y - 13, 6, 5).fill({ color: 0xe6b85c });
+        bg.rect(b.x + 4, b.y - 13, 6, 5).fill({ color: 0xe6b85c });
+      } else if (b.type === "city" || b.type === "market") {
+        bg.poly([b.x - 10, b.y - 2, b.x, b.y - 12, b.x + 10, b.y - 2, b.x + 10, b.y + 8, b.x - 10, b.y + 8])
+          .fill({ color: 0x1e2620 }).stroke({ color: b.type === "market" ? 0xc8a0f0 : 0x76e39c, width: 2.2 });
+      } else if (b.type === "temple") {
+        bg.poly([b.x, b.y - 15, b.x + 9, b.y + 7, b.x - 9, b.y + 7])
+          .fill({ color: 0x1a2230 }).stroke({ color: 0x8cc4ff, width: 2.2 });
+      } else {
+        bg.poly([b.x - 10, b.y + 7, b.x - 5, b.y - 8, b.x + 5, b.y - 8, b.x + 10, b.y + 7])
+          .fill({ color: 0x261d18 }).stroke({ color: 0xd99252, width: 2.2 });
+      }
     }
 
-    // 5) 300 County Settlement Pins
+    // 5) 300 County Fortresses/Towns + 42 World Adventure Sites (Dungeons, Bandit Camps, Rifts, Shrines!)
     const cg = st.countyGfx;
     cg.clear();
     for (let i = 0; i < counties.length; i++) {
@@ -460,16 +562,67 @@ export default function PixiContinent({
       const f = W.factions[c.factionId];
       const isCap = f && f.capitalCountyId === c.id;
       const isPlayer = c.id === pId;
-      const r = isCap ? 24 : 13;
-      if (isPlayer) {
-        cg.circle(c.x, c.y, r + 15).stroke({ color: 0xffe89e, width: 6 });
-      }
+      const fCol = hexToNum(f?.color);
+
       if (c.besiegedByArmyId) {
-        cg.circle(c.x, c.y, r + 10).stroke({ color: 0xff4242, width: 5 });
+        cg.circle(c.x, c.y, isCap ? 44 : 30).stroke({ color: 0xff4242, width: 6 });
       }
-      cg.circle(c.x, c.y, r)
-        .fill({ color: isCap ? 0x2b1e14 : 0x141018 })
-        .stroke({ color: isPlayer ? 0xffe89e : 0xf4e4c4, width: isCap ? 4 : 2.2 });
+
+      if (isCap) {
+        // Grand Capital Citadel Silhouette (3-Tower Fortress Keep + Golden Banner!)
+        cg.rect(c.x - 26, c.y - 12, 52, 26).fill({ color: 0x1a1614 }).stroke({ color: 0xedd08c, width: 3.5 });
+        // Left & right battlements + central tall keep
+        cg.rect(c.x - 30, c.y - 24, 14, 38).fill({ color: 0x241f1b }).stroke({ color: 0xedd08c, width: 3 });
+        cg.rect(c.x + 16, c.y - 24, 14, 38).fill({ color: 0x241f1b }).stroke({ color: 0xedd08c, width: 3 });
+        cg.poly([c.x - 12, c.y - 12, c.x, c.y - 38, c.x + 12, c.y - 12])
+          .fill({ color: fCol }).stroke({ color: 0x0b090e, width: 2.5 });
+        // Arched gate
+        cg.roundRect(c.x - 7, c.y - 2, 14, 16, 6).fill({ color: 0x08070a });
+      } else {
+        // Regional County Castle / Town Silhouette
+        cg.rect(c.x - 14, c.y - 8, 28, 18).fill({ color: 0x171b22 }).stroke({ color: 0xe6dac4, width: 2.4 });
+        cg.poly([c.x - 16, c.y - 8, c.x, c.y - 21, c.x + 16, c.y - 8])
+          .fill({ color: fCol, alpha: 0.88 }).stroke({ color: 0x0c0e14, width: 2 });
+        cg.rect(c.x - 4, c.y, 8, 10).fill({ color: 0x090b10 });
+      }
+
+      // Player Mercenary Company Golden War Standard!
+      if (isPlayer) {
+        cg.circle(c.x, c.y, isCap ? 46 : 32).stroke({ color: 0xffe89e, width: 5.5 });
+        cg.moveTo(c.x, c.y - 24).lineTo(c.x, c.y - 68).stroke({ color: 0xffe89e, width: 5 });
+        cg.poly([c.x, c.y - 68, c.x + 36, c.y - 54, c.x, c.y - 40])
+          .fill({ color: 0xffe07a }).stroke({ color: 0x141008, width: 2.5 });
+      }
+    }
+
+    // 5-b) 42 Adventure Sites (Bandit Camps, Dungeons, Demon Rifts, Ancient Shrines!)
+    if (W.sites && W.sites.length) {
+      for (let i = 0; i < W.sites.length; i++) {
+        const s = W.sites[i];
+        if (s.cleared) continue;
+        if (s.type === "bandit") {
+          // Crimson Bandit Tent + Campfire
+          cg.poly([s.x, s.y - 18, s.x + 17, s.y + 12, s.x - 17, s.y + 12])
+            .fill({ color: 0x8f242c }).stroke({ color: 0xffa899, width: 2.5 });
+          cg.circle(s.x, s.y + 8, 4.5).fill({ color: 0xffc857 });
+        } else if (s.type === "dungeon") {
+          // Dark Stone Crypt Archway
+          cg.roundRect(s.x - 14, s.y - 16, 28, 28, 10)
+            .fill({ color: 0x1a1e28 }).stroke({ color: 0x9fb8d4, width: 2.8 });
+          cg.roundRect(s.x - 7, s.y - 6, 14, 18, 6).fill({ color: 0x05070a });
+          cg.circle(s.x, s.y - 10, 3.5).fill({ color: 0x82e6ff });
+        } else if (s.type === "rift") {
+          // Glowing Abyssal Demon Rift
+          cg.poly([s.x, s.y - 20, s.x + 13, s.y, s.x, s.y + 20, s.x - 13, s.y])
+            .fill({ color: 0x6b1442 }).stroke({ color: 0xff5484, width: 3 });
+          cg.circle(s.x, s.y, 5).fill({ color: 0xffb3c8 });
+        } else {
+          // Golden Ancient Shrine Obelisk
+          cg.poly([s.x, s.y - 20, s.x + 9, s.y + 12, s.x - 9, s.y + 12])
+            .fill({ color: 0x2e2a1e }).stroke({ color: 0xffe48c, width: 2.8 });
+          cg.circle(s.x, s.y - 8, 4).fill({ color: 0xfff2b2 });
+        }
+      }
     }
 
     // 6) Active Escort / Delivery Contract Route + 30 Living Gliding Trade Caravans (visible on zoom!)
@@ -528,16 +681,22 @@ export default function PixiContinent({
 
       // Draw marching arrow/trail when visibly moving between counties!
       if (t < 0.99 && cFrom.id !== cTo.id) {
-        ag.moveTo(cFrom.x, cFrom.y).lineTo(ax, ay).stroke({ color: col, alpha: 0.52, width: 4 });
+        ag.moveTo(cFrom.x, cFrom.y).lineTo(ax, ay).stroke({ color: col, alpha: 0.56, width: 4.5 });
       }
+      const px = ax + ox;
+      const py = ay + oy;
       if (a.isMercenary) {
-        ag.poly([ax + ox, ay + oy - 11, ax + ox + 10, ay + oy, ax + ox, ay + oy + 11, ax + ox - 10, ay + oy])
-          .fill({ color: col })
-          .stroke({ color: 0x09070c, width: 2.5 });
+        // Rival Mercenary Company: Swallowtail Pennant Standard + Camp Shield
+        ag.moveTo(px - 8, py + 12).lineTo(px - 8, py - 18).stroke({ color: 0xe8d5a8, width: 3 });
+        ag.poly([px - 8, py - 18, px + 16, py - 12, px + 8, py - 6, px + 16, py, px - 8, py + 2])
+          .fill({ color: col }).stroke({ color: 0x0b090e, width: 2.2 });
       } else {
-        ag.roundRect(ax + ox - 11, ay + oy - 11, 22, 22, 4)
-          .fill({ color: col })
-          .stroke({ color: 0x09070c, width: 3 });
+        // Faction Regular Army: Heraldic Heater Shield + Tall War Banner!
+        ag.moveTo(px - 10, py + 14).lineTo(px - 10, py - 24).stroke({ color: 0xf4e4c4, width: 3.5 });
+        ag.poly([px - 10, py - 24, px + 14, py - 16, px - 10, py - 8])
+          .fill({ color: col }).stroke({ color: 0x09070c, width: 2 });
+        ag.poly([px - 9, py - 6, px + 11, py - 6, px + 11, py + 5, px + 1, py + 14, px - 9, py + 5])
+          .fill({ color: col }).stroke({ color: 0x09070c, width: 2.8 });
       }
     }
 
