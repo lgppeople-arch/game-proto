@@ -8,7 +8,7 @@ import { UI_ICONS } from "./GameIcons.jsx";
 import { CharacterDetailModal, RealmDetailModal } from "./Ck3StatusModals.jsx";
 import { FmMercenaryModal, TradeContractModal } from "./MercenaryOpsModals.jsx";
 import { Ck3CouncilDecisionsModal } from "./Ck3CouncilDecisionsModal.jsx";
-import { applyCampaignDailyEconomy, ensureFmFields, FM_TRAININGS, getDailyWageTotal, rollRoadEvent } from "../sim/mercenaryOps.js";
+import { applyCampaignDailyEconomy, ensureFmFields, FM_TRAININGS, getDailyWageTotal, getSquadCap, rollRoadEvent } from "../sim/mercenaryOps.js";
 import { GiCrown, GiCastle, GiCrossedSwords, GiScrollUnfurled, GiSkullCrack, GiTowerFlag, GiScales, GiScrollQuill } from "react-icons/gi";
 
 const MAP_MODES = [
@@ -495,7 +495,8 @@ export default function GrandContinentScreen({
   // FM Mercenary Management Handlers
   const handleRecruitMerc = (rec) => {
     if (camp.crowns < rec.signingFee) { flash(`계약금 부족 (${rec.signingFee}G 필요)`); return; }
-    if (camp.roster.length >= 14) { flash("최대 용병 정원(14명)에 도달했습니다."); return; }
+    const cap = getSquadCap(camp);
+    if (camp.roster.length >= cap) { flash(`최대 용병 정원(${cap}명)에 도달했습니다.${cap === 24 ? " 영주 승격 시 30명까지 확장됩니다." : ""}`); return; }
     camp.crowns -= rec.signingFee;
     const weaponByRole = { knight: "sword", spear: "spear", axe: "axe", bow: "bow", cleric: "mace", mage: "staff" };
     camp.roster.push({

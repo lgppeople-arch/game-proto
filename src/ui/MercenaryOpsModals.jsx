@@ -11,6 +11,7 @@ import {
   getCountyMarket,
   getDailyWageTotal,
   getLocalRecruits,
+  getSquadCap,
 } from "../sim/mercenaryOps.js";
 import { TRADE_GOODS } from "../sim/worldGen.js";
 
@@ -67,6 +68,7 @@ export function FmMercenaryModal({
   const filteredRecruits = roleFilter === "all" ? recruits : recruits.filter((r) => r.role === roleFilter);
 
   const wageTotal = getDailyWageTotal(camp);
+  const squadCap = getSquadCap(camp);
   const monthlyWage = wageTotal * 30;
   const heldCountyTax = (camp.playerHeldCounties || []).reduce((s, cid) => s + (world.counties[cid]?.monthlyTax || 0), 0);
   const netMonthly = heldCountyTax - monthlyWage;
@@ -101,7 +103,7 @@ export function FmMercenaryModal({
 
         {/* FM Summary Strip */}
         <div className="ck3-macro-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
-          <div className="ck3-macro-card"><span>총 용병 / 선발</span><b>👥 {camp.roster.length}명 (선발 {starterList.length}/6)</b></div>
+          <div className="ck3-macro-card"><span>총 용병 / 정원</span><b>👥 {camp.roster.length} / {squadCap}명 (선발 {starterList.length}/6)</b></div>
           <div className="ck3-macro-card"><span>라커룸 사기</span><b style={{ color: avgMorale >= 70 ? "#82e6a4" : "#f0c969" }}>🔥 {avgMorale}%</b></div>
           <div className="ck3-macro-card"><span>전술 숙련도</span><b style={{ color: "#8cc4ff" }}>♟ {camp.tactics?.familiarity ?? 68}%</b></div>
           <div className="ck3-macro-card"><span>자금 런웨이</span><b style={{ color: runwayDays < 15 ? "#ff7a85" : "#ffe08a" }}>🪙 {runwayDays >= 999 ? "무제한" : `${runwayDays}일`} (-{wageTotal}G/일)</b></div>
@@ -372,7 +374,7 @@ export function FmMercenaryModal({
                         <button
                           className="btn primary"
                           style={{ minHeight: 28, padding: "3px 10px", fontSize: 11.5 }}
-                          disabled={alreadyHired || camp.roster.length >= 14}
+                          disabled={alreadyHired || camp.roster.length >= squadCap}
                           onClick={() => onRecruit(r)}
                         >
                           <UserPlus size={13} /> {alreadyHired ? "영입 완료" : "영입 계약"}
@@ -425,8 +427,8 @@ export function FmMercenaryModal({
                         const v = profileMerc.fmAttrs[a.key] ?? 10;
                         const col = v >= 16 ? "#62f29c" : v >= 12 ? "#f3d484" : "#9ba7ba";
                         return (
-                          <div key={a.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12 }}>
-                            <span style={{ color: "#cfd8e5" }}>{a.label}</span>
+                          <div key={a.key} title={a.desc} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, cursor: "help" }}>
+                            <span style={{ color: "#cfd8e5", borderBottom: "1px dotted rgba(201,166,107,0.35)" }}>{a.label}</span>
                             <span style={{ display: "flex", alignItems: "center", gap: 7 }}>
                               <span className="wm-hpbar" style={{ width: 54, marginTop: 0 }}>
                                 <i style={{ width: `${(v / 20) * 100}%`, background: col }} />

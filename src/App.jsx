@@ -91,6 +91,9 @@ export default function App() {
       c.roster[0].name = hero.name;
       c.roster[0].role = hero.role;
       c.roster[0].portrait = hero.portrait;
+      // Starting squad size reflects the chosen hero's situational difficulty (3..6 companions!)
+      const targetSize = Math.max(2, Math.min(c.roster.length, hero.startRosterSize || 4));
+      c.roster = c.roster.slice(0, targetSize);
     }
     c.playerCountyId = startCountyId;
     c.playerHeldCounties = hero.isLanded ? [startCountyId] : [];
