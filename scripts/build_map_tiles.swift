@@ -137,6 +137,24 @@ for r in 0..<rows {
     }
 }
 
+// Patch tiny bottom-right Gemini watermark AFTER blending all 16 tiles
+if let rendered = baseCtx.makeImage() {
+    let pw = Int(Double(outW) * 0.055)
+    let ph = Int(Double(outH) * 0.085)
+    let wx = outW - Int(Double(outW) * 0.095)
+    let wy = Int(Double(outH) * 0.03)
+    let sx = max(0, wx - pw - 16)
+    let cropRect = CGRect(x: sx, y: outH - wy - ph, width: pw, height: ph)
+    if let patch = rendered.cropping(to: cropRect) {
+        baseCtx.saveGState()
+        let destRect = CGRect(x: wx, y: wy, width: pw, height: ph)
+        baseCtx.addEllipse(in: destRect)
+        baseCtx.clip()
+        baseCtx.draw(patch, in: destRect)
+        baseCtx.restoreGState()
+    }
+}
+
 guard let stitched = baseCtx.makeImage() else { exit(1) }
 
 // Slice seamless 8K composite into 16 exact 2048x1374 WebGL-safe JPEG tiles
@@ -149,9 +167,33 @@ for r in 0..<rows {
         let outPath = "\(outDir)/r\(r)_c\(c).jpg"
         let dstUrl = URL(fileURLWithPath: outPath)
         guard let dest = CGImageDestinationCreateWithURL(dstUrl as CFURL, UTType.jpeg.identifier as CFString, 1, nil) else { continue }
-        let opts: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: 0.86]
+        let opts: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: 0.87]
         CGImageDestinationAddImage(dest, piece, opts as CFDictionary)
         CGImageDestinationFinalize(dest)
     }
 }
-print("DONE! Blended \(blendedCount)/16 ultra-HD Nano Banana tiles into seamless 8K 4x4 pyramid at \(outDir)")
+
+// Also slice Level-2 (8x8 = 64 tiles with 12% overlap) from this 16/16 8K master for recursive 16K subdivision!
+let l2Dir = "/Users/lgp/Downloads/제미나이/지도_64분할_키트"
+try? FileManager.default.createDirectory(atPath: l2Dir, withIntermediateDirectories: true)
+let l2Cols = 8, l2Rows = 8
+let l2CellW = Double(outW) / Double(l2Cols)
+let l2CellH = Double(outH) / Double(l2Rows)
+let l2PadX = l2CellW * 0.12
+let l2PadY = l2CellH * 0.12
+for r in 0..<l2Rows {
+    for c in 0..<l2Cols {
+        let x0 = max(0, Int(floor(Double(c) * l2CellW - l2PadX)))
+        let y0 = max(0, Int(floor(Double(r) * l2CellH - l2PadY)))
+        let x1 = min(outW, Int(ceil(Double(c + 1) * l2CellW + l2PadX)))
+        let y1 = min(outH, Int(ceil(Double(r + 1) * l2CellH + l2PadY)))
+        if let piece = stitched.cropping(to: CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)) {
+            let dstUrl = URL(fileURLWithPath: "\(l2Dir)/l2_r\(r)_c\(c).jpg")
+            if let dest = CGImageDestinationCreateWithURL(dstUrl as CFURL, UTType.jpeg.identifier as CFString, 1, nil) {
+                CGImageDestinationAddImage(dest, piece, [kCGImageDestinationLossyCompressionQuality: 0.90] as CFDictionary)
+                CGImageDestinationFinalize(dest)
+            }
+        }
+    }
+}
+print("DONE! Blended \(blendedCount)/16 ultra-HD Nano Banana tiles into seamless 8K 4x4 pyramid + 64-tile Level-2 subdivision kit!")
