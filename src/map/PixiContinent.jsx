@@ -133,12 +133,16 @@ export default function PixiContinent({
         st.ready = true;
         stateRef.current = st;
 
-        // Dual-Layer CK3 World Map + 8K 4x4 Seamless Tile Pyramid:
+        // Dual-Layer CK3 World Map + 8K 4x4 + 16K 8x8 Deep-Zoom Tile Pyramid:
         //  - Layer 1: 4K Hand-Painted Physical Relief Map (instant preview base)
-        //  - Layer 2: 8K (8192x5496) 4x4 Ultra-HD Nano Banana Tile Pyramid (zoomed-in tactical view)
-        //  - Layer 3: 4K CK3 Antique Paper Map (zoomed-out strategic overview with smooth cross-fade!)
+        //  - Layer 2: 8K (8192x5496) 4x4 Ultra-HD Nano Banana Tile Pyramid (mid/close zoom)
+        //  - Layer 3: 16K (16384x10992) 8x8 Level-2 Deep-Zoom Tile Streamer (deep tactical zoom)
+        //  - Layer 4: 4K CK3 Antique Paper Map (zoomed-out strategic overview with smooth cross-fade!)
         const tileGridContainer = new PIXI.Container();
+        const l2TileContainer = new PIXI.Container();
+        l2TileContainer.alpha = 0;
         st.tileGridContainer = tileGridContainer;
+        st.l2TileContainer = l2TileContainer;
         Promise.all([
           PIXI.Assets.load("./ui/continent-relief.jpg").catch(() => null),
           PIXI.Assets.load("./ui/continent-paper.jpg").catch(() => null),
@@ -154,6 +158,7 @@ export default function PixiContinent({
             st.worldLayer.addChildAt(sp, insertIdx++);
           }
           st.worldLayer.addChildAt(tileGridContainer, insertIdx++);
+          st.worldLayer.addChildAt(l2TileContainer, insertIdx++);
           if (paperTex) {
             const psp = new PIXI.Sprite(paperTex);
             psp.width = WORLD_W;
@@ -175,7 +180,6 @@ export default function PixiContinent({
                   const tsp = new PIXI.Sprite(tTex);
                   tsp.x = c * tileW;
                   tsp.y = r * tileH;
-                  // +1px slight bleed eliminates any subpixel GPU seam between adjacent tiles
                   tsp.width = tileW + 1;
                   tsp.height = tileH + 1;
                   tileGridContainer.addChild(tsp);
@@ -183,6 +187,29 @@ export default function PixiContinent({
                 .catch(() => {});
             }
           }
+
+          // Stream available 8x8 16K Level-2 deep-zoom tiles via manifest.json (zero 404s!)
+          fetch("./ui/map-tiles-l2/manifest.json")
+            .then((res) => (res.ok ? res.json() : null))
+            .then((mf) => {
+              if (destroyed || !st.ready || !mf || !Array.isArray(mf.tiles)) return;
+              const l2W = WORLD_W / (mf.cols || 8);
+              const l2H = WORLD_H / (mf.rows || 8);
+              mf.tiles.forEach(({ r, c, file }) => {
+                PIXI.Assets.load(`./ui/map-tiles-l2/${file}`)
+                  .then((tTex) => {
+                    if (destroyed || !st.ready || !tTex) return;
+                    const tsp = new PIXI.Sprite(tTex);
+                    tsp.x = c * l2W;
+                    tsp.y = r * l2H;
+                    tsp.width = l2W + 1;
+                    tsp.height = l2H + 1;
+                    l2TileContainer.addChild(tsp);
+                  })
+                  .catch(() => {});
+              });
+            })
+            .catch(() => {});
         });
 
         // Preload ALL 10 Hand-Painted Race/Faction/Caravan/Ship Map Sprites!
@@ -400,7 +427,12 @@ export default function PixiContinent({
       }
     }
 
-    // CK3-style Paper Map <-> 3D Terrain Relief cross-fade on zoom
+    // CK3-style Paper Map <-> 8K Relief <-> 16K Level-2 Deep-Zoom cross-fade
+    if (st.l2TileContainer) {
+      const l2Alpha = Math.max(0, Math.min(1, (sc - 0.32) / 0.12));
+      st.l2TileContainer.alpha = l2Alpha;
+      st.l2TileContainer.visible = l2Alpha > 0.01;
+    }
     if (st.paperSprite) {
       const mode = propsRef.current.mapMode;
       if (mode === "terrain") {
