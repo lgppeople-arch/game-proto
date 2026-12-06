@@ -966,23 +966,23 @@ export default function GrandContinentScreen({
       <div className="ck3-top-right">
         <div className="ck3-res-ribbon">
           <div className="ck3-res-item" title="금화 (크라운)">
-            <span className="ck3-res-ic">🪙</span>
+            <span className="ck3-res-ic" style={{ color: "#f0c869", fontSize: 11, fontWeight: 800 }}>G</span>
             <b>{camp.crowns}</b>
           </div>
           <div className="ck3-res-item" title="군량 (행군 식량)">
-            <span className="ck3-res-ic">🌾</span>
+            <span className="ck3-res-ic" style={{ color: "#9fd67a", fontSize: 11, fontWeight: 800 }}>식</span>
             <b>{camp.provisions ?? 40}</b>
           </div>
           <div className="ck3-res-item" title="첩보력" style={{ color: "#a8d2ff" }}>
-            <span className="ck3-res-ic">👁</span>
+            <span className="ck3-res-ic" style={{ color: "#8cc4ff", fontSize: 11, fontWeight: 800 }}>첩</span>
             <b>{camp.intel ?? 20}</b>
           </div>
           <div className="ck3-res-item" title="가문·용병단 명성" style={{ color: "#f3d484" }}>
-            <span className="ck3-res-ic">⭐</span>
+            <span className="ck3-res-ic" style={{ color: "#f3d484", fontSize: 11, fontWeight: 800 }}>명</span>
             <b>{camp.renown ?? 60}</b>
           </div>
           <div className="ck3-res-item" title="직할 보유 영지">
-            <span className="ck3-res-ic">👑</span>
+            <GiCrown size={13} style={{ color: "#e8c468" }} />
             <b>{playerHeldCounties.length}/4</b>
           </div>
         </div>
@@ -991,6 +991,42 @@ export default function GrandContinentScreen({
           <button className="ck3-icon-btn" onClick={onOpenCodex} title="대륙 도감"><UI_ICONS.book size={15} /></button>
           <button className="ck3-icon-btn" onClick={onGoTitle} title="타이틀 화면"><Home size={15} /></button>
         </div>
+      </div>
+
+      {/* CK3 COMPACT OBJECTIVE TRACKER (Clear Next Goal for New & Veteran Players!) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 56,
+          left: 14,
+          zIndex: 14,
+          maxWidth: 310,
+          padding: "7px 11px",
+          borderRadius: 8,
+          background: "rgba(11, 15, 24, 0.84)",
+          border: "1px solid rgba(212, 175, 98, 0.35)",
+          backdropFilter: "blur(6px)",
+          fontSize: 11.5,
+          color: "#dce5f2",
+          boxShadow: "0 6px 18px rgba(0,0,0,0.45)",
+        }}
+      >
+        <div style={{ fontSize: 10, color: "#e6be6a", fontWeight: 800, letterSpacing: "0.06em", marginBottom: 2 }}>
+          현재 원정 목표
+        </div>
+        {!isPlayerLord && ((camp.renown || 60) < 150 || camp.crowns < 1500) ? (
+          <div style={{ lineHeight: 1.4 }}>
+            던전 토벌·교역 의뢰로 <b>명성 150</b>({camp.renown || 60}/150) · <b>금화 1,500G</b>({camp.crowns}G) 확보
+          </div>
+        ) : !isPlayerLord ? (
+          <div style={{ lineHeight: 1.4, color: "#9cf2b8" }}>
+            영주 봉작 조건 달성! 원하는 영지를 선택해 <b>영주 봉작</b>을 획득하세요.
+          </div>
+        ) : (
+          <div style={{ lineHeight: 1.4 }}>
+            보유 영지 <b>{playerHeldCounties.length}곳</b> 운영 중 · 동부 마족 전선 및 십자군 원정 대비
+          </div>
+        )}
       </div>
 
       {/* CK3 BOTTOM-LEFT: Ruler / Captain Portrait Medallion + Core Actions */}
@@ -1190,12 +1226,12 @@ export default function GrandContinentScreen({
           <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
             {isAdjacent && (
               <button className="btn primary" style={{ flex: 1 }} onClick={handleMarch}>
-                🚩 행군 (3일 · 군량-3)
+                <GiTowerFlag size={13} /> 행군 (3일 · 식량-3)
               </button>
             )}
             {isAtSelected && (
               <button className="btn primary" style={{ flex: 1 }} onClick={() => onStartTacticalBattle(selCounty)}>
-                <GiCrossedSwords size={14} /> 전술 전투 출정
+                <GiCrossedSwords size={14} /> 전술 전투 정찰
               </button>
             )}
             {selCounty && !playerHeldCounties.includes(selCounty.id) && (
@@ -1205,16 +1241,16 @@ export default function GrandContinentScreen({
                 onClick={handleClaimLordship}
                 title={`영주 봉작/성채 매입 (${lordshipGoldCost.toLocaleString()}G · 명성 ${lordshipRenownReq} 필요)`}
               >
-                <GiCrown size={13} /> 영주 봉작 ({lordshipGoldCost.toLocaleString()}G · ⭐{lordshipRenownReq})
+                <GiCrown size={13} /> 영주 봉작 ({lordshipGoldCost.toLocaleString()}G · 명성 {lordshipRenownReq})
               </button>
             )}
           </div>
 
           <div className="tab-bar" style={{ margin: "0 0 8px", paddingBottom: 6 }}>
-            <button className={`tab-btn ${sideTab === "county" ? "on" : ""}`} onClick={() => setSideTab("county")}>🏰 영지</button>
-            <button className={`tab-btn ${sideTab === "lord" ? "on" : ""}`} onClick={() => setSideTab("lord")}>👑 영주</button>
-            <button className={`tab-btn ${sideTab === "crusade" ? "on" : ""}`} onClick={() => setSideTab("crusade")}>⚔ 성전</button>
-            <button className={`tab-btn ${sideTab === "chronicle" ? "on" : ""}`} onClick={() => setSideTab("chronicle")}>📜 연대기</button>
+            <button className={`tab-btn ${sideTab === "county" ? "on" : ""}`} onClick={() => setSideTab("county")}><GiCastle size={12} /> 영지</button>
+            <button className={`tab-btn ${sideTab === "lord" ? "on" : ""}`} onClick={() => setSideTab("lord")}><GiCrown size={12} /> 영주</button>
+            <button className={`tab-btn ${sideTab === "crusade" ? "on" : ""}`} onClick={() => setSideTab("crusade")}><GiCrossedSwords size={12} /> 성전</button>
+            <button className={`tab-btn ${sideTab === "chronicle" ? "on" : ""}`} onClick={() => setSideTab("chronicle")}><GiScrollUnfurled size={12} /> 연대기</button>
           </div>
 
           <div className="ck3-drawer-body">

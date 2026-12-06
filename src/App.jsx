@@ -56,6 +56,7 @@ export default function App() {
   const [speedIdx, setSpeedIdx] = useState(0);
   const [sfx, setSfx] = useState(isSfxEnabled());
   const [modal, setModal] = useState(null); // null | { type: "sheet"|"camp"|"levelup"|"result"|"codex", ... }
+  const [pendingBattle, setPendingBattle] = useState(null);
   const [battleBanner, setBattleBanner] = useState(null);
   const battleRecordedRef = useRef(false);
   const lastAmbushRoundRef = useRef(0);
@@ -149,6 +150,22 @@ export default function App() {
     setModal(c.status === "camp" ? { type: "camp" } : null);
   };
 
+  const launchPreparedBattle = (prep) => {
+    if (!camp || !prep) return;
+    camp.stageIndex = prep.stageIdx;
+    camp.activeWorldNode = prep.node;
+    setBattleBanner(
+      prep.isDungeon && prep.bossInfo
+        ? { badge: `던전 토벌 · 위험도 ${prep.siteDanger}`, title: `${prep.siteName} — 보스 「${prep.bossInfo.name}」`, desc: `고유기: ${prep.bossInfo.signatureSkill}` }
+        : null
+    );
+    lastAmbushRoundRef.current = 0;
+    setPendingBattle(null);
+    setScreen("battle");
+    setModal(null);
+    startStage(camp, auto);
+  };
+
   const handleStartTacticalFromCounty = (county, battleOpts = {}) => {
     if (!camp || !county) return;
     const f = simWorld?.factions[county.factionId];
@@ -176,13 +193,24 @@ export default function App() {
     const bossInfo = isDungeon
       ? rollCodexDungeonBoss((camp.seed || 1001) + (simWorld?.day || 1) * 37, biome, site?.danger || 2)
       : null;
-    camp.stageIndex = isDungeon ? Math.min(2, Math.max(0, (site?.danger || 2) - 1)) : f?.group === "demon" ? 2 : county.development >= 12 ? 1 : 0;
-    camp.activeWorldNode = {
+    const stageIdx = isDungeon ? Math.min(2, Math.max(0, (site?.danger || 2) - 1)) : f?.group === "demon" ? 2 : county.development >= 12 ? 1 : 0;
+    const avgLvl = (camp.roster || []).slice(0, 6).reduce((a, m) => a + (m.level || 1), 0) / Math.max(1, Math.min(6, (camp.roster || []).length));
+    const threatScore = stageIdx + (isDungeon ? 0.5 : 0) - (avgLvl - 1) * 0.45;
+    const threat =
+      threatScore <= 0.3
+        ? { label: "우세 · 초반 권장", color: "#6ee09a", bg: "rgba(56, 168, 102, 0.18)" }
+        : threatScore <= 1.2
+        ? { label: "접전 · 전술 주의", color: "#f6cf74", bg: "rgba(218, 178, 86, 0.2)" }
+        : threatScore <= 2.0
+        ? { label: "위험 · 정예 대비 필요", color: "#ff9e64", bg: "rgba(224, 122, 62, 0.22)" }
+        : { label: "극도로 위험 · 육성 후 도전 권장", color: "#ff7a88", bg: "rgba(214, 62, 78, 0.25)" };
+
+    const node = {
       id: county.id,
       name: county.name,
       region: simWorld?.duchies[county.duchyId]?.name || "",
       type: isDungeon ? "dungeon" : f?.group === "demon" ? "elite" : "battle",
-      stageIdx: camp.stageIndex,
+      stageIdx,
       biome,
       biomeBg,
       isDungeon,
@@ -194,15 +222,22 @@ export default function App() {
       bossName: bossInfo?.name || null,
       seedOffset: ((simWorld?.day || 1) * 131 + (county.x || 17)) >>> 0,
     };
-    setBattleBanner(
-      isDungeon && bossInfo
-        ? { badge: `🏰 던전 토벌 · 위험도 ${site?.danger || 2}`, title: `${site?.name} — 보스 「${bossInfo.name}」`, desc: `고유기: ${bossInfo.signatureSkill}` }
-        : null
-    );
-    lastAmbushRoundRef.current = 0;
-    setScreen("battle");
-    setModal(null);
-    startStage(camp, auto);
+
+    setPendingBattle({
+      countyName: county.name,
+      factionName: f?.name || "중립 영지",
+      besieged: !!county.besiegedByArmyId,
+      isDungeon,
+      siteName: site?.name || null,
+      siteDanger: site?.danger || 1,
+      biome,
+      biomeBg,
+      stageIdx,
+      bossInfo,
+      threat,
+      estEnemies: stageIdx === 0 ? "6~8명" : stageIdx === 1 ? "8~9명 (정예 포함)" : "9~10명 (심연 정예·지휘관)",
+      node,
+    });
   };
 
   const applyBattleAction = useCallback((action) => {
@@ -288,6 +323,23 @@ export default function App() {
             simWorld.chronicle.unshift({
               day: simWorld.day, year: simWorld.year, month: simWorld.month,
               text: `[던전 정복] 플레이어 용병단이 '${battle.siteName}' 던전 보스를 격파하고 고대 전리품을 손에 넣었다!`,
+            });
+          }
+        }
+        // Real World <-> Battle Consequences: lift siege & shatter enemy armies stationed at this county!
+        const cId = camp.activeWorldNode?.id;
+        const cObj = cId && simWorld?.counties?.[cId];
+        if (cObj && cObj.besiegedByArmyId) {
+          const siegeArmy = simWorld.armies?.find((a) => a.id === cObj.besiegedByArmyId);
+          if (siegeArmy) siegeArmy.strength = Math.max(25, Math.round(siegeArmy.strength * 0.45));
+          cObj.besiegedByArmyId = null;
+          cObj.siegeProgress = 0;
+          camp.renown = (camp.renown || 60) + 25;
+          extraLogs.push({ cls: "round", text: `[공성 해방!] ${cObj.name}의 포위를 격파했습니다! (명성 +25 · 적 공성군 병력 반토막)` });
+          if (simWorld.chronicle) {
+            simWorld.chronicle.unshift({
+              day: simWorld.day, year: simWorld.year, month: simWorld.month,
+              text: `[구원전] 플레이어 용병단이 특공으로 ${cObj.name}의 공성 포위를 깨뜨렸다!`,
             });
           }
         }
@@ -457,6 +509,76 @@ export default function App() {
           onOpenCodex={() => setModal({ type: "codex" })}
           onGoTitle={() => setScreen("title")}
         />
+        {pendingBattle && (
+          <div className="modal-bg" onClick={() => setPendingBattle(null)}>
+            <div className="modal" style={{ maxWidth: 480, padding: 0, overflow: "hidden" }} onClick={(e) => e.stopPropagation()}>
+              <div
+                style={{
+                  height: 118,
+                  backgroundImage: `linear-gradient(180deg, rgba(10,12,18,0.22) 0%, rgba(13,17,26,0.96) 100%), url("${pendingBattle.biomeBg}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                  padding: "14px 18px",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "flex-end",
+                  borderBottom: "1px solid rgba(212,175,98,0.35)",
+                }}
+              >
+                <div style={{ fontSize: 11, color: "#e8c470", fontWeight: 800, letterSpacing: "0.06em" }}>
+                  {pendingBattle.isDungeon ? `던전 정찰 보고 · 위험도 ${pendingBattle.siteDanger}` : pendingBattle.besieged ? "공성 해방 특공전" : "전술 교전 정찰 보고"}
+                </div>
+                <h2 style={{ margin: "3px 0 0", fontSize: 19, color: "#fff5df" }}>
+                  {pendingBattle.isDungeon ? pendingBattle.siteName : `${pendingBattle.countyName} 전장`}
+                </h2>
+              </div>
+              <div style={{ padding: "14px 18px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
+                <div
+                  style={{
+                    padding: "9px 12px",
+                    borderRadius: 8,
+                    background: pendingBattle.threat.bg,
+                    border: `1px solid ${pendingBattle.threat.color}`,
+                    color: pendingBattle.threat.color,
+                    fontWeight: 800,
+                    fontSize: 13,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
+                >
+                  <span>예상 위험도</span>
+                  <span>{pendingBattle.threat.label}</span>
+                </div>
+                <div className="stats" style={{ margin: 0 }}>
+                  <div className="stat"><span>예상 적군</span><b>{pendingBattle.estEnemies}</b></div>
+                  <div className="stat"><span>소속 세력</span><b>{pendingBattle.factionName}</b></div>
+                  <div className="stat"><span>출전 아군</span><b>{(camp?.roster || []).slice(0, 6).length}명</b></div>
+                  <div className="stat"><span>보상</span><b>{pendingBattle.isDungeon ? `장비 2개 + ${pendingBattle.node.siteRewardGold}G` : "도감 장비 1개 + 경험치"}</b></div>
+                </div>
+                {pendingBattle.bossInfo && (
+                  <div style={{ fontSize: 12, color: "#f3c76b", background: "rgba(255,190,85,0.08)", padding: "8px 10px", borderRadius: 7, border: "1px solid rgba(235,188,96,0.28)" }}>
+                    <b>던전 보스:</b> {pendingBattle.bossInfo.name}
+                    <div style={{ color: "#cbd6e8", marginTop: 2, fontSize: 11.5 }}>{pendingBattle.bossInfo.signatureSkill}</div>
+                  </div>
+                )}
+                {pendingBattle.besieged && (
+                  <div style={{ fontSize: 12, color: "#7be8a8", background: "rgba(62,180,112,0.12)", padding: "7px 10px", borderRadius: 7 }}>
+                    승리 시 <b>{pendingBattle.countyName}의 공성 포위를 즉시 해방</b>하고 명성 +25를 얻습니다.
+                  </div>
+                )}
+                <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+                  <button className="btn primary" style={{ flex: 1, padding: "10px 14px", fontWeight: 800 }} onClick={() => launchPreparedBattle(pendingBattle)}>
+                    전투 돌입
+                  </button>
+                  <button className="btn" style={{ padding: "10px 16px" }} onClick={() => setPendingBattle(null)}>
+                    퇴각 (회피)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
         {modal?.type === "camp" && (
           <CampSanctuary
             camp={camp}

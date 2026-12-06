@@ -80,10 +80,20 @@ export default function PixiBattlefield({
       tileLayer: new PIXI.Container(),
       hlLayer: new PIXI.Graphics(),
       unitLayer: new PIXI.Container(),
+      ambientLayer: new PIXI.Graphics(),
       vfxLayer: new PIXI.Container(),
       unitNodes: new Map(),
       portraits: new Map(),
       vfxItems: [],
+      ambientParticles: Array.from({ length: 34 }, (_, i) => ({
+        x: (i * 97) % 860,
+        y: (i * 61) % 520,
+        vx: -10 + (i % 5) * 5,
+        vy: 14 + (i % 4) * 8,
+        r: 1.5 + (i % 3) * 1.1,
+        phase: i * 0.65,
+      })),
+      shakeMag: 0,
       mapKey: "",
       cam: { x: 0, y: 0, scale: 1, userMoved: false },
       drag: null,
@@ -109,7 +119,7 @@ export default function PixiBattlefield({
         app.canvas.style.width = "100%";
         app.canvas.style.height = "100%";
 
-        state.world.addChild(state.tileLayer, state.hlLayer, state.unitLayer, state.vfxLayer);
+        state.world.addChild(state.tileLayer, state.hlLayer, state.unitLayer, state.ambientLayer, state.vfxLayer);
         app.stage.addChild(state.world);
         state.ready = true;
         pixiRef.current = state;
@@ -146,6 +156,61 @@ export default function PixiBattlefield({
               node.eliteRing.alpha = 0.55 + Math.sin(tNow * 3.8) * 0.3;
             }
           });
+
+          // Camera screen-shake decay for visceral hit feedback
+          if (state.shakeMag > 0.15) {
+            state.shakeMag *= Math.pow(0.02, dt);
+            const sx = (Math.random() - 0.5) * 2 * state.shakeMag;
+            const sy = (Math.random() - 0.5) * 2 * state.shakeMag;
+            state.world.position.set(state.cam.x + sx, state.cam.y + sy);
+          } else if (state.shakeMag > 0) {
+            state.shakeMag = 0;
+            state.world.position.set(state.cam.x, state.cam.y);
+          }
+
+          // 60 FPS Ambient Biome Atmosphere (Embers / Snow / Fireflies / Dungeon Torch Flicker)
+          const bs = propsRef.current.battleState;
+          const amb = state.ambientLayer;
+          amb.clear();
+          if (bs) {
+            const b = bs.isDungeon ? "dungeon" : (bs.biome || "plains");
+            // Flickering torchlight glow around dungeon braziers
+            if (b === "dungeon" && bs.map?.props) {
+              for (let pi = 0; pi < bs.map.props.length; pi++) {
+                const pr = bs.map.props[pi];
+                if (pr.kind !== "brazier") continue;
+                const bp = hexToWorld(pr.col, pr.row);
+                const flick = 0.85 + 0.18 * Math.sin(tNow * 8.5 + pi * 1.7);
+                amb.circle(bp.x, bp.y - 2, 42 * flick).fill({ color: 0xff8c2b, alpha: 0.08 * flick });
+              }
+            }
+            for (let i = 0; i < state.ambientParticles.length; i++) {
+              const pt = state.ambientParticles[i];
+              if (b === "demon") {
+                pt.y -= pt.vy * 1.4 * dt;
+                pt.x += (pt.vx * 0.5 + Math.sin(tNow * 2 + pt.phase) * 12) * dt;
+                if (pt.y < -20) { pt.y = 540; pt.x = (i * 113 + tNow * 19) % 860; }
+                const a = 0.35 + 0.4 * Math.sin(tNow * 4 + pt.phase);
+                amb.circle(pt.x, pt.y, pt.r).fill({ color: i % 3 === 0 ? 0xffdf7a : 0xff5a26, alpha: a });
+              } else if (b === "dwarf") {
+                pt.y += pt.vy * 1.2 * dt;
+                pt.x += (12 + Math.sin(tNow * 1.5 + pt.phase) * 10) * dt;
+                if (pt.y > 540) { pt.y = -20; pt.x = (i * 89) % 860; }
+                if (pt.x > 880) pt.x = -20;
+                amb.circle(pt.x, pt.y, pt.r * 0.95).fill({ color: 0xe6f3ff, alpha: 0.55 });
+              } else if (b === "elf") {
+                pt.x += Math.cos(tNow * 0.9 + pt.phase) * 10 * dt;
+                pt.y += Math.sin(tNow * 1.2 + pt.phase) * 8 * dt;
+                const a = 0.25 + 0.45 * Math.max(0, Math.sin(tNow * 2.6 + pt.phase));
+                amb.circle(pt.x, pt.y, pt.r * 1.15).fill({ color: 0x7effd4, alpha: a });
+              } else {
+                pt.y -= pt.vy * 0.45 * dt;
+                pt.x += Math.sin(tNow + pt.phase) * 6 * dt;
+                if (pt.y < -20) pt.y = 540;
+                amb.circle(pt.x, pt.y, pt.r * 0.85).fill({ color: b === "dungeon" ? 0xffc675 : 0xd8cdb8, alpha: 0.24 });
+              }
+            }
+          }
 
           // Animate VFX items
           for (let i = state.vfxItems.length - 1; i >= 0; i--) {
@@ -513,7 +578,9 @@ export default function PixiBattlefield({
         tag.anchor.set(0.5);
         tag.y = -29;
 
-        container.addChild(halo, body, portraitWrap, glyph, frame, crown, intentTxt, bars, tag);
+        const shadow = new PIXI.Graphics();
+        shadow.ellipse(0, 15, 17, 7).fill({ color: 0x040306, alpha: 0.62 });
+        container.addChild(shadow, halo, body, portraitWrap, glyph, frame, crown, intentTxt, bars, tag);
         st.unitLayer.addChild(container);
         node = { container, halo, eliteRing, portraitWrap, portraitSprite: null, glyph, intentTxt, bars, tag, tx: p.x, ty: p.y };
         st.unitNodes.set(u.id, node);
@@ -630,27 +697,61 @@ export default function PixiBattlefield({
       });
     };
 
+    const addSlashArc = (d, color = 0xffe07d, isCrit = false) => {
+      if (!d) return;
+      const p = hexToWorld(d.col, d.row);
+      const g = new PIXI.Graphics();
+      const rad = isCrit ? 26 : 19;
+      g.arc(0, 0, rad, -Math.PI * 0.78, Math.PI * 0.28).stroke({ color, width: isCrit ? 4.5 : 3.0, cap: "round" });
+      g.arc(0, 0, rad - 4, -Math.PI * 0.65, Math.PI * 0.15).stroke({ color: 0xffffff, alpha: 0.75, width: isCrit ? 2.2 : 1.4 });
+      g.position.set(p.x, p.y);
+      g.rotation = (Math.random() - 0.5) * 0.9;
+      st.vfxLayer.addChild(g);
+      st.vfxItems.push({
+        obj: g,
+        age: 0,
+        life: isCrit ? 0.34 : 0.24,
+        update: (t) => {
+          g.scale.set(0.65 + t * 0.75);
+          g.alpha = 1 - t;
+        },
+      });
+    };
+
     let didAoe = false;
     lastEvents.forEach((ev) => {
       if (ev.t === "attack") {
         const a = Engine.unitById(S, ev.a);
         const d = Engine.unitById(S, ev.d);
-        const col = ev.aoe ? 0xff9c42 : ev.outcome === "crit" ? 0xffe07d : ev.outcome === "miss" ? 0x888888 : 0xe34c44;
+        const isCrit = ev.outcome === "crit";
+        const isHit = ev.outcome === "hit" || isCrit || ev.outcome === "graze";
+        const col = ev.aoe ? 0xff9c42 : isCrit ? 0xffe07d : ev.outcome === "miss" ? 0x888888 : 0xe34c44;
         addBeam(a, d, col);
+        if (isHit) {
+          addSlashArc(d, col, isCrit);
+          // Camera screen shake & defender knockback recoil!
+          st.shakeMag = Math.max(st.shakeMag || 0, ev.killed ? 10 : isCrit ? 8 : ev.aoe ? 7 : 3.5);
+          const dNode = st.unitNodes.get(d?.id);
+          if (dNode && a) {
+            const dx = (d.col - a.col) || 1;
+            dNode.container.x += Math.sign(dx) * (isCrit ? 11 : 6);
+          }
+        }
         if (ev.aoe && !didAoe) {
           addRing(d, 0xff8c38);
           didAoe = true;
         }
         const lbl = { crit: `치명! -${ev.hpDmg}`, hit: `-${ev.hpDmg}`, graze: `스침 -${ev.hpDmg}`, miss: "빗나감", fumble: "대실패" }[ev.outcome];
-        addFloat(ev.outcome === "fumble" ? a : d, lbl, col, 0, ev.outcome === "crit");
+        addFloat(ev.outcome === "fumble" ? a : d, lbl, col, 0, isCrit);
         if (ev.armorDmg > 0) addFloat(d, `갑옷 -${ev.armorDmg}`, 0xa9c6e0, -16, false);
       } else if (ev.t === "heal") {
         addFloat(Engine.unitById(S, ev.u), `+${ev.heal}`, ev.affix === "vampiric" ? 0xff7096 : 0x76e393, -12, false);
       } else if (ev.t === "affixDmg") {
-        addFloat(Engine.unitById(S, ev.u), `${ev.affix === "fireEnchanted" ? "🔥" : "🌵"}-${ev.dmg}`, 0xff9c42, -16, false);
+        addFloat(Engine.unitById(S, ev.u), `${ev.affix === "fireEnchanted" ? "화염" : "반사"} -${ev.dmg}`, 0xff9c42, -16, false);
       } else if (ev.t === "command") {
         addRing(Engine.unitById(S, ev.target || ev.u), 0x7be8ff);
       } else if (ev.t === "armorBreak") {
+        st.shakeMag = Math.max(st.shakeMag || 0, 7);
         addFloat(Engine.unitById(S, ev.u), "갑옷 파괴!", 0xa9c6e0, -28, true);
       }
     });

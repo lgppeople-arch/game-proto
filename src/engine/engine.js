@@ -383,11 +383,18 @@ const _scope = { GAME_DATA };
     var leaderUnit = makeUnit(state, "enemy", lt, { name: leaderName, role: opts.isDungeon ? "던전 보스" : lt.short, typeKey: g.leader, traits: (lt.traits || []).slice() });
     if (opts.leaderBonusHp) { leaderUnit.maxHp += opts.leaderBonusHp; leaderUnit.hp += opts.leaderBonusHp; }
     if (opts.isDungeon) {
-      var dBonus = 18 + (opts.siteDanger || 1) * 12;
+      var danger = Math.max(1, Math.min(4, opts.siteDanger || 1));
+      var dBonus = 10 + danger * 8;
       leaderUnit.maxHp += dBonus;
       leaderUnit.hp += dBonus;
-      leaderUnit.maxArmor = (leaderUnit.maxArmor || 0) + 15 + (opts.siteDanger || 1) * 6;
-      leaderUnit.armor = leaderUnit.maxArmor;
+      if (leaderUnit.maxArmor && typeof leaderUnit.maxArmor === "object") {
+        var bAdd = 10 + danger * 5;
+        var hAdd = 6 + danger * 3;
+        leaderUnit.maxArmor.body = (leaderUnit.maxArmor.body || 0) + bAdd;
+        leaderUnit.maxArmor.head = (leaderUnit.maxArmor.head || 0) + hAdd;
+        leaderUnit.armor.body = (leaderUnit.armor.body || 0) + bAdd;
+        leaderUnit.armor.head = (leaderUnit.armor.head || 0) + hAdd;
+      }
     }
     var totalW = g.pool.reduce(function (a, p) { return a + p[1]; }, 0);
     var tally = {};

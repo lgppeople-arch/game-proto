@@ -389,6 +389,17 @@ export default function PixiContinent({
     st.baronyGfx.visible = showBaronies;
     st.caravanGfx.visible = sc >= 0.19; // Show gliding trade caravans & trails when zoomed in!
 
+    // De-clutter 8K continent map: show only 20 faction capitals when zoomed out, reveal castles & dungeons on mid/close zoom!
+    const showLocalSprites = sc >= 0.21;
+    if (st.staticSpriteLayer && st.staticSpriteLayer.children) {
+      for (let i = 0; i < st.staticSpriteLayer.children.length; i++) {
+        const ch = st.staticSpriteLayer.children[i];
+        if (ch._tier === "castle" || ch._tier === "dungeon") {
+          ch.visible = showLocalSprites;
+        }
+      }
+    }
+
     // CK3-style Paper Map <-> 3D Terrain Relief cross-fade on zoom
     if (st.paperSprite) {
       const mode = propsRef.current.mapMode;
@@ -437,11 +448,12 @@ export default function PixiContinent({
 
         const sp = new PIXI.Sprite(tex);
         sp.anchor.set(0.5, 0.62);
-        // Heroic 2.5D miniature scale so every hand-painted fortress is unmistakably crisp & detailed!
-        const sz = isCap ? 235 : (grp === "elf" || grp === "dwarf" || grp === "demon" ? 132 : 122);
+        // Refined miniature scale so the 8K terrain breathes cleanly without sprite clutter
+        const sz = isCap ? 175 : (grp === "elf" || grp === "dwarf" || grp === "demon" ? 96 : 88);
         sp.width = sz;
         sp.height = sz;
         sp.position.set(c.x, c.y);
+        sp._tier = isCap ? "capital" : "castle";
         st.staticSpriteLayer.addChild(sp);
       });
     }
@@ -450,9 +462,10 @@ export default function PixiContinent({
         if (s.cleared) return;
         const sp = new PIXI.Sprite(tx.dungeon);
         sp.anchor.set(0.5, 0.58);
-        sp.width = 112;
-        sp.height = 112;
+        sp.width = 86;
+        sp.height = 86;
         sp.position.set(s.x, s.y);
+        sp._tier = "dungeon";
         if (s.type === "bandit") sp.tint = 0xffa899;
         else if (s.type === "rift") sp.tint = 0xff78b4;
         else if (s.type === "shrine") sp.tint = 0xffe69c;
