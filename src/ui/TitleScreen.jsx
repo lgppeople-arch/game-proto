@@ -99,6 +99,15 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
             </span>
             <ChevronRight size={16} className="aaa-menu-arrow" />
           </button>
+
+          <a className="aaa-menu-btn" href="./wiki.html" style={{ textDecoration: "none" }}>
+            <span className="aaa-menu-ic"><ScrollIcon size={17} /></span>
+            <span className="aaa-menu-copy">
+              <b>1만 년 세계관 위키</b>
+              <small>정사 50,000건 · 인물 500 · 유물 500 · 던전 200</small>
+            </span>
+            <ChevronRight size={16} className="aaa-menu-arrow" />
+          </a>
         </nav>
 
         <footer className="aaa-title-footer">
