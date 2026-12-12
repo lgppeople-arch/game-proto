@@ -490,10 +490,14 @@
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
             <div>
-              <b style="color:var(--gold2);font-size:14px">🌍 FA 자유계약 시장 (세컨드 에이프런 1,950G 초과 시 미니멈 외 영입 불가)</b>
-              <div style="font-size:11.5px;color:var(--muted)">1만 년 영웅 DB 연동 · 계약 시 2~3년 다년 계약으로 연봉 총액에 합산됩니다.</div>
+              <b style="color:var(--gold2);font-size:14px">🌍 FA 자유계약 시장 (NBA 15인 로스터 · 미니멈 특화 선수 상시 영입 가능)</b>
+              <div style="font-size:11.5px;color:var(--muted)">세컨드 에이프런 초과 시에도 <b>베테랑 미니멈 / 투웨이 원석(70G 이하)</b>으로 15인 로스터를 채울 수 있습니다.</div>
             </div>
-            <button class="btn" id="btnRefreshFA">🔄 스카우트 새로고침 (180G)</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn active-tactic" id="btnFaAll">전체 FA</button>
+              <button class="btn" id="btnFaMin">💎 미니멈 특화 (70G 이하)</button>
+              <button class="btn" id="btnRefreshFA">🔄 스카우트 새로고침 (180G)</button>
+            </div>
           </div>
           <div class="roster-grid" id="faGrid"></div>
         </div>
@@ -655,9 +659,10 @@
     // =========================================================================
     // 2. NBA CBA CONSTANTS, RACES, ROLES, SCHEMES & 16 TEAMS
     // =========================================================================
-    const SALARY_CAP = 1400;
-    const LUXURY_TAX = 1700;
-    const SECOND_APRON = 1950;
+    const SALARY_CAP = 1550;
+    const LUXURY_TAX = 1850;
+    const SECOND_APRON = 2100;
+    const MAX_ROSTER = 15;
     const TRADE_DEADLINE_WEEK = 20;
 
     const RACES = {
@@ -971,7 +976,8 @@
       selectedRosterIdx: null,
       statsFilter: "my", statsSort: "ppg",
       tradePartnerId: "silvaren",
-      tradeMyIds: new Set(), tradeOppIds: new Set(), tradeMyPick: false,
+      tradeMyIds: new Set(), tradeOppIds: new Set(), tradeMyPick: false, tradeOppPick: false,
+      faFilter: "all",
     };
 
     function getTeam(id) { return LEAGUE.teams.find((t) => t.id === id); }
@@ -993,17 +999,41 @@
       LEAGUE.week = 1; LEAGUE.phase = "regular";
     }
 
+    // Create Specialized NBA Minimum / Two-Way Archetype Players (diverse budget gems!)
+    function createMinSpecialist() {
+      const rk = Object.keys(RACES);
+      const archetypes = [
+        { tag: "3점 원툴 슈터", pos: ["SG","SF"][rand(0,1)], age: rand(27,33), sal: 55, boost: (p) => { p.t3 = rand(83,91); p.ft = rand(82,90); p.pdef = rand(52,62); p.fin = rand(50,60); p.role = "spotup"; p.shotTend = "three"; } },
+        { tag: "수비/허슬 장인", pos: ["PG","SG","SF"][rand(0,2)], age: rand(25,31), sal: 55, boost: (p) => { p.pdef = rand(83,90); p.ath = rand(80,88); p.t3 = rand(52,63); p.role = "glue"; p.defInt = "tight"; } },
+        { tag: "백업 림프로텍터", pos: "C", age: rand(26,33), sal: 58, boost: (p) => { p.idef = rand(84,91); p.reb = rand(82,90); p.t3 = rand(40,52); p.hdl = rand(42,54); p.role = "glue"; } },
+        { tag: "에너지 식스맨", pos: ["PG","SG","PF"][rand(0,2)], age: rand(22,27), sal: 62, boost: (p) => { p.fin = rand(80,88); p.ath = rand(82,90); p.mid = rand(72,80); p.pdef = rand(54,64); p.role = "slasher"; } },
+        { tag: "라커룸 멘토", pos: POSITIONS[rand(0,4)], age: rand(33,35), sal: 48, boost: (p) => { p.personality = "mentor"; p.pas = rand(78,86); p.ft = rand(80,88); p.ath = rand(52,62); } },
+        { tag: "투웨이 원석 루키", pos: POSITIONS[rand(0,4)], age: rand(19,20), sal: 45, boost: (p) => { p.pot = rand(84,93); p.ath = rand(78,86); p.contractYrs = 2; } },
+      ];
+      const a = archetypes[Math.floor(Math.random() * archetypes.length)];
+      const p = createPlayer(rk[rand(0, 5)], a.pos, 64);
+      p.age = a.age;
+      a.boost(p);
+      ATTR_META.forEach((m) => p[m.key] = clamp(Math.round(p[m.key]), 38, 99));
+      p.ovr = calcOvr(p);
+      p.annualSal = a.sal;
+      p.contractYrs = rand(1, 2);
+      p.sig = `${a.tag} · ${p.sig}`;
+      return p;
+    }
+
     function refreshFreeAgents(free = false) {
       if (!free) {
         if (LEAGUE.cash < 180) return showToast("자금 부족 (180G 필요)");
         LEAGUE.cash -= 180;
       }
       const rk = Object.keys(RACES);
-      LEAGUE.freeAgents = Array.from({ length: 8 }, (_, i) => {
-        const r = rk[Math.floor(Math.random() * rk.length)];
-        const pos = POSITIONS[Math.floor(Math.random() * POSITIONS.length)];
-        return createPlayer(r, pos, i === 0 ? rand(81, 88) : rand(66, 80));
-      });
+      // 6 standard/star FAs + 8 diverse NBA minimum specialists & two-way gems = 14 FAs!
+      const regulars = Array.from({ length: 6 }, (_, i) =>
+        createPlayer(rk[rand(0, 5)], POSITIONS[rand(0, 4)], i === 0 ? rand(81, 88) : rand(70, 80))
+      );
+      const mins = Array.from({ length: 8 }, () => createMinSpecialist());
+      LEAGUE.freeAgents = [...regulars, ...mins];
       renderAll();
     }
 
@@ -1012,13 +1042,19 @@
         const roster = [];
         for (let i = 0; i < 5; i++) {
           const p = createPlayer(t.bias[i], POSITIONS[i], t.tier);
-          p.targetMin = 34; // 5 starters * 34 = 170 min
+          p.targetMin = 34; // 170 min
           roster.push(p);
         }
         for (let i = 0; i < 5; i++) {
           const p = createPlayer(t.bias[(i + 2) % 5], POSITIONS[i], t.tier - 6);
-          p.targetMin = i < 3 ? 18 : 8; // 54 + 16 = 70 min -> Total 240 min!
+          p.targetMin = i < 3 ? 18 : 8; // 70 min -> Total 240 min!
           roster.push(p);
+        }
+        // +2 NBA deep bench / minimum specialists (12-man opening roster, expandable to 15!)
+        for (let i = 0; i < 2; i++) {
+          const sp = createMinSpecialist();
+          sp.targetMin = 0;
+          roster.push(sp);
         }
         return { ...t, roster, w: 0, l: 0, pf: 0, pa: 0, picks: 1 };
       });
@@ -1724,8 +1760,8 @@
             .sort((a, b) => evaluatePlayerValue(fa, b) - evaluatePlayerValue(fa, a))[0];
           if (!buyer) continue;
           const worstIdx = buyer.roster.reduce((wi, p, i, arr) => p.ovr < arr[wi].ovr ? i : wi, 5);
-          if (buyer.roster.length >= 10 && fa.ovr <= buyer.roster[worstIdx].ovr + 2) continue;
-          if (buyer.roster.length >= 10) buyer.roster.splice(worstIdx, 1);
+          if (buyer.roster.length >= MAX_ROSTER && fa.ovr <= buyer.roster[worstIdx].ovr + 2) continue;
+          if (buyer.roster.length >= MAX_ROSTER) buyer.roster.splice(worstIdx, 1);
           buyer.roster.push(fa);
           // Re-sort starters if FA is better at an eligible slot
           POSITIONS.forEach((pos, idx) => {
@@ -1738,10 +1774,10 @@
           logTx(`✍️ [FA 영입] <b>${buyer.name}</b>이(가) FA ${fa.name}(${RACES[fa.race].name} ${fa.positions.join("/")}, OVR ${fa.ovr}, 연 ${fa.annualSal}G) 계약!`);
           signedCount++;
         }
-        // Replenish FA pool with fresh prospects so market stays lively
+        // Replenish FA pool with fresh prospects + minimum specialists
         const rk = Object.keys(RACES);
-        while (LEAGUE.freeAgents.length < 7) {
-          LEAGUE.freeAgents.push(createPlayer(rk[rand(0, 5)], POSITIONS[rand(0, 4)], rand(67, 81)));
+        while (LEAGUE.freeAgents.length < 13) {
+          LEAGUE.freeAgents.push(Math.random() < 0.55 ? createMinSpecialist() : createPlayer(rk[rand(0, 5)], POSITIONS[rand(0, 4)], rand(68, 81)));
         }
       }
 
@@ -1989,20 +2025,20 @@
             </div>
           `).join("") : `<div style="font-size:11.5px;color:var(--muted);margin-top:4px">이번 시즌 만료되는 계약이 없습니다.</div>`}
         </div>
-        <div style="font-size:13px;font-weight:800;color:var(--gold2);margin-bottom:6px">🌟 신인 드래프트 (19~21세 루키 스케일 3년 저연봉 계약 · 1명 지명)</div>
+        <div style="font-size:13px;font-weight:800;color:var(--gold2);margin-bottom:6px">🌟 신인 드래프트 (루키 3년 저연봉 · 남은 1R 지명권: <span id="draftPicksRemain">${my.picks}</span>장)</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="draftGrid">
           ${DRAFT_CLASS.map((p, i) => `
             <div style="background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px;font-size:11.5px">
               <div style="display:flex;justify-content:space-between">
-                <span><span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].name}</span><b>${p.name}</b> (${p.pos})</span>
+                <span><span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].name}</span><b>${p.name}</b> (${p.positions.join("/")})</span>
                 <b style="color:var(--gold2)">OVR ${p.ovr}</b>
               </div>
               <div style="color:var(--muted);margin:3px 0">잠재력 <b style="color:var(--good)">${p.pot >= 90 ? "S" : p.pot >= 84 ? "A" : "B"} (${p.pot})</b> · 연봉 ${p.annualSal}G/3년</div>
-              <button class="btn primary" style="width:100%;margin-top:4px" data-draft="${i}">이 루키 지명하고 다음 시즌 시작 →</button>
+              <button class="btn primary" style="width:100%;margin-top:4px" data-draft="${i}">이 루키 지명하기</button>
             </div>
           `).join("")}
         </div>
-        <button class="btn" style="width:100%;margin-top:10px" id="btnSkipDraft">지명 건너뛰고 다음 시즌 개막 →</button>
+        <button class="btn" style="width:100%;margin-top:10px" id="btnSkipDraft">드래프트 마치고 다음 시즌 개막 →</button>
       `;
 
       body.querySelectorAll("[data-release-off]").forEach((b) => {
@@ -2016,11 +2052,17 @@
       body.querySelectorAll("[data-draft]").forEach((b) => {
         b.onclick = () => {
           const rookie = DRAFT_CLASS[Number(b.dataset.draft)];
-          if (my.picks <= 0) return showToast("보유한 1라운드 지명권이 없습니다!");
-          if (my.roster.length >= 10) my.roster.pop(); // trim lowest bench spot
+          if (my.picks <= 0) return showToast("남은 1라운드 지명권이 없습니다!");
+          if (my.roster.length >= MAX_ROSTER) my.roster.pop();
+          rookie.targetMin = 0;
           my.roster.push(rookie);
-          showToast(`🌟 루키 ${rookie.name}(OVR ${rookie.ovr}, 잠재력 ${rookie.pot}) 드래프트 지명 완료!`);
-          finishOffseasonAndStartNext();
+          my.picks -= 1;
+          b.textContent = "✅ 지명 완료!"; b.disabled = true;
+          const remEl = document.getElementById("draftPicksRemain");
+          if (remEl) remEl.textContent = my.picks;
+          sfx(680, 0.14, "sine", 0.09);
+          showToast(`🌟 루키 ${rookie.name}(OVR ${rookie.ovr}, 잠재력 ${rookie.pot}) 지명! (남은 지명권 ${my.picks}장)`);
+          if (my.picks <= 0) finishOffseasonAndStartNext();
         };
       });
       document.getElementById("btnSkipDraft").onclick = finishOffseasonAndStartNext;
@@ -2091,7 +2133,11 @@
       document.getElementById("oppTradeTitle").textContent = `${opp.name} 로스터 (${modeTag} · OVR ${teamOvr(opp)})`;
 
       const myPickHtml = my.picks > 0
-        ? `<div class="trade-item ${LEAGUE.tradeMyPick ? "picked" : ""}" id="btnPickToggle"><span>🎫 그리핀즈 1라운드 드래프트 지명권</span><b style="color:var(--gold2)">가치 ${oppMode === "rebuilder" ? "매우 높음" : "보통"}</b></div>`
+        ? `<div class="trade-item ${LEAGUE.tradeMyPick ? "picked" : ""}" id="btnPickToggle"><span>🎫 그리핀즈 1라운드 지명권 (보유 ${my.picks}장)</span><b style="color:var(--gold2)">가치 ${oppMode === "rebuilder" ? "42" : oppMode === "contender" ? "24" : "32"}</b></div>`
+        : "";
+      const oppPickVal = oppMode === "rebuilder" ? 44 : oppMode === "contender" ? 26 : 34;
+      const oppPickHtml = opp.picks > 0
+        ? `<div class="trade-item ${LEAGUE.tradeOppPick ? "picked" : ""}" id="btnOppPickToggle"><span>🎫 ${opp.name} 1라운드 지명권 (보유 ${opp.picks}장)</span><b style="color:var(--blue)">가치 ${oppPickVal}</b></div>`
         : "";
       document.getElementById("myTradeList").innerHTML = myPickHtml + my.roster.map((p) => `
         <div class="trade-item ${LEAGUE.tradeMyIds.has(p.id) ? "picked" : ""}" data-tmy="${p.id}">
@@ -2100,7 +2146,7 @@
         </div>
       `).join("");
 
-      document.getElementById("oppTradeList").innerHTML = opp.roster.map((p) => `
+      document.getElementById("oppTradeList").innerHTML = oppPickHtml + opp.roster.map((p) => `
         <div class="trade-item ${LEAGUE.tradeOppIds.has(p.id) ? "picked" : ""}" data-topp="${p.id}">
           <span><span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].badge}</span><b>${p.name}</b> (${p.positions.join("/")}, ${p.age}세)</span>
           <span>OVR <b>${p.ovr}</b> · 가치 ${evaluatePlayerValue(p, opp)} · ${p.annualSal}G</span>
@@ -2117,17 +2163,19 @@
 
       const pkEl = document.getElementById("btnPickToggle");
       if (pkEl) pkEl.onclick = () => { LEAGUE.tradeMyPick = !LEAGUE.tradeMyPick; renderTradeTab(); };
+      const opkEl = document.getElementById("btnOppPickToggle");
+      if (opkEl) opkEl.onclick = () => { LEAGUE.tradeOppPick = !LEAGUE.tradeOppPick; renderTradeTab(); };
       document.querySelectorAll("[data-tmy]").forEach((el) => {
         el.onclick = () => {
           const id = Number(el.dataset.tmy);
-          if (LEAGUE.tradeMyIds.has(id)) LEAGUE.tradeMyIds.delete(id); else if (LEAGUE.tradeMyIds.size < 2) LEAGUE.tradeMyIds.add(id);
+          if (LEAGUE.tradeMyIds.has(id)) LEAGUE.tradeMyIds.delete(id); else if (LEAGUE.tradeMyIds.size < 3) LEAGUE.tradeMyIds.add(id);
           renderTradeTab();
         };
       });
       document.querySelectorAll("[data-topp]").forEach((el) => {
         el.onclick = () => {
           const id = Number(el.dataset.topp);
-          if (LEAGUE.tradeOppIds.has(id)) LEAGUE.tradeOppIds.delete(id); else if (LEAGUE.tradeOppIds.size < 2) LEAGUE.tradeOppIds.add(id);
+          if (LEAGUE.tradeOppIds.has(id)) LEAGUE.tradeOppIds.delete(id); else if (LEAGUE.tradeOppIds.size < 3) LEAGUE.tradeOppIds.add(id);
           renderTradeTab();
         };
       });
@@ -2139,13 +2187,14 @@
       const capAfter = teamAnnualCap(my) - outSal + inSal;
       const salOk = capAfter <= SALARY_CAP || inSal <= Math.round(outSal * 1.25 + 25);
       document.getElementById("tradeSummaryBar").innerHTML =
-        `보내는 연봉: <b>${outSal}G</b> ${LEAGUE.tradeMyPick ? "+ 1R지명권" : ""} ↔ 받는 연봉: <b>${inSal}G</b> · ` +
-        `NBA 샐러리 매칭: <b style="color:${salOk ? "#4ade80" : "#f87171"}">${salOk ? "✅ 통과" : "❌ 불가 (캡 초과 시 받는 연봉이 125%+25G 이내여야 함)"}</b>`;
+        `보내는 자산: <b>${outSal}G</b> ${LEAGUE.tradeMyPick ? "+ 1R지명권" : ""} ↔ 받는 자산: <b>${inSal}G</b> ${LEAGUE.tradeOppPick ? "+ 상대 1R지명권" : ""} · ` +
+        `NBA 샐러리 매칭: <b style="color:${salOk ? "#4ade80" : "#f87171"}">${salOk ? "✅ 통과" : "❌ 불가 (캡 초과 시 125%+25G 이내)"}</b>`;
     }
 
     document.getElementById("tradePartnerSelect").onchange = (e) => {
       LEAGUE.tradePartnerId = e.target.value;
       LEAGUE.tradeOppIds.clear();
+      LEAGUE.tradeOppPick = false;
       renderTradeTab();
     };
 
@@ -2153,8 +2202,9 @@
       const my = getPlayerTeam(), opp = getTeam(LEAGUE.tradePartnerId);
       const myOut = my.roster.filter((p) => LEAGUE.tradeMyIds.has(p.id));
       const oppOut = opp.roster.filter((p) => LEAGUE.tradeOppIds.has(p.id));
-      if (!oppOut.length || (!myOut.length && !LEAGUE.tradeMyPick)) return showToast("양쪽 트레이드 자산을 선택하세요!");
-      if (my.roster.length - myOut.length + oppOut.length > 10) return showToast("트레이드 후 로스터가 10명을 초과합니다!");
+      if ((!oppOut.length && !LEAGUE.tradeOppPick) || (!myOut.length && !LEAGUE.tradeMyPick)) return showToast("양쪽 트레이드 자산(선수 또는 지명권)을 선택하세요!");
+      if (my.roster.length - myOut.length + oppOut.length > MAX_ROSTER) return showToast(`트레이드 후 로스터가 ${MAX_ROSTER}명을 초과합니다!`);
+      if (my.roster.length - myOut.length + oppOut.length < 6) return showToast("트레이드 후 최소 6명의 로스터는 남아야 합니다!");
 
       const outSal = myOut.reduce((s, p) => s + p.annualSal, 0);
       const inSal = oppOut.reduce((s, p) => s + p.annualSal, 0);
@@ -2163,10 +2213,11 @@
       }
 
       const oppMode = getTeamMode(opp);
-      const pickVal = oppMode === "rebuilder" ? 42 : oppMode === "contender" ? 24 : 32;
+      const myPickVal = oppMode === "rebuilder" ? 42 : oppMode === "contender" ? 24 : 32;
+      const oppPickVal = oppMode === "rebuilder" ? 44 : oppMode === "contender" ? 26 : 34;
       const scoutEdge = (LEAGUE.facilities.scout - 1) * 3;
-      const myVal = myOut.reduce((s, p) => s + evaluatePlayerValue(p, opp), 0) + (LEAGUE.tradeMyPick ? pickVal : 0) + scoutEdge;
-      const oppVal = oppOut.reduce((s, p) => s + evaluatePlayerValue(p, opp), 0);
+      const myVal = myOut.reduce((s, p) => s + evaluatePlayerValue(p, opp), 0) + (LEAGUE.tradeMyPick ? myPickVal : 0) + scoutEdge;
+      const oppVal = oppOut.reduce((s, p) => s + evaluatePlayerValue(p, opp), 0) + (LEAGUE.tradeOppPick ? oppPickVal : 0);
       if (myVal + 3 < oppVal) {
         const hint = oppMode === "rebuilder" ? "리빌딩 중이라 유망주(23세 이하)나 1라운드 지명권이 필요합니다." : "윈나우 구단이라 즉시전력감(OVR 78+)이 필요합니다.";
         return showToast(`❌ ${opp.name} 단장 거절 (제안 ${myVal} vs 요구 ${oppVal}): "${hint}"`);
@@ -2176,11 +2227,14 @@
       my.roster = my.roster.filter((p) => !LEAGUE.tradeMyIds.has(p.id)).concat(oppOut);
       opp.roster = opp.roster.filter((p) => !LEAGUE.tradeOppIds.has(p.id)).concat(myOut);
       if (LEAGUE.tradeMyPick) { my.picks--; opp.picks++; }
-      logTx(`🤝 [트레이드] <b>그리핀즈</b>(${oppOut.map((x) => x.name).join(",")} 영입) ↔ <b>${opp.name}</b>(${myOut.map((x) => x.name).join(",") || "지명권"} 이적)`);
-      LEAGUE.tradeMyIds.clear(); LEAGUE.tradeOppIds.clear(); LEAGUE.tradeMyPick = false;
+      if (LEAGUE.tradeOppPick) { opp.picks--; my.picks++; }
+      const gotTxt = [...oppOut.map((x) => x.name), ...(LEAGUE.tradeOppPick ? ["1R지명권"] : [])].join(",");
+      const sentTxt = [...myOut.map((x) => x.name), ...(LEAGUE.tradeMyPick ? ["1R지명권"] : [])].join(",");
+      logTx(`🤝 [트레이드] <b>그리핀즈</b>(${gotTxt} 획득) ↔ <b>${opp.name}</b>(${sentTxt} 획득)`);
+      LEAGUE.tradeMyIds.clear(); LEAGUE.tradeOppIds.clear(); LEAGUE.tradeMyPick = false; LEAGUE.tradeOppPick = false;
       if (!MATCH.running && !MATCH.finished) loadNextMatch();
       sfx(660, 0.16, "sine", 0.1);
-      showToast(`🤝 블록버스터 트레이드 성사!! (${oppOut.map((x) => x.name).join(", ")} 영입!)`);
+      showToast(`🤝 블록버스터 트레이드 성사!! (${gotTxt} 영입!)`);
       saveCareer(true);
       renderAll();
     };
@@ -2464,7 +2518,7 @@
             </div>
           ` : ""}
           <div class="p-meta-row">
-            <span>피로 <b style="color:${p.fatigue > 60 ? "#f87171" : p.fatigue > 35 ? "#fbbf24" : "#4ade80"}">${Math.round(p.fatigue)}%</b> · PPG <b>${p.stats.gp ? (p.stats.pts/p.stats.gp).toFixed(1) : "0.0"}</b></span>
+            <span>${mode === "fa" ? `✨ ${p.sig} · 잠재 <b>${p.pot}</b>` : `피로 <b style="color:${p.fatigue > 60 ? "#f87171" : p.fatigue > 35 ? "#fbbf24" : "#4ade80"}">${Math.round(p.fatigue)}%</b> · PPG <b>${p.stats.gp ? (p.stats.pts/p.stats.gp).toFixed(1) : "0.0"}</b>`}</span>
             ${mode === "fa"
               ? `<button class="btn primary" style="padding:4px 9px;font-size:11px" data-sign="${idx}">계약 (연 ${p.annualSal}G)</button>`
               : `<span style="display:flex;gap:4px">
@@ -2628,19 +2682,26 @@
         };
       });
 
-      // FA
-      document.getElementById("faGrid").innerHTML = LEAGUE.freeAgents.map((p, i) => renderPlayerCard(p, i, false, "fa")).join("");
+      // FA (with All vs Minimum Specialist filter & 15-man roster cap!)
+      const faList = LEAGUE.faFilter === "min" ? LEAGUE.freeAgents.filter((p) => p.annualSal <= 70) : LEAGUE.freeAgents;
+      document.getElementById("faGrid").innerHTML = faList.map((p) => {
+        const realIdx = LEAGUE.freeAgents.indexOf(p);
+        return renderPlayerCard(p, realIdx, false, "fa");
+      }).join("");
       document.querySelectorAll("[data-sign]").forEach((btn) => {
         btn.onclick = (e) => {
           e.stopPropagation();
           const idx = Number(btn.dataset.sign), fa = LEAGUE.freeAgents[idx];
-          if (my.roster.length >= 10) return showToast("로스터가 가득 찼습니다 (최대 10명)");
+          if (my.roster.length >= MAX_ROSTER) return showToast(`로스터가 가득 찼습니다 (최대 ${MAX_ROSTER}명)`);
           const capNow = teamAnnualCap(my);
-          if (capNow >= SECOND_APRON && fa.annualSal > 70) return showToast("❌ 세컨드 에이프런(1,950G) 초과! 미니멈(70G 이하) 선수만 영입 가능합니다.");
-          if (capNow + fa.annualSal > SALARY_CAP && fa.annualSal > 120) return showToast("❌ 샐러리캡(1,400G) 초과 상태에서는 미드레벨(120G 이하)만 영입 가능합니다. 트레이드를 활용하세요!");
+          if (capNow >= SECOND_APRON && fa.annualSal > 70) return showToast(`❌ 세컨드 에이프런(${SECOND_APRON}G) 초과! 미니멈(70G 이하) 선수만 영입 가능합니다.`);
+          if (capNow + fa.annualSal > SALARY_CAP && fa.annualSal > 120) return showToast(`❌ 샐러리캡(${SALARY_CAP}G) 초과! 미드레벨(120G 이하) 또는 미니멈(70G 이하)만 영입 가능합니다.`);
+          fa.targetMin = 0;
           my.roster.push(fa); LEAGUE.freeAgents.splice(idx, 1);
+          logTx(`✍️ [FA 영입] <b>그리핀즈</b>가 ${fa.name}(${fa.positions.join("/")}, OVR ${fa.ovr}, 연 ${fa.annualSal}G) 계약!`);
           sfx(640, 0.14, "sine", 0.09);
-          showToast(`✍️ FA ${fa.name}(연봉 ${fa.annualSal}G / ${fa.contractYrs}년) 영입!`);
+          showToast(`✍️ FA ${fa.name}(연봉 ${fa.annualSal}G / ${fa.contractYrs}년) 영입! (로스터 ${my.roster.length}/${MAX_ROSTER}명)`);
+          saveCareer(true);
           renderAll();
         };
       });
@@ -2769,6 +2830,18 @@
       };
     });
     document.getElementById("btnRefreshFA").onclick = () => refreshFreeAgents(false);
+    document.getElementById("btnFaAll").onclick = (e) => {
+      LEAGUE.faFilter = "all";
+      e.target.classList.add("active-tactic");
+      document.getElementById("btnFaMin").classList.remove("active-tactic");
+      renderAll();
+    };
+    document.getElementById("btnFaMin").onclick = (e) => {
+      LEAGUE.faFilter = "min";
+      e.target.classList.add("active-tactic");
+      document.getElementById("btnFaAll").classList.remove("active-tactic");
+      renderAll();
+    };
     document.getElementById("btnFilterMy").onclick = (e) => { LEAGUE.statsFilter = "my"; e.target.classList.add("active-tactic"); document.getElementById("btnFilterAll").classList.remove("active-tactic"); renderSeasonStatsTab(); };
     document.getElementById("btnFilterAll").onclick = (e) => { LEAGUE.statsFilter = "all"; e.target.classList.add("active-tactic"); document.getElementById("btnFilterMy").classList.remove("active-tactic"); renderSeasonStatsTab(); };
     document.querySelectorAll(".sortable").forEach((th) => { th.onclick = () => { LEAGUE.statsSort = th.dataset.sort; renderSeasonStatsTab(); }; });
