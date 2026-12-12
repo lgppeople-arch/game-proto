@@ -136,8 +136,98 @@
       align-items: center;
       font-size: 12px;
       color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .reign-meta b { color: var(--gold2); }
+
+    /* Active Temporary Status Effects & Decrees */
+    .status-bar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-height: 0;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 178, 95, 0.4);
+      background: rgba(217, 178, 95, 0.14);
+      color: var(--gold2);
+      cursor: help;
+      animation: fadePop 0.22s ease;
+    }
+    .status-pill.buff {
+      border-color: rgba(95, 214, 148, 0.55);
+      background: rgba(95, 214, 148, 0.14);
+      color: #a6f2c7;
+    }
+    .status-pill.debuff {
+      border-color: rgba(232, 76, 92, 0.6);
+      background: rgba(232, 76, 92, 0.16);
+      color: #ff9ea8;
+    }
+    .status-pill.special {
+      border-color: rgba(194, 146, 245, 0.6);
+      background: rgba(194, 146, 245, 0.16);
+      color: #e0c3ff;
+    }
+    .status-pill .turns {
+      font-size: 9.5px;
+      padding: 0 4px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+    }
+    @keyframes fadePop {
+      from { transform: scale(0.86); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .decree-bar {
+      margin-top: 7px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(8, 12, 20, 0.65);
+      border: 1px dashed rgba(217, 178, 95, 0.28);
+      font-size: 11px;
+      color: #cbd5e8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .decree-bar b { color: var(--gold2); }
+    .g-bar-wrap.frozen {
+      border-color: #7cc4ff;
+      box-shadow: 0 0 12px rgba(124, 196, 255, 0.55);
+    }
+    .preview-num {
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .preview-num.pos { color: #5fd694; }
+    .preview-num.neg { color: #ff7a88; }
+    .fx-badge {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(217, 178, 95, 0.16);
+      color: var(--gold2);
+      border: 1px solid rgba(217, 178, 95, 0.35);
+    }
+    .fx-badge.gamble { background: rgba(194, 146, 245, 0.18); color: #e2c6ff; border-color: rgba(194, 146, 245, 0.45); }
+    .fx-badge.debuff { background: rgba(232, 76, 92, 0.16); color: #ff9ea8; border-color: rgba(232, 76, 92, 0.45); }
+    .fx-badge.buff { background: rgba(95, 214, 148, 0.16); color: #9ff2c4; border-color: rgba(95, 214, 148, 0.45); }
 
     /* Stage & Swipeable Card */
     .stage {
@@ -374,8 +464,10 @@
     <div class="gauges" id="gaugesRow"></div>
     <div class="reign-meta">
       <span id="rulerLabel">제1대 철하 백작 <b>알드릭</b></span>
-      <span>재위 <b id="yearVal">0</b>년 · 최고 <b id="bestVal">0</b>년</span>
+      <span>재위 <b id="yearVal">0</b>년 · 최고 <b id="bestVal">0</b>년 · 도감 <b id="deathDexVal">0/8</b></span>
     </div>
+    <div class="status-bar" id="statusBar"></div>
+    <div class="decree-bar" id="decreeBar"></div>
   </div>
 
   <main class="stage">
@@ -399,8 +491,8 @@
     </div>
 
     <div class="choice-btns">
-      <button class="c-btn" id="btnLeft"><small>← 왼쪽 (거절 / 좌측)</small><span id="lblLeft"></span></button>
-      <button class="c-btn" id="btnRight"><small>오른쪽 (수락 / 우측) →</small><span id="lblRight"></span></button>
+      <button class="c-btn" id="btnLeft"><small>← 왼쪽 (거절 / 좌측)</small><span id="lblLeft"></span><div id="tagLeft"></div></button>
+      <button class="c-btn" id="btnRight"><small>오른쪽 (수락 / 우측) →</small><span id="lblRight"></span><div id="tagRight"></div></button>
     </div>
 
     <div class="relic-strip" id="relicStrip"></div>
@@ -446,40 +538,62 @@
 
     const RULER_NAMES = ["보드윈", "알드릭", "하르트만", "엘레노라", "카시안", "로데릭", "세라피나", "발렌틴", "게르하르트", "아르투르"];
 
-    // 22 Hand-Crafted Flagship Story Cards anchored in the 10,000-Year Arcadia Canon
+    // 14 Temporary Status Effects (Buffs, Debuffs, Modifiers & Shields)
+    const STATUS_CATALOG = {
+      crusade:     { name: "🔥 십자군 선포", kind: "special", turns: 4, desc: "매 턴 신앙+3, 군사+2, 국고-4", perTurn: { faith: 3, military: 2, treasury: -4 } },
+      plague:      { name: "☠️ 나흐마 역병", kind: "debuff",  turns: 5, desc: "매 턴 민심-4, 군사-2", perTurn: { people: -4, military: -2 } },
+      harvest:     { name: "🌾 풍년 축제",   kind: "buff",    turns: 4, desc: "매 턴 민심+3, 국고+3", perTurn: { people: 3, treasury: 3 } },
+      martial:     { name: "⚔️ 철혈 계엄령", kind: "special", turns: 4, desc: "매 턴 군사+4, 민심-3", perTurn: { military: 4, people: -3 } },
+      debt:        { name: "💸 고리대금 이자", kind: "debuff", turns: 4, desc: "매 턴 국고-4", perTurn: { treasury: -4 } },
+      frost:       { name: "❄️ 혹한기 기근", kind: "debuff",  turns: 4, desc: "매 턴 민심-3, 국고-2", perTurn: { people: -3, treasury: -2 } },
+      spyglass:    { name: "👁️ 그림자 감시망", kind: "buff",  turns: 5, desc: "선택 시 정확한 게이지 변화 수치 투시", revealExact: true },
+      jester:      { name: "🎭 광대의 가호", kind: "buff",    turns: 4, desc: "모든 게이지 하락량 50% 감소", lossMult: 0.5 },
+      overdrive:   { name: "⚡ 야망의 폭주", kind: "special", turns: 3, desc: "모든 게이지 증감량 1.5배", allMult: 1.5 },
+      faithShield: { name: "🛡️ 성광 결계",  kind: "buff",    turns: 3, desc: "신앙 게이지 변동 완전 차단", freezeKey: "faith" },
+      goldVault:   { name: "🔒 철벽 금고",   kind: "buff",    turns: 3, desc: "국고 하락 완전 차단", protectDrop: "treasury" },
+      bloodOath:   { name: "🩸 피의 서약",   kind: "special", turns: 3, desc: "군사 상승 2배, 매 턴 신앙-3", perTurn: { faith: -3 }, gainMultKey: "military", gainMultVal: 2 },
+      tradeBoom:   { name: "📈 교역 대호황", kind: "buff",    turns: 4, desc: "매 턴 국고+4, 민심+1", perTurn: { treasury: 4, people: 1 } },
+      abyssCurse:  { name: "🌑 심연의 저주", kind: "debuff",  turns: 4, desc: "매 턴 신앙-3, 민심-2", perTurn: { faith: -3, people: -2 } },
+    };
+
+    const DECREES = [
+      { id: "survive8",  text: "8년 이상 왕좌를 유지하라", check: (s) => s.year >= 8, rewardMsg: "국정 과제 달성! (+모든 게이지 균형 보정)" },
+      { id: "harmony",   text: "4대 게이지를 모두 35~65% 사이로 유지하라", check: (s) => Object.values(s.gauges).every((v) => v >= 35 && v <= 65) && s.year >= 3, rewardMsg: "완벽한 균형 달성! (광대의 가호 4턴 획득)", rewardStatus: "jester" },
+      { id: "relic1",    text: "전설 유물을 1개 이상 수집하라", check: (s) => s.relics.length >= 1, rewardMsg: "보물고 확장! (그림자 감시망 5턴 획득)", rewardStatus: "spyglass" },
+      { id: "survive18", text: "18년 이상 장기 집권하라", check: (s) => s.year >= 18, rewardMsg: "현군의 위업! (풍년 축제 4턴 획득)", rewardStatus: "harvest" },
+      { id: "relic2",    text: "전설 유물을 2개 이상 수집하라", check: (s) => s.relics.length >= 2, rewardMsg: "아르카디아 수집가! (철벽 금고 3턴 획득)", rewardStatus: "goldVault" },
+    ];
+
+    // 50+ Hand-Crafted Flagship Story Cards with Temporary Effects, Gambles, Special Mechanics & Delayed Story Chains
     const CORE_CARDS = [
       {
         tag: "회색 다리 관세 분쟁",
         speaker: "로웬 대상단주 마르코",
         role: "로웬 자유시 상인 길드",
-        img: "./portraits/bandit.jpg",
-        text: "백작님, 회색 다리 통행세를 절반으로 낮춰 주시면 로웬 대은행이 성채 보수 자금을 지원하겠습니다.",
+        text: "백작님, 회색 다리 통행세를 절반으로 낮춰 주시면 로웬 대은행이 상단 교역로를 열어드리겠습니다.",
         left:  { label: "거절한다. 통행세를 올려라!", fx: { treasury: 16, people: -12, military: 5 } },
-        right: { label: "수락한다. 상단을 우대하라.", fx: { treasury: -8, people: 14, faith: -5 } },
+        right: { label: "수락한다. 교역 호황을 열어라.", fx: { treasury: -8, people: 12 }, addStatus: "tradeBoom", badge: "📈 4턴 교역 호황", badgeCls: "buff" },
       },
       {
         tag: "성도 아르센 칙령",
         speaker: "심문관 바르톨로메오",
         role: "성도 아르센 이단 심문소",
-        img: "./portraits/cleric.jpg",
-        text: "교황청에서 성전 기금을 요구합니다. 영지 세수의 십분의 일을 바치고 이단 수색을 허락하시겠습니까?",
-        left:  { label: "세속 영지에 간섭 말라!", fx: { faith: -18, treasury: 12, people: 8 } },
-        right: { label: "여명의 뜻에 따르겠다.", fx: { faith: 18, treasury: -14, people: -8 } },
+        text: "교황청에서 동부 십자군 선포를 요구합니다. 영지 세수의 십분의 일을 바치고 성전에 동참하시겠습니까?",
+        left:  { label: "세속 영지에 간섭 말라!", fx: { faith: -16, treasury: 12, people: 8 } },
+        right: { label: "십자군 깃발을 올리겠다!", fx: { faith: 10, treasury: -10 }, addStatus: "crusade", badge: "🔥 4턴 십자군", badgeCls: "buff" },
       },
       {
         tag: "북부 관문 탈영병",
         speaker: "수비대장 게르하르트",
         role: "회색 다리 기사단장",
-        img: "./portraits/knight.jpg",
-        text: "발크라 왕국 탈영병 백여 명이 다리 북쪽 마을을 약탈하고 있습니다. 기병대를 출동시킬까요?",
-        left:  { label: "금화를 던져 회유하라.", fx: { treasury: -14, military: -6, people: 8 } },
-        right: { label: "즉시 토벌하여 본보기를 보여라!", fx: { military: 14, people: 10, treasury: -8 } },
+        text: "발크라 왕국 탈영병 백여 명이 다리 북쪽 마을을 약탈하고 있습니다. 계엄령을 선포하고 토벌할까요?",
+        left:  { label: "금화를 던져 조용히 회유하라.", fx: { treasury: -14, military: -6, people: 8 } },
+        right: { label: "철혈 계엄령을 선포하고 토벌하라!", fx: { military: 10, treasury: -8 }, addStatus: "martial", badge: "⚔️ 4턴 계엄령", badgeCls: "" },
       },
       {
         tag: "칸돌 검은 강철 밀수",
         speaker: "대장장이 브룬",
         role: "칸돌 철장부 산맥 밀사",
-        img: "./portraits/axe.jpg",
         text: "심부 모루의 각인이 지워진 검은 강철 주괴를 헐값에 넘기겠습니다. 병사들의 무구가 단번에 강해질 겁니다.",
         left:  { label: "밀수품은 압수하고 추방하라.", fx: { faith: 10, military: -8, treasury: 6 } },
         right: { label: "전량 매입해 기사단에 지급하라!", fx: { military: 18, treasury: -16, faith: -8 } },
@@ -488,70 +602,95 @@
         tag: "실바렌 경계 경고",
         speaker: "정찰대장 라엘",
         role: "실바렌 달가지 숲 맹약",
-        img: "./portraits/bow.jpg",
         text: "인간 벌목꾼들이 가시장막 경계를 넘었습니다. 당장 철수시키지 않으면 백깃 화살이 날아들 것입니다.",
         left:  { label: "숲은 우리 땅이다! 경비를 붙여라.", fx: { military: 10, treasury: 12, people: -12 } },
-        right: { label: "벌목을 금하고 은화를 바쳐 화해하라.", fx: { treasury: -12, faith: 6, people: -6, military: -6 } },
+        right: { label: "벌목을 금하고 은화를 바쳐 화해하라.", fx: { treasury: -10, faith: 8, people: 6 } },
       },
       {
         tag: "나흐마 역병 전조",
         speaker: "수도원장 마테오",
         role: "회색 순례 수도회",
-        img: "./portraits/cleric.jpg",
         text: "남쪽 피난민들 사이에서 보랏빛 반점이 돌고 있습니다. 성문을 닫아걸까요, 아니면 구휼소를 열까요?",
-        left:  { label: "성문을 봉쇄하고 불태워라!", fx: { people: -18, faith: -8, military: 10 } },
-        right: { label: "수도원과 함께 무료 구휼소를 열어라.", fx: { people: 18, faith: 14, treasury: -16 } },
+        left:  {
+          label: "성문을 봉쇄하고 방치하라!",
+          fx: { people: -12, military: 8 },
+          addStatus: "plague",
+          badge: "☠️ 5턴 역병 + 연쇄",
+          badgeCls: "debuff",
+          queueAfter: {
+            delay: 3,
+            card: {
+              tag: "🔗 연쇄 사건 · 역병 확산",
+              speaker: "역병 의사 베스퍼",
+              role: "남부 방역단",
+              text: "방치된 나흐마 역병이 성채 내부까지 번졌습니다! 위험한 연금 훈증을 시도할까요, 수도회에 정화를 맡길까요?",
+              left:  { label: "거액을 들여 수도회 정화 의식을 열어라.", fx: { treasury: -16, faith: 12 }, special: "cure_debuffs", badge: "✨ 모든 디버프 정화", badgeCls: "buff" },
+              right: { label: "연금 훈증으로 도박한다!", fx: {}, gamble: { chance: 0.55, winFx: { people: 14, military: 6 }, loseFx: { people: -16, treasury: -10 }, winMsg: "연금 훈증 성공! 역병이 잦아들었습니다!", loseMsg: "독연기가 성채를 덮쳤습니다!" }, special: "cure_debuffs", badge: "🎲 55% 도박 + 정화", badgeCls: "gamble" },
+            }
+          }
+        },
+        right: { label: "수도원과 함께 무료 구휼소를 열어라.", fx: { people: 16, faith: 12, treasury: -16 } },
       },
       {
         tag: "유리곶 연금 비약",
         speaker: "대마도사 세라피나",
         role: "유리곶 마도 공국 특사",
-        img: "./portraits/mage.jpg",
-        text: "유리 사막에서 채굴한 마력 결정으로 만든 비약입니다. 병사들의 피로를 지워주지만 교단은 이단시합니다.",
-        left:  { label: "이단 물품이다. 당장 치워라.", fx: { faith: 15, military: -6, treasury: 4 } },
-        right: { label: "은밀히 사들여 정예대에 보급하라.", fx: { military: 16, faith: -16, treasury: -10 } },
+        text: "유리 사막에서 채굴한 마력 결정으로 만든 비약입니다. 마시면 모든 결단의 위력이 폭주합니다!",
+        left:  { label: "이단 물품이다. 당장 치워라.", fx: { faith: 14, military: -6, treasury: 4 } },
+        right: { label: "비약을 마시고 야망을 폭주시킨다!", fx: { military: 10, faith: -12 }, addStatus: "overdrive", badge: "⚡ 3턴 증감 1.5배", badgeCls: "gamble" },
       },
       {
         tag: "오스테리아 기근 난민",
         speaker: "농민 대표 토마스",
         role: "오스테리아 접경 촌장",
-        img: "./portraits/spear.jpg",
-        text: "붉은 메뚜기 떼에 밭을 잃었습니다. 백작령 곡창을 열어 밀을 풀어 주시면 평생 충성을 바치겠습니다.",
+        text: "붉은 메뚜기 떼에 밭을 잃었습니다. 백작령 곡창을 열어 밀을 풀어 주시면 풍년 축제로 보답하겠습니다.",
         left:  { label: "군량이 우선이다. 돌려보내라.", fx: { people: -16, military: 10, treasury: 8 } },
-        right: { label: "곡창을 열어 백성을 살려라!", fx: { people: 20, treasury: -14, military: -8 } },
+        right: { label: "곡창을 열어 백성을 살려라!", fx: { people: 12, treasury: -14 }, addStatus: "harvest", badge: "🌾 4턴 풍년 축제", badgeCls: "buff" },
       },
       {
         tag: "궁정 암살 청부",
         speaker: "그림자 밀정",
         role: "정체불명의 첩보원",
-        img: "./portraits/bandit.jpg",
         text: "이웃 남작의 사냥 행렬을 산적 소행으로 덮칠 수 있습니다. 성공하면 그의 영지 세수가 백작님께 넘어옵니다.",
         left:  { label: "비열한 짓이다. 첩자를 처형하라.", fx: { faith: 12, people: 8, treasury: -6 } },
-        right: { label: "조용히 실행하라. 흔적은 남기지 마라.", fx: { treasury: 22, faith: -16, military: -6 } },
+        right: {
+          label: "조용히 실행하라. 흔적은 남기지 마라.",
+          fx: { treasury: 22, faith: -14 },
+          badge: "🔗 연쇄 보복 주의",
+          badgeCls: "debuff",
+          queueAfter: {
+            delay: 3,
+            card: {
+              tag: "🔗 연쇄 사건 · 남작 가문의 복수",
+              speaker: "복수의 자객",
+              role: "몰락한 남작 가문",
+              text: "지난 사냥터 암살의 배후가 백작님임을 알아냈습니다! 침실에 숨어든 자객이 단검을 겨눕니다.",
+              left:  { label: "황금을 쏟아 자객을 매수하라!", fx: { treasury: -20, people: -6 } },
+              right: { label: "친위대를 불러 정면 격돌하라!", fx: { military: -14, faith: -6, treasury: 8 } },
+            }
+          }
+        },
       },
       {
         tag: "심연의 속삭임",
         speaker: "잿빛 사자(使者)",
         role: "동부 심연의 왕좌",
-        img: "./portraits/demon.jpg",
         text: "대마왕 아자르께서 불가침 밀약을 제안하십니다. 동부 상로를 열어주면 황금 백 궤짝을 바치겠습니다.",
-        left:  { label: "사자의 목을 베어 성벽에 걸어라!", fx: { faith: 16, military: 12, treasury: -10 } },
-        right: { label: "비밀리에 황금만 챙기고 눈감아라.", fx: { treasury: 25, faith: -22, people: -10 } },
+        left:  { label: "사자의 목을 베어 성벽에 걸어라!", fx: { faith: 14, military: 12, treasury: -10 } },
+        right: { label: "비밀리에 황금만 챙기고 눈감아라.", fx: { treasury: 24, faith: -14 }, addStatus: "abyssCurse", badge: "🌑 4턴 심연 저주", badgeCls: "debuff" },
       },
       {
         tag: "납골당 봉인 균열",
         speaker: "지하 수색대장",
         role: "회색 다리 지하 경비대",
-        img: "./portraits/undead.jpg",
-        text: "성채 아래 고대 납골당의 석문이 열리며 망자들이 기어 나오고 있습니다! 용병단을 고용해 소탕할까요?",
-        left:  { label: "정규군을 직접 투입해 봉인하라.", fx: { military: -14, faith: 12, people: 8 } },
+        text: "성채 아래 고대 납골당의 석문이 열리며 망자들이 기어 나오고 있습니다! 직접 소탕할까요?",
+        left:  { label: "정규군을 투입해 성광 결계로 봉인하라.", fx: { military: -12, faith: 8 }, addStatus: "faithShield", badge: "🛡️ 3턴 신앙 결계", badgeCls: "buff" },
         right: { label: "거액을 주고 자유 용병단에 맡겨라.", fx: { treasury: -16, military: 8, people: 10 } },
       },
       {
         tag: "기사단 마상 시합",
         speaker: "철하 기사단장 게르하르트",
         role: "회색 다리 기사단",
-        img: "./portraits/knight.jpg",
         text: "병사들의 사기가 바닥입니다. 중앙 호수 광장에서 대대적인 마상 시합과 술잔치를 열면 어떻겠습니까?",
         left:  { label: "사치다. 훈련 강도를 높여라.", fx: { military: 12, people: -10, treasury: 6 } },
         right: { label: "성대하게 열어 사기를 끌어올려라!", fx: { people: 16, military: 10, treasury: -16 } },
@@ -560,44 +699,58 @@
         tag: "세리관의 이중 장부",
         speaker: "궁정 재상 발렌틴",
         role: "철하 백작령 재무관",
-        img: "./portraits/mage.jpg",
-        text: "국경 세리관이 군량 대금을 빼돌린 이중 장부를 찾았습니다. 본보기로 처형할까요, 아니면 비밀 첩자로 부릴까요?",
+        text: "국경 세리관이 군량 대금을 빼돌린 이중 장부를 찾았습니다. 처형할까요, 비밀 첩보망으로 쓸까요?",
         left:  { label: "공개 처형하고 재산을 국고로 환수하라!", fx: { treasury: 16, people: 12, military: -4 } },
-        right: { label: "약점을 쥐고 은밀한 정보원으로 써라.", fx: { treasury: -6, military: 10, faith: -10 } },
+        right: { label: "약점을 쥐고 그림자 감시망을 깔아라.", fx: { treasury: -6, faith: -8 }, addStatus: "spyglass", badge: "👁️ 5턴 수치 투시", badgeCls: "buff" },
       },
       {
         tag: "역병 전령의 경고",
         speaker: "역병 사냥꾼",
         role: "남동부 감시초소",
-        img: "./portraits/mutant.jpg",
         text: "나흐마 습지대의 독포자가 바람을 타고 북상 중입니다. 강변 마을 세 곳을 미리 비우고 방화선을 쳐야 합니다!",
-        left:  { label: "마을을 버릴 순 없다. 기도하며 버텨라.", fx: { faith: 12, people: -16, military: -8 } },
+        left:  { label: "마을을 버릴 순 없다. 기도하며 버텨라.", fx: { faith: 12, people: -12 }, addStatus: "plague", badge: "☠️ 5턴 역병", badgeCls: "debuff" },
         right: { label: "즉시 주민을 이주시키고 방화선을 쳐라!", fx: { treasury: -14, people: 12, military: 8 } },
       },
       {
         tag: "용병 채권 발행",
         speaker: "로웬 은행장",
         role: "로웬 대은행",
-        img: "./portraits/bandit.jpg",
         text: "전쟁 특수를 노린 '용병 채권'을 발행해 군자금을 모으시겠습니까? 당장 국고는 넘치지만 이자가 무섭습니다.",
         left:  { label: "빚은 독이다. 절약해서 버텨라.", fx: { treasury: -8, faith: 8, people: 6 } },
-        right: { label: "발행하라! 지금 당장 돈이 필요하다.", fx: { treasury: 22, people: -10, military: 8 } },
+        right: {
+          label: "발행하라! 지금 당장 돈이 필요하다.",
+          fx: { treasury: 24, military: 8 },
+          addStatus: "debt",
+          badge: "💸 4턴 이자 + 연쇄",
+          badgeCls: "debuff",
+          queueAfter: {
+            delay: 4,
+            card: {
+              tag: "🔗 연쇄 사건 · 채권 만기일",
+              speaker: "로웬 채권 추심단",
+              role: "로웬 대은행",
+              text: "4년 전 발행한 용병 채권의 만기가 도래했습니다! 원금을 상환하시겠습니까, 아니면 채무를 불이행하시겠습니까?",
+              left:  { label: "원금을 갚고 신용을 지켜라.", fx: { treasury: -18, people: 8, faith: 6 } },
+              right: { label: "채권단을 쫓아내고 모라토리엄을 선언하라!", fx: { military: 10, treasury: 10, people: -14, faith: -12 } },
+            }
+          }
+        },
       },
       {
         tag: "여명 대성당 축성",
         speaker: "대주교 루시우스",
         role: "성도 아르센 본산",
-        text: "회색 다리 언덕에 여명 소성당을 세우면 순례객이 몰려들 것입니다. 건축비를 지원해 주시겠습니까?",
+        text: "회색 다리 언덕에 여명 소성당을 세우면 성광의 축복이 영지를 감쌀 것입니다. 건축비를 지원해 주시겠습니까?",
         left:  { label: "성벽 보수가 먼저다. 거절한다.", fx: { faith: -14, military: 10, treasury: 8 } },
-        right: { label: "기꺼이 황금을 지원하겠다.", fx: { faith: 18, people: 10, treasury: -16 } },
+        right: { label: "기꺼이 황금을 지원하겠다.", fx: { faith: 14, people: 8, treasury: -16 }, addStatus: "faithShield", badge: "🛡️ 3턴 신앙 결계", badgeCls: "buff" },
       },
       {
         tag: "궁정 광대의 풍자",
         speaker: "광대 피핀",
         role: "성채 연회장 광대",
-        text: "백작님, 방금 귀족들의 부패를 풍자하는 인형극을 올렸는데 대귀족들이 제 혀를 자르라며 난리입니다!",
+        text: "백작님, 귀족들의 부패를 풍자하는 인형극을 올렸는데 다들 제 혀를 자르라며 난리입니다! 저를 살려주시면 행운을 빌어드리죠!",
         left:  { label: "귀족들 체면을 세워 감옥에 가둬라.", fx: { people: -12, treasury: 10, faith: 4 } },
-        right: { label: "껄껄, 금화 한 줌 주고 더 공연하라!", fx: { people: 16, treasury: -8, military: -4 } },
+        right: { label: "껄껄, 금화 한 줌 주고 더 공연하라!", fx: { people: 10, treasury: -8 }, addStatus: "jester", badge: "🎭 4턴 손실 절반", badgeCls: "buff" },
       },
       {
         tag: "왕실 혼인 동맹",
@@ -612,7 +765,7 @@
         speaker: "사냥꾼 대장 호른",
         role: "북부 변경 숲지킴이",
         text: "혹한에 굶주린 거대 서리 늑대 떼가 가축을 습격하고 있습니다. 대대적인 겨울 사냥 대회를 열까요?",
-        left:  { label: "성문만 닫아걸고 봄을 기다려라.", fx: { people: -14, military: -4, treasury: 8 } },
+        left:  { label: "성문만 닫아걸고 혹한을 버텨라.", fx: { people: -10, treasury: 6 }, addStatus: "frost", badge: "❄️ 4턴 혹한기", badgeCls: "debuff" },
         right: { label: "직접 창을 들고 늑대 사냥에 나선다!", fx: { military: 12, people: 14, treasury: -10 } },
       },
       {
@@ -628,7 +781,7 @@
         speaker: "제독 칼리스토",
         role: "서부 해안 왕령 수군",
         text: "안개 해안에서 보물을 가득 실은 해적 갤리온을 나포했습니다. 전리품을 수병들과 나눌까요, 국고로 들일까요?",
-        left:  { label: "전액 국고로 귀속시켜라!", fx: { treasury: 20, military: -12, people: -4 } },
+        left:  { label: "전액 국고로 귀속하고 금고를 잠가라!", fx: { treasury: 16, military: -10 }, addStatus: "goldVault", badge: "🔒 3턴 국고 보호", badgeCls: "buff" },
         right: { label: "절반은 수병과 빈민에게 나눠주라.", fx: { treasury: 8, military: 12, people: 12 } },
       },
       {
@@ -643,17 +796,17 @@
         tag: "엘프 치유사의 방문",
         speaker: "숲치유사 실비아",
         role: "실바렌 성림 의회",
-        text: "역병에 시달리는 영지민을 세계수 수액으로 치료해 주겠습니다. 대신 숲 경계의 성채 초소를 철거해 주십시오.",
-        left:  { label: "방어 초소는 포기 못 한다. 돌아가라.", fx: { military: 10, people: -12, faith: 4 } },
-        right: { label: "초소를 물리고 백성을 치유하라.", fx: { people: 18, faith: 8, military: -14 } },
+        text: "영지에 감도는 모든 저주와 역병을 세계수 수액으로 말끔히 정화해 드리겠습니다. 대신 숲 경계 초소를 철거해 주십시오.",
+        left:  { label: "방어 초소는 포기 못 한다. 돌아가라.", fx: { military: 10, people: -10, faith: 4 } },
+        right: { label: "초소를 물리고 모든 재앙을 정화하라!", fx: { people: 12, military: -12 }, special: "cure_debuffs", badge: "✨ 디버프 완전 정화", badgeCls: "buff" },
       },
       {
         tag: "지하 암시장의 비밀",
         speaker: "밤까마귀 두목",
         role: "회색 다리 뒷골목",
-        text: "도적 길드를 눈감아 주시면 매달 상납금을 바치고, 성채 내부의 암살 음모를 미리 귀띔해 드리겠습니다.",
+        text: "도적 길드를 눈감아 주시면 매달 상납금을 바치고, 성채의 모든 은밀한 수치를 투시할 정보망을 드리겠습니다.",
         left:  { label: "범죄자와 타협은 없다. 소탕하라!", fx: { faith: 12, people: 10, military: -8, treasury: -6 } },
-        right: { label: "은밀히 거래한다. 눈과 귀가 되어라.", fx: { treasury: 14, military: 8, faith: -14, people: -8 } },
+        right: { label: "은밀히 거래한다. 눈과 귀가 되어라.", fx: { treasury: 12, faith: -12 }, addStatus: "spyglass", badge: "👁️ 5턴 수치 투시", badgeCls: "buff" },
       },
       {
         tag: "고대 거인의 발자국",
@@ -661,7 +814,23 @@
         role: "북부 철광산",
         text: "갱도 깊숙한 곳에서 잠든 태고 거인의 석상을 발견했습니다! 부수면 엄청난 미스릴이 나오지만 저주가 두렵습니다.",
         left:  { label: "갱도를 봉인하고 건드리지 마라.", fx: { faith: 12, people: 6, treasury: -10 } },
-        right: { label: "채굴하라! 신화보다 강철이 중요하다.", fx: { treasury: 22, military: 10, faith: -18 } },
+        right: {
+          label: "채굴하라! 신화보다 강철이 중요하다.",
+          fx: { treasury: 20, military: 10, faith: -14 },
+          badge: "🔗 연쇄 각성 주의",
+          badgeCls: "debuff",
+          queueAfter: {
+            delay: 3,
+            card: {
+              tag: "🔗 연쇄 사건 · 거인 석상의 울림",
+              speaker: "광산 감독관",
+              role: "북부 철광산",
+              text: "미스릴을 캔 자리에서 붉은 지진이 터져 나왔습니다! 갱도가 무너지려 합니다!",
+              left:  { label: "광부들을 구출하고 갱도를 포기하라.", fx: { people: 14, treasury: -16 } },
+              right: { label: "미스릴 수레부터 끌어올려라!", fx: { treasury: 18, people: -18, faith: -8 } },
+            }
+          }
+        },
       },
       {
         tag: "탈영병의 사면 청원",
@@ -675,17 +844,17 @@
         tag: "전설의 용병왕 방문",
         speaker: "철혈의 카시안",
         role: "자유 용병단 총대장",
-        text: "백작님, 제 용병단 삼백 기가 일거리를 찾고 있습니다. 두 달 치 선금을 주시면 영지 외곽의 산적을 싹 밀어드리죠.",
+        text: "백작님, 제 용병단 삼백 기가 일거리를 찾고 있습니다. 피의 서약을 맺으시면 군사력이 폭발적으로 치솟을 겁니다.",
         left:  { label: "용병은 믿을 수 없다. 거절한다.", fx: { treasury: 8, military: -8, people: -6 } },
-        right: { label: "선금을 내어주고 계약을 체결한다!", fx: { treasury: -16, military: 18, people: 10 } },
+        right: { label: "피의 서약을 맺고 계약한다!", fx: { treasury: -12, military: 10 }, addStatus: "bloodOath", badge: "🩸 3턴 군사상승 2배", badgeCls: "gamble" },
       },
       {
         tag: "성유물 진위 논란",
         speaker: "떠돌이 성유물 상인",
         role: "순례길 행상",
-        text: "태고신의 심장 파편이라 주장하는 붉은 보석을 가져왔습니다. 성당에 봉안하면 순례객이 쏟아질 겁니다!",
+        text: "태고신의 심장 파편이라 주장하는 붉은 보석을 가져왔습니다. 진짜라면 대박이지만 가짜라면 망신입니다!",
         left:  { label: "사기꾼이다! 곤장을 쳐서 쫓아내라.", fx: { faith: 6, people: 8, treasury: 4 } },
-        right: { label: "거금에 사들여 대성당에 전시하라.", fx: { treasury: -14, faith: 16, people: 10 } },
+        right: { label: "거금을 걸고 진품에 베팅한다!", fx: { treasury: -10 }, gamble: { chance: 0.55, winFx: { faith: 22, people: 14 }, loseFx: { faith: -16, people: -10 }, winMsg: "진짜 성유물이었다! 순례객이 구름처럼 몰려옵니다!", loseMsg: "붉은 유리조각이었다! 성당이 비웃음거리가 됐습니다..." }, badge: "🎲 55% 진품 도박", badgeCls: "gamble" },
       },
       {
         tag: "강물 범람 위기",
@@ -710,6 +879,192 @@
         text: "백작령의 소금 전매권을 5년간 넘겨주시면 당장 금화 오백 냥을 바치겠습니다. 단, 소금값은 두 배가 될 겁니다.",
         left:  { label: "백성의 식탁을 팔 순 없다!", fx: { people: 14, treasury: -8, faith: 4 } },
         right: { label: "계약서에 서명한다. 황금을 가져와라.", fx: { treasury: 22, people: -18 } },
+      },
+
+      // === NEW SPECIAL MECHANIC & HIGH-VARIETY CARDS (32 ~ 52) ===
+      {
+        tag: "✨ 균형의 천칭",
+        speaker: "태고의 방랑 현자",
+        role: "시간의 관찰자",
+        text: "당신의 왕국이 한쪽으로 크게 기울어 있군요. 금화를 바치면 가장 위태로운 세력 하나를 완벽한 50% 균형으로 되돌려 드리겠습니다.",
+        left:  { label: "운명은 내가 개척한다. 돌려보내라.", fx: { military: 6, people: 6 } },
+        right: { label: "천칭의 기적을 청한다!", fx: { treasury: -8 }, special: "balance", badge: "⚖️ 최극단 게이지 50% 복원", badgeCls: "buff" },
+      },
+      {
+        tag: "✨ 성속 전도의 의식",
+        speaker: "황금 이단 교주",
+        role: "비밀 황금 교단",
+        text: "신앙이 곧 황금이요, 황금이 곧 신앙입니다! 오늘 밤 성당의 금고를 뒤집어 [신앙]과 [국고]의 수치를 맞바꾸시겠습니까?",
+        left:  { label: "신성 모독이다! 추방하라.", fx: { faith: 10, treasury: -6 } },
+        right: { label: "신앙과 국고를 맞바꾼다!", fx: {}, special: "swap_ft", badge: "🔄 신앙 ↔ 국고 맞교환", badgeCls: "gamble" },
+      },
+      {
+        tag: "✨ 민병대 총동원령",
+        speaker: "노장군 발데마르",
+        role: "예비군 총감",
+        text: "농민에게 창을 쥐여주고, 병사를 밭으로 돌려보낼 때입니다! [민심]과 [군사]의 수치를 완전히 맞바꿀까요?",
+        left:  { label: "무리한 개혁이다. 현 체제를 유지하라.", fx: { people: 6, military: -6 } },
+        right: { label: "민병대 전환을 단행한다!", fx: {}, special: "swap_pm", badge: "🔄 민심 ↔ 군사 맞교환", badgeCls: "gamble" },
+      },
+      {
+        tag: "🎲 황금 주사위 도박",
+        speaker: "떠돌이 도박왕 카를",
+        role: "로웬 지하 카지노",
+        text: "백작님, 국고의 일부를 걸고 운명의 주사위를 굴려보시겠습니까? 이기면 국고 대박, 지면 빚더미입니다!",
+        left:  { label: "군주는 도박하지 않는다.", fx: { faith: 8, treasury: -4 } },
+        right: { label: "주사위를 굴려라! 승부다!", fx: {}, gamble: { chance: 0.55, winFx: { treasury: 28, people: 8 }, loseFx: { treasury: -22, people: -8 }, winMsg: "잭팟! 황금이 산더미처럼 쏟아집니다!", loseMsg: "망했다! 도박왕이 국고를 털어 달아났습니다!" }, badge: "🎲 55% 대박 도박", badgeCls: "gamble" },
+      },
+      {
+        tag: "🔗 현자의 돌 실험",
+        speaker: "미친 연금술사 파라켈",
+        role: "성채 지하 실험실",
+        text: "납을 황금으로 바꾸는 마지막 단계입니다! 연구비만 대주시면 3년 안에 국고를 평생 채워드리겠습니다!",
+        left:  { label: "사기극은 그만두고 연구실을 폐쇄하라.", fx: { faith: 8, treasury: 6 } },
+        right: {
+          label: "연구비를 전폭 지원한다!",
+          fx: { treasury: -14, faith: -6 },
+          badge: "🔗 3턴 뒤 대결과",
+          badgeCls: "gamble",
+          queueAfter: {
+            delay: 3,
+            card: {
+              tag: "🔗 연쇄 사건 · 현자의 돌 완성?",
+              speaker: "연금술사 파라켈",
+              role: "연기 나는 실험실",
+              text: "백작님!! 도가니에서 눈부신 빛이 터져 나왔습니다! 지금 뚜껑을 열어볼까요?",
+              left:  { label: "위험해 보인다. 당장 물을 부어 꺼라.", fx: { people: 8, treasury: -6 } },
+              right: { label: "뚜껑을 열어 황금을 확인하라!", fx: {}, gamble: { chance: 0.6, winFx: { treasury: 30, faith: 8 }, loseFx: { treasury: -14, people: -16, military: -8 }, winMsg: "대성공!! 진짜 황금 주괴가 쏟아졌습니다!", loseMsg: "대폭발!! 성채 서쪽 탑이 날아갔습니다!" }, badge: "🎲 60% 연금 대박", badgeCls: "gamble" },
+            }
+          }
+        },
+      },
+      {
+        tag: "🔗 심연 원정대 파견",
+        speaker: "탐험대장 엘라라",
+        role: "자유 모험가 길드",
+        text: "동부 잿빛 협곡 깊숙한 곳에서 고대 신전의 입구를 찾았습니다. 원정대를 후원하시면 3년 뒤 전설의 보물을 바치겠습니다!",
+        left:  { label: "죽으러 가는 길이다. 허가할 수 없다.", fx: { people: 8, military: 6, treasury: 6 } },
+        right: {
+          label: "원정대를 후원하고 출정시켜라!",
+          fx: { treasury: -14, military: -8 },
+          badge: "🔗 3턴 뒤 생환",
+          badgeCls: "buff",
+          queueAfter: {
+            delay: 3,
+            card: {
+              tag: "🔗 연쇄 사건 · 심연 원정대 귀환",
+              speaker: "탐험대장 엘라라",
+              role: "만신창이 원정대",
+              text: "심연에서 기적처럼 살아 돌아왔습니다! 고대 황금 궤짝을 가져왔는데, 불길한 검은 기운이 뿜어져 나옵니다.",
+              left:  { label: "저주받은 물건이다. 강물에 던져버려라.", fx: { faith: 14, people: 10 } },
+              right: { label: "궤짝을 열어 보물을 차지하라!", fx: { treasury: 26, military: 14 }, addStatus: "abyssCurse", badge: "🌑 4턴 심연 저주", badgeCls: "debuff" },
+            }
+          }
+        },
+      },
+      {
+        tag: "드래곤의 공물 요구",
+        speaker: "잿빛 비늘 전령",
+        role: "화산 봉우리의 고룡",
+        text: "북쪽 산맥의 고룡이 잠에서 깨어났습니다! 황금 수레 열 대를 바치지 않으면 회색 다리를 불바다로 만들겠다고 합니다.",
+        left:  { label: "황금을 바치고 평화를 사자.", fx: { treasury: -22, people: 10, faith: -6 } },
+        right: { label: "용사냥 결사대를 조직해 맞서라!", fx: { military: -12 }, gamble: { chance: 0.55, winFx: { military: 22, treasury: 20, people: 14 }, loseFx: { military: -14, people: -16 }, winMsg: "기적! 고룡을 물리치고 용의 보물을 차지했습니다!", loseMsg: "화염에 성벽 외곽이 불탔습니다!" }, badge: "🎲 55% 용사냥 도박", badgeCls: "gamble" },
+      },
+      {
+        tag: "유령선 표류 사건",
+        speaker: "항구 감시관",
+        role: "서부 안개 부두",
+        text: "선원이 한 명도 없는 거대한 검은 범선이 항구에 떠밀려 왔습니다. 선창에는 은화와 함께 기이한 역병 상자가 실려 있습니다.",
+        left:  { label: "불화살로 배째 태워 침몰시켜라!", fx: { faith: 12, people: 8, treasury: -6 } },
+        right: { label: "은화를 모두 건져 올려 국고에 넣어라!", fx: { treasury: 22 }, addStatus: "plague", badge: "☠️ 5턴 역병 위험", badgeCls: "debuff" },
+      },
+      {
+        tag: "귀족 의회의 탄핵 시도",
+        speaker: "원로원 의장",
+        role: "철하 귀족 의회",
+        text: "대귀족들이 백작의 독단을 규탄하며 의회 동의 없이 세금을 걷지 말라고 압박합니다. 무력으로 해산시킬까요?",
+        left:  { label: "의회의 권한을 일부 인정하고 타협한다.", fx: { people: 12, treasury: -12, military: -8 } },
+        right: { label: "기사단을 의회에 투입해 강제 해산하라!", fx: { military: 12, treasury: 10, people: -12 }, addStatus: "martial", badge: "⚔️ 4턴 계엄령", badgeCls: "" },
+      },
+      {
+        tag: "지하 투기장 개장",
+        speaker: "투기장 흥행사",
+        role: "회색 다리 하층가",
+        text: "성채 지하에 검투사 투기장을 공식 허가해 주시면 입장료 세금으로 국고가 넘치고 백성들도 열광할 겁니다!",
+        left:  { label: "피비린내 나는 오락은 금지한다.", fx: { faith: 14, people: -8, treasury: -6 } },
+        right: { label: "허가한다! 빵과 서커스를 베풀어라!", fx: { people: 14, treasury: 14, faith: -14, military: 6 } },
+      },
+      {
+        tag: "떠돌이 음유시인의 노래",
+        speaker: "음유시인 오르페",
+        role: "대륙 방랑 악사",
+        text: "백작님의 영웅담을 대륙 전역에 퍼뜨릴 서사시를 지었습니다. 후원해 주시면 백성과 병사들이 눈물을 흘리며 충성할 겁니다!",
+        left:  { label: "헛된 아첨에 쓸 돈은 없다.", fx: { treasury: 8, people: -8 } },
+        right: { label: "금화를 듬뿍 주고 궁정 시인으로 삼아라!", fx: { treasury: -12, people: 14, faith: 8 }, addStatus: "jester", badge: "🎭 4턴 손실 절반", badgeCls: "buff" },
+      },
+      {
+        tag: "왕비의 비밀 연회",
+        speaker: "백작부인 이졸데",
+        role: "회색 다리 성채 안주인",
+        text: "이웃 공국 사절들을 초대해 비밀 외교 연회를 열고 싶습니다. 비용은 크지만 외교적 호황이 찾아올 거예요.",
+        left:  { label: "지금은 긴축 재정 시기다. 취소하시오.", fx: { treasury: 12, people: -8, faith: -4 } },
+        right: { label: "성대하게 열어 외교력을 과시하시오!", fx: { treasury: -14, faith: 6 }, addStatus: "tradeBoom", badge: "📈 4턴 교역 호황", badgeCls: "buff" },
+      },
+      {
+        tag: "신성 재판 결투",
+        speaker: "대심문관",
+        role: "여명 재판소",
+        text: "이단 혐의를 받는 인기 기사단 장교가 '신성 결투 재판'을 요구했습니다. 결투를 허락하시겠습니까?",
+        left:  { label: "교단 법정에 넘겨 공정히(?) 심문하라.", fx: { faith: 16, military: -14, people: -6 } },
+        right: { label: "결투를 허락한다! 신이 승자를 택하리라!", fx: {}, gamble: { chance: 0.6, winFx: { military: 16, people: 14, faith: -6 }, loseFx: { military: -14, faith: 14 }, winMsg: "장교의 극적인 승리! 군과 백성이 환호합니다!", loseMsg: "장교가 쓰러졌습니다... 교단의 위세가 높아집니다." }, badge: "🎲 60% 결투 승부", badgeCls: "gamble" },
+      },
+      {
+        tag: "기적의 성수 샘물",
+        speaker: "순례자 소녀",
+        role: "성채 외곽 우물",
+        text: "마을 낡은 우물에서 빛나는 성수가 솟아올랐습니다! 마시면 모든 저주와 역병이 씻겨 내려간다는 소문이 돌고 있습니다.",
+        left:  { label: "유료 입장권을 팔아 국고를 채워라!", fx: { treasury: 18, faith: -12, people: -8 } },
+        right: { label: "무료로 개방해 영지의 재앙을 씻어라!", fx: { faith: 14, people: 12 }, special: "cure_debuffs", badge: "✨ 디버프 완전 정화", badgeCls: "buff" },
+      },
+      {
+        tag: "대륙 만국 박람회",
+        speaker: "로웬 박람회 위원장",
+        role: "대륙 자유상인 연합",
+        text: "회색 다리에서 6개 종족이 모이는 대륙 박람회를 개최할 수 있습니다! 엄청난 초기 비용이 들지만 전설적인 번영이 기다립니다.",
+        left:  { label: "치안이 감당 안 된다. 다음 기회에.", fx: { military: 8, treasury: 6, people: -8 } },
+        right: { label: "개최한다! 회색 다리를 대륙의 중심으로!", fx: { treasury: -16, military: -6 }, addStatus: "harvest", badge: "🌾 4턴 풍년 호황", badgeCls: "buff" },
+      },
+      {
+        tag: "혹한기 대폭설",
+        speaker: "성채 집사장",
+        role: "회색 다리 내무관",
+        text: "백 년 만의 대폭설이 쏟아져 식량 수송로가 끊겼습니다! 비상 금고를 열어 곡식을 사 올까요, 배급제를 실시할까요?",
+        left:  { label: "엄격한 배급제로 겨울을 버텨라.", fx: { treasury: 8, people: -10 }, addStatus: "frost", badge: "❄️ 4턴 혹한기", badgeCls: "debuff" },
+        right: { label: "국고를 풀어 남부 상단에서 긴급 수입하라!", fx: { treasury: -18, people: 16, military: 6 } },
+      },
+      {
+        tag: "반란군 밀사의 제안",
+        speaker: "붉은 깃발 밀사",
+        role: "지하 농민 해방군",
+        text: "국경 너머 공국의 농민 반란군이 무기를 지원해 달라고 합니다. 성공하면 이웃 공국이 약화되지만 들키면 전쟁입니다.",
+        left:  { label: "위험한 불장난이다. 밀사를 체포하라.", fx: { military: 8, faith: 8, people: -10 } },
+        right: { label: "은밀히 무기를 대주고 첩보망을 깔아라!", fx: { treasury: -12, people: 10 }, addStatus: "spyglass", badge: "👁️ 5턴 수치 투시", badgeCls: "buff" },
+      },
+      {
+        tag: "시간의 모래시계 상인",
+        speaker: "얼굴 없는 골동품상",
+        role: "미지의 행상",
+        text: "이 모래시계를 뒤집으면 모든 부정적 저주가 사라지고 금고가 3년간 절대 줄어들지 않습니다. 대신 신앙을 조금 바치셔야 합니다.",
+        left:  { label: "수상한 물건이다. 쫓아내라.", fx: { faith: 10, people: 4 } },
+        right: { label: "거래한다! 모래시계를 뒤집어라!", fx: { faith: -14 }, addStatus: "goldVault", special: "cure_debuffs", badge: "✨ 정화 + 🔒 금고보호", badgeCls: "buff" },
+      },
+      {
+        tag: "붉은 달의 밤",
+        speaker: "궁정 점성술사",
+        role: "성채 첨탑",
+        text: "하늘에 붉은 달이 떴습니다! 오늘 밤 군대를 이끌고 야간 기습을 감행하면 전설적인 승리를 거두거나 참패할 것입니다.",
+        left:  { label: "성문을 굳게 걸어 잠그고 밤을 넘겨라.", fx: { faith: 8, military: -6, people: 6 } },
+        right: { label: "붉은 달 아래 기습을 감행하라!", fx: {}, gamble: { chance: 0.55, winFx: { military: 24, treasury: 16 }, loseFx: { military: -20, people: -12 }, winMsg: "붉은 달의 대승! 적 요새를 단숨에 함락했습니다!", loseMsg: "매복에 걸려 큰 피해를 입고 퇴각했습니다..." }, badge: "🎲 55% 야간 기습", badgeCls: "gamble" },
       },
     ];
 
@@ -913,8 +1268,12 @@
       year: 0,
       hcYear: 5888,
       best: Number(localStorage.getItem("arcadia_reigns_best") || 0),
+      deathDex: new Set(JSON.parse(localStorage.getItem("arcadia_reigns_deaths") || "[]")),
       gauges: { faith: 50, people: 50, military: 50, treasury: 50 },
       relics: [],
+      effects: [],      // [{ id, name, kind, turns, desc, ... }]
+      queuedCards: [],  // [{ dueTurn, card }]
+      completedDecrees: new Set(),
       card: null,
       seenCore: new Set(),
       canonPool: [],
@@ -923,13 +1282,15 @@
       locked: false,
     };
 
-    // Load real 10,000-Year World-Bible archive events (Eras 1, 6, 10) & 500 relics in background!
+    // Load real 10,000-Year World-Bible archive events across 4 Eras (600+ events) & 500 relics in background!
     Promise.all([
+      fetch("./world-bible/era_01.jsonl").then((r) => r.ok ? r.text() : "").catch(() => ""),
+      fetch("./world-bible/era_04.jsonl").then((r) => r.ok ? r.text() : "").catch(() => ""),
       fetch("./world-bible/era_06.jsonl").then((r) => r.ok ? r.text() : "").catch(() => ""),
       fetch("./world-bible/era_10.jsonl").then((r) => r.ok ? r.text() : "").catch(() => ""),
       fetch("./world-bible/legendary_relics.json").then((r) => r.ok ? r.json() : []).catch(() => []),
-    ]).then(([era6, era10, rels]) => {
-      [era6, era10].forEach((txt) => {
+    ]).then(([era1, era4, era6, era10, rels]) => {
+      [era1, era4, era6, era10].forEach((txt) => {
         if (!txt) return;
         const lines = txt.split(/\r?\n/).filter(Boolean);
         const step = Math.max(1, Math.floor(lines.length / 150));
@@ -940,25 +1301,55 @@
       if (Array.isArray(rels)) STATE.relicPool = rels;
     });
 
+    function addStatusEffect(statusId) {
+      const def = STATUS_CATALOG[statusId];
+      if (!def) return;
+      const existing = STATE.effects.find((e) => e.id === statusId);
+      if (existing) {
+        existing.turns = def.turns;
+      } else {
+        STATE.effects.push({ id: statusId, ...def });
+      }
+      showToast(`임시 효과 발동: ${def.name} (${def.turns}턴 · ${def.desc})`);
+    }
+
+    function hasEffectFlag(flag) {
+      return STATE.effects.some((e) => Boolean(e[flag]));
+    }
+
+    function getCurrentDecree() {
+      return DECREES.find((d) => !STATE.completedDecrees.has(d.id)) || null;
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function renderGauges(previewFx = null) {
       const row = document.getElementById("gaugesRow");
+      const showExact = hasEffectFlag("revealExact");
       row.innerHTML = GAUGE_META.map((m) => {
         const v = STATE.gauges[m.key];
         const warn = v <= 18 || v >= 82;
+        const frozen = STATE.effects.some((e) => e.freezeKey === m.key || e.protectDrop === m.key);
         const delta = previewFx ? (previewFx[m.key] || 0) : 0;
-        const dotCls = delta === 0 ? "" : Math.abs(delta) >= 14 ? "dot big" : "dot small";
+        let previewHtml = "";
+        if (delta !== 0) {
+          if (showExact) {
+            previewHtml = `<span class="preview-num ${delta > 0 ? "pos" : "neg"}">${delta > 0 ? "+" : ""}${delta}</span>`;
+          } else {
+            const dotCls = Math.abs(delta) >= 14 ? "dot big" : "dot small";
+            previewHtml = `<span class="${dotCls}"></span>`;
+          }
+        }
         return `
           <div class="gauge">
-            <div class="preview-dot">${dotCls ? `<span class="${dotCls}"></span>` : ""}</div>
-            <div class="g-bar-wrap ${warn ? "warn" : ""}">
+            <div class="preview-dot">${previewHtml}</div>
+            <div class="g-bar-wrap ${warn ? "warn" : ""} ${frozen ? "frozen" : ""}">
               <div class="g-fill" style="height:${v}%;background:${m.color}"></div>
               <span class="g-icon">${m.icon}</span>
             </div>
@@ -970,9 +1361,29 @@
       document.getElementById("rulerLabel").innerHTML = `제${STATE.dynasty}대 철하 백작 <b>${STATE.rulerName}</b>`;
       document.getElementById("yearVal").textContent = STATE.year;
       document.getElementById("bestVal").textContent = STATE.best;
+      document.getElementById("deathDexVal").textContent = `${STATE.deathDex.size}/8`;
+
+      // Render active temporary status pills
+      const sb = document.getElementById("statusBar");
+      sb.innerHTML = STATE.effects.map((e) => `
+        <span class="status-pill ${e.kind}" title="${e.desc}">
+          ${e.name} <span class="turns">${e.turns}T</span>
+        </span>
+      `).join("");
+
+      // Render active Royal Decree
+      const db = document.getElementById("decreeBar");
+      const dec = getCurrentDecree();
+      if (dec) {
+        db.style.display = "flex";
+        db.innerHTML = `<span>📜 <b>국정 과제:</b> ${dec.text}</span><span style="color:var(--gold)">${STATE.completedDecrees.size}/${DECREES.length}</span>`;
+      } else {
+        db.style.display = "flex";
+        db.innerHTML = `<span>👑 <b>모든 국정 과제 완수!</b> 아르카디아의 전설적인 성군입니다.</span>`;
+      }
 
       const rs = document.getElementById("relicStrip");
-      rs.innerHTML = STATE.relics.map((r) => `<span class="relic-pill">${r.name} (${r.buffText})</span>`).join("");
+      rs.innerHTML = STATE.relics.map((r) => `<span class="relic-pill">🏺 ${r.name} (${r.buffText})</span>`).join("");
     }
 
     function makeCanonCard() {
@@ -981,24 +1392,27 @@
       const cat = ev.category || "전쟁·공성";
       const actor = (ev.actors && ev.actors[0]) || "대륙 전령";
 
-      // Generate balanced thematic tradeoffs per category
+      // Generate balanced thematic tradeoffs & occasional temporary effects per category
       let left, right;
       if (cat === "전쟁·공성") {
         left  = { label: "방어선을 굳히고 협상하라.", fx: { military: -10, treasury: -8, people: 12, faith: 6 } };
-        right = { label: "전군 출격해 정면 격파하라!", fx: { military: 15, treasury: -12, people: -8 } };
+        right = { label: "전군 출격해 정면 격파하라!", fx: { military: 14, treasury: -12, people: -6 }, addStatus: Math.random() < 0.35 ? "martial" : null, badge: "⚔️ 계엄 가능", badgeCls: "" };
       } else if (cat === "종교·이단") {
         left  = { label: "세속 법으로 중립을 지켜라.", fx: { faith: -14, people: 10, treasury: 8 } };
-        right = { label: "교단의 정화 의식을 지원하라.", fx: { faith: 16, people: -10, treasury: -8 } };
+        right = { label: "교단의 정화 의식을 지원하라.", fx: { faith: 14, people: -8, treasury: -8 }, addStatus: Math.random() < 0.35 ? "faithShield" : null, badge: "🛡️ 결계 가능", badgeCls: "buff" };
       } else if (cat === "교역·발명") {
         left  = { label: "관세를 높여 국고부터 채워라.", fx: { treasury: 16, people: -12, faith: -4 } };
-        right = { label: "투자해 영지 번영을 이끌어라.", fx: { treasury: -12, people: 14, military: 6 } };
+        right = { label: "투자해 영지 번영을 이끌어라.", fx: { treasury: -12, people: 12 }, addStatus: Math.random() < 0.4 ? "tradeBoom" : null, badge: "📈 호황 가능", badgeCls: "buff" };
       } else if (cat === "재해·기근") {
-        left  = { label: "성채 비축분만 지키고 봉쇄하라.", fx: { people: -16, military: 8, treasury: 10 } };
+        left  = { label: "성채 비축분만 지키고 봉쇄하라.", fx: { people: -14, military: 8, treasury: 10 }, addStatus: Math.random() < 0.4 ? "frost" : null, badge: "❄️ 기근 위험", badgeCls: "debuff" };
         right = { label: "국고를 풀어 즉각 구휼에 나서라.", fx: { people: 18, treasury: -15, faith: 8 } };
       } else {
-        left  = { label: "신중히 관망하며 비밀을 캐라.", fx: { faith: -8, treasury: 10, military: -6, people: 6 } };
+        left  = { label: "신중히 관망하며 첩보를 수집하라.", fx: { faith: -6, treasury: 8, people: 6 }, addStatus: Math.random() < 0.35 ? "spyglass" : null, badge: "👁️ 첩보 가능", badgeCls: "buff" };
         right = { label: "과감히 개입해 주도권을 쥐어라!", fx: { military: 12, faith: 8, treasury: -12, people: -6 } };
       }
+
+      if (!left.addStatus) delete left.badge;
+      if (!right.addStatus) delete right.badge;
 
       return {
         tag: `정사 아카이브 · HC ${ev.year}년 · ${ev.regionName}`,
@@ -1026,7 +1440,7 @@
         role: `${r.regionName} 발굴단`,
         text: `전설 유물 「${r.name}」이 발굴되었습니다! 국고를 들여 영지 보물고에 보관하시겠습니까? (${b.buffText} 영구 효과)`,
         left:  { label: "경매에 팔아 국고를 채워라.", fx: { treasury: 18, faith: -6 } },
-        right: { label: "보물고에 영구 보관하라!", fx: { treasury: -12, faith: 8 }, grantRelic: { name: r.name, ...b } },
+        right: { label: "보물고에 영구 보관하라!", fx: { treasury: -12, faith: 8 }, grantRelic: { name: r.name, ...b }, badge: "🏺 영구 유물", badgeCls: "buff" },
       };
     }
 
@@ -1041,9 +1455,14 @@
     function nextCard() {
       STATE.turn++;
       let card;
-      if (STATE.turn % 7 === 0 && STATE.relicPool.length && STATE.relics.length < 3) {
+
+      // Priority 1: Queued multi-turn story chain event!
+      const dueIdx = STATE.queuedCards.findIndex((q) => q.dueTurn <= STATE.turn);
+      if (dueIdx >= 0) {
+        card = STATE.queuedCards.splice(dueIdx, 1)[0].card;
+      } else if (STATE.turn % 7 === 0 && STATE.relicPool.length && STATE.relics.length < 3) {
         card = makeRelicCard();
-      } else if (STATE.turn % 2 === 0 && STATE.canonPool.length) {
+      } else if (STATE.turn % 3 === 0 && STATE.canonPool.length) {
         card = makeCanonCard();
       } else {
         card = pickFreshCoreCard();
@@ -1057,6 +1476,8 @@
       document.getElementById("cardRole").textContent = card.role;
       document.getElementById("lblLeft").textContent = card.left.label;
       document.getElementById("lblRight").textContent = card.right.label;
+      document.getElementById("tagLeft").innerHTML = card.left.badge ? `<span class="fx-badge ${card.left.badgeCls || ""}">${card.left.badge}</span>` : "";
+      document.getElementById("tagRight").innerHTML = card.right.badge ? `<span class="fx-badge ${card.right.badgeCls || ""}">${card.right.badge}</span>` : "";
 
       const el = document.getElementById("cardEl");
       el.classList.remove("dragging");
@@ -1071,6 +1492,27 @@
       STATE.locked = false;
     }
 
+    function applyGaugeDelta(key, rawDelta) {
+      let d = rawDelta;
+      // Shields & freezes
+      if (STATE.effects.some((e) => e.freezeKey === key)) return;
+      if (d < 0 && STATE.effects.some((e) => e.protectDrop === key)) return;
+
+      // Multipliers from active temporary effects
+      STATE.effects.forEach((e) => {
+        if (e.allMult) d = Math.round(d * e.allMult);
+        if (d < 0 && e.lossMult) d = Math.round(d * e.lossMult);
+        if (d > 0 && e.gainMultKey === key && e.gainMultVal) d = Math.round(d * e.gainMultVal);
+      });
+
+      // Passive Relic mitigation (-25% drops)
+      if (d < 0 && STATE.relics.some((r) => r.key === key)) {
+        d = Math.round(d * 0.75);
+      }
+
+      STATE.gauges[key] = Math.max(0, Math.min(100, STATE.gauges[key] + d));
+    }
+
     function applyChoice(side) {
       if (STATE.locked || !STATE.card) return;
       STATE.locked = true;
@@ -1082,18 +1524,76 @@
       el.style.transform = `translate(${side === "left" ? -420 : 420}px, 40px) rotate(${side === "left" ? -24 : 24}deg)`;
       el.style.opacity = "0";
 
-      // Apply gauge changes with passive Relic mitigation
+      // 1) Base gauge changes
       for (const [k, rawDelta] of Object.entries(ch.fx || {})) {
-        let d = rawDelta;
-        if (d < 0 && STATE.relics.some((r) => r.key === k)) {
-          d = Math.round(d * 0.75);
-        }
-        STATE.gauges[k] = Math.max(0, Math.min(100, STATE.gauges[k] + d));
+        applyGaugeDelta(k, rawDelta);
       }
+
+      // 2) Gamble resolution
+      if (ch.gamble) {
+        const won = Math.random() < ch.gamble.chance;
+        const gFx = won ? ch.gamble.winFx : ch.gamble.loseFx;
+        for (const [k, rawDelta] of Object.entries(gFx || {})) {
+          applyGaugeDelta(k, rawDelta);
+        }
+        beep(won ? 680 : 180, 0.16, won ? "sine" : "sawtooth", 0.1);
+        showToast(won ? `🎲 대성공! ${ch.gamble.winMsg}` : `🎲 실패! ${ch.gamble.loseMsg}`);
+      }
+
+      // 3) Special Instant Mechanics
+      if (ch.special === "balance") {
+        let worstKey = "faith", maxDist = -1;
+        for (const m of GAUGE_META) {
+          const dist = Math.abs(STATE.gauges[m.key] - 50);
+          if (dist > maxDist) { maxDist = dist; worstKey = m.key; }
+        }
+        STATE.gauges[worstKey] = 50;
+        beep(600, 0.16, "sine", 0.1);
+        showToast(`⚖️ 균형의 기적! [${GAUGE_META.find((m) => m.key === worstKey).label}] 게이지가 50%로 복원되었습니다!`);
+      } else if (ch.special === "swap_ft") {
+        const tmp = STATE.gauges.faith;
+        STATE.gauges.faith = STATE.gauges.treasury;
+        STATE.gauges.treasury = tmp;
+        showToast("🔄 성속 전도! 신앙과 국고 수치가 맞바뀌었습니다!");
+      } else if (ch.special === "swap_pm") {
+        const tmp = STATE.gauges.people;
+        STATE.gauges.people = STATE.gauges.military;
+        STATE.gauges.military = tmp;
+        showToast("🔄 민병대 전환! 민심과 군사 수치가 맞바뀌었습니다!");
+      } else if (ch.special === "cure_debuffs") {
+        const before = STATE.effects.length;
+        STATE.effects = STATE.effects.filter((e) => e.kind !== "debuff");
+        const removed = before - STATE.effects.length;
+        beep(640, 0.14, "sine", 0.09);
+        showToast(removed > 0 ? `✨ 정화 완료! 부정적 효과 ${removed}개를 모두 제거했습니다!` : "✨ 영지에 정화의 빛이 감돕니다!");
+      }
+
+      // 4) Tick existing temporary status effects (per-turn effects & countdown)
+      STATE.effects.forEach((e) => {
+        if (e.perTurn) {
+          for (const [k, delta] of Object.entries(e.perTurn)) {
+            applyGaugeDelta(k, delta);
+          }
+        }
+        e.turns -= 1;
+      });
+      STATE.effects = STATE.effects.filter((e) => e.turns > 0);
+
+      // 5) Add new temporary status effect from this choice
+      if (ch.addStatus) {
+        addStatusEffect(ch.addStatus);
+      }
+
+      // 6) Queue delayed follow-up story card
+      if (ch.queueAfter && ch.queueAfter.card) {
+        STATE.queuedCards.push({ dueTurn: STATE.turn + (ch.queueAfter.delay || 3), card: ch.queueAfter.card });
+      }
+
+      // 7) Grant permanent relic
       if (ch.grantRelic) {
         STATE.relics.push(ch.grantRelic);
         beep(660, 0.16, "sine", 0.1);
-        showToast(`전설 유물 획득: ${ch.grantRelic.name} (${ch.grantRelic.buffText})`);
+        showToast(`🏺 전설 유물 획득: ${ch.grantRelic.name} (${ch.grantRelic.buffText})`);
       }
 
       STATE.year += 1;
@@ -1102,9 +1602,27 @@
         STATE.best = STATE.year;
         localStorage.setItem("arcadia_reigns_best", String(STATE.best));
       }
+
+      // 8) Check Royal Decree completion
+      const curDec = getCurrentDecree();
+      if (curDec && curDec.check(STATE)) {
+        STATE.completedDecrees.add(curDec.id);
+        beep(740, 0.18, "sine", 0.11);
+        if (curDec.rewardStatus) {
+          addStatusEffect(curDec.rewardStatus);
+        } else {
+          // Gentle harmony nudge toward 50
+          GAUGE_META.forEach((m) => {
+            if (STATE.gauges[m.key] < 50) STATE.gauges[m.key] = Math.min(50, STATE.gauges[m.key] + 5);
+            else if (STATE.gauges[m.key] > 50) STATE.gauges[m.key] = Math.max(50, STATE.gauges[m.key] - 5);
+          });
+        }
+        showToast(`📜 ${curDec.rewardMsg}`);
+      }
+
       renderGauges(null);
 
-      // Check 8 death conditions
+      // 9) Check 8 death conditions
       let deathKey = null;
       for (const m of GAUGE_META) {
         if (STATE.gauges[m.key] <= 0) { deathKey = `${m.key}_low`; break; }
@@ -1113,9 +1631,11 @@
 
       setTimeout(() => {
         if (deathKey) {
+          STATE.deathDex.add(deathKey);
+          localStorage.setItem("arcadia_reigns_deaths", JSON.stringify([...STATE.deathDex]));
           beep(130, 0.35, "sawtooth", 0.12);
           const d = DEATH_ENDINGS[deathKey];
-          document.getElementById("overCauseTag").textContent = `HC ${STATE.hcYear}년 · 제${STATE.dynasty}대 ${STATE.rulerName}의 몰락`;
+          document.getElementById("overCauseTag").textContent = `HC ${STATE.hcYear}년 · 제${STATE.dynasty}대 ${STATE.rulerName}의 몰락 (사망 도감 ${STATE.deathDex.size}/8)`;
           document.getElementById("overTitle").textContent = d.title;
           document.getElementById("overDesc").textContent = d.desc;
           document.getElementById("overYears").textContent = `${STATE.year}년`;
@@ -1195,6 +1715,9 @@
       STATE.year = 0;
       STATE.turn = 0;
       STATE.relics = [];
+      STATE.effects = [];
+      STATE.queuedCards = [];
+      STATE.completedDecrees.clear();
       STATE.gauges = { faith: 50, people: 50, military: 50, treasury: 50 };
       document.getElementById("overOverlay").classList.remove("show");
       nextCard();
