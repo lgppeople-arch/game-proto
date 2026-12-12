@@ -215,6 +215,9 @@
       tlPage: 1,
       figQuery: "",
       figKind: "ALL",
+      figRace: "ALL",
+      figRank: "ALL",
+      figSort: "power",
       relQuery: "",
       relRarity: "ALL",
       dunQuery: "",
@@ -405,42 +408,112 @@
     async function renderFigures() {
       const data = await ensureData("figures", "dynasties_figures.json");
       const q = STATE.figQuery.trim().toLowerCase();
-      const list = data.filter((f) => {
+      let list = data.filter((f) => {
         if (STATE.figKind !== "ALL" && f.kind !== STATE.figKind) return false;
-        if (q && !`${f.name} ${f.primaryRegion} ${f.span} ${(f.notableEvents||[]).map(e=>e.title).join(" ")}`.toLowerCase().includes(q)) return false;
+        if (STATE.figRace !== "ALL" && f.race !== STATE.figRace) return false;
+        if (STATE.figRank !== "ALL" && f.rank !== STATE.figRank) return false;
+        if (q) {
+          const hay = `${f.name} ${f.race||""} ${f.archetype||""} ${f.primaryRegion} ${(f.traits||[]).join(" ")} ${f.flaw||""} ${f.equipment?.weapon||""} ${f.equipment?.relic||""} ${(f.talents||[]).map(t=>t.name).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
-      }).slice(0, 120);
+      });
+      if (STATE.figSort === "power") list = list.slice().sort((a, b) => (b.powerRating || 0) - (a.powerRating || 0));
+      const shown = list.slice(0, 120);
+
+      const statBar = (lbl, val, col) => `
+        <div style="display:flex;align-items:center;gap:6px;font-size:11.5px">
+          <span style="width:32px;color:var(--muted)">${lbl}</span>
+          <div style="flex:1;height:6px;background:#0a0d14;border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)">
+            <div style="width:${Math.min(100, val||0)}%;height:100%;background:${col}"></div>
+          </div>
+          <b style="width:22px;text-align:right;color:var(--text)">${val||0}</b>
+        </div>`;
 
       document.getElementById("app").innerHTML = `
         <div class="controls">
+          <select id="figRankSel">
+            <option value="ALL" ${STATE.figRank==="ALL"?"selected":""}>전체 등급 (${data.length})</option>
+            <option value="신화급" ${STATE.figRank==="신화급"?"selected":""}>신화급 (Top 30)</option>
+            <option value="전설급" ${STATE.figRank==="전설급"?"selected":""}>전설급</option>
+            <option value="영웅급" ${STATE.figRank==="영웅급"?"selected":""}>영웅급</option>
+            <option value="명장급" ${STATE.figRank==="명장급"?"selected":""}>명장급</option>
+          </select>
+          <select id="figRaceSel">
+            <option value="ALL" ${STATE.figRace==="ALL"?"selected":""}>전체 종족</option>
+            <option value="인간" ${STATE.figRace==="인간"?"selected":""}>인간</option>
+            <option value="엘프" ${STATE.figRace==="엘프"?"selected":""}>엘프</option>
+            <option value="드워프" ${STATE.figRace==="드워프"?"selected":""}>드워프</option>
+            <option value="신마족" ${STATE.figRace==="신마족"?"selected":""}>신마족</option>
+            <option value="나흐마 역병족" ${STATE.figRace==="나흐마 역병족"?"selected":""}>나흐마 역병족</option>
+            <option value="태고 거인·정령" ${STATE.figRace==="태고 거인·정령"?"selected":""}>태고 거인·정령</option>
+          </select>
           <select id="figKindSel">
-            <option value="ALL" ${STATE.figKind==="ALL"?"selected":""}>전체 500선</option>
+            <option value="ALL" ${STATE.figKind==="ALL"?"selected":""}>인물 + 세력</option>
             <option value="역사 인물" ${STATE.figKind==="역사 인물"?"selected":""}>역사 인물</option>
             <option value="세력·가문" ${STATE.figKind==="세력·가문"?"selected":""}>세력 · 가문</option>
           </select>
-          <input id="figSearch" type="text" value="${esc(STATE.figQuery)}" placeholder="인물명, 가문명, 지역 검색..." />
+          <select id="figSortSel">
+            <option value="power" ${STATE.figSort==="power"?"selected":""}>종합 전투력순</option>
+            <option value="score" ${STATE.figSort==="score"?"selected":""}>역사 비중순</option>
+          </select>
+          <input id="figSearch" type="text" value="${esc(STATE.figQuery)}" placeholder="이름, 종족, 무기, 특성, 재능 검색..." />
           <button class="btn" id="figBtn">검색</button>
         </div>
+        <div class="pager"><span>검색 결과 <b>${list.length}명</b> (상위 ${shown.length}명 표시)</span></div>
         <div class="grid-2">
-          ${list.map((f) => `
+          ${shown.map((f) => `
             <div class="card">
               <div class="card-head">
-                <h3 class="card-title">${esc(f.name)}</h3>
-                <span class="pill">${esc(f.kind)}</span>
+                <div>
+                  <h3 class="card-title">${esc(f.name)}</h3>
+                  <div style="font-size:11.5px;color:var(--muted)">${esc(f.archetype || f.kind)} · ${esc(f.primaryRegion)}</div>
+                </div>
+                <div style="display:flex;gap:5px;align-items:center">
+                  <span class="pill ${f.rank==="신화급"?"major":""}">${esc(f.rank || "")}</span>
+                  <span class="pill" style="background:rgba(246,220,155,0.2)">전투력 ${f.powerRating || 0}</span>
+                </div>
               </div>
               <div class="meta">
-                <span class="pill region">${esc(f.primaryRegion)}</span>
+                <span class="pill region">${esc(f.race || "인간")}</span>
                 <span class="pill cat">활동: ${esc(f.span)}</span>
                 <span class="pill">기록 ${f.appearances}건</span>
               </div>
-              <div class="narr">
-                ${(f.notableEvents || []).slice(0, 3).map((ev) => `<div><b>HC ${ev.year}년</b>${esc(ev.title)}</div>`).join("")}
+              ${f.stats ? `
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;background:rgba(8,11,18,0.65);padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06)">
+                ${statBar("무력", f.stats.might, "#e0525e")}
+                ${statBar("전술", f.stats.tactics, "#e8a848")}
+                ${statBar("통솔", f.stats.command, "#d9b25f")}
+                ${statBar("마력", f.stats.arcana, "#9c7bf5")}
+                ${statBar("외교", f.stats.diplomacy, "#56c98e")}
+                ${statBar("모략", f.stats.intrigue, "#6cb8f5")}
+              </div>` : ""}
+              ${f.equipment ? `
+              <div style="font-size:12px;color:#d6dfec;background:rgba(217,178,95,0.06);padding:7px 10px;border-radius:7px;border:1px solid rgba(217,178,95,0.18)">
+                <div><b style="color:var(--gold)">무기:</b> ${esc(f.equipment.weapon)}</div>
+                <div><b style="color:var(--gold)">방어구:</b> ${esc(f.equipment.armor)}</div>
+                <div><b style="color:var(--gold)">성유물:</b> ${esc(f.equipment.relic)}</div>
+              </div>` : ""}
+              ${f.talents ? `
+              <div class="meta">
+                ${f.talents.map((t) => `<span class="pill">${esc(t.name)} ${"★".repeat(t.stars)}</span>`).join("")}
+              </div>` : ""}
+              ${f.traits ? `
+              <div class="meta">
+                ${f.traits.map((tr) => `<span class="pill cat">${esc(tr)}</span>`).join("")}
+                ${f.flaw ? `<span class="pill major">결함: ${esc(f.flaw)}</span>` : ""}
+              </div>` : ""}
+              <div class="narr" style="font-size:12px;border-top:1px solid rgba(255,255,255,0.07);padding-top:6px">
+                ${(f.notableEvents || []).slice(0, 2).map((ev) => `<div><b>HC ${ev.year}년</b>${esc(ev.title)}</div>`).join("")}
               </div>
             </div>
           `).join("")}
         </div>
       `;
+      document.getElementById("figRankSel").onchange = (e) => { STATE.figRank = e.target.value; renderFigures(); };
+      document.getElementById("figRaceSel").onchange = (e) => { STATE.figRace = e.target.value; renderFigures(); };
       document.getElementById("figKindSel").onchange = (e) => { STATE.figKind = e.target.value; renderFigures(); };
+      document.getElementById("figSortSel").onchange = (e) => { STATE.figSort = e.target.value; renderFigures(); };
       document.getElementById("figBtn").onclick = () => { STATE.figQuery = document.getElementById("figSearch").value; renderFigures(); };
       document.getElementById("figSearch").onkeydown = (e) => { if (e.key === "Enter") { STATE.figQuery = e.target.value; renderFigures(); } };
     }
