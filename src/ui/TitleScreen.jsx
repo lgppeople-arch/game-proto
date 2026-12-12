@@ -117,6 +117,15 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
             </span>
             <ChevronRight size={16} className="aaa-menu-arrow" />
           </a>
+
+          <a className="aaa-menu-btn" href="./basketball.html" style={{ textDecoration: "none" }}>
+            <span className="aaa-menu-ic">🏀</span>
+            <span className="aaa-menu-copy">
+              <b>평행세계 스핀오프 · ABL 프로농구 리그</b>
+              <small>6종족 구단주 매니저 & 라이브 2D 코트 시뮬레이션</small>
+            </span>
+            <ChevronRight size={16} className="aaa-menu-arrow" />
+          </a>
         </nav>
 
         <footer className="aaa-title-footer">
