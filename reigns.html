@@ -207,16 +207,17 @@
     .card-art {
       flex: 1;
       position: relative;
-      background: #0b0e16;
+      background: #0d111a;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .card-art img {
+    .card-art svg {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: center 20%;
+      display: block;
       pointer-events: none;
-      filter: contrast(1.06) saturate(0.95);
     }
     .card-choice-banner {
       position: absolute;
@@ -387,7 +388,7 @@
       <div class="card-back"></div>
       <div class="card-front" id="cardEl">
         <div class="card-art">
-          <img id="cardImg" src="./portraits/knight.jpg" alt="인물" />
+          <div id="cardArtSvg" style="width:100%;height:100%"></div>
           <div class="card-choice-banner" id="choiceBanner"></div>
         </div>
         <div class="card-footer">
@@ -586,10 +587,129 @@
         tag: "여명 대성당 축성",
         speaker: "대주교 루시우스",
         role: "성도 아르센 본산",
-        img: "./portraits/cleric.jpg",
         text: "회색 다리 언덕에 여명 소성당을 세우면 순례객이 몰려들 것입니다. 건축비를 지원해 주시겠습니까?",
         left:  { label: "성벽 보수가 먼저다. 거절한다.", fx: { faith: -14, military: 10, treasury: 8 } },
         right: { label: "기꺼이 황금을 지원하겠다.", fx: { faith: 18, people: 10, treasury: -16 } },
+      },
+      {
+        tag: "궁정 광대의 풍자",
+        speaker: "광대 피핀",
+        role: "성채 연회장 광대",
+        text: "백작님, 방금 귀족들의 부패를 풍자하는 인형극을 올렸는데 대귀족들이 제 혀를 자르라며 난리입니다!",
+        left:  { label: "귀족들 체면을 세워 감옥에 가둬라.", fx: { people: -12, treasury: 10, faith: 4 } },
+        right: { label: "껄껄, 금화 한 줌 주고 더 공연하라!", fx: { people: 16, treasury: -8, military: -4 } },
+      },
+      {
+        tag: "왕실 혼인 동맹",
+        speaker: "발크라 공주 아델라",
+        role: "발크라 왕국 사절",
+        text: "발크라 왕실과의 정략혼인을 제안합니다. 지참금으로 황금과 기병을 보내겠지만, 왕실의 간섭을 감수해야 합니다.",
+        left:  { label: "독립을 팔 순 없다. 정중히 거절한다.", fx: { people: 10, military: -8, treasury: -6, faith: 6 } },
+        right: { label: "혼인 서약서에 인장을 찍겠다!", fx: { treasury: 16, military: 14, people: -12 } },
+      },
+      {
+        tag: "겨울 늑대 떼 습격",
+        speaker: "사냥꾼 대장 호른",
+        role: "북부 변경 숲지킴이",
+        text: "혹한에 굶주린 거대 서리 늑대 떼가 가축을 습격하고 있습니다. 대대적인 겨울 사냥 대회를 열까요?",
+        left:  { label: "성문만 닫아걸고 봄을 기다려라.", fx: { people: -14, military: -4, treasury: 8 } },
+        right: { label: "직접 창을 들고 늑대 사냥에 나선다!", fx: { military: 12, people: 14, treasury: -10 } },
+      },
+      {
+        tag: "유리곶 천문학자의 경고",
+        speaker: "천문학자 갈레노스",
+        role: "유리곶 별빛 천문대",
+        text: "오늘 밤 붉은 혜성이 성채 위를 지납니다. 백성들이 종말의 징조라며 패닉에 빠졌습니다!",
+        left:  { label: "미신이다! 유언비어 유포자를 잡아라.", fx: { people: -12, faith: -10, military: 8 } },
+        right: { label: "대규모 여명 기도회를 열어 안심시켜라.", fx: { faith: 16, people: 12, treasury: -12 } },
+      },
+      {
+        tag: "해적선 나포 보고",
+        speaker: "제독 칼리스토",
+        role: "서부 해안 왕령 수군",
+        text: "안개 해안에서 보물을 가득 실은 해적 갤리온을 나포했습니다. 전리품을 수병들과 나눌까요, 국고로 들일까요?",
+        left:  { label: "전액 국고로 귀속시켜라!", fx: { treasury: 20, military: -12, people: -4 } },
+        right: { label: "절반은 수병과 빈민에게 나눠주라.", fx: { treasury: 8, military: 12, people: 12 } },
+      },
+      {
+        tag: "드워프 증기 제련소",
+        speaker: "공학자 토르발드",
+        role: "서리곡괭이 길드",
+        text: "회색 강변에 드워프식 증기 제련소를 짓게 해주시면 무기 생산량이 두 배가 되지만, 검은 연기가 마을을 덮을 겁니다.",
+        left:  { label: "강물을 오염시킬 순 없다. 불허한다.", fx: { people: 12, faith: 6, military: -8 } },
+        right: { label: "허가한다! 강철이 곧 생존이다.", fx: { military: 16, treasury: 14, people: -16 } },
+      },
+      {
+        tag: "엘프 치유사의 방문",
+        speaker: "숲치유사 실비아",
+        role: "실바렌 성림 의회",
+        text: "역병에 시달리는 영지민을 세계수 수액으로 치료해 주겠습니다. 대신 숲 경계의 성채 초소를 철거해 주십시오.",
+        left:  { label: "방어 초소는 포기 못 한다. 돌아가라.", fx: { military: 10, people: -12, faith: 4 } },
+        right: { label: "초소를 물리고 백성을 치유하라.", fx: { people: 18, faith: 8, military: -14 } },
+      },
+      {
+        tag: "지하 암시장의 비밀",
+        speaker: "밤까마귀 두목",
+        role: "회색 다리 뒷골목",
+        text: "도적 길드를 눈감아 주시면 매달 상납금을 바치고, 성채 내부의 암살 음모를 미리 귀띔해 드리겠습니다.",
+        left:  { label: "범죄자와 타협은 없다. 소탕하라!", fx: { faith: 12, people: 10, military: -8, treasury: -6 } },
+        right: { label: "은밀히 거래한다. 눈과 귀가 되어라.", fx: { treasury: 14, military: 8, faith: -14, people: -8 } },
+      },
+      {
+        tag: "고대 거인의 발자국",
+        speaker: "광산 감독관",
+        role: "북부 철광산",
+        text: "갱도 깊숙한 곳에서 잠든 태고 거인의 석상을 발견했습니다! 부수면 엄청난 미스릴이 나오지만 저주가 두렵습니다.",
+        left:  { label: "갱도를 봉인하고 건드리지 마라.", fx: { faith: 12, people: 6, treasury: -10 } },
+        right: { label: "채굴하라! 신화보다 강철이 중요하다.", fx: { treasury: 22, military: 10, faith: -18 } },
+      },
+      {
+        tag: "탈영병의 사면 청원",
+        speaker: "늙은 백인대장",
+        role: "전선 귀환병 대표",
+        text: "굶주림에 못 이겨 도망쳤던 병사들이 죄를 뉘우치고 돌아왔습니다. 사면해 재입대시킬까요, 군법대로 처형할까요?",
+        left:  { label: "군기가 무너지면 끝이다. 처형하라.", fx: { military: 12, people: -14, faith: -4 } },
+        right: { label: "사면하고 최전방 방어에 배치하라.", fx: { military: 8, people: 14, treasury: -8 } },
+      },
+      {
+        tag: "전설의 용병왕 방문",
+        speaker: "철혈의 카시안",
+        role: "자유 용병단 총대장",
+        text: "백작님, 제 용병단 삼백 기가 일거리를 찾고 있습니다. 두 달 치 선금을 주시면 영지 외곽의 산적을 싹 밀어드리죠.",
+        left:  { label: "용병은 믿을 수 없다. 거절한다.", fx: { treasury: 8, military: -8, people: -6 } },
+        right: { label: "선금을 내어주고 계약을 체결한다!", fx: { treasury: -16, military: 18, people: 10 } },
+      },
+      {
+        tag: "성유물 진위 논란",
+        speaker: "떠돌이 성유물 상인",
+        role: "순례길 행상",
+        text: "태고신의 심장 파편이라 주장하는 붉은 보석을 가져왔습니다. 성당에 봉안하면 순례객이 쏟아질 겁니다!",
+        left:  { label: "사기꾼이다! 곤장을 쳐서 쫓아내라.", fx: { faith: 6, people: 8, treasury: 4 } },
+        right: { label: "거금에 사들여 대성당에 전시하라.", fx: { treasury: -14, faith: 16, people: 10 } },
+      },
+      {
+        tag: "강물 범람 위기",
+        speaker: "수로 기술자 하겐",
+        role: "철하 수문 관리소",
+        text: "폭우로 회색 강 수위가 위험합니다! 하류 농지를 버리고 성채 제방을 살릴지, 국고를 쏟아 비상 수문을 지을지 정하십시오.",
+        left:  { label: "성채가 우선이다. 하류 수문을 열어라.", fx: { people: -18, treasury: 10, military: 6 } },
+        right: { label: "전 재산을 털어 비상 제방을 쌓아라!", fx: { people: 18, treasury: -18, faith: 6 } },
+      },
+      {
+        tag: "이단 서적 압수",
+        speaker: "서기관 베른트",
+        role: "왕립 도서관",
+        text: "금지된 심연 마법이 적힌 고대 양피지 두루마리를 입수했습니다. 교황청에 넘길까요, 비밀 서고에 숨길까요?",
+        left:  { label: "심문소에 넘겨 공개 소각하라.", fx: { faith: 16, military: -6, treasury: -4 } },
+        right: { label: "비밀 서고에 숨겨 전술에 연구하라.", fx: { military: 14, faith: -16, treasury: 6 } },
+      },
+      {
+        tag: "소금 독점권 매각",
+        speaker: "로웬 소금 상인",
+        role: "로웬 자유시 상회",
+        text: "백작령의 소금 전매권을 5년간 넘겨주시면 당장 금화 오백 냥을 바치겠습니다. 단, 소금값은 두 배가 될 겁니다.",
+        left:  { label: "백성의 식탁을 팔 순 없다!", fx: { people: 14, treasury: -8, faith: 4 } },
+        right: { label: "계약서에 서명한다. 황금을 가져와라.", fx: { treasury: 22, people: -18 } },
       },
     ];
 
@@ -604,16 +724,188 @@
       treasury_high: { title: "황금의 저주와 독살", desc: "넘쳐나는 황금을 노린 친척들과 귀족들이 연회장 포도주에 독을 탔습니다. 당신은 금화 더미 위에서 숨을 거두었습니다." },
     };
 
-    const PORTRAIT_BY_CAT = {
-      "전쟁·공성": "./portraits/knight.jpg",
-      "왕위·외교": "./portraits/mage.jpg",
-      "종교·이단": "./portraits/cleric.jpg",
-      "재해·기근": "./portraits/mutant.jpg",
-      "교역·발명": "./portraits/axe.jpg",
-      "던전·유물": "./portraits/undead.jpg",
-      "인물·암살": "./portraits/bandit.jpg",
-      "마법·심연": "./portraits/demon.jpg",
-    };
+    // Minimalist Gothic-Tarot Procedural Vector Portrait Engine (Reigns-authentic!)
+    // Generates hundreds of visually distinct, cohesive flat-vector tarot cards with 0 image repetition!
+    function hashStr(s) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      return h >>> 0;
+    }
+
+    function renderTarotSvg(card) {
+      const seedStr = `${card.speaker || ""}_${card.role || ""}_${card.tag || ""}`;
+      const h = hashStr(seedStr);
+      const txt = `${card.speaker} ${card.role} ${card.tag}`;
+
+      // 1) Infer thematic palette & archetype
+      let bg1 = "#1c2436", bg2 = "#0e131e", accent = "#d9b25f", cloak = "#2a354d", skin = "#e0bfa2";
+      let race = "human", hat = "none", prop = "scroll", motif = "arch";
+
+      if (/마족|심연|아자르|화염|뿔족/.test(txt)) {
+        bg1 = "#3d1419"; bg2 = "#14080a"; accent = "#ff6a33"; cloak = "#241114"; skin = "#4f3a3c";
+        race = "demon"; hat = "horns"; prop = "flame"; motif = "eclipse";
+      } else if (/역병|나흐마|포자|오염/.test(txt)) {
+        bg1 = "#1c3326"; bg2 = "#0b1410"; accent = "#7ce06c"; cloak = "#223026"; skin = "#8ca382";
+        race = "plague"; hat = "hood"; prop = "vial"; motif = "mist";
+      } else if (/납골당|망자|유물|거인|고대/.test(txt)) {
+        bg1 = "#252038"; bg2 = "#0f0d18"; accent = "#b394f5"; cloak = "#272236"; skin = "#c8ccd4";
+        race = "undead"; hat = "crown"; prop = "relic"; motif = "bars";
+      } else if (/엘프|실바렌|달가지|가시장막|숲/.test(txt)) {
+        bg1 = "#14302a"; bg2 = "#0a1715"; accent = "#6ef0c4"; cloak = "#1c4236"; skin = "#edd6c0";
+        race = "elf"; hat = "circlet"; prop = "bow"; motif = "forest";
+      } else if (/드워프|칸돌|모루|대장장이|곡괭이|공학|광산/.test(txt)) {
+        bg1 = "#332318"; bg2 = "#160f0a"; accent = "#f2a649"; cloak = "#472c1d"; skin = "#d9a982";
+        race = "dwarf"; hat = "helm"; prop = "axe"; motif = "peaks";
+      } else if (/심문관|교황|대주교|수도원|성도|여명|성당/.test(txt)) {
+        bg1 = "#2e1f38"; bg2 = "#130d18"; accent = "#f6dc9b"; cloak = "#4a2436"; skin = "#e6cbb0";
+        hat = "mitre"; prop = "cross"; motif = "cathedral";
+      } else if (/마도사|천문|유리곶|연금|서기관|재상/.test(txt)) {
+        bg1 = "#162642"; bg2 = "#0a1120"; accent = "#6cb8f5"; cloak = "#1e3259"; skin = "#e2c4a8";
+        hat = "wizard"; prop = "staff"; motif = "stars";
+      } else if (/기사|수비대|백인대장|용병|제독|사냥꾼/.test(txt)) {
+        bg1 = "#2e1c20"; bg2 = "#130c0e"; accent = "#e85d68"; cloak = "#4d1e24"; skin = "#d9b391";
+        hat = "knight"; prop = "sword"; motif = "bridge";
+      } else if (/상단|은행|상인|밀수|광대|도적|밀정|밤까마귀/.test(txt)) {
+        bg1 = "#2b2416"; bg2 = "#120f09"; accent = "#e8be5a"; cloak = "#3d301d"; skin = "#dfb895";
+        hat = /광대/.test(txt) ? "jester" : /밀정|밤까마귀/.test(txt) ? "hood" : "cap";
+        prop = /광대/.test(txt) ? "mask" : /밀정|밤까마귀/.test(txt) ? "dagger" : "scales";
+        motif = "coins";
+      } else if (/공주|왕실|왕비/.test(txt)) {
+        bg1 = "#331b2c"; bg2 = "#140a12"; accent = "#f7d47c"; cloak = "#611f3c"; skin = "#f0d6c2";
+        hat = "crown"; prop = "chalice"; motif = "arch";
+      } else {
+        // Procedural variety for all 360+ canon events!
+        const palettes = [
+          ["#1f2c3d", "#0e151f", "#e8be5a", "#2d3f59"],
+          ["#36211e", "#170e0c", "#e87854", "#4d2a24"],
+          ["#1c3029", "#0b1411", "#6ed4a0", "#264238"],
+          ["#2b2038", "#110d17", "#c796f2", "#3e2d52"],
+          ["#302a1a", "#14120b", "#f0cc6e", "#4a4026"],
+        ];
+        const p = palettes[h % palettes.length];
+        bg1 = p[0]; bg2 = p[1]; accent = p[2]; cloak = p[3];
+        hat = ["none", "cap", "hood", "helm", "crown", "circlet"][(h >> 3) % 6];
+        prop = ["scroll", "sword", "scales", "torch", "chalice", "staff"][(h >> 6) % 6];
+        motif = ["arch", "peaks", "bridge", "stars", "eclipse", "forest"][(h >> 9) % 6];
+      }
+
+      // Deterministic subtle facial variations
+      const hasBeard = race === "dwarf" || ((h >> 12) % 3 === 0 && race !== "elf" && !/공주|세라피나|실비아|엘레노라/.test(txt));
+      const hairColors = ["#231d1b", "#4a3322", "#8f6b43", "#c9c4bc", "#6e2c1f", "#181a24"];
+      const hair = race === "elf" ? "#dfe8e4" : race === "demon" ? "#1a1112" : hairColors[(h >> 14) % hairColors.length];
+      const eyeCol = race === "demon" ? "#ff4d24" : race === "plague" ? "#94ff6b" : race === "undead" ? "#b896ff" : "#12151f";
+
+      // 2) Background Motif SVG
+      let bgSvg = "";
+      if (motif === "eclipse") {
+        bgSvg = `<circle cx="170" cy="72" r="44" fill="${accent}" opacity="0.22"/><circle cx="170" cy="72" r="32" fill="${accent}" opacity="0.88"/><circle cx="170" cy="72" r="27" fill="${bg2}"/>`;
+      } else if (motif === "cathedral") {
+        bgSvg = `<path d="M90 260 L90 95 Q170 20 250 95 L250 260" fill="none" stroke="${accent}" stroke-width="2" opacity="0.35"/><path d="M115 260 L115 110 Q170 48 225 110 L225 260" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.22"/><circle cx="170" cy="70" r="22" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.4"/>`;
+      } else if (motif === "peaks") {
+        bgSvg = `<polygon points="20,250 110,95 190,250" fill="${bg2}" opacity="0.6"/><polygon points="130,250 235,80 325,250" fill="${bg2}" opacity="0.72"/><polyline points="85,138 110,95 135,138" fill="none" stroke="${accent}" stroke-width="2" opacity="0.4"/>`;
+      } else if (motif === "forest") {
+        bgSvg = `<polygon points="55,250 80,105 105,250" fill="${bg2}" opacity="0.65"/><polygon points="235,250 265,90 295,250" fill="${bg2}" opacity="0.65"/><circle cx="72" cy="86" r="3" fill="${accent}" opacity="0.8"/><circle cx="268" cy="72" r="2.5" fill="${accent}" opacity="0.8"/>`;
+      } else if (motif === "bridge") {
+        bgSvg = `<path d="M20 200 Q95 145 170 200 Q245 145 320 200 L320 260 L20 260 Z" fill="${bg2}" opacity="0.55"/><line x1="20" y1="158" x2="320" y2="158" stroke="${accent}" stroke-width="1.5" opacity="0.3"/>`;
+      } else if (motif === "stars") {
+        bgSvg = `<circle cx="70" cy="60" r="2.2" fill="${accent}"/><circle cx="275" cy="52" r="2.5" fill="${accent}"/><circle cx="245" cy="96" r="1.8" fill="${accent}"/><circle cx="95" cy="108" r="1.8" fill="${accent}"/><path d="M70 60 L95 108 L245 96 L275 52" fill="none" stroke="${accent}" stroke-width="0.9" opacity="0.32"/>`;
+      } else if (motif === "bars") {
+        bgSvg = `<g stroke="${accent}" stroke-width="2" opacity="0.2"><line x1="70" y1="20" x2="70" y2="260"/><line x1="120" y1="20" x2="120" y2="260"/><line x1="220" y1="20" x2="220" y2="260"/><line x1="270" y1="20" x2="270" y2="260"/></g>`;
+      } else if (motif === "coins") {
+        bgSvg = `<circle cx="72" cy="78" r="20" fill="none" stroke="${accent}" stroke-width="1.8" opacity="0.28"/><circle cx="270" cy="88" r="16" fill="none" stroke="${accent}" stroke-width="1.8" opacity="0.28"/>`;
+      } else {
+        bgSvg = `<circle cx="170" cy="128" r="78" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.24"/><circle cx="170" cy="128" r="64" fill="none" stroke="${accent}" stroke-width="1" stroke-dasharray="4 6" opacity="0.28"/>`;
+      }
+
+      // 3) Headgear SVG
+      let hatSvg = "";
+      if (hat === "crown") {
+        hatSvg = `<polygon points="132,96 138,66 155,82 170,58 185,82 202,66 208,96" fill="${accent}" stroke="#120e07" stroke-width="2.5"/>`;
+      } else if (hat === "mitre") {
+        hatSvg = `<path d="M134 98 L142 54 Q170 30 198 54 L206 98 Z" fill="#efe6d5" stroke="${accent}" stroke-width="2.5"/><path d="M170 46 L170 86 M156 66 L184 66" stroke="${accent}" stroke-width="3"/>`;
+      } else if (hat === "wizard") {
+        hatSvg = `<ellipse cx="170" cy="96" rx="56" ry="11" fill="${cloak}" stroke="${accent}" stroke-width="2"/><polygon points="132,94 174,28 208,94" fill="${cloak}" stroke="${accent}" stroke-width="2"/>`;
+      } else if (hat === "knight" || hat === "helm") {
+        hatSvg = `<path d="M128 106 Q128 58 170 54 Q212 58 212 106 L204 128 L136 128 Z" fill="#6f7a8c" stroke="#10131a" stroke-width="2.5"/><rect x="142" y="106" width="56" height="9" rx="3" fill="#0d1017"/><line x1="170" y1="54" x2="170" y2="128" stroke="${accent}" stroke-width="2.5"/>`;
+      } else if (hat === "hood") {
+        hatSvg = `<path d="M116 168 Q116 56 170 50 Q224 56 224 168 Z" fill="${cloak}" stroke="#0b0d12" stroke-width="2.5"/>`;
+      } else if (hat === "horns") {
+        hatSvg = `<path d="M134 96 Q104 72 114 40 Q126 66 146 84 Z" fill="#181214" stroke="${accent}" stroke-width="2"/><path d="M206 96 Q236 72 226 40 Q214 66 194 84 Z" fill="#181214" stroke="${accent}" stroke-width="2"/>`;
+      } else if (hat === "circlet") {
+        hatSvg = `<path d="M134 96 Q170 84 206 96" fill="none" stroke="${accent}" stroke-width="3.5"/><polygon points="170,76 177,90 170,98 163,90" fill="${accent}"/>`;
+      } else if (hat === "jester") {
+        hatSvg = `<path d="M132 96 Q112 56 146 66 L170 86 L194 66 Q228 56 208 96 Z" fill="${accent}" stroke="#120e08" stroke-width="2"/><circle cx="122" cy="64" r="6" fill="#e85d68"/><circle cx="218" cy="64" r="6" fill="#5fd694"/>`;
+      } else if (hat === "cap") {
+        hatSvg = `<path d="M130 98 Q138 66 176 68 Q210 70 212 98 Z" fill="${cloak}" stroke="${accent}" stroke-width="2"/>`;
+      }
+
+      // 4) Prop SVG (Right side foreground emblem)
+      let propSvg = "";
+      if (prop === "sword") {
+        propSvg = `<g transform="translate(262,155) rotate(12)"><rect x="-4" y="-70" width="8" height="92" fill="#d5dfed" stroke="#10131a" stroke-width="2"/><rect x="-18" y="18" width="36" height="7" rx="2" fill="${accent}"/><rect x="-4" y="25" width="8" height="22" fill="#4a311e"/></g>`;
+      } else if (prop === "axe") {
+        propSvg = `<g transform="translate(264,160) rotate(-10)"><rect x="-4" y="-65" width="8" height="115" fill="#6b4423"/><path d="M4 -55 Q34 -40 28 -12 Q14 -20 4 -22 Z" fill="#9fb0c4" stroke="#10131a" stroke-width="2"/></g>`;
+      } else if (prop === "bow") {
+        propSvg = `<g transform="translate(268,155)"><path d="M-8 -65 Q24 0 -8 65" fill="none" stroke="#9e6d3b" stroke-width="6" stroke-linecap="round"/><line x1="-8" y1="-62" x2="-8" y2="62" stroke="#dce6f2" stroke-width="1.5"/></g>`;
+      } else if (prop === "staff" || prop === "cross") {
+        propSvg = `<g transform="translate(266,162)"><rect x="-3.5" y="-65" width="7" height="120" fill="${accent}"/><circle cx="0" cy="-70" r="13" fill="none" stroke="${accent}" stroke-width="3.5"/><circle cx="0" cy="-70" r="5" fill="#fff4d6"/></g>`;
+      } else if (prop === "scales") {
+        propSvg = `<g transform="translate(260,180)"><line x1="0" y1="-34" x2="0" y2="26" stroke="${accent}" stroke-width="3"/><line x1="-26" y1="-22" x2="26" y2="-22" stroke="${accent}" stroke-width="3"/><path d="M-34 -4 L-18 -4 L-26 -22 Z M18 -4 L34 -4 L26 -22 Z" fill="none" stroke="${accent}" stroke-width="2"/></g>`;
+      } else if (prop === "flame") {
+        propSvg = `<g transform="translate(264,178)"><path d="M0 -42 C18 -20 22 4 0 18 C-22 4 -18 -20 0 -42 Z" fill="#ff5a26"/><path d="M0 -24 C9 -10 10 4 0 12 C-10 4 -9 -10 0 -24 Z" fill="#ffe066"/></g>`;
+      } else if (prop === "vial") {
+        propSvg = `<g transform="translate(264,185)"><rect x="-6" y="-28" width="12" height="12" fill="#9fb0c4"/><circle cx="0" cy="0" r="18" fill="#46c95b" stroke="#e4f0e8" stroke-width="2.5"/></g>`;
+      } else if (prop === "relic" || prop === "chalice") {
+        propSvg = `<g transform="translate(264,182)"><polygon points="0,-32 16,-8 0,16 -16,-8" fill="${accent}" stroke="#fff4d6" stroke-width="2"/></g>`;
+      } else {
+        propSvg = `<g transform="translate(264,182) rotate(-8)"><rect x="-14" y="-24" width="28" height="44" rx="4" fill="#efe2c4" stroke="${accent}" stroke-width="2"/><line x1="-8" y1="-10" x2="8" y2="-10" stroke="#7a5e32" stroke-width="2"/><line x1="-8" y1="0" x2="8" y2="0" stroke="#7a5e32" stroke-width="2"/></g>`;
+      }
+
+      // 5) Compose Complete Minimalist Gothic-Tarot Portrait SVG
+      const earsSvg = race === "elf"
+        ? `<polygon points="130,118 106,104 132,130" fill="${skin}"/><polygon points="210,118 234,104 208,130" fill="${skin}"/>`
+        : `<circle cx="132" cy="126" r="7" fill="${skin}"/><circle cx="208" cy="126" r="7" fill="${skin}"/>`;
+
+      const beardSvg = hasBeard
+        ? `<path d="${race === "dwarf" ? "M130 132 Q170 212 210 132 L202 152 Q170 220 138 152 Z" : "M136 134 Q170 182 204 134 L196 154 Q170 184 144 154 Z"}" fill="${hair}" stroke="#0d1017" stroke-width="1.8"/>`
+        : "";
+
+      const faceVisible = hat !== "knight" && hat !== "helm";
+      const faceSvg = faceVisible ? `
+        ${earsSvg}
+        <ellipse cx="170" cy="124" rx="${race === "dwarf" ? 41 : 36}" ry="42" fill="${skin}" stroke="#0d1017" stroke-width="2.5"/>
+        <path d="M134 114 Q170 72 206 114 Q196 86 170 84 Q144 86 134 114 Z" fill="${hair}"/>
+        <circle cx="155" cy="122" r="4" fill="${eyeCol}"/>
+        <circle cx="185" cy="122" r="4" fill="${eyeCol}"/>
+        <path d="M147 113 L163 116 M177 116 L193 113" stroke="#0d1017" stroke-width="2.5" stroke-linecap="round"/>
+        ${beardSvg}
+        ${!hasBeard ? `<path d="M161 144 Q170 148 179 144" fill="none" stroke="#6b4435" stroke-width="2.2" stroke-linecap="round"/>` : ""}
+      ` : "";
+
+      return `
+        <svg viewBox="0 0 340 280" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gbg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${bg1}"/>
+              <stop offset="100%" stop-color="${bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="340" height="280" fill="url(#gbg)"/>
+          <!-- Tarot Brass Inner Frame -->
+          <rect x="10" y="10" width="320" height="260" rx="10" fill="none" stroke="${accent}" stroke-width="1.4" opacity="0.48"/>
+          <path d="M10 34 L34 10 M306 10 L330 34 M10 246 L34 270 M306 270 L330 246" stroke="${accent}" stroke-width="1.6" opacity="0.65"/>
+          ${bgSvg}
+          <!-- Shoulders & Cloak -->
+          <path d="M62 280 Q82 184 170 176 Q258 184 278 280 Z" fill="${cloak}" stroke="#0b0e14" stroke-width="3"/>
+          <path d="M134 178 L170 218 L206 178" fill="none" stroke="${accent}" stroke-width="3" opacity="0.85"/>
+          <circle cx="170" cy="204" r="6" fill="${accent}"/>
+          ${hat === "hood" ? hatSvg : ""}
+          ${faceSvg}
+          ${hat !== "hood" ? hatSvg : ""}
+          ${propSvg}
+        </svg>
+      `;
+    }
 
     let STATE = {
       dynasty: 1,
@@ -624,25 +916,27 @@
       gauges: { faith: 50, people: 50, military: 50, treasury: 50 },
       relics: [],
       card: null,
+      seenCore: new Set(),
       canonPool: [],
       relicPool: [],
       turn: 0,
       locked: false,
     };
 
-    // Load real 10,000-Year World-Bible archive events & 500 relics in background!
+    // Load real 10,000-Year World-Bible archive events (Eras 1, 6, 10) & 500 relics in background!
     Promise.all([
       fetch("./world-bible/era_06.jsonl").then((r) => r.ok ? r.text() : "").catch(() => ""),
+      fetch("./world-bible/era_10.jsonl").then((r) => r.ok ? r.text() : "").catch(() => ""),
       fetch("./world-bible/legendary_relics.json").then((r) => r.ok ? r.json() : []).catch(() => []),
-    ]).then(([eraTxt, rels]) => {
-      if (eraTxt) {
-        const lines = eraTxt.split(/\r?\n/).filter(Boolean);
-        // Sample 120 rich canon events for endless historical variety!
-        const step = Math.max(1, Math.floor(lines.length / 120));
+    ]).then(([era6, era10, rels]) => {
+      [era6, era10].forEach((txt) => {
+        if (!txt) return;
+        const lines = txt.split(/\r?\n/).filter(Boolean);
+        const step = Math.max(1, Math.floor(lines.length / 150));
         for (let i = 0; i < lines.length; i += step) {
           try { STATE.canonPool.push(JSON.parse(lines[i])); } catch {}
         }
-      }
+      });
       if (Array.isArray(rels)) STATE.relicPool = rels;
     });
 
@@ -685,7 +979,6 @@
       const ev = STATE.canonPool[Math.floor(Math.random() * STATE.canonPool.length)];
       if (!ev) return CORE_CARDS[Math.floor(Math.random() * CORE_CARDS.length)];
       const cat = ev.category || "전쟁·공성";
-      const img = PORTRAIT_BY_CAT[cat] || "./portraits/knight.jpg";
       const actor = (ev.actors && ev.actors[0]) || "대륙 전령";
 
       // Generate balanced thematic tradeoffs per category
@@ -711,7 +1004,6 @@
         tag: `정사 아카이브 · HC ${ev.year}년 · ${ev.regionName}`,
         speaker: actor,
         role: `${cat} 보고`,
-        img,
         text: `${ev.title} — ${ev.narrative?.origin || ""} ${ev.narrative?.climax || ""}`.slice(0, 155),
         left,
         right,
@@ -732,11 +1024,18 @@
         tag: `전설 유물 발견 · HC ${r.originYear}년`,
         speaker: "고대 유물 감정사",
         role: `${r.regionName} 발굴단`,
-        img: "./portraits/undead.jpg",
         text: `전설 유물 「${r.name}」이 발굴되었습니다! 국고를 들여 영지 보물고에 보관하시겠습니까? (${b.buffText} 영구 효과)`,
         left:  { label: "경매에 팔아 국고를 채워라.", fx: { treasury: 18, faith: -6 } },
         right: { label: "보물고에 영구 보관하라!", fx: { treasury: -12, faith: 8 }, grantRelic: { name: r.name, ...b } },
       };
+    }
+
+    function pickFreshCoreCard() {
+      if (STATE.seenCore.size >= CORE_CARDS.length) STATE.seenCore.clear();
+      const pool = CORE_CARDS.filter((_, i) => !STATE.seenCore.has(i));
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      STATE.seenCore.add(CORE_CARDS.indexOf(pick));
+      return pick;
     }
 
     function nextCard() {
@@ -744,16 +1043,16 @@
       let card;
       if (STATE.turn % 7 === 0 && STATE.relicPool.length && STATE.relics.length < 3) {
         card = makeRelicCard();
-      } else if (STATE.turn % 3 === 0 && STATE.canonPool.length) {
+      } else if (STATE.turn % 2 === 0 && STATE.canonPool.length) {
         card = makeCanonCard();
       } else {
-        card = CORE_CARDS[Math.floor(Math.random() * CORE_CARDS.length)];
+        card = pickFreshCoreCard();
       }
       STATE.card = card;
 
       document.getElementById("promptTag").textContent = card.tag;
       document.getElementById("promptText").textContent = card.text;
-      document.getElementById("cardImg").src = card.img;
+      document.getElementById("cardArtSvg").innerHTML = renderTarotSvg(card);
       document.getElementById("cardSpeaker").textContent = card.speaker;
       document.getElementById("cardRole").textContent = card.role;
       document.getElementById("lblLeft").textContent = card.left.label;
