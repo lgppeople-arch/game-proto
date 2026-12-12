@@ -194,6 +194,36 @@
       background: #0b111e; color: var(--gold2); border: 1px solid var(--border);
       border-radius: 6px; padding: 3px 6px; font-size: 11px; font-weight: 700;
     }
+    .min-slider-row {
+      margin-top: 6px; display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted);
+    }
+    .min-slider-row input[type="range"] {
+      flex: 1; accent-color: var(--gold); height: 5px; cursor: pointer;
+    }
+    .min-slider-row b { color: var(--gold2); min-width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+    .chem-box {
+      margin-bottom: 12px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(8,12,20,0.72); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .chem-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chem-pill {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid rgba(74,222,128,0.45); background: rgba(74,222,128,0.12); color: #86efac;
+    }
+    .chem-pill.clash {
+      border-color: rgba(248,113,113,0.55); background: rgba(248,113,113,0.15); color: #fca5a5;
+    }
+    .pos-badge {
+      display: inline-block; font-size: 10px; font-weight: 900; padding: 1px 6px;
+      border-radius: 5px; background: rgba(229,185,92,0.16); color: var(--gold2);
+      border: 1px solid rgba(229,185,92,0.38);
+    }
+    .trait-pill {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px;
+      border-radius: 999px; background: rgba(192,132,252,0.15); color: #e9d5ff;
+      border: 1px solid rgba(192,132,252,0.4); margin-left: 3px;
+    }
     .p-meta-row { margin-top: 7px; font-size: 11px; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .train-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; margin-bottom: 12px; }
@@ -284,6 +314,7 @@
         <span>전적 <b id="statRecord">0승 0패</b></span>
         <span>서부 <b id="statRank">-위</b></span>
         <span>OVR <b id="statOvr">74</b></span>
+        <span>케미 <b id="statChem">75%</b></span>
         <span>현금 <b id="statCash">2,500G</b></span>
         <span>연봉총액 <b id="statCap">0 / 1,400G</b> <span class="cap-pill" id="capBadge">캡 여유</span></span>
         <span>우승 <b id="statRings">0회</b></span>
@@ -398,7 +429,11 @@
           </div>
           <div class="train-grid" id="drillGrid"></div>
 
-          <div style="font-size:13px;font-weight:800;color:var(--gold2)">⭐ 주전 5인 (카드 2개 클릭 시 포지션 교체)</div>
+          <div class="chem-box" id="chemBox"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+            <div style="font-size:13px;font-weight:800;color:var(--gold2)">⭐ 주전 5인 (멀티포지션 적합 슬롯만 배치 가능 · 카드 2개 클릭 시 교체)</div>
+            <div style="font-size:12px;font-weight:800" id="totalMinBadge">배정 플레이타임 합계: 240 / 240분</div>
+          </div>
           <div class="roster-grid" id="startersGrid"></div>
 
           <div style="font-size:13px;font-weight:800;color:var(--muted);margin-top:16px">🪑 벤치 멤버 (로테이션 & 부상 대체 · 방출 시 샐러리 절감)</div>
@@ -683,14 +718,87 @@
       return "scorer";
     }
 
+    // 8 Mercenary-Style Locker Room Personalities (Synergies & Clashes!)
+    const PERSONALITIES = {
+      alpha:       { id: "alpha",       label: "🔥 승부욕의 화신", desc: "4Q 클러치+4% · 단 팀 내 알파 2명 이상이면 볼 소유 반목(-14 케미)" },
+      captain:     { id: "captain",     label: "🤝 이타적 리더",   desc: "팀 케미 +12 · 라커룸 갈등 완화" },
+      stoic:       { id: "stoic",       label: "🧊 냉혈한 프로",   desc: "기복 최소 · 갈등 면역 · 팀 케미 +4" },
+      showman:     { id: "showman",     label: "🎭 괴짜 쇼맨",     desc: "홈 경기 입장수익 +15% · 군기반장과 반목(-12 케미)" },
+      drillmaster: { id: "drillmaster", label: "⚔️ 엄격한 군기반장", desc: "팀 수비 보정 +2% · 쇼맨/게으른 천재와 반목(-12 케미)" },
+      prodigy:     { id: "prodigy",     label: "💎 게으른 천재",   desc: "잠재력/폭발력↑ · 군기반장과 반목(-12 케미)" },
+      mentor:      { id: "mentor",      label: "🛡️ 충직한 베테랑", desc: "23세 이하 유망주 훈련/성장 +35% 시너지 · 팀 케미 +8" },
+      lonewolf:    { id: "lonewolf",    label: "🐺 고독한 늑대",   desc: "개인 슛+4%, 패스 자제 · 리더와 소폭 마찰(-6 케미)" },
+    };
+
+    function computeTeamChemistry(team) {
+      let score = 68;
+      const tags = [];
+      const counts = {};
+      team.roster.forEach((p) => { counts[p.personality] = (counts[p.personality] || 0) + 1; });
+
+      if (counts.captain) { score += counts.captain * 10; tags.push({ text: `🤝 리더십 시너지 (+${counts.captain * 10})`, clash: false }); }
+      if (counts.mentor) {
+        const young = team.roster.filter((p) => p.age <= 23).length;
+        if (young > 0) { score += 10; tags.push({ text: `🛡️ 베테랑 멘토링 시너지 (+10, 유망주 성장↑)`, clash: false }); }
+        else { score += 5; tags.push({ text: `🛡️ 베테랑 안정감 (+5)`, clash: false }); }
+      }
+      if (counts.stoic) { score += counts.stoic * 3; }
+      if (counts.drillmaster && !counts.showman && !counts.prodigy) {
+        score += 8; tags.push({ text: `⚔️ 철혈 규율 시너지 (+8, 수비↑)`, clash: false });
+      }
+      if (counts.showman) { tags.push({ text: `🎭 쇼맨 흥행 효과 (홈 수익↑)`, clash: false }); }
+
+      // Clashes (반목!)
+      if ((counts.alpha || 0) >= 2) {
+        score -= 14; tags.push({ text: `🔥 알파 충돌 반목 (-14, 볼 소유 갈등!)`, clash: true });
+      }
+      if (counts.drillmaster && counts.showman) {
+        score -= 12; tags.push({ text: `⚡ 군기반장 vs 쇼맨 반목 (-12)`, clash: true });
+      }
+      if (counts.drillmaster && counts.prodigy) {
+        score -= 12; tags.push({ text: `⚡ 군기반장 vs 게으른 천재 반목 (-12)`, clash: true });
+      }
+      if (counts.captain && counts.lonewolf) {
+        score -= 6; tags.push({ text: `🐺 리더 vs 고독한 늑대 마찰 (-6)`, clash: true });
+      }
+
+      // Diverse multi-race synergy (4+ distinct races on starters!)
+      const starterRaces = new Set(team.roster.slice(0, 5).map((p) => p.race));
+      if (starterRaces.size >= 4) { score += 7; tags.push({ text: `🌍 다종족 융합 시너지 (+7)`, clash: false }); }
+
+      score = clamp(score, 20, 100);
+      return { score, tags, counts };
+    }
+
+    function generateMultiPositions(primaryPos) {
+      const idx = POSITIONS.indexOf(primaryPos);
+      const list = [primaryPos];
+      // 75% chance for 2 positions, 18% chance for 3-position Swiss-Army unicorn!
+      const roll = Math.random();
+      if (roll < 0.78) {
+        const adj = [];
+        if (idx > 0) adj.push(POSITIONS[idx - 1]);
+        if (idx < 4) adj.push(POSITIONS[idx + 1]);
+        list.push(adj[Math.floor(Math.random() * adj.length)]);
+      } else if (roll < 0.94) {
+        if (idx > 0) list.push(POSITIONS[idx - 1]);
+        if (idx < 4) list.push(POSITIONS[idx + 1]);
+      }
+      return POSITIONS.filter((pos) => list.includes(pos));
+    }
+
     function createPlayer(raceId, pos, tier = 74, forcedName = null, isRookie = false) {
       const r = RACES[raceId] || RACES.human;
       const g = () => tier + rand(-9, 9);
+      const persKeys = Object.keys(PERSONALITIES);
+      const personality = isRookie && Math.random() < 0.35 ? "prodigy" : persKeys[Math.floor(Math.random() * persKeys.length)];
+      const positions = generateMultiPositions(pos);
       const p = {
         id: nextPid++,
         name: forcedName || HERO_NAME_POOL[Math.floor(Math.random() * HERO_NAME_POOL.length)],
-        race: raceId, pos, age: isRookie ? rand(19, 21) : rand(20, 32),
-        pot: isRookie ? clamp(tier + rand(4, 16), 72, 97) : clamp(tier + rand(0, 6), 70, 96),
+        race: raceId, pos, positions, age: isRookie ? rand(19, 21) : rand(20, 32),
+        pot: isRookie ? clamp(tier + rand(5, 17), 74, 98) : clamp(tier + rand(0, 6), 70, 96),
+        personality,
         t3: g(), mid: g(), fin: g(), ft: g(), pas: g(), hdl: g(), pdef: g(), idef: g(), reb: g(), ath: g(),
         role: defaultRoleFor(pos, raceId),
         targetMin: 32,
@@ -698,22 +806,25 @@
         sig: r.sigs[Math.floor(Math.random() * r.sigs.length)],
         stats: emptyStats(),
       };
-      if (raceId === "elf")    { p.t3 += 12; p.mid += 6; p.ath += 6; p.fin -= 7; p.reb -= 9; p.idef -= 6; }
-      if (raceId === "dwarf")  { p.pdef += 12; p.idef += 8; p.reb += 6; p.ath -= 4; p.t3 -= 5; }
-      if (raceId === "horned") { p.fin += 14; p.ath += 8; p.reb += 7; p.t3 -= 9; p.ft -= 8; }
-      if (raceId === "scaled") { p.reb += 15; p.idef += 14; p.fin += 9; p.t3 -= 15; p.hdl -= 10; p.ath -= 6; }
-      if (raceId === "arcane") { p.pas += 14; p.hdl += 12; p.t3 += 5; p.reb -= 10; p.idef -= 7; }
-      if (raceId === "human")  { p.mid += 5; p.ft += 7; p.pas += 4; p.pdef += 3; }
+      // Softened Race Modifiers (+4 / -2 flavor so NO race is hard-locked to one position!)
+      if (raceId === "elf")    { p.t3 += 5; p.ath += 3; p.reb -= 2; }
+      if (raceId === "dwarf")  { p.pdef += 5; p.idef += 3; p.ath -= 2; }
+      if (raceId === "horned") { p.fin += 5; p.ath += 3; p.ft -= 3; }
+      if (raceId === "scaled") { p.reb += 5; p.idef += 4; p.hdl -= 2; }
+      if (raceId === "arcane") { p.pas += 5; p.hdl += 4; p.idef -= 2; }
+      if (raceId === "human")  { p.mid += 3; p.ft += 4; p.pas += 2; }
 
-      if (pos === "PG") { p.pas += 9; p.hdl += 9; p.t3 += 4; p.reb -= 9; p.idef -= 8; }
-      if (pos === "SG") { p.t3 += 8; p.mid += 6; p.pdef += 4; p.reb -= 5; }
-      if (pos === "SF") { p.mid += 4; p.fin += 4; p.pdef += 4; p.ath += 4; }
-      if (pos === "PF") { p.fin += 7; p.reb += 7; p.idef += 6; p.hdl -= 5; }
-      if (pos === "C")  { p.reb += 11; p.idef += 10; p.fin += 8; p.t3 -= 11; p.hdl -= 8; }
+      // Primary Position Drives Archetype (allowing Elf Center, Scaled Point-Forward, etc.!)
+      if (pos === "PG") { p.pas += 9; p.hdl += 9; p.t3 += 4; p.reb -= 6; p.idef -= 6; }
+      if (pos === "SG") { p.t3 += 8; p.mid += 6; p.pdef += 4; p.reb -= 4; }
+      if (pos === "SF") { p.mid += 4; p.fin += 5; p.pdef += 5; p.ath += 4; }
+      if (pos === "PF") { p.fin += 7; p.reb += 7; p.idef += 6; p.hdl -= 3; }
+      if (pos === "C")  { p.reb += 10; p.idef += 9; p.fin += 8; p.t3 -= 5; p.hdl -= 5; }
 
-      ATTR_META.forEach((a) => p[a.key] = clamp(Math.round(p[a.key]), 35, 99));
+      if (personality === "prodigy") p.pot = clamp(p.pot + 5, 76, 99);
+
+      ATTR_META.forEach((a) => p[a.key] = clamp(Math.round(p[a.key]), 38, 99));
       p.ovr = calcOvr(p);
-      // Annual NBA-style salary (sum of 10 players ~ 1,100-1,600G vs 1,400G Cap!)
       p.annualSal = isRookie ? Math.max(55, (p.ovr - 55) * 4) : Math.max(50, Math.round((p.ovr - 58) * 11.5 + rand(-10, 15)));
       p.contractYrs = isRookie ? 3 : rand(1, 3);
       return p;
@@ -782,8 +893,16 @@
     function initLeague() {
       LEAGUE.teams = TEAMS_TEMPLATE.map((t) => {
         const roster = [];
-        for (let i = 0; i < 5; i++) roster.push(createPlayer(t.bias[i], POSITIONS[i], t.tier));
-        for (let i = 0; i < 5; i++) roster.push(createPlayer(t.bias[(i + 2) % 5], POSITIONS[i], t.tier - 6));
+        for (let i = 0; i < 5; i++) {
+          const p = createPlayer(t.bias[i], POSITIONS[i], t.tier);
+          p.targetMin = 34; // 5 starters * 34 = 170 min
+          roster.push(p);
+        }
+        for (let i = 0; i < 5; i++) {
+          const p = createPlayer(t.bias[(i + 2) % 5], POSITIONS[i], t.tier - 6);
+          p.targetMin = i < 3 ? 18 : 8; // 54 + 16 = 70 min -> Total 240 min!
+          roster.push(p);
+        }
         return { ...t, roster, w: 0, l: 0, pf: 0, pa: 0, picks: 1 };
       });
       // Populate trade partner dropdown
@@ -931,17 +1050,35 @@
       const team = side === "home" ? MATCH.home : MATCH.away;
       const onArr = side === "home" ? MATCH.homeOn : MATCH.awayOn;
       const onIds = new Set(onArr.map((s) => s.player.id));
-      const avail = team.roster.filter((p) => !p.injury && !onIds.has(p.id) && p.stm > 52);
-      if (!avail.length) return;
+      const elapsedRatio = ((MATCH.quarter - 1) * 720 + (720 - MATCH.secLeft)) / 2880;
+
       onArr.forEach((st, idx) => {
+        const slotPos = POSITIONS[idx];
         const mustSub = st.pf >= 6 || st.player.injury;
-        const targetCap = st.player.targetMin * 60;
-        const loadSub = (st.sec > targetCap && st.player.stm < 58) || (!team.isPlayer && st.player.stm < 48);
-        if (mustSub || loadSub) {
-          const rep = avail.shift();
-          if (rep) {
+        const targetSec = (st.player.targetMin ?? 30) * 60;
+        const hitTarget = st.sec >= targetSec && targetSec > 0;
+        const paceOver = st.sec > targetSec * Math.max(0.22, elapsedRatio + 0.14) && st.player.stm < 66;
+        const exhausted = st.player.stm < 44;
+
+        if (mustSub || hitTarget || paceOver || exhausted) {
+          // Pick best healthy bench player eligible for slotPos (strict multi-position!) who still wants minutes
+          const candidates = team.roster.filter((p) =>
+            !p.injury && !onIds.has(p.id) && p.positions.includes(slotPos) && (p.targetMin > 0 || mustSub)
+          );
+          if (!candidates.length) return;
+          candidates.sort((a, b) => {
+            const boxA = MATCH.allBox.find((x) => x.player.id === a.id);
+            const boxB = MATCH.allBox.find((x) => x.player.id === b.id);
+            const remA = (a.targetMin * 60) - (boxA ? boxA.sec : 0);
+            const remB = (b.targetMin * 60) - (boxB ? boxB.sec : 0);
+            return remB - remA;
+          });
+          const rep = candidates[0];
+          if (rep && (mustSub || rep.stm > st.player.stm + 8 || hitTarget)) {
+            onIds.delete(st.player.id);
+            onIds.add(rep.id);
             subPlayerInMatch(side, idx, rep);
-            if (!silent && mustSub) addPbp(`🔄 ${st.player.name} 6반칙 퇴장/부상 → ${rep.name} 긴급 투입!`, "pbp-inj");
+            if (!silent && mustSub) addPbp(`🔄 ${st.player.name} 퇴장/부상 → ${rep.name}(${rep.positions.join("/")}) 투입!`, "pbp-inj");
           }
         }
       });
@@ -1129,7 +1266,13 @@
       const aceOvr = Math.max(...atkOn.map((x) => x.player.ovr));
       const box1Mod = defId === "box1" ? (p.ovr >= aceOvr ? -0.14 : 0.05) : 0;
 
-      // 6) Field Goal Make Probability
+      // 6) Field Goal Make Probability (with Team Chemistry & Personality traits!)
+      const atkChem = computeTeamChemistry(atkTeam).score;
+      const defChem = computeTeamChemistry(defTeam);
+      const chemMod = (atkChem - 65) * 0.0014 - (defChem.counts.drillmaster ? 0.02 : 0);
+      const persMod =
+        (p.personality === "alpha" && MATCH.quarter === 4 ? 0.04 : 0) +
+        (p.personality === "lonewolf" ? 0.04 : 0);
       const fatPen = (p.stm < 48 ? -0.07 : 0) + (p.fatigue > 60 ? -0.05 : 0);
       const clutch = (p.race === "human" && MATCH.quarter === 4) ? 0.09 : 0;
       const toBuff = (atkTeam.isPlayer && MATCH.clutchBoost > 0) ? 0.08 : 0;
@@ -1141,7 +1284,7 @@
         ? 0.37 + (p.mid - dp.pdef * 0.52) * 0.0044
         : 0.44 + (p.fin - dp.idef * 0.54) * 0.0046 + (p.race === "horned" ? 0.08 : 0);
 
-      makeProb += schemeEdge + box1Mod - dpRole.defBonus + (ROLES[passer.player.role]?.pasBonus || 0) + (passer.player.race === "arcane" ? 0.035 : 0) + fatPen + clutch + toBuff;
+      makeProb += schemeEdge + box1Mod + chemMod + persMod - dpRole.defBonus + (ROLES[passer.player.role]?.pasBonus || 0) + (passer.player.race === "arcane" ? 0.035 : 0) + fatPen + clutch + toBuff;
       makeProb = clamp(makeProb, 0.14, 0.76);
 
       shooter.fga += 1;
@@ -1258,7 +1401,9 @@
       }
 
       const payroll = teamWeeklyPayroll(my);
-      const rev = (MATCH.home.isPlayer ? 240 : 120) + (won ? 180 : 60);
+      const hasShowman = my.roster.some((p) => p.personality === "showman");
+      const homeTicket = MATCH.home.isPlayer ? Math.round(240 * (hasShowman ? 1.15 : 1)) : 120;
+      const rev = homeTicket + (won ? 180 : 60);
       const net = rev - payroll;
       LEAGUE.cash += net;
 
@@ -1347,10 +1492,39 @@
         return createPlayer(r, pos, i < 2 ? rand(76, 82) : rand(68, 76), null, true);
       }).sort((a, b) => b.pot - a.pot);
 
+      // Calculate Season Awards (MVP, DPOY, ROY) across all 16 teams!
+      const allP = [];
+      LEAGUE.teams.forEach((t) => t.roster.forEach((p) => {
+        const s = p.stats, g = Math.max(1, s.gp);
+        const eff = (s.pts + s.reb * 1.1 + s.ast * 1.3 + (s.stl + s.blk) * 1.8 - s.tov * 1.2) / g;
+        const defEff = (s.stl * 2.2 + s.blk * 2.2 + s.reb * 0.5) / g;
+        allP.push({ p, t, eff, defEff, ppg: s.pts / g });
+      }));
+      const mvp = [...allP].sort((a, b) => b.eff - a.eff)[0];
+      const dpoy = [...allP].sort((a, b) => b.defEff - a.defEff)[0];
+      const roy = [...allP].filter((x) => x.p.age <= 21).sort((a, b) => b.eff - a.eff)[0] || mvp;
+      const awardsHtml = `
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;font-size:11.5px;text-align:center">
+          <div style="background:rgba(229,185,92,0.14);border:1px solid var(--gold);border-radius:8px;padding:6px">
+            <div style="color:var(--gold2);font-weight:800">👑 시즌 MVP</div>
+            <b>${mvp.p.name}</b> (${mvp.t.short})<br><small style="color:var(--muted)">PPG ${mvp.ppg.toFixed(1)} · EFF ${mvp.eff.toFixed(1)}</small>
+          </div>
+          <div style="background:rgba(96,165,250,0.12);border:1px solid rgba(96,165,250,0.45);border-radius:8px;padding:6px">
+            <div style="color:var(--blue);font-weight:800">🛡️ 올해의 수비수</div>
+            <b>${dpoy.p.name}</b> (${dpoy.t.short})<br><small style="color:var(--muted)">수비지수 ${dpoy.defEff.toFixed(1)}</small>
+          </div>
+          <div style="background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.45);border-radius:8px;padding:6px">
+            <div style="color:var(--good);font-weight:800">🌟 신인왕 (ROY)</div>
+            <b>${roy.p.name}</b> (${roy.t.short})<br><small style="color:var(--muted)">${roy.p.age}세 · EFF ${roy.eff.toFixed(1)}</small>
+          </div>
+        </div>
+      `;
+
       const expiring = my.roster.filter((p) => p.contractYrs <= 1);
       const body = document.getElementById("offseasonModalBody");
       body.innerHTML = `
-        <h2 style="margin:0 0 6px;color:var(--gold2)">🎓 시즌 ${LEAGUE.season} 오프시즌 — 재계약 & 신인 드래프트</h2>
+        <h2 style="margin:0 0 6px;color:var(--gold2)">🎓 시즌 ${LEAGUE.season} 어워드 · 재계약 · 신인 드래프트</h2>
+        ${awardsHtml}
         <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px">${taxMsg} · 보유 1라운드 지명권: <b>${my.picks}장</b></div>
         <div style="background:rgba(8,12,20,0.7);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:12px">
           <b style="color:var(--gold2);font-size:12.5px">📝 계약 만료 선수 (버드권 자동 연장 또는 방출 선택)</b>
@@ -1632,10 +1806,13 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div>
             <span class="race-pill" style="background:${r.color}">${r.name}</span>
-            <b style="color:var(--gold)">${found.pos}</b> · ${found.age}세 · ${foundTeam ? foundTeam.name : "FA"}
+            <span class="pos-badge">${found.positions.join("/")}</span>
+            <span class="trait-pill">${PERSONALITIES[found.personality]?.label || ""}</span>
+            <span style="color:var(--muted)"> · ${found.age}세 · ${foundTeam ? foundTeam.name : "FA"}</span>
             <h2 style="margin:4px 0;color:var(--gold2)">${found.name} (OVR ${found.ovr} / 잠재 ${found.pot})</h2>
-            <div style="font-size:12px;color:#cbd5e1">✨ ${found.sig} · 연봉 <b>${found.annualSal}G</b> (${found.contractYrs}년 남음) · 역할: <b>${ROLES[found.role].label}</b></div>
+            <div style="font-size:12px;color:#cbd5e1">✨ ${found.sig} · 연봉 <b>${found.annualSal}G</b> (${found.contractYrs}년) · 역할: <b>${ROLES[found.role].label}</b></div>
             <div style="font-size:11.5px;color:var(--good);margin-top:2px">종족 특성: ${r.perk}</div>
+            <div style="font-size:11.5px;color:#e9d5ff;margin-top:2px">성격 효과: ${PERSONALITIES[found.personality]?.desc || ""}</div>
           </div>
           <button class="btn" onclick="document.getElementById('playerModal').classList.remove('show')">닫기</button>
         </div>
@@ -1709,19 +1886,26 @@
       const my = getPlayerTeam();
       const onIds = new Set(myOn.map((x) => x.player.id));
       const bench = my.roster.filter((p) => !onIds.has(p.id));
+      const reqPos = LEAGUE.liveSubSel !== null ? POSITIONS[LEAGUE.liveSubSel] : null;
       const subBar = document.getElementById("liveSubBar");
       subBar.innerHTML =
-        myOn.map((st, idx) => `<button class="sub-pill ${LEAGUE.liveSubSel === idx ? "sel" : ""}" data-sub-on="${idx}">코트:${st.player.pos} ${st.player.name.slice(0,5)} (${Math.round(st.player.stm)}%)</button>`).join("") +
-        bench.map((p) => `<button class="sub-pill ${p.injury ? "dis" : ""}" data-sub-bench="${p.id}" ${p.injury ? "disabled" : ""}>벤치:${p.name.slice(0,5)} ${p.injury ? "🏥" : `(${Math.round(p.stm)}%)`}</button>`).join("");
+        myOn.map((st, idx) => `<button class="sub-pill ${LEAGUE.liveSubSel === idx ? "sel" : ""}" data-sub-on="${idx}">코트[${POSITIONS[idx]}]: ${st.player.name.slice(0,5)} (${Math.round(st.player.stm)}%)</button>`).join("") +
+        bench.map((p) => {
+          const posOk = !reqPos || p.positions.includes(reqPos);
+          const dis = p.injury || !posOk;
+          return `<button class="sub-pill ${dis ? "dis" : ""}" data-sub-bench="${p.id}" ${dis ? "disabled" : ""} title="소화 가능: ${p.positions.join("/")}">벤치[${p.positions.join("/")}]: ${p.name.slice(0,5)} ${p.injury ? "🏥" : `(${Math.round(p.stm)}%)`}</button>`;
+        }).join("");
       subBar.querySelectorAll("[data-sub-on]").forEach((b) => { b.onclick = () => { LEAGUE.liveSubSel = Number(b.dataset.subOn); updateMatchUI(); }; });
       subBar.querySelectorAll("[data-sub-bench]").forEach((b) => {
         b.onclick = () => {
-          if (LEAGUE.liveSubSel === null) return showToast("먼저 코트 위 선수를 클릭하세요!");
+          if (LEAGUE.liveSubSel === null) return showToast("먼저 코트 위에서 뺄 선수를 클릭하세요!");
           const bp = my.roster.find((x) => x.id === Number(b.dataset.subBench));
+          const slotPos = POSITIONS[LEAGUE.liveSubSel];
           if (!bp || bp.injury) return;
+          if (!bp.positions.includes(slotPos)) return showToast(`❌ ${bp.name}은(는) ${bp.positions.join("/")} 포지션만 소화 가능합니다!`);
           subPlayerInMatch(mySide, LEAGUE.liveSubSel, bp);
           LEAGUE.liveSubSel = null;
-          addPbp(`🔄 감독 교체: ${bp.name}(${Math.round(bp.stm)}%) 코트 투입!`, "pbp-hi");
+          addPbp(`🔄 감독 교체: ${bp.name}(${bp.positions.join("/")}, 체력 ${Math.round(bp.stm)}%) ${slotPos} 투입!`, "pbp-hi");
           updateMatchUI();
         };
       });
@@ -1729,18 +1913,21 @@
 
     function renderPlayerCard(p, idx, isStarter, mode = "roster") {
       const r = RACES[p.race];
+      const pers = PERSONALITIES[p.personality] || PERSONALITIES.stoic;
       const sel = mode === "roster" && LEAGUE.selectedRosterIdx === idx;
       const isFocus = mode === "roster" && LEAGUE.focusPlayerId === p.id;
+      const slotLabel = isStarter && mode === "roster" ? `<b>[${POSITIONS[idx]}]</b> ` : "";
       return `
         <div class="p-card ${isStarter ? "starter" : ""} ${sel ? "selected" : ""} ${p.injury ? "injured" : ""}" data-idx="${idx}" data-mode="${mode}">
           <div class="p-head">
             <div>
-              <span class="race-pill" style="background:${r.color}">${r.name}</span>
-              <b style="font-size:11px;color:var(--gold)">${p.pos}</b>
-              <span style="font-size:11px;color:var(--muted)"> · ${p.age}세 · 연봉 ${p.annualSal}G (${p.contractYrs}년)</span>
+              ${slotLabel}<span class="race-pill" style="background:${r.color}">${r.name}</span>
+              <span class="pos-badge" title="소화 가능 포지션">${p.positions.join("/")}</span>
+              <span class="trait-pill" title="${pers.desc}">${pers.label}</span>
               ${p.injury ? `<span class="inj-badge">🏥 ${p.injury.name}(${p.injury.weeks}주)</span>` : ""}
               <div style="font-size:14px;font-weight:900;margin-top:3px">
                 <a class="plink" onclick="event.stopPropagation();openPlayerModal(${p.id})">${p.name}</a>
+                <small style="font-weight:500;color:var(--muted)"> · ${p.age}세 · 연 ${p.annualSal}G(${p.contractYrs}년)</small>
               </div>
             </div>
             <div class="p-ovr">${p.ovr}<small>OVR</small></div>
@@ -1753,11 +1940,12 @@
               <select class="role-select" data-role="${p.id}">
                 ${Object.values(ROLES).map((rl) => `<option value="${rl.id}" ${p.role === rl.id ? "selected" : ""}>${rl.label}</option>`).join("")}
               </select>
-              <select class="role-select" data-tmin="${p.id}">
-                <option value="38" ${p.targetMin === 38 ? "selected" : ""}>38분(혹사)</option>
-                <option value="32" ${p.targetMin === 32 ? "selected" : ""}>32분(주전)</option>
-                <option value="22" ${p.targetMin === 22 ? "selected" : ""}>22분(관리)</option>
-              </select>
+              <span style="font-size:10.5px;color:var(--muted)">잠재 ${p.pot}</span>
+            </div>
+            <div class="min-slider-row" onclick="event.stopPropagation()">
+              <span>출전시간</span>
+              <input type="range" min="0" max="44" step="2" value="${p.targetMin}" data-min-slider="${p.id}" />
+              <b id="minLbl-${p.id}">${p.targetMin}분</b>
             </div>
           ` : ""}
           <div class="p-meta-row">
@@ -1811,9 +1999,12 @@
     function renderAll() {
       const my = getPlayerTeam();
       const cap = teamAnnualCap(my);
+      const chem = computeTeamChemistry(my);
       document.getElementById("statRecord").textContent = `${my.w}승 ${my.l}패`;
       document.getElementById("statRank").textContent = `${getPlayerWestRank()}위`;
       document.getElementById("statOvr").textContent = teamOvr(my);
+      document.getElementById("statChem").textContent = `${chem.score}%`;
+      document.getElementById("statChem").style.color = chem.score >= 75 ? "#4ade80" : chem.score < 50 ? "#f87171" : "var(--gold2)";
       document.getElementById("statCash").textContent = `${LEAGUE.cash.toLocaleString()}G`;
       document.getElementById("statCap").textContent = `${cap.toLocaleString()} / ${SALARY_CAP.toLocaleString()}G`;
       const cb = document.getElementById("capBadge");
@@ -1827,13 +2018,31 @@
 
       updateMatchUI();
 
+      // Locker Room Chemistry Box & 240-min Counter
+      document.getElementById("chemBox").innerHTML = `
+        <div>
+          <b style="color:var(--gold2);font-size:13px">💬 라커룸 케미스트리: <span style="color:${chem.score >= 75 ? "#4ade80" : chem.score < 50 ? "#f87171" : "var(--gold2)"}">${chem.score}%</span></b>
+          <div style="font-size:11px;color:var(--muted)">성격 조합에 따라 시너지(슛/수비/유망주 성장↑) 또는 반목(갈등 페널티)이 발생합니다.</div>
+        </div>
+        <div class="chem-tags">
+          ${chem.tags.length ? chem.tags.map((t) => `<span class="chem-pill ${t.clash ? "clash" : ""}">${t.text}</span>`).join("") : `<span class="chem-pill">평온한 라커룸</span>`}
+        </div>
+      `;
+      const updateMinTotal = () => {
+        const sum = my.roster.reduce((s, p) => s + (p.injury ? 0 : (p.targetMin || 0)), 0);
+        const el = document.getElementById("totalMinBadge");
+        el.textContent = `배정 플레이타임 합계: ${sum} / 240분`;
+        el.style.color = sum === 240 ? "#4ade80" : Math.abs(sum - 240) <= 16 ? "var(--gold2)" : "#f87171";
+      };
+      updateMinTotal();
+
       // Drills
       const focusP = my.roster.find((p) => p.id === LEAGUE.focusPlayerId) || [...my.roster].sort((a, b) => a.age - b.age)[0];
       document.getElementById("focusPlayerLabel").textContent = `집중 육성: ${focusP ? `${focusP.name}(${focusP.age}세)` : "없음"}`;
       document.getElementById("drillGrid").innerHTML = DRILLS.map((d) => `<button class="drill-card" data-drill="${d.id}" ${LEAGUE.trainedThisWeek ? "disabled" : ""}><b>${d.name} (${d.cost}G)</b><small>${d.desc}</small></button>`).join("");
       document.querySelectorAll("[data-drill]").forEach((b) => { b.onclick = () => runDrill(b.dataset.drill); });
 
-      // Roster
+      // Roster with STRICT Multi-Position Eligibility Check!
       document.getElementById("startersGrid").innerHTML = my.roster.slice(0, 5).map((p, i) => renderPlayerCard(p, i, true, "roster")).join("");
       document.getElementById("benchGrid").innerHTML = my.roster.slice(5).map((p, i) => renderPlayerCard(p, i + 5, false, "roster")).join("");
       document.querySelectorAll('.p-card[data-mode="roster"]').forEach((el) => {
@@ -1843,11 +2052,21 @@
           else if (LEAGUE.selectedRosterIdx === idx) LEAGUE.selectedRosterIdx = null;
           else {
             const a = LEAGUE.selectedRosterIdx;
+            const pA = my.roster[a], pB = my.roster[idx];
+            // Enforce multi-position eligibility for starter slots (0..4)!
+            if (idx < 5 && !pA.positions.includes(POSITIONS[idx])) {
+              LEAGUE.selectedRosterIdx = null;
+              return showToast(`❌ ${pA.name}은(는) ${pA.positions.join("/")}만 소화 가능합니다! (${POSITIONS[idx]} 불가)`);
+            }
+            if (a < 5 && !pB.positions.includes(POSITIONS[a])) {
+              LEAGUE.selectedRosterIdx = null;
+              return showToast(`❌ ${pB.name}은(는) ${pB.positions.join("/")}만 소화 가능합니다! (${POSITIONS[a]} 불가)`);
+            }
             [my.roster[a], my.roster[idx]] = [my.roster[idx], my.roster[a]];
             my.roster.slice(0, 5).forEach((p, i) => p.pos = POSITIONS[i]);
             LEAGUE.selectedRosterIdx = null;
             if (!MATCH.running && !MATCH.finished) loadNextMatch();
-            showToast("🔄 포지션 교체 완료!");
+            showToast("🔄 포지션 로스터 교체 완료!");
           }
           renderAll();
         };
@@ -1858,10 +2077,16 @@
           if (p) { p.role = sel.value; showToast(`🎯 ${p.name} 개인 전술 → ${ROLES[p.role].label}`); }
         };
       });
-      document.querySelectorAll("[data-tmin]").forEach((sel) => {
-        sel.onchange = () => {
-          const p = my.roster.find((x) => x.id === Number(sel.dataset.tmin));
-          if (p) { p.targetMin = Number(sel.value); showToast(`⏱️ ${p.name} 출전시간 관리 → ${p.targetMin}분`); }
+      document.querySelectorAll("[data-min-slider]").forEach((sl) => {
+        sl.oninput = () => {
+          const id = Number(sl.dataset.minSlider);
+          const p = my.roster.find((x) => x.id === id);
+          if (p) {
+            p.targetMin = Number(sl.value);
+            const lbl = document.getElementById(`minLbl-${id}`);
+            if (lbl) lbl.textContent = `${p.targetMin}분`;
+            updateMinTotal();
+          }
         };
       });
       document.querySelectorAll("[data-focus]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); LEAGUE.focusPlayerId = Number(b.dataset.focus); renderAll(); }; });
@@ -1932,8 +2157,11 @@
         }
         if (p.injury) return;
         const isF = focusP && p.id === focusP.id;
+        const hasMentor = my.roster.some((x) => x.personality === "mentor");
+        const mentorBoost = (hasMentor && p.age <= 23) ? 1.35 : 1.0;
+        const lazyPenalty = p.personality === "prodigy" ? 0.78 : 1.0;
         p.fatigue = clamp(p.fatigue + (p.race === "dwarf" ? d.fat * 0.65 : d.fat), 0, 100);
-        const g = (b, f) => isF ? f : b;
+        const g = (b, f) => (isF ? f : b) * mentorBoost * lazyPenalty;
         if (d.id === "shoot") { p.t3 += g(0.4, 1.2); p.mid += g(0.4, 1.2); p.ft += g(0.4, 1.0); }
         if (d.id === "post")  { p.fin += g(0.4, 1.3); p.reb += g(0.4, 1.3); }
         if (d.id === "def")   { p.pdef += g(0.4, 1.3); p.idef += g(0.4, 1.3); }
