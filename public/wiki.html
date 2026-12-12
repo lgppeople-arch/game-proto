@@ -168,6 +168,23 @@
     .pager { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; font-size: 13px; color: var(--muted); }
     .section-h { font-size: 18px; color: var(--gold2); margin: 22px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
     .loading { text-align: center; padding: 40px; color: var(--gold2); font-weight: 700; }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(5, 7, 12, 0.82); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-box {
+      width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--gold); border-radius: 12px;
+      padding: 20px 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+    }
+    .tl-item {
+      border-left: 2px solid var(--gold); padding: 4px 0 14px 14px; margin-left: 6px; position: relative;
+    }
+    .tl-item::before {
+      content: ""; position: absolute; left: -6px; top: 8px; width: 10px; height: 10px;
+      border-radius: 50%; background: var(--gold2); box-shadow: 0 0 8px rgba(246,220,155,0.6);
+    }
   </style>
 </head>
 <body>
@@ -197,6 +214,7 @@
   </nav>
 
   <main id="app"><div class="loading">세계관 아카이브 불러오는 중...</div></main>
+  <div id="modalRoot"></div>
 
   <script>
     const STATE = {
@@ -204,6 +222,7 @@
       overview: null,
       races: null,
       figures: null,
+      chronicles: null,
       relics: null,
       dungeons: null,
       eraCache: {},
@@ -506,6 +525,7 @@
               <div class="narr" style="font-size:12px;border-top:1px solid rgba(255,255,255,0.07);padding-top:6px">
                 ${(f.notableEvents || []).slice(0, 2).map((ev) => `<div><b>HC ${ev.year}년</b>${esc(ev.title)}</div>`).join("")}
               </div>
+              <button class="btn" style="margin-top:auto" onclick="openFigureChronicle('${f.id}')">인물 연대기 전체 보기 (${f.appearances}건) →</button>
             </div>
           `).join("")}
         </div>
@@ -658,6 +678,73 @@
       else if (STATE.tab === "relics") renderRelics();
       else if (STATE.tab === "dungeons") renderDungeons();
     }
+
+    window.closeChronicle = () => { document.getElementById("modalRoot").innerHTML = ""; };
+    window.openFigureChronicle = async (figId) => {
+      const root = document.getElementById("modalRoot");
+      root.innerHTML = `<div class="modal-bg"><div class="modal-box"><div class="loading">인물 연대기 불러오는 중...</div></div></div>`;
+      const [figs, chrons] = await Promise.all([
+        ensureData("figures", "dynasties_figures.json"),
+        ensureData("chronicles", "figure_chronicles.json"),
+      ]);
+      const f = figs.find((x) => x.id === figId);
+      const ch = chrons[figId];
+      if (!f || !ch) { root.innerHTML = ""; return; }
+
+      const assocHtml = (ch.associates || []).map((a) => {
+        const target = a.isIndexed ? figs.find((x) => x.name === a.name) : null;
+        return target
+          ? `<button class="pill region" style="cursor:pointer" onclick="openFigureChronicle('${target.id}')">${esc(a.name)} (${a.count}회) →</button>`
+          : `<span class="pill">${esc(a.name)} (${a.count}회)</span>`;
+      }).join("");
+
+      const tlHtml = (ch.events || []).map((ev) => `
+        <div class="tl-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+            <b style="color:var(--gold2);font-size:14px">HC ${ev.year}년 · ${esc(ev.title)}</b>
+            <div class="meta">
+              <span class="pill region">${esc(ev.regionName)}</span>
+              <span class="pill cat">${esc(ev.category)}</span>
+            </div>
+          </div>
+          <div class="narr" style="font-size:12.5px">
+            <div><b>발단</b>${esc(ev.narrative?.origin)}</div>
+            <div><b>전개</b>${esc(ev.narrative?.climax)}</div>
+            <div><b>여파</b>${esc(ev.narrative?.aftermath)}</div>
+          </div>
+          ${ev.legacyHook ? `<div class="hook" style="margin-top:5px">${esc(ev.legacyHook)}</div>` : ""}
+        </div>
+      `).join("");
+
+      root.innerHTML = `
+        <div class="modal-bg" onclick="if(event.target===this) closeChronicle()">
+          <div class="modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px">
+              <div>
+                <div class="eyebrow">${esc(f.rank)} · ${esc(f.race)} · ${esc(f.archetype)} · 전투력 ${f.powerRating}</div>
+                <h2 style="margin:4px 0;color:var(--gold2)">${esc(f.name)} — 인물 대연대기</h2>
+                <div style="font-size:12.5px;color:var(--muted)">활동: ${esc(f.span)} · 주요 무대: ${esc(f.primaryRegion)} · 총 사료 ${ch.totalRecordedEvents}건 중 대표 ${ch.events.length}건 수록</div>
+              </div>
+              <button class="btn" onclick="closeChronicle()">닫기 ✕</button>
+            </div>
+
+            <div class="card" style="margin-bottom:14px;background:rgba(217,178,95,0.06)">
+              <div style="font-size:12px;font-weight:800;color:var(--gold)">생애 3막 요약</div>
+              <div class="narr" style="font-size:13px">
+                <div><b>태동</b>${esc(ch.lifeArc.rise)}</div>
+                <div><b>절정</b>${esc(ch.lifeArc.peak)}</div>
+                <div><b>유산</b>${esc(ch.lifeArc.legacy)}</div>
+              </div>
+            </div>
+
+            ${assocHtml ? `<div style="margin-bottom:16px"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">주요 연관 인물 · 세력 (클릭 시 이동)</div><div class="meta">${assocHtml}</div></div>` : ""}
+
+            <div style="font-size:14px;font-weight:800;color:var(--gold2);margin-bottom:10px">연대순 핵심 사건 기록</div>
+            <div>${tlHtml}</div>
+          </div>
+        </div>
+      `;
+    };
 
     window.jumpToEra = (eraId) => {
       STATE.tlEra = eraId;
