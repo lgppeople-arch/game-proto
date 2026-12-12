@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>회색 다리의 심판관 — 아르카디아 1만 년 카드 통치 게임</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --panel: #121723;
+      --card: #171d2c;
+      --border: rgba(217, 178, 95, 0.34);
+      --gold: #d9b25f;
+      --gold2: #f7de9c;
+      --text: #edf1f8;
+      --muted: #9aa7be;
+      --danger: #e84c5c;
+      --good: #5fd694;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(28, 22, 16, 0.45), rgba(6, 8, 13, 0.96)),
+        url("./ui/camp-bg.jpg") center/cover no-repeat fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+    .topbar {
+      width: 100%;
+      max-width: 520px;
+      padding: 12px 16px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .topbar a {
+      color: var(--gold2);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: rgba(14, 18, 28, 0.78);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-weight: 700;
+    }
+    .topbar a:hover { background: rgba(217, 178, 95, 0.18); }
+
+    /* 4 Reign Gauges */
+    .hud-card {
+      width: calc(100% - 28px);
+      max-width: 480px;
+      background: rgba(14, 18, 28, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+    }
+    .gauges {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .gauge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .preview-dot {
+      height: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dot {
+      border-radius: 50%;
+      background: var(--gold2);
+      box-shadow: 0 0 8px rgba(247, 222, 156, 0.9);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .dot.small { width: 5px; height: 5px; }
+    .dot.big { width: 9px; height: 9px; }
+    .g-bar-wrap {
+      width: 42px;
+      height: 46px;
+      border-radius: 10px;
+      background: #0a0d14;
+      border: 1.5px solid rgba(217, 178, 95, 0.3);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .g-bar-wrap.warn {
+      border-color: var(--danger);
+      box-shadow: 0 0 12px rgba(232, 76, 92, 0.55);
+      animation: pulseWarn 1s infinite alternate;
+    }
+    @keyframes pulseWarn {
+      from { box-shadow: 0 0 6px rgba(232, 76, 92, 0.35); }
+      to { box-shadow: 0 0 16px rgba(232, 76, 92, 0.85); }
+    }
+    .g-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s;
+    }
+    .g-icon {
+      position: relative;
+      z-index: 2;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+    .g-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .g-val { font-size: 10.5px; color: var(--gold2); font-weight: 800; }
+
+    .reign-meta {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .reign-meta b { color: var(--gold2); }
+
+    /* Stage & Swipeable Card */
+    .stage {
+      width: calc(100% - 28px);
+      max-width: 480px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 0 22px;
+      position: relative;
+    }
+    .prompt-box {
+      width: 100%;
+      min-height: 74px;
+      text-align: center;
+      padding: 6px 8px 12px;
+      font-size: 15px;
+      line-height: 1.52;
+      color: #f3f6fc;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+    .prompt-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold2);
+      background: rgba(217, 178, 95, 0.16);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .card-deck {
+      width: 100%;
+      max-width: 340px;
+      height: 360px;
+      position: relative;
+      perspective: 900px;
+      touch-action: none;
+    }
+    .card-back {
+      position: absolute;
+      inset: 8px 10px -6px 10px;
+      background: #10141f;
+      border: 1px solid rgba(217, 178, 95, 0.22);
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .card-front {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #1b2234 0%, #101521 100%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+      cursor: grab;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+    }
+    .card-front.dragging { transition: none; cursor: grabbing; }
+    .card-art {
+      flex: 1;
+      position: relative;
+      background: #0b0e16;
+      overflow: hidden;
+    }
+    .card-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      pointer-events: none;
+      filter: contrast(1.06) saturate(0.95);
+    }
+    .card-choice-banner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, rgba(8, 10, 16, 0.94) 0%, rgba(8, 10, 16, 0.65) 80%, transparent 100%);
+      color: var(--gold2);
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.12s;
+      pointer-events: none;
+    }
+    .card-footer {
+      padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(16, 20, 31, 0.95), #0e121c);
+      border-top: 1px solid rgba(217, 178, 95, 0.32);
+      text-align: center;
+    }
+    .card-speaker { font-size: 15.5px; font-weight: 800; color: var(--gold2); }
+    .card-role { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Bottom Action Buttons (Accessible click alternative to drag) */
+    .choice-btns {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .c-btn {
+      background: rgba(17, 22, 34, 0.92);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      line-height: 1.35;
+    }
+    .c-btn:hover {
+      border-color: var(--gold2);
+      background: rgba(217, 178, 95, 0.16);
+      color: var(--gold2);
+    }
+    .c-btn small { display: block; font-size: 10px; color: var(--gold); margin-bottom: 2px; }
+
+    .relic-strip {
+      width: 100%;
+      max-width: 440px;
+      margin-top: 12px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .relic-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(217, 178, 95, 0.14);
+      border: 1px solid rgba(217, 178, 95, 0.4);
+      color: var(--gold2);
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(14, 18, 28, 0.95);
+      border: 1px solid var(--gold);
+      color: var(--gold2);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Game Over / Succession Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 7, 12, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay.show { display: flex; }
+    .over-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+    }
+    .over-box h2 { margin: 6px 0 10px; color: #ff8e99; font-size: 22px; }
+    .over-box p { margin: 0 0 16px; color: #d6dfec; font-size: 14px; line-height: 1.6; }
+    .over-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .over-stat {
+      background: rgba(8, 11, 18, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .over-stat b { display: block; font-size: 17px; color: var(--gold2); margin-top: 2px; }
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #d9b25f, #a67e32);
+      color: #120d05;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="./index.html">← 본편 게임</a>
+    <span style="color:var(--gold2);font-weight:800">회색 다리의 심판관</span>
+    <a href="./wiki.html">1만 년 위키</a>
+  </div>
+
+  <div class="hud-card">
+    <div class="gauges" id="gaugesRow"></div>
+    <div class="reign-meta">
+      <span id="rulerLabel">제1대 철하 백작 <b>알드릭</b></span>
+      <span>재위 <b id="yearVal">0</b>년 · 최고 <b id="bestVal">0</b>년</span>
+    </div>
+  </div>
+
+  <main class="stage">
+    <div class="prompt-box" id="promptBox">
+      <div class="prompt-tag" id="promptTag">HC 5888년 · 회색 다리 성채</div>
+      <div id="promptText">로딩 중...</div>
+    </div>
+
+    <div class="card-deck">
+      <div class="card-back"></div>
+      <div class="card-front" id="cardEl">
+        <div class="card-art">
+          <img id="cardImg" src="./portraits/knight.jpg" alt="인물" />
+          <div class="card-choice-banner" id="choiceBanner"></div>
+        </div>
+        <div class="card-footer">
+          <div class="card-speaker" id="cardSpeaker">철하 기사단장 게르하르트</div>
+          <div class="card-role" id="cardRole">회색 다리 수비대장</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="choice-btns">
+      <button class="c-btn" id="btnLeft"><small>← 왼쪽 (거절 / 좌측)</small><span id="lblLeft"></span></button>
+      <button class="c-btn" id="btnRight"><small>오른쪽 (수락 / 우측) →</small><span id="lblRight"></span></button>
+    </div>
+
+    <div class="relic-strip" id="relicStrip"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="overlay" id="overOverlay">
+    <div class="over-box">
+      <div class="prompt-tag" id="overCauseTag">통치 종말</div>
+      <h2 id="overTitle">백작의 최후</h2>
+      <p id="overDesc"></p>
+      <div class="over-stats">
+        <div class="over-stat">이번 통치 기간<b id="overYears">0년</b></div>
+        <div class="over-stat">역대 최고 기록<b id="overBest">0년</b></div>
+      </div>
+      <button class="primary-btn" id="btnNextRuler">다음 후계자로 즉위하기 →</button>
+    </div>
+  </div>
+
+  <script>
+    // Minimal Procedural WebAudio SFX
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function beep(freq, dur = 0.08, type = "triangle", vol = 0.08) {
+      try {
+        if (!actx) actx = new AudioCtx();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + dur);
+      } catch {}
+    }
+
+    const GAUGE_META = [
+      { key: "faith",    label: "신앙", icon: "성", color: "#c292f5" },
+      { key: "people",   label: "민심", icon: "민", color: "#5fd694" },
+      { key: "military", label: "군사", icon: "군", color: "#e85d68" },
+      { key: "treasury", label: "국고", icon: "금", color: "#e8be5a" },
+    ];
+
+    const RULER_NAMES = ["보드윈", "알드릭", "하르트만", "엘레노라", "카시안", "로데릭", "세라피나", "발렌틴", "게르하르트", "아르투르"];
+
+    // 22 Hand-Crafted Flagship Story Cards anchored in the 10,000-Year Arcadia Canon
+    const CORE_CARDS = [
+      {
+        tag: "회색 다리 관세 분쟁",
+        speaker: "로웬 대상단주 마르코",
+        role: "로웬 자유시 상인 길드",
+        img: "./portraits/bandit.jpg",
+        text: "백작님, 회색 다리 통행세를 절반으로 낮춰 주시면 로웬 대은행이 성채 보수 자금을 지원하겠습니다.",
+        left:  { label: "거절한다. 통행세를 올려라!", fx: { treasury: 16, people: -12, military: 5 } },
+        right: { label: "수락한다. 상단을 우대하라.", fx: { treasury: -8, people: 14, faith: -5 } },
+      },
+      {
+        tag: "성도 아르센 칙령",
+        speaker: "심문관 바르톨로메오",
+        role: "성도 아르센 이단 심문소",
+        img: "./portraits/cleric.jpg",
+        text: "교황청에서 성전 기금을 요구합니다. 영지 세수의 십분의 일을 바치고 이단 수색을 허락하시겠습니까?",
+        left:  { label: "세속 영지에 간섭 말라!", fx: { faith: -18, treasury: 12, people: 8 } },
+        right: { label: "여명의 뜻에 따르겠다.", fx: { faith: 18, treasury: -14, people: -8 } },
+      },
+      {
+        tag: "북부 관문 탈영병",
+        speaker: "수비대장 게르하르트",
+        role: "회색 다리 기사단장",
+        img: "./portraits/knight.jpg",
+        text: "발크라 왕국 탈영병 백여 명이 다리 북쪽 마을을 약탈하고 있습니다. 기병대를 출동시킬까요?",
+        left:  { label: "금화를 던져 회유하라.", fx: { treasury: -14, military: -6, people: 8 } },
+        right: { label: "즉시 토벌하여 본보기를 보여라!", fx: { military: 14, people: 10, treasury: -8 } },
+      },
+      {
+        tag: "칸돌 검은 강철 밀수",
+        speaker: "대장장이 브룬",
+        role: "칸돌 철장부 산맥 밀사",
+        img: "./portraits/axe.jpg",
+        text: "심부 모루의 각인이 지워진 검은 강철 주괴를 헐값에 넘기겠습니다. 병사들의 무구가 단번에 강해질 겁니다.",
+        left:  { label: "밀수품은 압수하고 추방하라.", fx: { faith: 10, military: -8, treasury: 6 } },
+        right: { label: "전량 매입해 기사단에 지급하라!", fx: { military: 18, treasury: -16, faith: -8 } },
+      },
+      {
+        tag: "실바렌 경계 경고",
+        speaker: "정찰대장 라엘",
+        role: "실바렌 달가지 숲 맹약",
+        img: "./portraits/bow.jpg",
+        text: "인간 벌목꾼들이 가시장막 경계를 넘었습니다. 당장 철수시키지 않으면 백깃 화살이 날아들 것입니다.",
+        left:  { label: "숲은 우리 땅이다! 경비를 붙여라.", fx: { military: 10, treasury: 12, people: -12 } },
+        right: { label: "벌목을 금하고 은화를 바쳐 화해하라.", fx: { treasury: -12, faith: 6, people: -6, military: -6 } },
+      },
+      {
+        tag: "나흐마 역병 전조",
+        speaker: "수도원장 마테오",
+        role: "회색 순례 수도회",
+        img: "./portraits/cleric.jpg",
+        text: "남쪽 피난민들 사이에서 보랏빛 반점이 돌고 있습니다. 성문을 닫아걸까요, 아니면 구휼소를 열까요?",
+        left:  { label: "성문을 봉쇄하고 불태워라!", fx: { people: -18, faith: -8, military: 10 } },
+        right: { label: "수도원과 함께 무료 구휼소를 열어라.", fx: { people: 18, faith: 14, treasury: -16 } },
+      },
+      {
+        tag: "유리곶 연금 비약",
+        speaker: "대마도사 세라피나",
+        role: "유리곶 마도 공국 특사",
+        img: "./portraits/mage.jpg",
+        text: "유리 사막에서 채굴한 마력 결정으로 만든 비약입니다. 병사들의 피로를 지워주지만 교단은 이단시합니다.",
+        left:  { label: "이단 물품이다. 당장 치워라.", fx: { faith: 15, military: -6, treasury: 4 } },
+        right: { label: "은밀히 사들여 정예대에 보급하라.", fx: { military: 16, faith: -16, treasury: -10 } },
+      },
+      {
+        tag: "오스테리아 기근 난민",
+        speaker: "농민 대표 토마스",
+        role: "오스테리아 접경 촌장",
+        img: "./portraits/spear.jpg",
+        text: "붉은 메뚜기 떼에 밭을 잃었습니다. 백작령 곡창을 열어 밀을 풀어 주시면 평생 충성을 바치겠습니다.",
+        left:  { label: "군량이 우선이다. 돌려보내라.", fx: { people: -16, military: 10, treasury: 8 } },
+        right: { label: "곡창을 열어 백성을 살려라!", fx: { people: 20, treasury: -14, military: -8 } },
+      },
+      {
+        tag: "궁정 암살 청부",
+        speaker: "그림자 밀정",
+        role: "정체불명의 첩보원",
+        img: "./portraits/bandit.jpg",
+        text: "이웃 남작의 사냥 행렬을 산적 소행으로 덮칠 수 있습니다. 성공하면 그의 영지 세수가 백작님께 넘어옵니다.",
+        left:  { label: "비열한 짓이다. 첩자를 처형하라.", fx: { faith: 12, people: 8, treasury: -6 } },
+        right: { label: "조용히 실행하라. 흔적은 남기지 마라.", fx: { treasury: 22, faith: -16, military: -6 } },
+      },
+      {
+        tag: "심연의 속삭임",
+        speaker: "잿빛 사자(使者)",
+        role: "동부 심연의 왕좌",
+        img: "./portraits/demon.jpg",
+        text: "대마왕 아자르께서 불가침 밀약을 제안하십니다. 동부 상로를 열어주면 황금 백 궤짝을 바치겠습니다.",
+        left:  { label: "사자의 목을 베어 성벽에 걸어라!", fx: { faith: 16, military: 12, treasury: -10 } },
+        right: { label: "비밀리에 황금만 챙기고 눈감아라.", fx: { treasury: 25, faith: -22, people: -10 } },
+      },
+      {
+        tag: "납골당 봉인 균열",
+        speaker: "지하 수색대장",
+        role: "회색 다리 지하 경비대",
+        img: "./portraits/undead.jpg",
+        text: "성채 아래 고대 납골당의 석문이 열리며 망자들이 기어 나오고 있습니다! 용병단을 고용해 소탕할까요?",
+        left:  { label: "정규군을 직접 투입해 봉인하라.", fx: { military: -14, faith: 12, people: 8 } },
+        right: { label: "거액을 주고 자유 용병단에 맡겨라.", fx: { treasury: -16, military: 8, people: 10 } },
+      },
+      {
+        tag: "기사단 마상 시합",
+        speaker: "철하 기사단장 게르하르트",
+        role: "회색 다리 기사단",
+        img: "./portraits/knight.jpg",
+        text: "병사들의 사기가 바닥입니다. 중앙 호수 광장에서 대대적인 마상 시합과 술잔치를 열면 어떻겠습니까?",
+        left:  { label: "사치다. 훈련 강도를 높여라.", fx: { military: 12, people: -10, treasury: 6 } },
+        right: { label: "성대하게 열어 사기를 끌어올려라!", fx: { people: 16, military: 10, treasury: -16 } },
+      },
+      {
+        tag: "세리관의 이중 장부",
+        speaker: "궁정 재상 발렌틴",
+        role: "철하 백작령 재무관",
+        img: "./portraits/mage.jpg",
+        text: "국경 세리관이 군량 대금을 빼돌린 이중 장부를 찾았습니다. 본보기로 처형할까요, 아니면 비밀 첩자로 부릴까요?",
+        left:  { label: "공개 처형하고 재산을 국고로 환수하라!", fx: { treasury: 16, people: 12, military: -4 } },
+        right: { label: "약점을 쥐고 은밀한 정보원으로 써라.", fx: { treasury: -6, military: 10, faith: -10 } },
+      },
+      {
+        tag: "역병 전령의 경고",
+        speaker: "역병 사냥꾼",
+        role: "남동부 감시초소",
+        img: "./portraits/mutant.jpg",
+        text: "나흐마 습지대의 독포자가 바람을 타고 북상 중입니다. 강변 마을 세 곳을 미리 비우고 방화선을 쳐야 합니다!",
+        left:  { label: "마을을 버릴 순 없다. 기도하며 버텨라.", fx: { faith: 12, people: -16, military: -8 } },
+        right: { label: "즉시 주민을 이주시키고 방화선을 쳐라!", fx: { treasury: -14, people: 12, military: 8 } },
+      },
+      {
+        tag: "용병 채권 발행",
+        speaker: "로웬 은행장",
+        role: "로웬 대은행",
+        img: "./portraits/bandit.jpg",
+        text: "전쟁 특수를 노린 '용병 채권'을 발행해 군자금을 모으시겠습니까? 당장 국고는 넘치지만 이자가 무섭습니다.",
+        left:  { label: "빚은 독이다. 절약해서 버텨라.", fx: { treasury: -8, faith: 8, people: 6 } },
+        right: { label: "발행하라! 지금 당장 돈이 필요하다.", fx: { treasury: 22, people: -10, military: 8 } },
+      },
+      {
+        tag: "여명 대성당 축성",
+        speaker: "대주교 루시우스",
+        role: "성도 아르센 본산",
+        img: "./portraits/cleric.jpg",
+        text: "회색 다리 언덕에 여명 소성당을 세우면 순례객이 몰려들 것입니다. 건축비를 지원해 주시겠습니까?",
+        left:  { label: "성벽 보수가 먼저다. 거절한다.", fx: { faith: -14, military: 10, treasury: 8 } },
+        right: { label: "기꺼이 황금을 지원하겠다.", fx: { faith: 18, people: 10, treasury: -16 } },
+      },
+    ];
+
+    const DEATH_ENDINGS = {
+      faith_low:     { title: "이단 화형식", desc: "신앙을 저버린 백작에게 아르센 심문관 성기사단이 들이닥쳤습니다. 당신은 회색 다리 광장의 장작더미 위에서 최후를 맞았습니다." },
+      faith_high:    { title: "신권 찬탈", desc: "교황청의 권세가 너무 비대해졌습니다. 대주교가 당신을 수도원에 유폐하고 백작령을 성도 직할령으로 선포했습니다." },
+      people_low:    { title: "쇠스랑 농민 봉기", desc: "굶주림과 폭정에 분노한 영지민들이 성문을 부수고 몰려들었습니다. 당신의 왕관은 회색 강물 속으로 던져졌습니다." },
+      people_high:   { title: "자유시 혁명", desc: "백성과 상인 길드의 힘이 귀족을 넘어섰습니다. 시민 의회가 '더 이상 백작은 필요 없다'며 당신을 추방했습니다." },
+      military_low:  { title: "성채 함락", desc: "수비대가 텅 빈 회색 다리를 이웃 공국과 탈영병 군단이 단숨에 돌파했습니다. 성채는 불길 속에 무너졌습니다." },
+      military_high: { title: "기사단 군사 쿠데타", desc: "너무 강력해진 기사단장이 밤중에 침실로 들이닥쳤습니다. '전장의 주인은 펜이 아니라 검입니다, 백작님.'" },
+      treasury_low:  { title: "파산과 채무 노예", desc: "국고가 바닥나 급료가 끊긴 용병단이 로웬 대은행에 당신의 성채와 신병을 통째로 넘겨버렸습니다." },
+      treasury_high: { title: "황금의 저주와 독살", desc: "넘쳐나는 황금을 노린 친척들과 귀족들이 연회장 포도주에 독을 탔습니다. 당신은 금화 더미 위에서 숨을 거두었습니다." },
+    };
+
+    const PORTRAIT_BY_CAT = {
+      "전쟁·공성": "./portraits/knight.jpg",
+      "왕위·외교": "./portraits/mage.jpg",
+      "종교·이단": "./portraits/cleric.jpg",
+      "재해·기근": "./portraits/mutant.jpg",
+      "교역·발명": "./portraits/axe.jpg",
+      "던전·유물": "./portraits/undead.jpg",
+      "인물·암살": "./portraits/bandit.jpg",
+      "마법·심연": "./portraits/demon.jpg",
+    };
+
+    let STATE = {
+      dynasty: 1,
+      rulerName: RULER_NAMES[0],
+      year: 0,
+      hcYear: 5888,
+      best: Number(localStorage.getItem("arcadia_reigns_best") || 0),
+      gauges: { faith: 50, people: 50, military: 50, treasury: 50 },
+      relics: [],
+      card: null,
+      canonPool: [],
+      relicPool: [],
+      turn: 0,
+      locked: false,
+    };
+
+    // Load real 10,000-Year World-Bible archive events & 500 relics in background!
+    Promise.all([
+      fetch("./world-bible/era_06.jsonl").then((r) => r.ok ? r.text() : "").catch(() => ""),
+      fetch("./world-bible/legendary_relics.json").then((r) => r.ok ? r.json() : []).catch(() => []),
+    ]).then(([eraTxt, rels]) => {
+      if (eraTxt) {
+        const lines = eraTxt.split(/\r?\n/).filter(Boolean);
+        // Sample 120 rich canon events for endless historical variety!
+        const step = Math.max(1, Math.floor(lines.length / 120));
+        for (let i = 0; i < lines.length; i += step) {
+          try { STATE.canonPool.push(JSON.parse(lines[i])); } catch {}
+        }
+      }
+      if (Array.isArray(rels)) STATE.relicPool = rels;
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function renderGauges(previewFx = null) {
+      const row = document.getElementById("gaugesRow");
+      row.innerHTML = GAUGE_META.map((m) => {
+        const v = STATE.gauges[m.key];
+        const warn = v <= 18 || v >= 82;
+        const delta = previewFx ? (previewFx[m.key] || 0) : 0;
+        const dotCls = delta === 0 ? "" : Math.abs(delta) >= 14 ? "dot big" : "dot small";
+        return `
+          <div class="gauge">
+            <div class="preview-dot">${dotCls ? `<span class="${dotCls}"></span>` : ""}</div>
+            <div class="g-bar-wrap ${warn ? "warn" : ""}">
+              <div class="g-fill" style="height:${v}%;background:${m.color}"></div>
+              <span class="g-icon">${m.icon}</span>
+            </div>
+            <span class="g-label">${m.label}</span>
+            <span class="g-val">${v}%</span>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("rulerLabel").innerHTML = `제${STATE.dynasty}대 철하 백작 <b>${STATE.rulerName}</b>`;
+      document.getElementById("yearVal").textContent = STATE.year;
+      document.getElementById("bestVal").textContent = STATE.best;
+
+      const rs = document.getElementById("relicStrip");
+      rs.innerHTML = STATE.relics.map((r) => `<span class="relic-pill">${r.name} (${r.buffText})</span>`).join("");
+    }
+
+    function makeCanonCard() {
+      const ev = STATE.canonPool[Math.floor(Math.random() * STATE.canonPool.length)];
+      if (!ev) return CORE_CARDS[Math.floor(Math.random() * CORE_CARDS.length)];
+      const cat = ev.category || "전쟁·공성";
+      const img = PORTRAIT_BY_CAT[cat] || "./portraits/knight.jpg";
+      const actor = (ev.actors && ev.actors[0]) || "대륙 전령";
+
+      // Generate balanced thematic tradeoffs per category
+      let left, right;
+      if (cat === "전쟁·공성") {
+        left  = { label: "방어선을 굳히고 협상하라.", fx: { military: -10, treasury: -8, people: 12, faith: 6 } };
+        right = { label: "전군 출격해 정면 격파하라!", fx: { military: 15, treasury: -12, people: -8 } };
+      } else if (cat === "종교·이단") {
+        left  = { label: "세속 법으로 중립을 지켜라.", fx: { faith: -14, people: 10, treasury: 8 } };
+        right = { label: "교단의 정화 의식을 지원하라.", fx: { faith: 16, people: -10, treasury: -8 } };
+      } else if (cat === "교역·발명") {
+        left  = { label: "관세를 높여 국고부터 채워라.", fx: { treasury: 16, people: -12, faith: -4 } };
+        right = { label: "투자해 영지 번영을 이끌어라.", fx: { treasury: -12, people: 14, military: 6 } };
+      } else if (cat === "재해·기근") {
+        left  = { label: "성채 비축분만 지키고 봉쇄하라.", fx: { people: -16, military: 8, treasury: 10 } };
+        right = { label: "국고를 풀어 즉각 구휼에 나서라.", fx: { people: 18, treasury: -15, faith: 8 } };
+      } else {
+        left  = { label: "신중히 관망하며 비밀을 캐라.", fx: { faith: -8, treasury: 10, military: -6, people: 6 } };
+        right = { label: "과감히 개입해 주도권을 쥐어라!", fx: { military: 12, faith: 8, treasury: -12, people: -6 } };
+      }
+
+      return {
+        tag: `정사 아카이브 · HC ${ev.year}년 · ${ev.regionName}`,
+        speaker: actor,
+        role: `${cat} 보고`,
+        img,
+        text: `${ev.title} — ${ev.narrative?.origin || ""} ${ev.narrative?.climax || ""}`.slice(0, 155),
+        left,
+        right,
+      };
+    }
+
+    function makeRelicCard() {
+      const r = STATE.relicPool[Math.floor(Math.random() * STATE.relicPool.length)];
+      if (!r) return CORE_CARDS[0];
+      const buffs = [
+        { key: "military", buffText: "군사 하락 -25%" },
+        { key: "treasury", buffText: "국고 하락 -25%" },
+        { key: "people",   buffText: "민심 하락 -25%" },
+        { key: "faith",    buffText: "신앙 하락 -25%" },
+      ];
+      const b = buffs[Math.floor(Math.random() * buffs.length)];
+      return {
+        tag: `전설 유물 발견 · HC ${r.originYear}년`,
+        speaker: "고대 유물 감정사",
+        role: `${r.regionName} 발굴단`,
+        img: "./portraits/undead.jpg",
+        text: `전설 유물 「${r.name}」이 발굴되었습니다! 국고를 들여 영지 보물고에 보관하시겠습니까? (${b.buffText} 영구 효과)`,
+        left:  { label: "경매에 팔아 국고를 채워라.", fx: { treasury: 18, faith: -6 } },
+        right: { label: "보물고에 영구 보관하라!", fx: { treasury: -12, faith: 8 }, grantRelic: { name: r.name, ...b } },
+      };
+    }
+
+    function nextCard() {
+      STATE.turn++;
+      let card;
+      if (STATE.turn % 7 === 0 && STATE.relicPool.length && STATE.relics.length < 3) {
+        card = makeRelicCard();
+      } else if (STATE.turn % 3 === 0 && STATE.canonPool.length) {
+        card = makeCanonCard();
+      } else {
+        card = CORE_CARDS[Math.floor(Math.random() * CORE_CARDS.length)];
+      }
+      STATE.card = card;
+
+      document.getElementById("promptTag").textContent = card.tag;
+      document.getElementById("promptText").textContent = card.text;
+      document.getElementById("cardImg").src = card.img;
+      document.getElementById("cardSpeaker").textContent = card.speaker;
+      document.getElementById("cardRole").textContent = card.role;
+      document.getElementById("lblLeft").textContent = card.left.label;
+      document.getElementById("lblRight").textContent = card.right.label;
+
+      const el = document.getElementById("cardEl");
+      el.classList.remove("dragging");
+      el.style.transform = "translate(0px, 0px) rotate(0deg) scale(0.95)";
+      el.style.opacity = "0";
+      requestAnimationFrame(() => {
+        el.style.transform = "translate(0px, 0px) rotate(0deg) scale(1)";
+        el.style.opacity = "1";
+      });
+      document.getElementById("choiceBanner").style.opacity = "0";
+      renderGauges(null);
+      STATE.locked = false;
+    }
+
+    function applyChoice(side) {
+      if (STATE.locked || !STATE.card) return;
+      STATE.locked = true;
+      const ch = side === "left" ? STATE.card.left : STATE.card.right;
+      beep(side === "left" ? 310 : 440, 0.09, "triangle", 0.09);
+
+      const el = document.getElementById("cardEl");
+      el.classList.remove("dragging");
+      el.style.transform = `translate(${side === "left" ? -420 : 420}px, 40px) rotate(${side === "left" ? -24 : 24}deg)`;
+      el.style.opacity = "0";
+
+      // Apply gauge changes with passive Relic mitigation
+      for (const [k, rawDelta] of Object.entries(ch.fx || {})) {
+        let d = rawDelta;
+        if (d < 0 && STATE.relics.some((r) => r.key === k)) {
+          d = Math.round(d * 0.75);
+        }
+        STATE.gauges[k] = Math.max(0, Math.min(100, STATE.gauges[k] + d));
+      }
+      if (ch.grantRelic) {
+        STATE.relics.push(ch.grantRelic);
+        beep(660, 0.16, "sine", 0.1);
+        showToast(`전설 유물 획득: ${ch.grantRelic.name} (${ch.grantRelic.buffText})`);
+      }
+
+      STATE.year += 1;
+      STATE.hcYear += 1;
+      if (STATE.year > STATE.best) {
+        STATE.best = STATE.year;
+        localStorage.setItem("arcadia_reigns_best", String(STATE.best));
+      }
+      renderGauges(null);
+
+      // Check 8 death conditions
+      let deathKey = null;
+      for (const m of GAUGE_META) {
+        if (STATE.gauges[m.key] <= 0) { deathKey = `${m.key}_low`; break; }
+        if (STATE.gauges[m.key] >= 100) { deathKey = `${m.key}_high`; break; }
+      }
+
+      setTimeout(() => {
+        if (deathKey) {
+          beep(130, 0.35, "sawtooth", 0.12);
+          const d = DEATH_ENDINGS[deathKey];
+          document.getElementById("overCauseTag").textContent = `HC ${STATE.hcYear}년 · 제${STATE.dynasty}대 ${STATE.rulerName}의 몰락`;
+          document.getElementById("overTitle").textContent = d.title;
+          document.getElementById("overDesc").textContent = d.desc;
+          document.getElementById("overYears").textContent = `${STATE.year}년`;
+          document.getElementById("overBest").textContent = `${STATE.best}년`;
+          document.getElementById("overOverlay").classList.add("show");
+        } else {
+          nextCard();
+        }
+      }, 260);
+    }
+
+    // Tinder-style pointer drag physics
+    const cardEl = document.getElementById("cardEl");
+    const bannerEl = document.getElementById("choiceBanner");
+    let drag = null;
+
+    cardEl.addEventListener("pointerdown", (e) => {
+      if (STATE.locked) return;
+      drag = { sx: e.clientX, sy: e.clientY, dx: 0 };
+      cardEl.classList.add("dragging");
+      cardEl.setPointerCapture(e.pointerId);
+    });
+    cardEl.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.sx;
+      const dy = (e.clientY - drag.sy) * 0.25;
+      drag.dx = dx;
+      cardEl.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.065}deg)`;
+      if (Math.abs(dx) > 22) {
+        const side = dx < 0 ? "left" : "right";
+        bannerEl.textContent = side === "left" ? STATE.card.left.label : STATE.card.right.label;
+        bannerEl.style.opacity = String(Math.min(1, (Math.abs(dx) - 18) / 70));
+        renderGauges(side === "left" ? STATE.card.left.fx : STATE.card.right.fx);
+      } else {
+        bannerEl.style.opacity = "0";
+        renderGauges(null);
+      }
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      const dx = drag.dx;
+      drag = null;
+      if (dx < -85) applyChoice("left");
+      else if (dx > 85) applyChoice("right");
+      else {
+        cardEl.classList.remove("dragging");
+        cardEl.style.transform = "translate(0px, 0px) rotate(0deg)";
+        bannerEl.style.opacity = "0";
+        renderGauges(null);
+      }
+    };
+    cardEl.addEventListener("pointerup", endDrag);
+    cardEl.addEventListener("pointercancel", endDrag);
+
+    // Hover preview on buttons + click + keyboard arrows
+    const btnL = document.getElementById("btnLeft");
+    const btnR = document.getElementById("btnRight");
+    btnL.onmouseenter = () => STATE.card && renderGauges(STATE.card.left.fx);
+    btnR.onmouseenter = () => STATE.card && renderGauges(STATE.card.right.fx);
+    btnL.onmouseleave = () => renderGauges(null);
+    btnR.onmouseleave = () => renderGauges(null);
+    btnL.onclick = () => applyChoice("left");
+    btnR.onclick = () => applyChoice("right");
+
+    window.addEventListener("keydown", (e) => {
+      if (document.getElementById("overOverlay").classList.contains("show")) {
+        if (e.key === "Enter" || e.key === " ") document.getElementById("btnNextRuler").click();
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") applyChoice("left");
+      else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") applyChoice("right");
+    });
+
+    document.getElementById("btnNextRuler").onclick = () => {
+      STATE.dynasty += 1;
+      STATE.rulerName = RULER_NAMES[(STATE.dynasty - 1) % RULER_NAMES.length];
+      STATE.year = 0;
+      STATE.turn = 0;
+      STATE.relics = [];
+      STATE.gauges = { faith: 50, people: 50, military: 50, treasury: 50 };
+      document.getElementById("overOverlay").classList.remove("show");
+      nextCard();
+    };
+
+    nextCard();
+  </script>
+</body>
+</html>

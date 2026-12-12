@@ -108,6 +108,15 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
             </span>
             <ChevronRight size={16} className="aaa-menu-arrow" />
           </a>
+
+          <a className="aaa-menu-btn" href="./reigns.html" style={{ textDecoration: "none" }}>
+            <span className="aaa-menu-ic"><CrownIcon size={17} /></span>
+            <span className="aaa-menu-copy">
+              <b>신작 인디 · 회색 다리의 심판관</b>
+              <small>Reigns 스타일 좌/우 카드 통치 미니게임</small>
+            </span>
+            <ChevronRight size={16} className="aaa-menu-arrow" />
+          </a>
         </nav>
 
         <footer className="aaa-title-footer">
