@@ -1,0 +1,1595 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABL: 아르카디아 프로농구 리그 — 다종족 구단주 매니저</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: #111827;
+      --panel2: #172133;
+      --border: rgba(229, 185, 92, 0.28);
+      --gold: #e5b95c;
+      --gold2: #fae2a3;
+      --text: #eef3fb;
+      --muted: #93a4be;
+      --good: #4ade80;
+      --danger: #f87171;
+      --blue: #60a5fa;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #172033 0%, #080c14 70%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+    /* Top Navigation */
+    .topbar {
+      background: rgba(10, 14, 24, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(8px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f59e0b, #b45309);
+      border: 2px solid var(--gold2);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+    }
+    .brand h1 { margin: 0; font-size: 16px; color: var(--gold2); letter-spacing: -0.3px; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-links a, .nav-btn {
+      color: var(--gold2);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(20, 28, 44, 0.85);
+      cursor: pointer;
+    }
+    .nav-links a:hover, .nav-btn:hover { background: rgba(229, 185, 92, 0.18); }
+
+    /* Club Status Banner */
+    .club-bar {
+      max-width: 1180px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+    }
+    .club-strip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .club-stats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+    .club-stats b { color: var(--gold2); font-size: 14px; }
+
+    /* Tabs */
+    .tabs {
+      max-width: 1180px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(180deg, rgba(229, 185, 92, 0.25), rgba(229, 185, 92, 0.1));
+      color: var(--gold2);
+      border-color: var(--gold);
+    }
+
+    /* Main Container */
+    .wrap {
+      max-width: 1180px;
+      margin: 12px auto 40px;
+      padding: 0 14px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Matchday Layout */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 920px) {
+      .match-grid { grid-template-columns: 1fr; }
+    }
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #161f32, #0d1320);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    .sb-team { display: flex; align-items: center; gap: 10px; }
+    .sb-team.away { justify-content: flex-end; text-align: right; }
+    .team-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+    .sb-name { font-size: 14px; font-weight: 800; color: var(--text); }
+    .sb-sub { font-size: 11px; color: var(--muted); }
+    .sb-score {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--gold2);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: center;
+    }
+    .sb-center { text-align: center; }
+    .sb-clock {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      background: #070a11;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sb-qtr { font-size: 11px; color: var(--gold); font-weight: 800; margin-top: 3px; }
+
+    .court-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(229, 185, 92, 0.4);
+      background: #1a120b;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+    canvas#courtCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .controls-row {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--gold2); background: rgba(229, 185, 92, 0.18); color: var(--gold2); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(180deg, #e5b95c, #b58429);
+      color: #140e04;
+      border-color: var(--gold2);
+    }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); color: #140e04; }
+    .btn.active-tactic {
+      border-color: var(--good);
+      background: rgba(74, 222, 128, 0.16);
+      color: #a7f3d0;
+    }
+
+    .tactics-bar {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(8, 12, 20, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .tactics-bar small { color: var(--muted); font-weight: 700; margin-right: 4px; }
+
+    /* Play-by-play & Boxscore */
+    .pbp-box {
+      height: 220px;
+      overflow-y: auto;
+      background: rgba(7, 10, 17, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .pbp-line {
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      gap: 7px;
+    }
+    .pbp-time { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .pbp-highlight { color: var(--gold2); font-weight: 700; }
+
+    table.stats-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    table.stats-tbl th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 6px 5px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+    table.stats-tbl td {
+      padding: 6px 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-variant-numeric: tabular-nums;
+    }
+    .race-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: #fff;
+      margin-right: 4px;
+    }
+    .stm-bar {
+      width: 44px;
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2937;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .stm-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+
+    /* Roster & FA Cards */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .p-card {
+      background: var(--panel2);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .p-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .p-card.selected { border-color: var(--good); box-shadow: 0 0 14px rgba(74, 222, 128, 0.35); }
+    .p-card.starter { border-left: 4px solid var(--gold); }
+    .p-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .p-ovr {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold2);
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 8px;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .p-ovr small { display: block; font-size: 9px; color: var(--muted); }
+    .p-attrs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+      text-align: center;
+      font-size: 11px;
+      background: rgba(8, 12, 20, 0.55);
+      border-radius: 8px;
+      padding: 5px 4px;
+    }
+    .p-attrs b { display: block; color: var(--text); font-size: 12.5px; }
+    .p-attrs span { color: var(--muted); font-size: 9.5px; }
+    .p-sig {
+      margin-top: 7px;
+      font-size: 11px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .train-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: rgba(8, 12, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(14, 20, 34, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--gold2);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🏀</div>
+      <div>
+        <h1>ABL · 아르카디아 프로농구 리그</h1>
+        <small>평행세계 다종족 프로농구 구단주 매니저</small>
+      </div>
+    </div>
+    <div class="nav-links">
+      <button class="nav-btn" id="btnMute">🔊 효과음 ON</button>
+      <a href="./reigns.html">🃏 카드 통치</a>
+      <a href="./wiki.html">📚 1만 년 위키</a>
+      <a href="./index.html">⚔️ 본편 게임</a>
+    </div>
+  </header>
+
+  <section class="club-bar">
+    <div class="club-strip">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="team-dot" style="background:linear-gradient(135deg,#d97706,#92400e)">그</div>
+        <div>
+          <div style="font-weight:900;font-size:15px;color:var(--gold2)">회색 다리 그리핀즈 <span id="champStars" style="color:#fbbf24"></span></div>
+          <div style="font-size:11.5px;color:var(--muted)" id="seasonPhaseText">시즌 1 · 정규리그 1주차</div>
+        </div>
+      </div>
+      <div class="club-stats">
+        <span>전적 <b id="statRecord">0승 0패</b></span>
+        <span>순위 <b id="statRank">-위</b></span>
+        <span>팀 OVR <b id="statOvr">75</b></span>
+        <span>구단 자금 <b id="statCash">1,500G</b></span>
+        <span>우승 <b id="statRings">0회</b></span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="match">🏟️ 경기장 (라이브 2D 코트)</button>
+    <button class="tab-btn" data-tab="roster">📋 로스터 & 훈련</button>
+    <button class="tab-btn" data-tab="market">🤝 FA 스카우팅 (영웅 영입)</button>
+    <button class="tab-btn" data-tab="league">🏆 리그 순위 & 기록실</button>
+  </nav>
+
+  <main class="wrap">
+    <!-- TAB 1: MATCHDAY -->
+    <section class="tab-pane active" id="tab-match">
+      <div class="match-grid">
+        <div class="panel">
+          <div class="scoreboard">
+            <div class="sb-team">
+              <div class="team-dot" id="homeDot" style="background:#d97706">그</div>
+              <div>
+                <div class="sb-name" id="homeName">회색 다리 그리핀즈</div>
+                <div class="sb-sub" id="homeSub">OVR 76 · 홈</div>
+              </div>
+              <div class="sb-score" id="homeScore">0</div>
+            </div>
+            <div class="sb-center">
+              <div class="sb-clock" id="gameClock">10:00</div>
+              <div class="sb-qtr" id="gameQtr">경기 대기</div>
+            </div>
+            <div class="sb-team away">
+              <div class="sb-score" id="awayScore">0</div>
+              <div>
+                <div class="sb-name" id="awayName">실바렌 딥쓰리스</div>
+                <div class="sb-sub" id="awaySub">OVR 78 · 원정</div>
+              </div>
+              <div class="team-dot" id="awayDot" style="background:#059669">실</div>
+            </div>
+          </div>
+
+          <div class="court-wrap">
+            <canvas id="courtCanvas" width="800" height="440"></canvas>
+          </div>
+
+          <div class="controls-row">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn primary" id="btnTipOff">🏀 경기 시작 (팁오프)</button>
+              <button class="btn" id="btnTimeout" disabled>⏱️ 작전타임 (2)</button>
+              <button class="btn" id="btnSpeed">⏩ 배속: 1x</button>
+              <button class="btn" id="btnSimEnd" disabled>⚡ 즉시 결과</button>
+            </div>
+            <button class="btn primary" id="btnNextMatch" style="display:none">다음 경기로 →</button>
+          </div>
+
+          <div class="tactics-bar">
+            <small>실시간 팀 전술:</small>
+            <button class="btn active-tactic" data-tactic="balanced">⚖️ 밸런스</button>
+            <button class="btn" data-tactic="runngun">🏹 런앤건 (3점↑)</button>
+            <button class="btn" data-tactic="twintower">🏰 트윈타워 (골밑↑)</button>
+            <button class="btn" data-tactic="lockdown">🛡️ 질식 수비 (스틸/블록↑)</button>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--gold2);margin-bottom:6px">🎙️ 실시간 중계석</div>
+            <div class="pbp-box" id="pbpBox">
+              <div class="pbp-line"><span class="pbp-time">안내</span><span>[경기 시작]을 누르면 2D 코트에서 다종족 5 vs 5 경기가 펼쳐집니다!</span></div>
+            </div>
+          </div>
+
+          <div style="flex:1;overflow-x:auto">
+            <div style="font-size:13px;font-weight:800;color:var(--gold2)">📊 우리 팀 실시간 박스스코어</div>
+            <table class="stats-tbl">
+              <thead>
+                <tr><th>선수</th><th>득점</th><th>리바</th><th>어시</th><th>수비</th><th>체력</th></tr>
+              </thead>
+              <tbody id="boxBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ROSTER & TRAINING -->
+    <section class="tab-pane" id="tab-roster">
+      <div class="panel">
+        <div class="train-bar">
+          <div>
+            <b style="color:var(--gold2)">🏋️ 주간 팀 훈련 (주 1회 가능)</b>
+            <div style="font-size:11.5px;color:var(--muted)" id="trainHint">카드를 2명 클릭하면 주전 ↔ 벤치 포지션을 즉시 교체할 수 있습니다.</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn" id="btnTrain3pt">🏹 외곽 슈팅 (+2, 200G)</button>
+            <button class="btn" id="btnTrainIns">🔥 골밑/덩크 (+2, 200G)</button>
+            <button class="btn" id="btnTrainDef">🛡️ 수비/리바운드 (+2, 200G)</button>
+            <button class="btn" id="btnTrainRest">💧 전원 체력 회복 (무료)</button>
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--gold2)">⭐ 주전 5인 (Starters · PG / SG / SF / PF / C)</div>
+        <div class="roster-grid" id="startersGrid"></div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--muted);margin-top:18px">🪑 벤치 멤버 (Bench · 클릭 후 주전과 교체)</div>
+        <div class="roster-grid" id="benchGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FREE AGENTS / WORLD-BIBLE DRAFT -->
+    <section class="tab-pane" id="tab-market">
+      <div class="panel">
+        <div class="train-bar">
+          <div>
+            <b style="color:var(--gold2)">🌍 아르카디아 FA 시장 (1만 년 영웅 DB 연동)</b>
+            <div style="font-size:11.5px;color:var(--muted)">6종족 고유 특성과 시그니처 스킬을 가진 선수들을 영입해 드림팀을 구성하세요! (최대 로스터 10명)</div>
+          </div>
+          <button class="btn" id="btnRefreshFA">🔄 스카우트 새로고침 (150G)</button>
+        </div>
+        <div class="roster-grid" id="faGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LEAGUE STANDINGS -->
+    <section class="tab-pane" id="tab-league">
+      <div class="match-grid">
+        <div class="panel">
+          <div style="font-size:14px;font-weight:900;color:var(--gold2);margin-bottom:6px">🏆 ABL 정규리그 순위표 (상위 4팀 플레이오프 진출)</div>
+          <table class="stats-tbl">
+            <thead>
+              <tr><th>순위</th><th>구단명</th><th>스타일</th><th>OVR</th><th>승</th><th>패</th><th>승률</th></tr>
+            </thead>
+            <tbody id="standingsBody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div style="font-size:14px;font-weight:900;color:var(--gold2);margin-bottom:6px">🌟 6종족 농구 특성 도감</div>
+          <div id="raceGuide" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO SFX (Minimal WebAudio)
+    // =========================================================================
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    let muted = false;
+    function sfx(freq, dur = 0.08, type = "triangle", vol = 0.08) {
+      if (muted) return;
+      try {
+        if (!actx) actx = new AudioCtx();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + dur);
+      } catch {}
+    }
+    document.getElementById("btnMute").onclick = (e) => {
+      muted = !muted;
+      e.target.textContent = muted ? "🔇 효과음 OFF" : "🔊 효과음 ON";
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // =========================================================================
+    // 2. ARCADIA 6 RACES & 8 PRO TEAMS
+    // =========================================================================
+    const RACES = {
+      human:  { id: "human",  name: "인간",   badge: "인", color: "#3b82f6", perk: "클러치 타임(4쿼터) 슛 +10%", sigs: ["회색다리 스텝백", "기사단장 페이드어웨이", "결승 버저비터"] },
+      elf:    { id: "elf",    name: "엘프",   badge: "엘", color: "#10b981", perk: "3점슛 보너스 +8% · 초고속 릴리즈", sigs: ["달가지 딥쓰리", "실바렌 백깃 점퍼", "바람걸음 크로스오버"] },
+      dwarf:  { id: "dwarf",  name: "드워프", badge: "드", color: "#f59e0b", perk: "스틸·수비 +10% · 강철 체력(소모 -35%)", sigs: ["칸돌 모루 스크린", "서리곡괭이 스틸", "철벽 박스아웃"] },
+      horned: { id: "horned", name: "뿔족",   badge: "뿔", color: "#ef4444", perk: "골밑 덩크 성공률 +12% · 압도적 돌파", sigs: ["잿빛 토마호크 덩크", "심연 윈드밀", "화염 앨리웁"] },
+      scaled: { id: "scaled", name: "비늘족", badge: "비", color: "#8b5cf6", perk: "블록·리바운드 +12% · 225cm 림 수호", sigs: ["용의 날개 블록", "하늘 지배 리바운드", "비늘 훅슛"] },
+      arcane: { id: "arcane", name: "유리마도", badge: "마", color: "#06b6d4", perk: "어시스트 버프 +10% · 변칙 트릭 패스", sigs: ["유리빛 노룩패스", "시간왜곡 플로터", "차원 스틸"] },
+    };
+
+    const POSITIONS = ["PG", "SG", "SF", "PF", "C"];
+
+    const TEAMS_TEMPLATE = [
+      { id: "griffins", name: "회색 다리 그리핀즈", short: "그", color: "#d97706", style: "다종족 밸런스", bias: ["human", "elf", "dwarf", "horned", "scaled"], isPlayer: true },
+      { id: "silvaren", name: "실바렌 딥쓰리스",     short: "실", color: "#059669", style: "엘프 3점 양궁", bias: ["elf", "elf", "elf", "human", "scaled"] },
+      { id: "kandol",   name: "칸돌 아이언월스",     short: "칸", color: "#b45309", style: "드워프 질식 수비", bias: ["dwarf", "dwarf", "human", "dwarf", "scaled"] },
+      { id: "abyss",    name: "심연 어비스덩커즈",   short: "심", color: "#dc2626", style: "뿔족 공중 덩크", bias: ["horned", "horned", "arcane", "horned", "scaled"] },
+      { id: "lowen",    name: "로웬 골드코메츠",     short: "로", color: "#ca8a04", style: "슈퍼스타 호화군단", bias: ["human", "elf", "horned", "arcane", "scaled"] },
+      { id: "arsen",    name: "아르센 세라핌즈",     short: "아", color: "#7c3aed", style: "교단 조직 농구", bias: ["human", "human", "elf", "dwarf", "scaled"] },
+      { id: "glass",    name: "유리곶 아케인즈",     short: "유", color: "#0891b2", style: "변칙 트릭 패스", bias: ["arcane", "arcane", "elf", "human", "horned"] },
+      { id: "valkra",   name: "발크라 로열나이츠",   short: "발", color: "#2563eb", style: "정통 왕도 농구", bias: ["human", "elf", "human", "horned", "scaled"] },
+    ];
+
+    const FALLBACK_NAMES = [
+      "철혈의 카시안", "백깃 라엘", "심부 모루 브룬", "잿빛 사자 아자르", "성광 루시우스",
+      "대마도사 세라피나", "수비대장 게르하르트", "로웬 마르코", "공주 아델라", "폭풍의 발데마르",
+      "서리늑대 호른", "달빛 실비아", "용비늘 드라코스", "강철주먹 토르발드", "별빛 갈레노스",
+      "밤까마귀 베스퍼", "황금손 발렌틴", "천둥창 하겐", "여명기사 알드릭", "불꽃검 로데릭",
+      "심연의 말라카이", "백은활 에리온", "바위방패 고드릭", "안개제독 칼리스토", "광대 피핀",
+    ];
+
+    let HERO_NAME_POOL = [...FALLBACK_NAMES];
+    let nextPid = 1;
+
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, Math.round(v))); }
+    function rand(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+    function pickName() {
+      const base = HERO_NAME_POOL[Math.floor(Math.random() * HERO_NAME_POOL.length)];
+      return base;
+    }
+
+    function createPlayer(raceId, pos, tier = 74, forcedName = null) {
+      const r = RACES[raceId] || RACES.human;
+      let t3 = tier + rand(-8, 8);
+      let ins = tier + rand(-8, 8);
+      let def = tier + rand(-8, 8);
+      let pas = tier + rand(-8, 8);
+      let reb = tier + rand(-8, 8);
+
+      // Race stat flavor
+      if (raceId === "elf")    { t3 += 13; pas += 7; ins -= 6; reb -= 8; }
+      if (raceId === "dwarf")  { def += 13; reb += 5; ins -= 4; t3 -= 4; }
+      if (raceId === "horned") { ins += 14; reb += 7; t3 -= 8; def -= 3; }
+      if (raceId === "scaled") { reb += 15; def += 10; ins += 8; t3 -= 14; pas -= 8; }
+      if (raceId === "arcane") { pas += 14; t3 += 6; def += 4; reb -= 9; }
+      if (raceId === "human")  { t3 += 3; ins += 3; def += 3; pas += 4; reb += 2; }
+
+      // Position adjustments
+      if (pos === "PG") { pas += 8; t3 += 4; reb -= 8; }
+      if (pos === "SG") { t3 += 8; ins += 3; reb -= 5; }
+      if (pos === "PF") { ins += 6; reb += 6; }
+      if (pos === "C")  { reb += 10; ins += 8; t3 -= 10; }
+
+      t3 = clamp(t3, 35, 99); ins = clamp(ins, 40, 99);
+      def = clamp(def, 40, 99); pas = clamp(pas, 35, 99); reb = clamp(reb, 35, 99);
+      const ovr = Math.round((t3 + ins + def + pas + reb) / 5);
+
+      return {
+        id: nextPid++,
+        name: forcedName || pickName(),
+        race: raceId,
+        pos,
+        age: rand(19, 31),
+        t3, ins, def, pas, reb, ovr,
+        stm: 100,
+        sig: r.sigs[Math.floor(Math.random() * r.sigs.length)],
+        cost: Math.max(250, (ovr - 58) * 32 + rand(0, 80)),
+      };
+    }
+
+    function teamOvr(team) {
+      const starters = team.roster.slice(0, 5);
+      return Math.round(starters.reduce((s, p) => s + p.ovr, 0) / Math.max(1, starters.length));
+    }
+
+    // =========================================================================
+    // 3. LEAGUE STATE & SCHEDULE
+    // =========================================================================
+    const LEAGUE = {
+      season: 1,
+      week: 1,
+      phase: "regular", // regular | semi | final | offseason
+      cash: 1500,
+      rings: 0,
+      trainedThisWeek: false,
+      tactic: "balanced",
+      teams: [],
+      schedule: [], // [{ homeId, awayId }]
+      freeAgents: [],
+      selectedRosterIdx: null,
+    };
+
+    function initLeague() {
+      LEAGUE.teams = TEAMS_TEMPLATE.map((t, idx) => {
+        const baseTier = t.isPlayer ? 73 : (idx === 4 ? 79 : 72 + (idx % 4) * 2);
+        const roster = [];
+        for (let i = 0; i < 5; i++) {
+          roster.push(createPlayer(t.bias[i], POSITIONS[i], baseTier));
+        }
+        // 3 bench players
+        for (let i = 0; i < 3; i++) {
+          roster.push(createPlayer(t.bias[(i + 2) % 5], POSITIONS[(i * 2) % 5], baseTier - 6));
+        }
+        return { ...t, roster, w: 0, l: 0, pf: 0, pa: 0 };
+      });
+      buildSeasonSchedule();
+      refreshFreeAgents(true);
+      loadNextMatch();
+      renderAll();
+    }
+
+    function buildSeasonSchedule() {
+      // 14-week regular season (play every other 7 teams twice: home & away)
+      const others = LEAGUE.teams.filter((t) => !t.isPlayer).map((t) => t.id);
+      LEAGUE.schedule = [];
+      for (let round = 0; round < 2; round++) {
+        const shuffled = [...others].sort(() => Math.random() - 0.5);
+        shuffled.forEach((oppId, i) => {
+          const isHome = (i + round) % 2 === 0;
+          LEAGUE.schedule.push(isHome ? { homeId: "griffins", awayId: oppId } : { homeId: oppId, awayId: "griffins" });
+        });
+      }
+      LEAGUE.week = 1;
+      LEAGUE.phase = "regular";
+    }
+
+    function refreshFreeAgents(free = false) {
+      if (!free) {
+        if (LEAGUE.cash < 150) return showToast("자금이 부족합니다 (150G 필요)");
+        LEAGUE.cash -= 150;
+      }
+      const raceKeys = Object.keys(RACES);
+      LEAGUE.freeAgents = Array.from({ length: 6 }, (_, i) => {
+        const r = raceKeys[Math.floor(Math.random() * raceKeys.length)];
+        const pos = POSITIONS[Math.floor(Math.random() * POSITIONS.length)];
+        const tier = i === 0 ? rand(82, 89) : rand(68, 82);
+        return createPlayer(r, pos, tier);
+      });
+      renderAll();
+    }
+
+    // Load 500 real World-Bible figures in background to enrich future FA & drafts!
+    fetch("./world-bible/dynasties_figures.json")
+      .then((r) => r.ok ? r.json() : [])
+      .then((figs) => {
+        if (Array.isArray(figs) && figs.length > 20) {
+          HERO_NAME_POOL = figs.map((f) => f.name).filter(Boolean);
+          refreshFreeAgents(true);
+        }
+      })
+      .catch(() => {});
+
+    // =========================================================================
+    // 4. LIVE 2D COURT SIMULATION ENGINE
+    // =========================================================================
+    const canvas = document.getElementById("courtCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let MATCH = null;
+
+    function getTeam(id) { return LEAGUE.teams.find((t) => t.id === id); }
+    function getPlayerTeam() { return getTeam("griffins"); }
+
+    function loadNextMatch() {
+      let homeTeam, awayTeam, label;
+      if (LEAGUE.phase === "regular") {
+        const fx = LEAGUE.schedule[LEAGUE.week - 1];
+        homeTeam = getTeam(fx.homeId);
+        awayTeam = getTeam(fx.awayId);
+        label = `정규리그 ${LEAGUE.week}/14주차`;
+      } else if (LEAGUE.phase === "semi") {
+        const ranked = getRankedTeams();
+        const myIdx = ranked.findIndex((t) => t.isPlayer);
+        const opp = ranked[myIdx === 0 ? 3 : myIdx === 1 ? 2 : myIdx === 2 ? 1 : 0];
+        homeTeam = getPlayerTeam();
+        awayTeam = opp;
+        label = "🔥 플레이오프 4강전";
+      } else {
+        const ranked = getRankedTeams();
+        const opp = ranked.find((t) => !t.isPlayer);
+        homeTeam = getPlayerTeam();
+        awayTeam = opp;
+        label = "🏆 ABL 챔피언십 파이널";
+      }
+
+      // Build live court actors (5 home, 5 away)
+      const makeStats = (team) => team.roster.slice(0, 5).map((p) => ({
+        player: p, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0,
+      }));
+
+      MATCH = {
+        home: homeTeam,
+        away: awayTeam,
+        label,
+        homeScore: 0,
+        awayScore: 0,
+        quarter: 1,
+        secLeft: 600, // 10:00 per quarter
+        possession: "home",
+        running: false,
+        finished: false,
+        speed: 1,
+        timeoutsLeft: 2,
+        clutchBoost: 0,
+        homeStats: makeStats(homeTeam),
+        awayStats: makeStats(awayTeam),
+        // 2D Court Entities
+        actors: [],
+        ball: { x: 400, y: 220, tx: 400, ty: 220, z: 0, inAir: false, airT: 0, sx: 400, sy: 220 },
+        popups: [], // { x, y, text, color, life }
+        posTimer: 0,
+        tickAccum: 0,
+      };
+
+      // Initialize 10 court positions
+      const homeSlots = [[240, 220], [290, 95], [290, 345], [340, 150], [340, 290]];
+      const awaySlots = [[560, 220], [510, 95], [510, 345], [460, 150], [460, 290]];
+      MATCH.homeStats.forEach((st, i) => {
+        MATCH.actors.push({ side: "home", idx: i, st, x: homeSlots[i][0], y: homeSlots[i][1], tx: homeSlots[i][0], ty: homeSlots[i][1] });
+      });
+      MATCH.awayStats.forEach((st, i) => {
+        MATCH.actors.push({ side: "away", idx: i, st, x: awaySlots[i][0], y: awaySlots[i][1], tx: awaySlots[i][0], ty: awaySlots[i][1] });
+      });
+
+      updateMatchUI();
+      document.getElementById("pbpBox").innerHTML = `<div class="pbp-line"><span class="pbp-time">${label}</span><span>${homeTeam.name} vs ${awayTeam.name} — 팁오프 준비 완료!</span></div>`;
+      document.getElementById("btnTipOff").style.display = "inline-block";
+      document.getElementById("btnTipOff").disabled = false;
+      document.getElementById("btnTipOff").textContent = "🏀 경기 시작 (팁오프)";
+      document.getElementById("btnNextMatch").style.display = "none";
+      document.getElementById("btnTimeout").disabled = true;
+      document.getElementById("btnSimEnd").disabled = true;
+    }
+
+    function addPbp(msg, highlight = false) {
+      const box = document.getElementById("pbpBox");
+      const m = Math.floor(MATCH.secLeft / 60);
+      const s = String(MATCH.secLeft % 60).padStart(2, "0");
+      const div = document.createElement("div");
+      div.className = "pbp-line";
+      div.innerHTML = `<span class="pbp-time">Q${MATCH.quarter} ${m}:${s}</span><span class="${highlight ? "pbp-highlight" : ""}">${msg}</span>`;
+      box.prepend(div);
+      while (box.children.length > 45) box.removeChild(box.lastChild);
+    }
+
+    function spawnPopup(x, y, text, color = "#fae2a3") {
+      MATCH.popups.push({ x, y, text, color, life: 1.0 });
+    }
+
+    function assignFormationTargets() {
+      const atkSide = MATCH.possession;
+      // Attack right hoop (742, 220) if home, left hoop (58, 220) if away
+      const hoopX = atkSide === "home" ? 730 : 70;
+      const dir = atkSide === "home" ? 1 : -1;
+
+      const atkPos = [
+        [hoopX - dir * 235, 220 + rand(-40, 40)], // PG
+        [hoopX - dir * 195, 72 + rand(-18, 22)],  // SG
+        [hoopX - dir * 185, 368 + rand(-22, 18)], // SF
+        [hoopX - dir * 105, 142 + rand(-25, 25)], // PF
+        [hoopX - dir * 72,  275 + rand(-30, 30)], // C
+      ];
+      const defPos = [
+        [hoopX - dir * 190, 220 + rand(-25, 25)],
+        [hoopX - dir * 155, 105 + rand(-20, 20)],
+        [hoopX - dir * 155, 335 + rand(-20, 20)],
+        [hoopX - dir * 82,  165 + rand(-20, 20)],
+        [hoopX - dir * 56,  255 + rand(-20, 20)],
+      ];
+
+      MATCH.actors.forEach((a) => {
+        const slot = a.side === atkSide ? atkPos[a.idx] : defPos[a.idx];
+        a.tx = clamp(slot[0], 45, 755);
+        a.ty = clamp(slot[1], 40, 400);
+      });
+    }
+
+    function resolvePossession(silent = false) {
+      if (!MATCH || MATCH.finished) return;
+
+      const atkSide = MATCH.possession;
+      const defSide = atkSide === "home" ? "away" : "home";
+      const atkStats = atkSide === "home" ? MATCH.homeStats : MATCH.awayStats;
+      const defStats = defSide === "home" ? MATCH.homeStats : MATCH.awayStats;
+      const atkTeam = atkSide === "home" ? MATCH.home : MATCH.away;
+      const isPlayerAtk = atkTeam.isPlayer;
+      const isPlayerDef = !isPlayerAtk;
+
+      const tactic = LEAGUE.tactic;
+      const paceSec = (isPlayerAtk && tactic === "runngun") ? rand(10, 15) : rand(14, 21);
+      MATCH.secLeft = Math.max(0, MATCH.secLeft - paceSec);
+
+      // Stamina drain
+      MATCH.homeStats.concat(MATCH.awayStats).forEach((s) => {
+        let drain = 0.7;
+        if (s.player.race === "dwarf") drain *= 0.65;
+        if (s.player.id && isPlayerAtk && tactic === "runngun") drain *= 1.15;
+        s.player.stm = Math.max(25, +(s.player.stm - drain).toFixed(1));
+      });
+
+      // Pick shooter & passer & primary defender
+      const shooterIdx = Math.floor(Math.random() * 5);
+      const passerIdx = (shooterIdx + rand(1, 4)) % 5;
+      const defenderIdx = shooterIdx;
+      const shooter = atkStats[shooterIdx];
+      const passer = atkStats[passerIdx];
+      const defender = defStats[defenderIdx];
+      const p = shooter.player;
+      const dp = defender.player;
+
+      const shooterActor = MATCH.actors.find((a) => a.side === atkSide && a.idx === shooterIdx);
+      const hoopX = atkSide === "home" ? 742 : 58;
+      const hoopY = 220;
+
+      // 1) Steal check
+      let stealChance = 0.06 + (dp.def - p.pas) * 0.0022;
+      if (dp.race === "dwarf" || dp.race === "arcane") stealChance += 0.03;
+      if (isPlayerDef && tactic === "lockdown") stealChance += 0.045;
+      if (Math.random() < clamp(stealChance * 100, 3, 22) / 100) {
+        defender.stl += 1;
+        if (!silent) {
+          sfx(240, 0.07, "square", 0.06);
+          spawnPopup(shooterActor.x, shooterActor.y - 18, "STEAL!", "#60a5fa");
+          addPbp(`⚡ ${dp.name}(${RACES[dp.race].name})의 날카로운 스틸! ${p.name}의 공을 가로챕니다!`);
+        }
+        MATCH.possession = defSide;
+        assignFormationTargets();
+        return;
+      }
+
+      // 2) Decide 3PT vs Inside/Dunk
+      let threeProb = 0.34 + (p.t3 - p.ins) * 0.012;
+      if (p.race === "elf") threeProb += 0.22;
+      if (p.race === "scaled" || p.race === "horned") threeProb -= 0.24;
+      if (isPlayerAtk && tactic === "runngun") threeProb += 0.18;
+      if (isPlayerAtk && tactic === "twintower") threeProb -= 0.22;
+      const isThree = Math.random() < Math.max(0.06, Math.min(0.78, threeProb));
+
+      // Launch visual ball arc
+      if (!silent && shooterActor) {
+        MATCH.ball.sx = shooterActor.x;
+        MATCH.ball.sy = shooterActor.y;
+        MATCH.ball.tx = hoopX;
+        MATCH.ball.ty = hoopY;
+        MATCH.ball.inAir = true;
+        MATCH.ball.airT = 0;
+      }
+
+      // 3) Block check on inside shots
+      if (!isThree) {
+        const rimProtector = defStats[4]; // Center helps!
+        let blkChance = 0.07 + (rimProtector.player.def + rimProtector.player.reb - p.ins * 1.6) * 0.002;
+        if (rimProtector.player.race === "scaled") blkChance += 0.06;
+        if (isPlayerDef && tactic === "lockdown") blkChance += 0.04;
+        if (Math.random() < Math.max(0.03, Math.min(0.24, blkChance))) {
+          rimProtector.blk += 1;
+          if (!silent) {
+            sfx(140, 0.12, "sawtooth", 0.08);
+            spawnPopup(hoopX, hoopY - 20, "BLOCK!!", "#c084fc");
+            addPbp(`🖐️ ${rimProtector.player.name}(${RACES[rimProtector.player.race].name})의 거대한 [${rimProtector.player.sig}] 블록슛!`, true);
+          }
+          MATCH.possession = defSide;
+          assignFormationTargets();
+          return;
+        }
+      }
+
+      // 4) Shot make probability
+      const fatiguePenalty = p.stm < 50 ? -0.08 : 0;
+      const clutchBonus = (p.race === "human" && MATCH.quarter === 4) ? 0.10 : 0;
+      const timeoutBonus = (isPlayerAtk && MATCH.clutchBoost > 0) ? 0.10 : 0;
+      if (isPlayerAtk && MATCH.clutchBoost > 0) MATCH.clutchBoost--;
+
+      let makeProb;
+      if (isThree) {
+        makeProb = 0.30 + (p.t3 - dp.def * 0.55) * 0.0045 + (p.race === "elf" ? 0.07 : 0);
+        if (isPlayerAtk && tactic === "runngun") makeProb += 0.04;
+      } else {
+        makeProb = 0.45 + (p.ins - dp.def * 0.55) * 0.0048 + (p.race === "horned" ? 0.09 : 0);
+        if (isPlayerAtk && tactic === "twintower") makeProb += 0.05;
+      }
+      if (isPlayerDef && tactic === "lockdown") makeProb -= 0.05;
+      if (passer.player.race === "arcane") makeProb += 0.04;
+      makeProb = Math.max(0.18, Math.min(0.78, makeProb + fatiguePenalty + clutchBonus + timeoutBonus));
+
+      if (Math.random() < makeProb) {
+        const pts = isThree ? 3 : 2;
+        shooter.pts += pts;
+        if (atkSide === "home") MATCH.homeScore += pts; else MATCH.awayScore += pts;
+        const assisted = Math.random() < (0.45 + passer.player.pas * 0.003);
+        if (assisted) passer.ast += 1;
+
+        if (!silent) {
+          const isDunk = !isThree && (p.race === "horned" || p.ins >= 82) && Math.random() < 0.55;
+          sfx(isThree ? 640 : isDunk ? 170 : 480, isDunk ? 0.14 : 0.09, isDunk ? "sawtooth" : "sine", 0.09);
+          spawnPopup(hoopX, hoopY - 18, isThree ? "+3 딥쓰리!" : isDunk ? "🔥 DUNK +2!" : "+2 득점", isThree ? "#4ade80" : "#fbbf24");
+          if (isThree) {
+            addPbp(`🏹 ${p.name}(${RACES[p.race].name})의 [${p.sig}] 3점슛 적중! ${assisted ? `(${passer.player.name} 어시스트)` : ""}`, true);
+          } else if (isDunk) {
+            addPbp(`💥 ${p.name}(${RACES[p.race].name})가 림을 부술 듯한 [${p.sig}] 덩크를 꽂아 넣습니다!`, true);
+          } else {
+            addPbp(`🏀 ${p.name}의 깔끔한 미들/골밑 2점 득점! ${assisted ? `(${passer.player.name} 패스)` : ""}`);
+          }
+        }
+        MATCH.possession = defSide;
+      } else {
+        // Missed shot -> Rebound battle!
+        const defRebWeight = defStats.reduce((s, x) => s + x.player.reb * (x.player.race === "scaled" ? 1.2 : 1), 0) * 1.85;
+        const atkRebWeight = atkStats.reduce((s, x) => s + x.player.reb, 0) * (isPlayerAtk && tactic === "twintower" ? 1.25 : 1);
+        const offReb = Math.random() < (atkRebWeight / (atkRebWeight + defRebWeight));
+        const rebPool = offReb ? atkStats : defStats;
+        const rebber = rebPool[Math.random() < 0.55 ? 4 : Math.random() < 0.75 ? 3 : rand(0, 2)];
+        rebber.reb += 1;
+        if (!silent) {
+          spawnPopup(hoopX + (atkSide === "home" ? -35 : 35), hoopY + 12, offReb ? "공격 리바운드!" : "리바운드", "#93c5fd");
+          if (offReb) addPbp(`💪 ${rebber.player.name}의 투지 넘치는 공격 리바운드! 공격권을 이어갑니다!`);
+        }
+        MATCH.possession = offReb ? atkSide : defSide;
+      }
+
+      // Check Quarter End
+      if (MATCH.secLeft <= 0) {
+        if (MATCH.quarter < 4) {
+          MATCH.quarter += 1;
+          MATCH.secLeft = 600;
+          // Rest between quarters
+          MATCH.homeStats.concat(MATCH.awayStats).forEach((s) => s.player.stm = Math.min(100, s.player.stm + 14));
+          if (!silent) {
+            sfx(220, 0.28, "sawtooth", 0.08);
+            addPbp(`🔔 ${MATCH.quarter - 1}쿼터 종료! 잠시 휴식 후 ${MATCH.quarter}쿼터가 시작됩니다.`, true);
+          }
+        } else if (MATCH.homeScore === MATCH.awayScore) {
+          MATCH.secLeft = 180; // Overtime!
+          if (!silent) addPbp(`🔥 동점!! 3분 연장전(OT)에 돌입합니다!!`, true);
+        } else {
+          finishMatch(silent);
+          return;
+        }
+      }
+      assignFormationTargets();
+    }
+
+    function finishMatch(silent = false) {
+      MATCH.running = false;
+      MATCH.finished = true;
+      if (!silent) sfx(180, 0.45, "sawtooth", 0.11);
+
+      const playerHome = MATCH.home.isPlayer;
+      const myScore = playerHome ? MATCH.homeScore : MATCH.awayScore;
+      const oppScore = playerHome ? MATCH.awayScore : MATCH.homeScore;
+      const won = myScore > oppScore;
+
+      // Update standings & simulate other AI games on regular weeks
+      if (LEAGUE.phase === "regular") {
+        MATCH.home.pf += MATCH.homeScore; MATCH.home.pa += MATCH.awayScore;
+        MATCH.away.pf += MATCH.awayScore; MATCH.away.pa += MATCH.homeScore;
+        if (MATCH.homeScore > MATCH.awayScore) { MATCH.home.w++; MATCH.away.l++; }
+        else { MATCH.away.w++; MATCH.home.l++; }
+
+        // Sim remaining 6 AI teams (3 matches)
+        const others = LEAGUE.teams.filter((t) => t.id !== MATCH.home.id && t.id !== MATCH.away.id).sort(() => Math.random() - 0.5);
+        for (let i = 0; i < others.length; i += 2) {
+          const a = others[i], b = others[i + 1];
+          const sa = 72 + Math.round((teamOvr(a) - 70) * 1.1) + rand(-12, 16);
+          const sb = 72 + Math.round((teamOvr(b) - 70) * 1.1) + rand(-12, 16);
+          const fa = sa === sb ? sa + 2 : sa;
+          a.pf += fa; a.pa += sb; b.pf += sb; b.pa += fa;
+          if (fa > sb) { a.w++; b.l++; } else { b.w++; a.l++; }
+        }
+      }
+
+      const prize = won ? 320 : 140;
+      LEAGUE.cash += prize;
+      addPbp(`🏁 경기 종료! ${MATCH.home.name} ${MATCH.homeScore} : ${MATCH.awayScore} ${MATCH.away.name} — ${won ? `승리! (+${prize}G)` : `아쉬운 패배 (+${prize}G)`}`, true);
+      showToast(won ? `🎉 승리! 구단 수입 +${prize}G` : `아쉬운 패배! 구단 수입 +${prize}G`);
+
+      // Playoffs check
+      if (LEAGUE.phase === "semi") {
+        if (won) {
+          addPbp(`🔥 플레이오프 4강 승리! 대망의 ABL 파이널에 진출합니다!`, true);
+        } else {
+          addPbp(`플레이오프 4강에서 탈락했습니다. 다음 시즌을 준비하세요!`, true);
+        }
+      } else if (LEAGUE.phase === "final") {
+        if (won) {
+          LEAGUE.rings += 1;
+          LEAGUE.cash += 1200;
+          addPbp(`🏆🏆 ABL 챔피언십 우승!! 회색 다리 그리핀즈가 대륙 정상에 올랐습니다! (+1,200G)`, true);
+          showToast("🏆 ABL 챔피언십 우승!! (+1,200G)");
+        } else {
+          addPbp(`아쉽게 파이널 준우승에 머물렀습니다. (+400G)`, true);
+          LEAGUE.cash += 400;
+        }
+      }
+
+      document.getElementById("btnTipOff").style.display = "none";
+      document.getElementById("btnTimeout").disabled = true;
+      document.getElementById("btnSimEnd").disabled = true;
+      document.getElementById("btnNextMatch").style.display = "inline-block";
+      document.getElementById("btnNextMatch").textContent = getNextMatchButtonLabel(won);
+      renderAll();
+    }
+
+    function getNextMatchButtonLabel(wonLast) {
+      if (LEAGUE.phase === "regular" && LEAGUE.week < 14) return `다음 주 (${LEAGUE.week + 1}/14주차)로 →`;
+      if (LEAGUE.phase === "regular" && LEAGUE.week >= 14) {
+        const rank = getPlayerRank();
+        return rank <= 4 ? "🔥 플레이오프 4강전 진출! →" : "새 시즌 시작하기 →";
+      }
+      if (LEAGUE.phase === "semi") return wonLast ? "🏆 ABL 파이널 진출! →" : "새 시즌 시작하기 →";
+      return "🌟 다음 시즌 개막 →";
+    }
+
+    function advanceSchedule() {
+      const myScore = MATCH.home.isPlayer ? MATCH.homeScore : MATCH.awayScore;
+      const oppScore = MATCH.home.isPlayer ? MATCH.awayScore : MATCH.homeScore;
+      const won = myScore > oppScore;
+
+      // Recover stamina between games
+      getPlayerTeam().roster.forEach((p) => p.stm = Math.min(100, Math.round(p.stm + 35)));
+      LEAGUE.trainedThisWeek = false;
+
+      if (LEAGUE.phase === "regular" && LEAGUE.week < 14) {
+        LEAGUE.week += 1;
+      } else if (LEAGUE.phase === "regular" && LEAGUE.week >= 14) {
+        if (getPlayerRank() <= 4) {
+          LEAGUE.phase = "semi";
+        } else {
+          startNewSeason();
+          return;
+        }
+      } else if (LEAGUE.phase === "semi") {
+        if (won) LEAGUE.phase = "final";
+        else { startNewSeason(); return; }
+      } else {
+        startNewSeason();
+        return;
+      }
+      loadNextMatch();
+      renderAll();
+    }
+
+    function startNewSeason() {
+      LEAGUE.season += 1;
+      LEAGUE.teams.forEach((t) => {
+        t.w = 0; t.l = 0; t.pf = 0; t.pa = 0;
+        t.roster.forEach((p) => {
+          p.age += 1;
+          p.stm = 100;
+          const growth = p.age <= 25 ? rand(1, 3) : p.age >= 32 ? rand(-2, 0) : rand(0, 1);
+          p.t3 = clamp(p.t3 + growth, 35, 99);
+          p.ins = clamp(p.ins + growth, 40, 99);
+          p.def = clamp(p.def + growth, 40, 99);
+          p.pas = clamp(p.pas + growth, 35, 99);
+          p.reb = clamp(p.reb + growth, 35, 99);
+          p.ovr = Math.round((p.t3 + p.ins + p.def + p.pas + p.reb) / 5);
+        });
+      });
+      buildSeasonSchedule();
+      refreshFreeAgents(true);
+      loadNextMatch();
+      renderAll();
+      showToast(`🌟 시즌 ${LEAGUE.season} 개막! 유망주들이 성장했습니다!`);
+    }
+
+    // =========================================================================
+    // 5. 2D HARDWOOD COURT RENDER LOOP (60 FPS)
+    // =========================================================================
+    let lastTs = performance.now();
+    function renderCourt(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      // Advance simulation if match is running
+      if (MATCH && MATCH.running && !MATCH.finished) {
+        MATCH.tickAccum += dt * MATCH.speed;
+        const stepInterval = 1.25; // 1 possession every 1.25s at 1x
+        while (MATCH.tickAccum >= stepInterval && MATCH.running) {
+          MATCH.tickAccum -= stepInterval;
+          resolvePossession(false);
+          updateMatchUI();
+        }
+      }
+
+      // Draw Hardwood Court
+      ctx.clearRect(0, 0, 800, 440);
+      const grad = ctx.createLinearGradient(0, 0, 0, 440);
+      grad.addColorStop(0, "#b97a40");
+      grad.addColorStop(0.5, "#cc8f52");
+      grad.addColorStop(1, "#ad6f36");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 800, 440);
+
+      // Subtle hardwood planks
+      ctx.strokeStyle = "rgba(92, 48, 16, 0.16)";
+      ctx.lineWidth = 1;
+      for (let y = 20; y < 440; y += 22) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(800, y); ctx.stroke();
+      }
+
+      // Outer court lines
+      ctx.strokeStyle = "rgba(255, 248, 232, 0.85)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(24, 20, 752, 400);
+
+      // Center line & circle
+      ctx.beginPath(); ctx.moveTo(400, 20); ctx.lineTo(400, 420); ctx.stroke();
+      ctx.beginPath(); ctx.arc(400, 220, 56, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "rgba(180, 83, 9, 0.25)";
+      ctx.fill();
+      ctx.fillStyle = "rgba(255, 240, 200, 0.45)";
+      ctx.font = "900 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ABL", 400, 226);
+
+      // Paint zones (Left & Right)
+      ctx.fillStyle = "rgba(30, 41, 59, 0.45)";
+      ctx.fillRect(24, 146, 136, 148);
+      ctx.strokeRect(24, 146, 136, 148);
+      ctx.fillRect(640, 146, 136, 148);
+      ctx.strokeRect(640, 146, 136, 148);
+
+      // 3-Point Arcs
+      ctx.beginPath(); ctx.arc(58, 220, 185, -1.18, 1.18); ctx.stroke();
+      ctx.beginPath(); ctx.arc(742, 220, 185, Math.PI - 1.18, Math.PI + 1.18); ctx.stroke();
+
+      // Hoops
+      [58, 742].forEach((hx) => {
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(hx, 220, 10, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      if (MATCH) {
+        // Move & Draw 10 Players
+        MATCH.actors.forEach((a) => {
+          const lerp = Math.min(1, dt * 4.5 * Math.min(2, MATCH.speed));
+          a.x += (a.tx - a.x) * lerp;
+          a.y += (a.ty - a.y) * lerp;
+
+          const teamColor = a.side === "home" ? MATCH.home.color : MATCH.away.color;
+          const raceObj = RACES[a.st.player.race];
+
+          // Shadow
+          ctx.fillStyle = "rgba(0,0,0,0.35)";
+          ctx.beginPath(); ctx.ellipse(a.x, a.y + 15, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Jersey circle
+          ctx.fillStyle = teamColor;
+          ctx.beginPath(); ctx.arc(a.x, a.y, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = raceObj.color;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Race badge text inside circle
+          ctx.fillStyle = "#fff";
+          ctx.font = "900 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(raceObj.badge, a.x, a.y + 4);
+
+          // Position label below
+          ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+          ctx.fillRect(a.x - 16, a.y + 16, 32, 12);
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "700 9px sans-serif";
+          ctx.fillText(a.st.player.pos, a.x, a.y + 25);
+        });
+
+        // Animate Basketball
+        const b = MATCH.ball;
+        if (b.inAir) {
+          b.airT += dt * 2.4 * Math.min(2, MATCH.speed);
+          if (b.airT >= 1) {
+            b.inAir = false;
+            b.x = b.tx; b.y = b.ty; b.z = 0;
+          } else {
+            b.x = b.sx + (b.tx - b.sx) * b.airT;
+            b.y = b.sy + (b.ty - b.sy) * b.airT;
+            b.z = Math.sin(b.airT * Math.PI) * 52;
+          }
+        } else {
+          // Ball follows attacking PG/SG
+          const carrier = MATCH.actors.find((a) => a.side === MATCH.possession && a.idx === 0);
+          if (carrier) {
+            b.x += (carrier.x + 12 - b.x) * Math.min(1, dt * 8);
+            b.y += (carrier.y - 6 - b.y) * Math.min(1, dt * 8);
+            b.z = Math.abs(Math.sin(ts * 0.012)) * 8;
+          }
+        }
+        // Ball shadow & sphere
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.beginPath(); ctx.ellipse(b.x, b.y + 8, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath(); ctx.arc(b.x, b.y - b.z, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#431407";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Floating VFX Popups
+        MATCH.popups.forEach((pop) => {
+          pop.y -= dt * 28;
+          pop.life -= dt * 0.9;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life);
+          ctx.font = "900 15px sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeStyle = "#000";
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        });
+        MATCH.popups = MATCH.popups.filter((p) => p.life > 0);
+      }
+
+      requestAnimationFrame(renderCourt);
+    }
+
+    // =========================================================================
+    // 6. UI RENDERERS & INTERACTIONS
+    // =========================================================================
+    function getRankedTeams() {
+      return [...LEAGUE.teams].sort((a, b) => (b.w - a.w) || ((b.pf - b.pa) - (a.pf - a.pa)));
+    }
+    function getPlayerRank() {
+      return getRankedTeams().findIndex((t) => t.isPlayer) + 1;
+    }
+
+    function updateMatchUI() {
+      if (!MATCH) return;
+      document.getElementById("homeDot").style.background = MATCH.home.color;
+      document.getElementById("homeDot").textContent = MATCH.home.short;
+      document.getElementById("homeName").textContent = MATCH.home.name;
+      document.getElementById("homeSub").textContent = `OVR ${teamOvr(MATCH.home)} · 홈`;
+      document.getElementById("homeScore").textContent = MATCH.homeScore;
+
+      document.getElementById("awayDot").style.background = MATCH.away.color;
+      document.getElementById("awayDot").textContent = MATCH.away.short;
+      document.getElementById("awayName").textContent = MATCH.away.name;
+      document.getElementById("awaySub").textContent = `OVR ${teamOvr(MATCH.away)} · 원정`;
+      document.getElementById("awayScore").textContent = MATCH.awayScore;
+
+      const m = Math.floor(MATCH.secLeft / 60);
+      const s = String(MATCH.secLeft % 60).padStart(2, "0");
+      document.getElementById("gameClock").textContent = `${m}:${s}`;
+      document.getElementById("gameQtr").textContent = MATCH.finished ? "경기 종료" : `${MATCH.label} · ${MATCH.quarter}Q`;
+      document.getElementById("btnTimeout").textContent = `⏱️ 작전타임 (${MATCH.timeoutsLeft})`;
+
+      // Player team live box score
+      const myStats = MATCH.home.isPlayer ? MATCH.homeStats : MATCH.awayStats;
+      document.getElementById("boxBody").innerHTML = myStats.map((st) => {
+        const p = st.player;
+        const r = RACES[p.race];
+        const stmCol = p.stm > 60 ? "#4ade80" : p.stm > 40 ? "#fbbf24" : "#f87171";
+        return `
+          <tr>
+            <td><span class="race-pill" style="background:${r.color}">${r.badge}</span><b>${p.name}</b> <small style="color:var(--muted)">${p.pos}</small></td>
+            <td style="color:var(--gold2);font-weight:800">${st.pts}</td>
+            <td>${st.reb}</td>
+            <td>${st.ast}</td>
+            <td>${st.stl + st.blk}</td>
+            <td><span class="stm-bar"><span class="stm-fill" style="width:${p.stm}%;background:${stmCol}"></span></span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderPlayerCard(p, idx, isStarter, mode = "roster") {
+      const r = RACES[p.race];
+      const sel = mode === "roster" && LEAGUE.selectedRosterIdx === idx;
+      return `
+        <div class="p-card ${isStarter ? "starter" : ""} ${sel ? "selected" : ""}" data-idx="${idx}" data-mode="${mode}">
+          <div class="p-head">
+            <div>
+              <span class="race-pill" style="background:${r.color}">${r.name}</span>
+              <span style="font-size:11px;font-weight:800;color:var(--gold)">${p.pos}</span>
+              <span style="font-size:11px;color:var(--muted)"> · ${p.age}세</span>
+              <div style="font-size:14.5px;font-weight:900;margin-top:3px">${p.name}</div>
+            </div>
+            <div class="p-ovr">${p.ovr}<small>OVR</small></div>
+          </div>
+          <div class="p-attrs">
+            <div><b>${p.t3}</b><span>3점</span></div>
+            <div><b>${p.ins}</b><span>골밑</span></div>
+            <div><b>${p.def}</b><span>수비</span></div>
+            <div><b>${p.pas}</b><span>패스</span></div>
+            <div><b>${p.reb}</b><span>리바</span></div>
+          </div>
+          <div class="p-sig">
+            <span>✨ ${p.sig}</span>
+            ${mode === "fa"
+              ? `<button class="btn primary" style="padding:4px 10px;font-size:11.5px" data-sign="${idx}">영입 ${p.cost}G</button>`
+              : `<span style="color:${p.stm > 60 ? "#4ade80" : "#fbbf24"};font-weight:800">체력 ${Math.round(p.stm)}%</span>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const my = getPlayerTeam();
+      document.getElementById("statRecord").textContent = `${my.w}승 ${my.l}패`;
+      document.getElementById("statRank").textContent = `${getPlayerRank()}위`;
+      document.getElementById("statOvr").textContent = teamOvr(my);
+      document.getElementById("statCash").textContent = `${LEAGUE.cash.toLocaleString()}G`;
+      document.getElementById("statRings").textContent = `${LEAGUE.rings}회`;
+      document.getElementById("champStars").textContent = "🏆".repeat(Math.min(5, LEAGUE.rings));
+      document.getElementById("seasonPhaseText").textContent =
+        `시즌 ${LEAGUE.season} · ${LEAGUE.phase === "regular" ? `정규리그 ${LEAGUE.week}/14주차` : LEAGUE.phase === "semi" ? "플레이오프 4강" : "ABL 챔피언십 파이널"}`;
+
+      updateMatchUI();
+
+      // Roster
+      document.getElementById("startersGrid").innerHTML = my.roster.slice(0, 5).map((p, i) => renderPlayerCard(p, i, true, "roster")).join("");
+      document.getElementById("benchGrid").innerHTML = my.roster.slice(5).map((p, i) => renderPlayerCard(p, i + 5, false, "roster")).join("");
+
+      document.querySelectorAll('.p-card[data-mode="roster"]').forEach((el) => {
+        el.onclick = () => {
+          const idx = Number(el.dataset.idx);
+          if (LEAGUE.selectedRosterIdx === null) {
+            LEAGUE.selectedRosterIdx = idx;
+          } else if (LEAGUE.selectedRosterIdx === idx) {
+            LEAGUE.selectedRosterIdx = null;
+          } else {
+            const a = LEAGUE.selectedRosterIdx;
+            [my.roster[a], my.roster[idx]] = [my.roster[idx], my.roster[a]];
+            // Keep canonical starter position tags neat
+            my.roster.slice(0, 5).forEach((p, i) => p.pos = POSITIONS[i]);
+            LEAGUE.selectedRosterIdx = null;
+            if (!MATCH.running && !MATCH.finished) loadNextMatch();
+            showToast("🔄 로스터 교체 완료!");
+          }
+          renderAll();
+        };
+      });
+
+      // FA Market
+      document.getElementById("faGrid").innerHTML = LEAGUE.freeAgents.map((p, i) => renderPlayerCard(p, i, false, "fa")).join("");
+      document.querySelectorAll("[data-sign]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.sign);
+          const fa = LEAGUE.freeAgents[idx];
+          if (my.roster.length >= 10) return showToast("로스터가 가득 찼습니다 (최대 10명)");
+          if (LEAGUE.cash < fa.cost) return showToast(`자금이 부족합니다 (${fa.cost}G 필요)`);
+          LEAGUE.cash -= fa.cost;
+          my.roster.push(fa);
+          LEAGUE.freeAgents.splice(idx, 1);
+          sfx(640, 0.14, "sine", 0.1);
+          showToast(`✍️ ${fa.name}(${RACES[fa.race].name}, OVR ${fa.ovr}) 영입 완료! 로스터 탭에서 주전으로 올리세요!`);
+          renderAll();
+        };
+      });
+
+      // Standings
+      document.getElementById("standingsBody").innerHTML = getRankedTeams().map((t, i) => {
+        const g = t.w + t.l;
+        const pct = g ? (t.w / g).toFixed(3) : ".000";
+        return `
+          <tr style="${t.isPlayer ? "background:rgba(229,185,92,0.12);font-weight:800" : ""}">
+            <td>${i < 4 ? `<b style="color:var(--good)">${i + 1}</b>` : i + 1}</td>
+            <td><span class="race-pill" style="background:${t.color}">${t.short}</span>${t.name}</td>
+            <td style="color:var(--muted)">${t.style}</td>
+            <td style="color:var(--gold2);font-weight:800">${teamOvr(t)}</td>
+            <td>${t.w}</td>
+            <td>${t.l}</td>
+            <td>${pct}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Race Guide
+      document.getElementById("raceGuide").innerHTML = Object.values(RACES).map((r) => `
+        <div style="background:var(--panel2);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:9px 11px">
+          <span class="race-pill" style="background:${r.color}">${r.name}</span>
+          <b style="color:var(--gold2)">${r.perk}</b>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">시그니처: ${r.sigs.join(" · ")}</div>
+        </div>
+      `).join("");
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      };
+    });
+
+    // Match Controls
+    document.getElementById("btnTipOff").onclick = () => {
+      if (MATCH.finished) return;
+      MATCH.running = !MATCH.running;
+      document.getElementById("btnTipOff").textContent = MATCH.running ? "⏸️ 일시 정지" : "▶️ 경기 재개";
+      document.getElementById("btnTimeout").disabled = MATCH.timeoutsLeft <= 0;
+      document.getElementById("btnSimEnd").disabled = false;
+      if (MATCH.running) {
+        sfx(520, 0.14, "sine", 0.09);
+        assignFormationTargets();
+      }
+    };
+
+    document.getElementById("btnSpeed").onclick = (e) => {
+      MATCH.speed = MATCH.speed === 1 ? 2 : MATCH.speed === 2 ? 4 : 1;
+      e.target.textContent = `⏩ 배속: ${MATCH.speed}x`;
+    };
+
+    document.getElementById("btnTimeout").onclick = () => {
+      if (!MATCH || MATCH.finished || MATCH.timeoutsLeft <= 0) return;
+      MATCH.timeoutsLeft -= 1;
+      MATCH.clutchBoost = 5;
+      const myStats = MATCH.home.isPlayer ? MATCH.homeStats : MATCH.awayStats;
+      myStats.forEach((s) => s.player.stm = Math.min(100, s.player.stm + 18));
+      sfx(720, 0.16, "triangle", 0.09);
+      addPbp("⏱️ 작전타임! 주전 체력 +18% 회복 & 향후 5회 공격 성공률 +10% 버프!", true);
+      showToast("⏱️ 작전타임 발동! 체력 회복 + 클러치 버프!");
+      document.getElementById("btnTimeout").disabled = MATCH.timeoutsLeft <= 0;
+      updateMatchUI();
+    };
+
+    document.getElementById("btnSimEnd").onclick = () => {
+      if (!MATCH || MATCH.finished) return;
+      MATCH.running = false;
+      let guard = 0;
+      while (!MATCH.finished && guard < 400) {
+        resolvePossession(true);
+        guard++;
+      }
+      updateMatchUI();
+    };
+
+    document.getElementById("btnNextMatch").onclick = advanceSchedule;
+
+    document.querySelectorAll("[data-tactic]").forEach((btn) => {
+      btn.onclick = () => {
+        LEAGUE.tactic = btn.dataset.tactic;
+        document.querySelectorAll("[data-tactic]").forEach((b) => b.classList.remove("active-tactic"));
+        btn.classList.add("active-tactic");
+        showToast(`📋 팀 전술 변경: ${btn.textContent}`);
+      };
+    });
+
+    // Weekly Training
+    function runTraining(type, cost) {
+      if (LEAGUE.trainedThisWeek) return showToast("이번 주 훈련은 이미 완료했습니다! (경기 후 초기화)");
+      if (LEAGUE.cash < cost) return showToast(`자금이 부족합니다 (${cost}G 필요)`);
+      LEAGUE.cash -= cost;
+      LEAGUE.trainedThisWeek = true;
+      const my = getPlayerTeam();
+      my.roster.forEach((p) => {
+        if (type === "3pt") p.t3 = clamp(p.t3 + 2, 35, 99);
+        if (type === "ins") p.ins = clamp(p.ins + 2, 40, 99);
+        if (type === "def") { p.def = clamp(p.def + 2, 40, 99); p.reb = clamp(p.reb + 2, 35, 99); }
+        if (type === "rest") p.stm = 100;
+        p.ovr = Math.round((p.t3 + p.ins + p.def + p.pas + p.reb) / 5);
+      });
+      sfx(580, 0.14, "sine", 0.09);
+      showToast(type === "rest" ? "💧 전원 체력 100% 회복 완료!" : "🏋️ 주간 훈련 완료! 팀 능력치가 상승했습니다!");
+      renderAll();
+    }
+    document.getElementById("btnTrain3pt").onclick = () => runTraining("3pt", 200);
+    document.getElementById("btnTrainIns").onclick = () => runTraining("ins", 200);
+    document.getElementById("btnTrainDef").onclick = () => runTraining("def", 200);
+    document.getElementById("btnTrainRest").onclick = () => runTraining("rest", 0);
+    document.getElementById("btnRefreshFA").onclick = () => refreshFreeAgents(false);
+
+    // Boot
+    initLeague();
+    requestAnimationFrame(renderCourt);
+  </script>
+</body>
+</html>
