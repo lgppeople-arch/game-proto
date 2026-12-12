@@ -1056,7 +1056,7 @@
           sp.targetMin = 0;
           roster.push(sp);
         }
-        return { ...t, roster, w: 0, l: 0, pf: 0, pa: 0, picks: 1 };
+        return { ...t, roster, w: 0, l: 0, pf: 0, pa: 0, picks: 1, draftPicks: [t.id] };
       });
       // Populate trade partner dropdown
       const sel = document.getElementById("tradePartnerSelect");
@@ -1801,7 +1801,14 @@
             buy.roster = buy.roster.filter((x) => x.id !== youth.id).concat(vet);
             sell.roster = sell.roster.filter((x) => x.id !== vet.id).concat(youth);
             let pickTxt = "";
-            if (buy.picks > 0) { buy.picks--; sell.picks++; pickTxt = " + 1R지명권"; }
+            if (buy.draftPicks && buy.draftPicks.length > 0) {
+              const movedPick = buy.draftPicks.pop();
+              sell.draftPicks = sell.draftPicks || [];
+              sell.draftPicks.push(movedPick);
+              buy.picks = buy.draftPicks.length;
+              sell.picks = sell.draftPicks.length;
+              pickTxt = ` + ${getTeam(movedPick)?.short || ""}1R지명권`;
+            }
             logTx(`🔄 [AI 트레이드] <b>${buy.name}</b>(${vet.name} OVR ${vet.ovr} 획득) ↔ <b>${sell.name}</b>(${youth.name} 잠재 ${youth.pot}${pickTxt} 획득)`);
             if (!silent && vet.ovr >= 81) showToast(`🚨 블록버스터 속보! ${vet.name}(OVR ${vet.ovr}) → ${buy.name} 트레이드!`);
           }
@@ -1942,10 +1949,63 @@
     }
 
     // =========================================================================
-    // 5. NBA OFFSEASON: LUXURY TAX + EXPIRING CONTRACTS + ROOKIE DRAFT!
+    // 5. NBA OFFSEASON: AWARDS -> LOTTERY CEREMONY -> 16-PICK TURN-BY-TURN DRAFT!
     // =========================================================================
     let DRAFT_CLASS = [];
+    let DRAFT_ORDER = []; // [{ pickNum, origTeamId, ownerTeamId, origRank, jumped }]
+    let DRAFT_CURSOR = 0; // 0..15
+    let DRAFT_LOG = [];
+
+    function ensureDraftPicksSync() {
+      // Backfill exact draftPicks ownership arrays for any loaded older save
+      const owned = new Set();
+      LEAGUE.teams.forEach((t) => {
+        if (!Array.isArray(t.draftPicks)) t.draftPicks = [];
+        t.draftPicks.forEach((id) => owned.add(id));
+      });
+      LEAGUE.teams.forEach((t) => {
+        if (!owned.has(t.id)) t.draftPicks.push(t.id);
+        t.picks = t.draftPicks.length;
+      });
+    }
+
+    function runDraftLottery() {
+      ensureDraftPicksSync();
+      // Sort all 16 teams worst -> best (reverse standings!)
+      const worstFirst = [...LEAGUE.teams].sort((a, b) => (a.w - b.w) || ((a.pf - a.pa) - (b.pf - b.pa)));
+      const lotteryTeams = worstFirst.slice(0, 8); // Bottom 8 = NBA Lottery!
+      const playoffTeams = worstFirst.slice(8);    // Top 8 = Playoff Teams (picks 9..16)
+
+      // Authentic weighted ping-pong ball odds for Top 4 picks among Bottom 8
+      const weights = [18.0, 16.0, 14.0, 12.0, 10.5, 10.0, 9.8, 9.7];
+      const pool = lotteryTeams.map((t, i) => ({ team: t, origSlot: i + 1, w: weights[i] }));
+      const top4 = [];
+      for (let k = 0; k < 4; k++) {
+        const sum = pool.reduce((s, x) => s + x.w, 0);
+        let r = Math.random() * sum;
+        let pickIdx = 0;
+        for (let i = 0; i < pool.length; i++) { r -= pool[i].w; if (r <= 0) { pickIdx = i; break; } }
+        top4.push(pool.splice(pickIdx, 1)[0]);
+      }
+      // Remaining 4 lottery teams fill picks 5..8 in reverse standings order
+      const rest4 = pool.sort((a, b) => a.origSlot - b.origSlot);
+      const fullOrder = [...top4, ...rest4, ...playoffTeams.map((t, i) => ({ team: t, origSlot: i + 9 }))];
+
+      // Map each original team's pick to its ACTUAL current owner (reflecting traded 1R picks!)
+      DRAFT_ORDER = fullOrder.map((entry, idx) => {
+        const owner = LEAGUE.teams.find((t) => (t.draftPicks || []).includes(entry.team.id)) || entry.team;
+        return {
+          pickNum: idx + 1,
+          origTeamId: entry.team.id,
+          ownerTeamId: owner.id,
+          origRank: entry.origSlot,
+          jumped: entry.origSlot - (idx + 1), // >0 means jumped up in lottery!
+        };
+      });
+    }
+
     function openOffseasonModal() {
+      ensureDraftPicksSync();
       const my = getPlayerTeam();
       const cap = teamAnnualCap(my);
       let taxMsg = "사치세 없음 (건전 재정)";
@@ -1955,18 +2015,19 @@
         taxMsg = `⚠️ 사치세 라인(${LUXURY_TAX}G) 초과! 사치세 -${tax}G 납부 완료`;
       }
 
-      // Generate 8 Rookie Draft Prospects (boosted by Scout Facility Lv!)
+      // Generate rich 24-prospect Rookie Draft Class (boosted slightly by Scout Facility)
       const scoutBonus = (LEAGUE.facilities.scout - 1) * 2;
       const rk = Object.keys(RACES);
-      DRAFT_CLASS = Array.from({ length: 8 }, (_, i) => {
+      DRAFT_CLASS = Array.from({ length: 24 }, (_, i) => {
         const r = rk[Math.floor(Math.random() * rk.length)];
         const pos = POSITIONS[Math.floor(Math.random() * POSITIONS.length)];
-        const rookie = createPlayer(r, pos, i < 2 ? rand(76, 82) : rand(68, 76), null, true);
+        const baseTier = i < 3 ? rand(78, 83) : i < 8 ? rand(73, 78) : rand(66, 74);
+        const rookie = createPlayer(r, pos, baseTier, null, true);
         rookie.pot = clamp(rookie.pot + scoutBonus, 74, 99);
         return rookie;
-      }).sort((a, b) => b.pot - a.pot);
+      }).sort((a, b) => (b.ovr * 0.55 + b.pot * 0.45) - (a.ovr * 0.55 + a.pot * 0.45));
 
-      // Calculate Season Awards (MVP, DPOY, ROY) across all 16 teams!
+      // Calculate Season Awards (MVP, DPOY, ROY)
       const allP = [];
       LEAGUE.teams.forEach((t) => t.roster.forEach((p) => {
         const s = p.stats, g = Math.max(1, s.gp);
@@ -1979,20 +2040,17 @@
       const scorer = [...allP].sort((a, b) => b.ppg - a.ppg)[0];
       const roy = [...allP].filter((x) => x.p.age <= 21).sort((a, b) => b.eff - a.eff)[0] || mvp;
 
-      // Record Season History in Dynasty Chronicle!
       const champTeam = (LEAGUE.phase === "po_final" && LEAGUE.seriesWins >= 3)
         ? my.name
         : [...LEAGUE.teams].filter((t) => !t.isPlayer).sort((a, b) => b.w - a.w)[0].name;
       if (!LEAGUE.history.some((h) => h.season === LEAGUE.season)) {
         LEAGUE.history.unshift({
-          season: LEAGUE.season,
-          champ: champTeam,
-          cup: LEAGUE.cupWinner || "-",
+          season: LEAGUE.season, champ: champTeam, cup: LEAGUE.cupWinner || "-",
           myRec: `${my.w}승 ${my.l}패 (서부 ${getPlayerWestRank()}위)`,
-          mvp: `${mvp.p.name} (${mvp.t.short})`,
-          scorer: `${scorer.p.name} (${scorer.ppg.toFixed(1)})`,
+          mvp: `${mvp.p.name} (${mvp.t.short})`, scorer: `${scorer.p.name} (${scorer.ppg.toFixed(1)})`,
         });
       }
+
       const awardsHtml = `
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;font-size:11.5px;text-align:center">
           <div style="background:rgba(229,185,92,0.14);border:1px solid var(--gold);border-radius:8px;padding:6px">
@@ -2013,32 +2071,19 @@
       const expiring = my.roster.filter((p) => p.contractYrs <= 1);
       const body = document.getElementById("offseasonModalBody");
       body.innerHTML = `
-        <h2 style="margin:0 0 6px;color:var(--gold2)">🎓 시즌 ${LEAGUE.season} 어워드 · 재계약 · 신인 드래프트</h2>
+        <h2 style="margin:0 0 6px;color:var(--gold2)">🎓 시즌 ${LEAGUE.season} 오프시즌 1단계 — 어워드 & 재계약</h2>
         ${awardsHtml}
-        <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px">${taxMsg} · 보유 1라운드 지명권: <b>${my.picks}장</b></div>
+        <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px">${taxMsg} · 보유 1라운드 지명권: <b>${my.draftPicks.length}장</b> (${my.draftPicks.map((id) => getTeam(id)?.short || id).join(", ") || "없음"})</div>
         <div style="background:rgba(8,12,20,0.7);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:12px">
-          <b style="color:var(--gold2);font-size:12.5px">📝 계약 만료 선수 (버드권 자동 연장 또는 방출 선택)</b>
+          <b style="color:var(--gold2);font-size:12.5px">📝 계약 만료 선수 (유지 시 자동 연장 · 방출 시 캡 절감)</b>
           ${expiring.length ? expiring.map((p) => `
             <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12px">
-              <span><b>${p.name}</b> (${RACES[p.race].name} ${p.pos}, OVR ${p.ovr}) · 희망 연봉 ${p.annualSal}G</span>
+              <span><b>${p.name}</b> (${RACES[p.race].name} ${p.positions.join("/")}, OVR ${p.ovr}) · 연봉 ${p.annualSal}G</span>
               <button class="btn" data-release-off="${p.id}">방출하기</button>
             </div>
           `).join("") : `<div style="font-size:11.5px;color:var(--muted);margin-top:4px">이번 시즌 만료되는 계약이 없습니다.</div>`}
         </div>
-        <div style="font-size:13px;font-weight:800;color:var(--gold2);margin-bottom:6px">🌟 신인 드래프트 (루키 3년 저연봉 · 남은 1R 지명권: <span id="draftPicksRemain">${my.picks}</span>장)</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="draftGrid">
-          ${DRAFT_CLASS.map((p, i) => `
-            <div style="background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px;font-size:11.5px">
-              <div style="display:flex;justify-content:space-between">
-                <span><span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].name}</span><b>${p.name}</b> (${p.positions.join("/")})</span>
-                <b style="color:var(--gold2)">OVR ${p.ovr}</b>
-              </div>
-              <div style="color:var(--muted);margin:3px 0">잠재력 <b style="color:var(--good)">${p.pot >= 90 ? "S" : p.pot >= 84 ? "A" : "B"} (${p.pot})</b> · 연봉 ${p.annualSal}G/3년</div>
-              <button class="btn primary" style="width:100%;margin-top:4px" data-draft="${i}">이 루키 지명하기</button>
-            </div>
-          `).join("")}
-        </div>
-        <button class="btn" style="width:100%;margin-top:10px" id="btnSkipDraft">드래프트 마치고 다음 시즌 개막 →</button>
+        <button class="btn primary" style="width:100%;padding:10px;font-size:13.5px" id="btnStartLottery">🎱 NBA 드래프트 로터리 추첨식 시작 →</button>
       `;
 
       body.querySelectorAll("[data-release-off]").forEach((b) => {
@@ -2049,24 +2094,137 @@
           b.textContent = "방출됨"; b.disabled = true;
         };
       });
-      body.querySelectorAll("[data-draft]").forEach((b) => {
+      document.getElementById("btnStartLottery").onclick = () => {
+        runDraftLottery();
+        sfx(620, 0.16, "sine", 0.1);
+        renderLotteryCeremony();
+      };
+      document.getElementById("offseasonModal").classList.add("show");
+    }
+
+    function renderLotteryCeremony() {
+      const body = document.getElementById("offseasonModalBody");
+      body.innerHTML = `
+        <h2 style="margin:0 0 6px;color:var(--gold2)">🎱 시즌 ${LEAGUE.season} NBA 드래프트 로터리 추첨 결과!</h2>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">하위 8팀 로터리 추첨(Top 4 확률 변동) + 플레이오프 8팀 역순 배정 완료! (금색 = 그리핀즈 보유 지명권)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:330px;overflow-y:auto;margin-bottom:12px">
+          ${DRAFT_ORDER.map((d) => {
+            const owner = getTeam(d.ownerTeamId), orig = getTeam(d.origTeamId);
+            const isMine = owner.isPlayer;
+            const tradedTxt = owner.id !== orig.id ? ` <small style="color:var(--blue)">(원래 ${orig.short})</small>` : "";
+            const jumpTxt = d.jumped >= 2 ? `<span style="color:var(--good);font-weight:900"> 📈+${d.jumped}</span>` : d.jumped <= -2 ? `<span style="color:#fca5a5"> 📉${d.jumped}</span>` : "";
+            return `
+              <div style="padding:6px 8px;border-radius:7px;font-size:11.5px;background:${isMine ? "rgba(229,185,92,0.2)" : "var(--panel2)"};border:1px solid ${isMine ? "var(--gold)" : "rgba(255,255,255,0.08)"};display:flex;justify-content:space-between;align-items:center">
+                <span><b style="color:var(--gold2)">#${d.pickNum}</b> <span class="race-pill" style="background:${owner.color}">${owner.short}</span><b>${owner.name}</b>${tradedTxt}</span>
+                <span>${jumpTxt}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <button class="btn primary" style="width:100%;padding:10px;font-size:13.5px" id="btnEnterDraftRoom">📋 1라운드 1순위부터 실시간 드래프트 시작 →</button>
+      `;
+      document.getElementById("btnEnterDraftRoom").onclick = () => {
+        DRAFT_CURSOR = 0;
+        DRAFT_LOG = [];
+        renderDraftRoom();
+      };
+    }
+
+    function executeAiDraftPick() {
+      if (DRAFT_CURSOR >= DRAFT_ORDER.length || !DRAFT_CLASS.length) return;
+      const slot = DRAFT_ORDER[DRAFT_CURSOR];
+      const team = getTeam(slot.ownerTeamId);
+      if (team.isPlayer) return;
+
+      // AI picks best value prospect for its team needs!
+      let bestIdx = 0, bestScore = -999;
+      DRAFT_CLASS.forEach((p, idx) => {
+        const sc = evaluatePlayerValue(p, team) + p.pot * 0.65;
+        if (sc > bestScore) { bestScore = sc; bestIdx = idx; }
+      });
+      const picked = DRAFT_CLASS.splice(bestIdx, 1)[0];
+      if (team.roster.length >= MAX_ROSTER) {
+        const wi = team.roster.reduce((a, p, i, arr) => p.ovr < arr[a].ovr ? i : a, 5);
+        team.roster.splice(wi, 1);
+      }
+      picked.targetMin = 0;
+      team.roster.push(picked);
+      DRAFT_LOG.unshift(`#${slot.pickNum} <b>${team.name}</b> → ${picked.name} (${RACES[picked.race].name} ${picked.positions.join("/")}, OVR ${picked.ovr}, 잠재 ${picked.pot})`);
+      DRAFT_CURSOR += 1;
+    }
+
+    function renderDraftRoom() {
+      const done = DRAFT_CURSOR >= DRAFT_ORDER.length;
+      const curSlot = done ? null : DRAFT_ORDER[DRAFT_CURSOR];
+      const curTeam = curSlot ? getTeam(curSlot.ownerTeamId) : null;
+      const isMyTurn = curTeam && curTeam.isPlayer;
+
+      const body = document.getElementById("offseasonModalBody");
+      body.innerHTML = `
+        <h2 style="margin:0 0 6px;color:var(--gold2)">📋 시즌 ${LEAGUE.season} 1라운드 신인 드래프트 (${Math.min(16, DRAFT_CURSOR + 1)}/16픽)</h2>
+        <div style="padding:8px 10px;border-radius:9px;margin-bottom:10px;font-size:12.5px;background:${isMyTurn ? "rgba(74,222,128,0.16)" : "rgba(8,12,20,0.75)"};border:1px solid ${isMyTurn ? "var(--good)" : "var(--border)"};display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            ${done
+              ? `<b style="color:var(--gold2)">🎉 1라운드 16순위 지명이 모두 완료되었습니다!</b>`
+              : isMyTurn
+              ? `<b style="color:var(--good)">⏰ 그리핀즈 지명 차례! (#${curSlot.pickNum} 픽) — 아래 루키 중 1명을 지명하세요!</b>`
+              : `<span>현재 지명 차례: <b style="color:var(--gold2)">#${curSlot.pickNum} ${curTeam.name}</b> (AI 고민 중...)</span>`
+            }
+          </div>
+          <div style="display:flex;gap:6px">
+            ${!done && !isMyTurn ? `<button class="btn" id="btnDraftStep">▶️ 1픽 진행</button><button class="btn primary" id="btnDraftToMe">⏭️ 내 차례까지 자동 진행</button>` : ""}
+            ${done ? `<button class="btn primary" id="btnFinishDraft">🌟 다음 시즌 개막 →</button>` : ""}
+          </div>
+        </div>
+
+        <div style="max-height:110px;overflow-y:auto;background:rgba(7,10,17,0.8);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:6px 9px;font-size:11.5px;margin-bottom:10px">
+          ${DRAFT_LOG.length ? DRAFT_LOG.map((l) => `<div style="padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.05)">${l}</div>`).join("") : `<div style="color:var(--muted)">1순위 지명이 곧 시작됩니다...</div>`}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:270px;overflow-y:auto">
+          ${DRAFT_CLASS.map((p, i) => `
+            <div style="background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px;font-size:11.5px">
+              <div style="display:flex;justify-content:space-between">
+                <span><span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].name}</span><b>${p.name}</b> (${p.positions.join("/")})</span>
+                <b style="color:var(--gold2)">OVR ${p.ovr}</b>
+              </div>
+              <div style="color:var(--muted);margin:3px 0">잠재 <b style="color:var(--good)">${p.pot >= 90 ? "S" : p.pot >= 84 ? "A" : "B"} (${p.pot})</b> · 3PT ${p.t3} / 골밑 ${p.fin} / 수비 ${p.pdef} · ${p.annualSal}G</div>
+              <button class="btn primary" style="width:100%;margin-top:4px" data-pick-rookie="${i}" ${isMyTurn ? "" : "disabled"}>
+                ${isMyTurn ? `#${curSlot.pickNum} 순위로 지명하기!` : "상대 차례 대기 중"}
+              </button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      const stepBtn = document.getElementById("btnDraftStep");
+      if (stepBtn) stepBtn.onclick = () => { executeAiDraftPick(); sfx(460, 0.06, "triangle", 0.06); renderDraftRoom(); };
+      const autoBtn = document.getElementById("btnDraftToMe");
+      if (autoBtn) autoBtn.onclick = () => {
+        while (DRAFT_CURSOR < DRAFT_ORDER.length && !getTeam(DRAFT_ORDER[DRAFT_CURSOR].ownerTeamId).isPlayer) {
+          executeAiDraftPick();
+        }
+        sfx(640, 0.12, "sine", 0.09);
+        renderDraftRoom();
+      };
+      const finBtn = document.getElementById("btnFinishDraft");
+      if (finBtn) finBtn.onclick = finishOffseasonAndStartNext;
+
+      body.querySelectorAll("[data-pick-rookie]").forEach((b) => {
         b.onclick = () => {
-          const rookie = DRAFT_CLASS[Number(b.dataset.draft)];
-          if (my.picks <= 0) return showToast("남은 1라운드 지명권이 없습니다!");
+          if (!isMyTurn) return;
+          const rookie = DRAFT_CLASS.splice(Number(b.dataset.pickRookie), 1)[0];
+          const my = getPlayerTeam();
           if (my.roster.length >= MAX_ROSTER) my.roster.pop();
           rookie.targetMin = 0;
           my.roster.push(rookie);
-          my.picks -= 1;
-          b.textContent = "✅ 지명 완료!"; b.disabled = true;
-          const remEl = document.getElementById("draftPicksRemain");
-          if (remEl) remEl.textContent = my.picks;
-          sfx(680, 0.14, "sine", 0.09);
-          showToast(`🌟 루키 ${rookie.name}(OVR ${rookie.ovr}, 잠재력 ${rookie.pot}) 지명! (남은 지명권 ${my.picks}장)`);
-          if (my.picks <= 0) finishOffseasonAndStartNext();
+          DRAFT_LOG.unshift(`#${curSlot.pickNum} <b style="color:var(--gold2)">★ 그리핀즈</b> → ${rookie.name} (${RACES[rookie.race].name} ${rookie.positions.join("/")}, OVR ${rookie.ovr}, 잠재 ${rookie.pot})`);
+          DRAFT_CURSOR += 1;
+          sfx(720, 0.16, "sine", 0.1);
+          showToast(`🌟 #${curSlot.pickNum}픽으로 ${rookie.name}(OVR ${rookie.ovr}, 잠재 ${rookie.pot}) 지명 완료!`);
+          renderDraftRoom();
         };
       });
-      document.getElementById("btnSkipDraft").onclick = finishOffseasonAndStartNext;
-      document.getElementById("offseasonModal").classList.add("show");
     }
 
     function finishOffseasonAndStartNext() {
@@ -2077,7 +2235,7 @@
       LEAGUE.cupWinner = "-";
       const retiredMsgs = [];
       LEAGUE.teams.forEach((t) => {
-        t.w = 0; t.l = 0; t.pf = 0; t.pa = 0; t.picks = 1;
+        t.w = 0; t.l = 0; t.pf = 0; t.pa = 0; t.picks = 1; t.draftPicks = [t.id];
         // Accumulate career stats & handle Age 35+ Retirements -> Hall of Fame!
         const kept = [];
         t.roster.forEach((p) => {
@@ -2226,8 +2384,16 @@
       // Execute Trade!
       my.roster = my.roster.filter((p) => !LEAGUE.tradeMyIds.has(p.id)).concat(oppOut);
       opp.roster = opp.roster.filter((p) => !LEAGUE.tradeOppIds.has(p.id)).concat(myOut);
-      if (LEAGUE.tradeMyPick) { my.picks--; opp.picks++; }
-      if (LEAGUE.tradeOppPick) { opp.picks--; my.picks++; }
+      if (LEAGUE.tradeMyPick && my.draftPicks?.length) {
+        const pk = my.draftPicks.pop();
+        opp.draftPicks = opp.draftPicks || []; opp.draftPicks.push(pk);
+        my.picks = my.draftPicks.length; opp.picks = opp.draftPicks.length;
+      }
+      if (LEAGUE.tradeOppPick && opp.draftPicks?.length) {
+        const pk = opp.draftPicks.pop();
+        my.draftPicks = my.draftPicks || []; my.draftPicks.push(pk);
+        opp.picks = opp.draftPicks.length; my.picks = my.draftPicks.length;
+      }
       const gotTxt = [...oppOut.map((x) => x.name), ...(LEAGUE.tradeOppPick ? ["1R지명권"] : [])].join(",");
       const sentTxt = [...myOut.map((x) => x.name), ...(LEAGUE.tradeMyPick ? ["1R지명권"] : [])].join(",");
       logTx(`🤝 [트레이드] <b>그리핀즈</b>(${gotTxt} 획득) ↔ <b>${opp.name}</b>(${sentTxt} 획득)`);
