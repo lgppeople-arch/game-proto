@@ -188,6 +188,7 @@
   <nav class="nav-bar">
     <div class="nav-inner" id="navTabs">
       <button class="tab active" data-tab="overview">세계관 개관 · 10대 시대</button>
+      <button class="tab" data-tab="races">창세 신화 · 6대 종족 백과</button>
       <button class="tab" data-tab="timeline">1만 년 대연대기 (50,000 사건)</button>
       <button class="tab" data-tab="figures">핵심 인물 · 가문 500선</button>
       <button class="tab" data-tab="relics">전설 유물 · 성유물 500선</button>
@@ -201,6 +202,7 @@
     const STATE = {
       tab: "overview",
       overview: null,
+      races: null,
       figures: null,
       relics: null,
       dungeons: null,
@@ -530,9 +532,54 @@
       document.getElementById("dunSearch").onkeydown = (e) => { if (e.key === "Enter") { STATE.dunQuery = e.target.value; renderDungeons(); } };
     }
 
+    async function renderRaces() {
+      const data = await ensureData("races", "races_genesis.json");
+      const preHtml = (data.preHistoryTimeline || []).map((p) => `
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">${esc(p.title)}</h3>
+            <span class="pill major">${esc(p.period)}</span>
+          </div>
+          <div class="narr">
+            <div><b>발단</b>${esc(p.origin)}</div>
+            <div><b>전개</b>${esc(p.climax)}</div>
+            <div><b>여파</b>${esc(p.aftermath)}</div>
+          </div>
+        </div>
+      `).join("");
+
+      const raceHtml = (data.races || []).map((r) => `
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">${esc(r.name)}</h3>
+            <span class="pill">수명: ${esc(r.lifespan.split("(")[0].trim())}</span>
+          </div>
+          <div class="meta">
+            <span class="pill region">기원: ${esc(r.originEra)}</span>
+          </div>
+          <div class="narr">
+            <div><b>외형 · 특징</b>${esc(r.appearance)}</div>
+            <div><b>기질 · 사회</b>${esc(r.traits)}</div>
+            <div><b>전투 · 마법</b>${esc(r.magicAndCombat)}</div>
+            <div><b>종족 관계</b>${esc(r.relations)}</div>
+          </div>
+          <div class="hook">대표 세력: ${esc((r.majorFactions || []).join(" · "))}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("app").innerHTML = `
+        <h2 class="section-h">${esc(data.genesisTitle)}</h2>
+        <p class="sub" style="margin-bottom:14px">${esc(data.genesisSubtitle)}</p>
+        <div class="grid-3">${preHtml}</div>
+        <h2 class="section-h">대륙 6대 종족 상세 백과 (탄생 · 외형 · 수명 · 전투 · 관계)</h2>
+        <div class="grid-2">${raceHtml}</div>
+      `;
+    }
+
     function render() {
       if (!STATE.overview) return;
       if (STATE.tab === "overview") document.getElementById("app").innerHTML = renderOverview();
+      else if (STATE.tab === "races") renderRaces();
       else if (STATE.tab === "timeline") renderTimeline();
       else if (STATE.tab === "figures") renderFigures();
       else if (STATE.tab === "relics") renderRelics();
