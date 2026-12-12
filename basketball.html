@@ -289,8 +289,8 @@
     <div class="brand">
       <div class="brand-logo">🏀</div>
       <div>
-        <h1>ABL 4.0 · NBA 다이너스티 & 전술 마스터 에디션</h1>
-        <small>무중복 3,600+ 네이밍 · 3축 개인전술 · 매치업/클러치 보드 · 구단 시설 · 라커룸 이벤트 · 올스타전 · 명예의 전당</small>
+        <h1>ABL 5.0 · NBA 다이너스티 · 지능형 AI 리그 에디션</h1>
+        <small>AI 컨텐더/리빌딩 트레이드 & FA · 스카우팅 리포트 · 라이벌전 · ABL 컵 · 선제 오퍼 · 다이너스티 연대기</small>
       </div>
     </div>
     <div class="nav-links">
@@ -398,6 +398,8 @@
               </div>
             </div>
 
+            <div class="live-sub-strip" id="scoutingCard" style="margin-bottom:8px;border-color:rgba(229,185,92,0.34)"></div>
+
             <div class="live-sub-strip">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -495,6 +497,10 @@
           </div>
           <div class="roster-grid" id="faGrid"></div>
         </div>
+        <div class="panel" style="margin-top:13px">
+          <b style="color:var(--gold2);font-size:14px">📰 리그 이적 & 트레이드 속보 (AI 구단 실시간 움직임)</b>
+          <div id="txWireBox" style="margin-top:8px;max-height:190px;overflow-y:auto;font-size:12px;background:rgba(8,12,20,0.72);border-radius:9px;padding:8px 10px;border:1px solid rgba(255,255,255,0.08)"></div>
+        </div>
       </section>
 
       <!-- TAB 4: INDIVIDUAL STATS & MVP -->
@@ -547,6 +553,15 @@
             <div id="retiredBannerStrip" style="display:flex;gap:6px;flex-wrap:wrap"></div>
           </div>
           <div class="roster-grid" id="hofGrid"></div>
+        </div>
+        <div class="panel" style="margin-top:13px">
+          <div style="font-size:14px;font-weight:900;color:var(--gold2);margin-bottom:6px">📜 ABL 다이너스티 역사 연대기 (역대 우승 · MVP · 득점왕 · ABL 컵)</div>
+          <div style="overflow-x:auto">
+            <table class="stats-tbl">
+              <thead><tr><th>시즌</th><th>ABL 우승</th><th>ABL 컵</th><th>그리핀즈 성적</th><th>시즌 MVP</th><th>득점왕</th></tr></thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -946,6 +961,10 @@
       aceDefenderId: null,
       clutchPlan: "iso", // iso | three | lock | foul
       allStarDone: false,
+      cupDone: false,
+      cupWinner: "-",
+      txLog: [],        // ["S1 W4 · [트레이드] ..."]
+      history: [],      // [{ season, champ, cup, myRec, mvp, scorer }]
       trainedThisWeek: false, focusPlayerId: null,
       offScheme: "fiveout", defScheme: "man",
       teams: [], schedule: [], freeAgents: [],
@@ -1524,14 +1543,18 @@
 
       const payroll = teamWeeklyPayroll(my);
       const hasShowman = my.roster.some((p) => p.personality === "showman");
+      const oppTeam = MATCH.home.isPlayer ? MATCH.away : MATCH.home;
+      const isRivalry = ["silvaren", "valkra", "frost"].includes(oppTeam.id);
       const arenaBonus = (LEAGUE.facilities.arena - 1) * 75;
-      const homeTicket = MATCH.home.isPlayer ? Math.round((240 + arenaBonus) * (hasShowman ? 1.15 : 1)) : 120;
+      const homeTicket = MATCH.home.isPlayer
+        ? Math.round((240 + arenaBonus) * (hasShowman ? 1.15 : 1) * (isRivalry ? 1.5 : 1))
+        : 120;
       const rev = homeTicket + (won ? 180 : 60);
       const net = rev - payroll;
       LEAGUE.cash += net;
 
       if (!silent) {
-        addPbp(`🏁 종료! ${MATCH.home.name} ${MATCH.homeScore} : ${MATCH.awayScore} ${MATCH.away.name} (수익 ${rev}G - 주급 ${payroll}G = ${net >= 0 ? "+" : ""}${net}G)`, "pbp-hi");
+        addPbp(`🏁 종료! ${MATCH.home.name} ${MATCH.homeScore} : ${MATCH.awayScore} ${MATCH.away.name}${isRivalry ? " [🔥라이벌전 수익+50%]" : ""} (수익 ${rev}G - 주급 ${payroll}G = ${net >= 0 ? "+" : ""}${net}G)`, "pbp-hi");
         showToast(`${won ? "🎉 승리!" : "패배"} 정산 ${net >= 0 ? "+" : ""}${net}G`);
       }
 
@@ -1574,10 +1597,19 @@
 
       if (LEAGUE.phase === "regular" && LEAGUE.week < 30) {
         LEAGUE.week += 1;
-        if (!silent && LEAGUE.week === 15 && !LEAGUE.allStarDone) {
+        // Active AI-vs-AI FA signings & Trades every 2 weeks (and heavy at Trade Deadline W16-W20!)
+        if (LEAGUE.week % 2 === 0 || (LEAGUE.week >= 16 && LEAGUE.week <= TRADE_DEADLINE_WEEK)) {
+          runAiLeagueTransactions(silent);
+        }
+        if (!silent && LEAGUE.week === 10 && !LEAGUE.cupDone) {
+          LEAGUE.cupDone = true;
+          triggerAblCup();
+        } else if (!silent && LEAGUE.week === 15 && !LEAGUE.allStarDone) {
           LEAGUE.allStarDone = true;
           triggerAllStarGame();
-        } else if (!silent && Math.random() < 0.28) {
+        } else if (!silent && LEAGUE.week >= 6 && LEAGUE.week <= TRADE_DEADLINE_WEEK && Math.random() < 0.24) {
+          maybeTriggerAiTradeOffer();
+        } else if (!silent && Math.random() < 0.24) {
           maybeTriggerWeeklyEvent();
         }
       } else if (LEAGUE.phase === "regular") {
@@ -1601,6 +1633,200 @@
       }
       loadNextMatch();
       if (!silent) { saveCareer(true); renderAll(); }
+    }
+
+    function triggerAblCup() {
+      const ranked = [...LEAGUE.teams].sort((a, b) => (b.w - a.w) || (teamOvr(b) - teamOvr(a)));
+      const finalists = ranked.slice(0, 4);
+      const winner = finalists[Math.floor(Math.random() * Math.min(2, finalists.length))];
+      LEAGUE.cupWinner = winner.name;
+      const myWon = winner.isPlayer;
+      if (myWon) LEAGUE.cash += 450;
+      else if (finalists.some((t) => t.isPlayer)) LEAGUE.cash += 150;
+
+      document.getElementById("eventModalBody").innerHTML = `
+        <h2 style="margin:0 0 6px;color:var(--gold2)">🏆 시즌 ${LEAGUE.season} 인-시즌 토너먼트 (ABL 컵)</h2>
+        <div style="font-size:13px;color:#d8e2f0;line-height:1.6;margin-bottom:12px">
+          초반 10주차 상위 4팀(${finalists.map((t) => `<b>${t.name}</b>`).join(", ")})이 격돌한 단판 토너먼트 결과!<br><br>
+          🥇 <b>ABL 컵 우승: <span style="color:var(--gold2)">${winner.name}</span></b><br>
+          ${myWon ? "🎉 축하합니다! ABL 컵 우승 상금 <b>+450G</b>가 구단 금고에 입금되었습니다!" : finalists.some((t) => t.isPlayer) ? "🔥 4강 진출 보너스 <b>+150G</b>를 획득했습니다!" : "다음 시즌 초반 페이스를 끌어올려 ABL 컵을 노려보세요!"}
+        </div>
+        <button class="btn primary" style="width:100%" onclick="document.getElementById('eventModal').classList.remove('show');renderAll();">정규리그 계속 진행 →</button>
+      `;
+      document.getElementById("eventModal").classList.add("show");
+    }
+
+    // =========================================================================
+    // SOPHISTICATED AI VALUATION, ACTIVE AI FA/TRADES & INBOUND AI OFFERS
+    // =========================================================================
+    function logTx(msg) {
+      LEAGUE.txLog.unshift(`S${LEAGUE.season} W${LEAGUE.week} · ${msg}`);
+      if (LEAGUE.txLog.length > 40) LEAGUE.txLog.pop();
+    }
+
+    function getTeamMode(team) {
+      const allRanked = [...LEAGUE.teams].sort((a, b) => (b.w - a.w) || (teamOvr(b) - teamOvr(a)));
+      const rank = allRanked.findIndex((t) => t.id === team.id) + 1;
+      if (rank <= 6) return "contender";
+      if (rank >= 11) return "rebuilder";
+      return "balanced";
+    }
+
+    function getTeamWeakPos(team) {
+      let worstPos = "C", minOvr = 999;
+      POSITIONS.forEach((pos, idx) => {
+        const p = team.roster[idx];
+        const ovr = p ? (p.injury ? p.ovr - 12 : p.ovr) : 50;
+        if (ovr < minOvr) { minOvr = ovr; worstPos = pos; }
+      });
+      return { pos: worstPos, ovr: minOvr };
+    }
+
+    // Realistic NBA Multi-Factor Valuation (OVR + Ceiling + Performance + Contract Surplus + Team Mode + Positional Need!)
+    function evaluatePlayerValue(p, forTeam) {
+      const mode = forTeam ? getTeamMode(forTeam) : "balanced";
+      const weak = forTeam ? getTeamWeakPos(forTeam) : null;
+      const g = Math.max(1, p.stats.gp);
+      const eff = p.stats.gp >= 3 ? (p.stats.pts + p.stats.reb * 1.1 + p.stats.ast * 1.3 + (p.stats.stl + p.stats.blk) * 1.8 - p.stats.tov * 1.2) / g : (p.ovr - 55);
+      const perfBonus = clamp((eff - 16) * 0.9, -10, 18);
+
+      // Contract Surplus Value: cheap high-OVR player = massive value; overpaid aging vet = negative value!
+      const fairSal = Math.max(50, (p.ovr - 58) * 11.5);
+      const contractSurplus = clamp((fairSal - p.annualSal) * 0.14, -14, 18) + (p.contractYrs >= 2 && p.ovr >= 76 ? 4 : 0);
+
+      // Age & Potential weighted by Team Competitive Mode
+      let agePotVal = 0;
+      if (mode === "rebuilder") {
+        agePotVal = (p.age <= 23 ? 22 : p.age >= 30 ? -18 : 0) + (p.pot - p.ovr) * 1.35;
+      } else if (mode === "contender") {
+        agePotVal = (p.ovr >= 80 ? 16 : 0) + (p.age <= 24 ? 6 : p.age >= 33 ? -6 : 2) + (p.pot - p.ovr) * 0.35;
+      } else {
+        agePotVal = (p.age <= 24 ? 12 : p.age >= 31 ? -10 : 0) + (p.pot - p.ovr) * 0.75;
+      }
+
+      const posNeedMult = (weak && p.positions.includes(weak.pos) && p.ovr > weak.ovr + 2) ? 1.16 : 1.0;
+      const injPen = p.injury ? -10 : 0;
+      return Math.round(((p.ovr - 50) * 2.2 + perfBonus + contractSurplus + agePotVal + injPen) * posNeedMult);
+    }
+
+    function runAiLeagueTransactions(silent = false) {
+      const aiTeams = LEAGUE.teams.filter((t) => !t.isPlayer);
+
+      // 1) Active AI Free Agent Signings (teams fill weak/injured slots within Salary Cap!)
+      if (LEAGUE.freeAgents.length) {
+        const sortedFa = [...LEAGUE.freeAgents].sort((a, b) => b.ovr - a.ovr);
+        let signedCount = 0;
+        for (const fa of sortedFa) {
+          if (signedCount >= 2) break;
+          // Find an AI team that wants this FA and has cap/apron room
+          const buyer = aiTeams
+            .filter((t) => teamAnnualCap(t) + fa.annualSal <= LUXURY_TAX && (getTeamMode(t) === "contender" || fa.age <= 25))
+            .sort((a, b) => evaluatePlayerValue(fa, b) - evaluatePlayerValue(fa, a))[0];
+          if (!buyer) continue;
+          const worstIdx = buyer.roster.reduce((wi, p, i, arr) => p.ovr < arr[wi].ovr ? i : wi, 5);
+          if (buyer.roster.length >= 10 && fa.ovr <= buyer.roster[worstIdx].ovr + 2) continue;
+          if (buyer.roster.length >= 10) buyer.roster.splice(worstIdx, 1);
+          buyer.roster.push(fa);
+          // Re-sort starters if FA is better at an eligible slot
+          POSITIONS.forEach((pos, idx) => {
+            if (fa.positions.includes(pos) && fa.ovr > (buyer.roster[idx]?.ovr || 0)) {
+              const faIdx = buyer.roster.indexOf(fa);
+              [buyer.roster[idx], buyer.roster[faIdx]] = [buyer.roster[faIdx], buyer.roster[idx]];
+            }
+          });
+          LEAGUE.freeAgents = LEAGUE.freeAgents.filter((x) => x.id !== fa.id);
+          logTx(`✍️ [FA 영입] <b>${buyer.name}</b>이(가) FA ${fa.name}(${RACES[fa.race].name} ${fa.positions.join("/")}, OVR ${fa.ovr}, 연 ${fa.annualSal}G) 계약!`);
+          signedCount++;
+        }
+        // Replenish FA pool with fresh prospects so market stays lively
+        const rk = Object.keys(RACES);
+        while (LEAGUE.freeAgents.length < 7) {
+          LEAGUE.freeAgents.push(createPlayer(rk[rand(0, 5)], POSITIONS[rand(0, 4)], rand(67, 81)));
+        }
+      }
+
+      // 2) Active AI-vs-AI Trades (Contender buys win-now vet from Rebuilder for youth + 1st-round pick!)
+      if (LEAGUE.week <= TRADE_DEADLINE_WEEK) {
+        const contenders = aiTeams.filter((t) => getTeamMode(t) === "contender").sort(() => Math.random() - 0.5);
+        const rebuilders = aiTeams.filter((t) => getTeamMode(t) === "rebuilder").sort(() => Math.random() - 0.5);
+        const attempts = LEAGUE.week >= 16 ? 2 : 1; // Trade deadline frenzy!
+        for (let k = 0; k < attempts; k++) {
+          const buy = contenders[k], sell = rebuilders[k];
+          if (!buy || !sell) continue;
+          // Seller offers best high-OVR veteran (age >= 27)
+          const vet = [...sell.roster].filter((p) => p.age >= 27 && p.ovr >= 76).sort((a, b) => b.ovr - a.ovr)[0];
+          // Buyer offers young asset (age <= 25) or salary-matching bench + pick
+          const youth = [...buy.roster].filter((p) => p.age <= 26 && Math.abs(p.annualSal - (vet?.annualSal || 0)) <= 130).sort((a, b) => b.pot - a.pot)[0];
+          if (!vet || !youth || vet.ovr <= youth.ovr + 1) continue;
+
+          const buyVal = evaluatePlayerValue(vet, buy);
+          const sellVal = evaluatePlayerValue(youth, sell) + (buy.picks > 0 ? 32 : 0);
+          if (Math.abs(buyVal - sellVal) <= 26) {
+            buy.roster = buy.roster.filter((x) => x.id !== youth.id).concat(vet);
+            sell.roster = sell.roster.filter((x) => x.id !== vet.id).concat(youth);
+            let pickTxt = "";
+            if (buy.picks > 0) { buy.picks--; sell.picks++; pickTxt = " + 1R지명권"; }
+            logTx(`🔄 [AI 트레이드] <b>${buy.name}</b>(${vet.name} OVR ${vet.ovr} 획득) ↔ <b>${sell.name}</b>(${youth.name} 잠재 ${youth.pot}${pickTxt} 획득)`);
+            if (!silent && vet.ovr >= 81) showToast(`🚨 블록버스터 속보! ${vet.name}(OVR ${vet.ovr}) → ${buy.name} 트레이드!`);
+          }
+        }
+      }
+    }
+
+    function maybeTriggerAiTradeOffer() {
+      const my = getPlayerTeam();
+      const aiTeams = LEAGUE.teams.filter((t) => !t.isPlayer).sort(() => Math.random() - 0.5);
+      for (const opp of aiTeams) {
+        const oppMode = getTeamMode(opp);
+        // AI targets one of our players that matches their mode
+        const myTarget = [...my.roster]
+          .filter((p) => !p.injury && (oppMode === "rebuilder" ? p.age <= 24 : p.ovr >= 76))
+          .sort((a, b) => evaluatePlayerValue(b, opp) - evaluatePlayerValue(a, opp))[0];
+        if (!myTarget) continue;
+
+        // AI offers a fair value-matched player within 125% salary rule
+        const oppOffer = [...opp.roster]
+          .filter((p) => !p.injury && p.annualSal <= Math.round(myTarget.annualSal * 1.25 + 25) && myTarget.annualSal <= Math.round(p.annualSal * 1.25 + 25))
+          .sort((a, b) => Math.abs(evaluatePlayerValue(a, my) - evaluatePlayerValue(myTarget, opp)) - Math.abs(evaluatePlayerValue(b, my) - evaluatePlayerValue(myTarget, opp)))[0];
+        if (!oppOffer) continue;
+
+        const modeLabel = oppMode === "contender" ? "윈나우 컨텐더" : oppMode === "rebuilder" ? "리빌딩" : "밸런스";
+        document.getElementById("eventModalBody").innerHTML = `
+          <h3 style="margin:0 0 6px;color:var(--gold2)">📞 AI 단장 선제 트레이드 제안!</h3>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px"><b>${opp.name}</b> (${modeLabel} 구단 · OVR ${teamOvr(opp)}) 단장이 직통 전화를 걸어왔습니다!</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:12px">
+            <div style="background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.45);border-radius:9px;padding:9px">
+              <div style="color:#fca5a5;font-weight:800;margin-bottom:4px">📤 보내는 선수</div>
+              <b>${myTarget.name}</b> (${myTarget.positions.join("/")})<br>
+              OVR <b>${myTarget.ovr}</b> · 잠재 ${myTarget.pot} · ${myTarget.age}세<br>
+              연봉 ${myTarget.annualSal}G (${myTarget.contractYrs}년)
+            </div>
+            <div style="background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.45);border-radius:9px;padding:9px">
+              <div style="color:#86efac;font-weight:800;margin-bottom:4px">📥 받는 선수</div>
+              <b>${oppOffer.name}</b> (${oppOffer.positions.join("/")})<br>
+              OVR <b>${oppOffer.ovr}</b> · 잠재 ${oppOffer.pot} · ${oppOffer.age}세<br>
+              연봉 ${oppOffer.annualSal}G (${oppOffer.contractYrs}년)
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn primary" style="flex:1" id="btnAcceptAiOffer">🤝 트레이드 수락</button>
+            <button class="btn" style="flex:1" onclick="document.getElementById('eventModal').classList.remove('show')">거절하기</button>
+          </div>
+        `;
+        document.getElementById("btnAcceptAiOffer").onclick = () => {
+          my.roster = my.roster.filter((x) => x.id !== myTarget.id).concat(oppOffer);
+          opp.roster = opp.roster.filter((x) => x.id !== oppOffer.id).concat(myTarget);
+          logTx(`🤝 [오퍼 수락] <b>그리핀즈</b>(${oppOffer.name} 영입) ↔ <b>${opp.name}</b>(${myTarget.name} 이적)`);
+          document.getElementById("eventModal").classList.remove("show");
+          if (!MATCH.running && !MATCH.finished) loadNextMatch();
+          sfx(660, 0.16, "sine", 0.1);
+          showToast(`🤝 ${opp.name}과의 트레이드 성사! ${oppOffer.name} 합류!`);
+          saveCareer(true);
+          renderAll();
+        };
+        document.getElementById("eventModal").classList.add("show");
+        return;
+      }
     }
 
     function triggerAllStarGame() {
@@ -1714,7 +1940,23 @@
       }));
       const mvp = [...allP].sort((a, b) => b.eff - a.eff)[0];
       const dpoy = [...allP].sort((a, b) => b.defEff - a.defEff)[0];
+      const scorer = [...allP].sort((a, b) => b.ppg - a.ppg)[0];
       const roy = [...allP].filter((x) => x.p.age <= 21).sort((a, b) => b.eff - a.eff)[0] || mvp;
+
+      // Record Season History in Dynasty Chronicle!
+      const champTeam = (LEAGUE.phase === "po_final" && LEAGUE.seriesWins >= 3)
+        ? my.name
+        : [...LEAGUE.teams].filter((t) => !t.isPlayer).sort((a, b) => b.w - a.w)[0].name;
+      if (!LEAGUE.history.some((h) => h.season === LEAGUE.season)) {
+        LEAGUE.history.unshift({
+          season: LEAGUE.season,
+          champ: champTeam,
+          cup: LEAGUE.cupWinner || "-",
+          myRec: `${my.w}승 ${my.l}패 (서부 ${getPlayerWestRank()}위)`,
+          mvp: `${mvp.p.name} (${mvp.t.short})`,
+          scorer: `${scorer.p.name} (${scorer.ppg.toFixed(1)})`,
+        });
+      }
       const awardsHtml = `
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;font-size:11.5px;text-align:center">
           <div style="background:rgba(229,185,92,0.14);border:1px solid var(--gold);border-radius:8px;padding:6px">
@@ -1789,6 +2031,8 @@
       document.getElementById("offseasonModal").classList.remove("show");
       LEAGUE.season += 1;
       LEAGUE.allStarDone = false;
+      LEAGUE.cupDone = false;
+      LEAGUE.cupWinner = "-";
       const retiredMsgs = [];
       LEAGUE.teams.forEach((t) => {
         t.w = 0; t.l = 0; t.pf = 0; t.pa = 0; t.picks = 1;
@@ -1831,39 +2075,45 @@
     }
 
     // =========================================================================
-    // 6. NBA TRADE MACHINE (125% SALARY MATCHING + AI VALUATION)
+    // 6. NBA TRADE MACHINE (125% SALARY MATCHING + SOPHISTICATED AI VALUATION)
     // =========================================================================
-    function playerTradeVal(p) {
-      return p.ovr * 1.6 + (p.age <= 24 ? 14 : p.age >= 31 ? -10 : 0) + (p.pot - p.ovr) * 0.6;
-    }
-
     function renderTradeTab() {
       const my = getPlayerTeam();
       const opp = getTeam(LEAGUE.tradePartnerId) || LEAGUE.teams[1];
+      const oppMode = getTeamMode(opp);
+      const modeTag = oppMode === "contender" ? "🏆 윈나우(즉시전력 선호)" : oppMode === "rebuilder" ? "🔄 리빌딩(유망주·지명권 선호)" : "⚖️ 밸런스";
       const closed = LEAGUE.phase !== "regular" || LEAGUE.week > TRADE_DEADLINE_WEEK;
       document.getElementById("tradeDeadlineText").textContent = closed
         ? "🔒 트레이드 데드라인(20경기)이 지나 이번 시즌 트레이드가 마감되었습니다!"
-        : `트레이드 가능 (데드라인까지 ${TRADE_DEADLINE_WEEK - LEAGUE.week}경기 남음 · 샐러리 매칭 125% 룰 적용)`;
+        : `트레이드 가능 (데드라인까지 ${TRADE_DEADLINE_WEEK - LEAGUE.week}경기 남음 · 상대 기조: ${modeTag})`;
       document.getElementById("btnProposeTrade").disabled = closed;
       document.getElementById("myPicksCount").textContent = my.picks;
-      document.getElementById("oppTradeTitle").textContent = `${opp.name} 로스터 (OVR ${teamOvr(opp)})`;
+      document.getElementById("oppTradeTitle").textContent = `${opp.name} 로스터 (${modeTag} · OVR ${teamOvr(opp)})`;
 
       const myPickHtml = my.picks > 0
-        ? `<div class="trade-item ${LEAGUE.tradeMyPick ? "picked" : ""}" id="btnPickToggle"><span>🎫 그리핀즈 1라운드 드래프트 지명권</span><b style="color:var(--gold2)">가치 높음</b></div>`
+        ? `<div class="trade-item ${LEAGUE.tradeMyPick ? "picked" : ""}" id="btnPickToggle"><span>🎫 그리핀즈 1라운드 드래프트 지명권</span><b style="color:var(--gold2)">가치 ${oppMode === "rebuilder" ? "매우 높음" : "보통"}</b></div>`
         : "";
       document.getElementById("myTradeList").innerHTML = myPickHtml + my.roster.map((p) => `
         <div class="trade-item ${LEAGUE.tradeMyIds.has(p.id) ? "picked" : ""}" data-tmy="${p.id}">
-          <span><span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].badge}</span><b>${p.name}</b> (${p.pos}, ${p.age}세)</span>
-          <span>OVR <b>${p.ovr}</b> · ${p.annualSal}G/${p.contractYrs}년</span>
+          <span><span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].badge}</span><b>${p.name}</b> (${p.positions.join("/")}, ${p.age}세)</span>
+          <span>OVR <b>${p.ovr}</b> · 가치 ${evaluatePlayerValue(p, opp)} · ${p.annualSal}G</span>
         </div>
       `).join("");
 
       document.getElementById("oppTradeList").innerHTML = opp.roster.map((p) => `
         <div class="trade-item ${LEAGUE.tradeOppIds.has(p.id) ? "picked" : ""}" data-topp="${p.id}">
-          <span><span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].badge}</span><b>${p.name}</b> (${p.pos}, ${p.age}세)</span>
-          <span>OVR <b>${p.ovr}</b> · ${p.annualSal}G/${p.contractYrs}년</span>
+          <span><span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].badge}</span><b>${p.name}</b> (${p.positions.join("/")}, ${p.age}세)</span>
+          <span>OVR <b>${p.ovr}</b> · 가치 ${evaluatePlayerValue(p, opp)} · ${p.annualSal}G</span>
         </div>
       `).join("");
+
+      // Render League Transaction Wire
+      const wire = document.getElementById("txWireBox");
+      if (wire) {
+        wire.innerHTML = LEAGUE.txLog.length
+          ? LEAGUE.txLog.map((l) => `<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05)">${l}</div>`).join("")
+          : `<div style="color:var(--muted)">아직 리그 이적/트레이드 속보가 없습니다. 경기를 진행하면 15개 AI 구단이 활발하게 FA 영입과 트레이드를 시작합니다!</div>`;
+      }
 
       const pkEl = document.getElementById("btnPickToggle");
       if (pkEl) pkEl.onclick = () => { LEAGUE.tradeMyPick = !LEAGUE.tradeMyPick; renderTradeTab(); };
@@ -1912,20 +2162,26 @@
         return showToast("❌ NBA 샐러리 매칭 125% 룰 위반! 연봉을 더 맞추세요.");
       }
 
-      const myVal = myOut.reduce((s, p) => s + playerTradeVal(p), 0) + (LEAGUE.tradeMyPick ? 36 : 0);
-      const oppVal = oppOut.reduce((s, p) => s + playerTradeVal(p), 0);
-      if (myVal + 4 < oppVal) {
-        return showToast(`❌ ${opp.name} 단장이 거절했습니다! ("우리 선수 가치가 훨씬 높소. 1R 지명권을 얹으시오.")`);
+      const oppMode = getTeamMode(opp);
+      const pickVal = oppMode === "rebuilder" ? 42 : oppMode === "contender" ? 24 : 32;
+      const scoutEdge = (LEAGUE.facilities.scout - 1) * 3;
+      const myVal = myOut.reduce((s, p) => s + evaluatePlayerValue(p, opp), 0) + (LEAGUE.tradeMyPick ? pickVal : 0) + scoutEdge;
+      const oppVal = oppOut.reduce((s, p) => s + evaluatePlayerValue(p, opp), 0);
+      if (myVal + 3 < oppVal) {
+        const hint = oppMode === "rebuilder" ? "리빌딩 중이라 유망주(23세 이하)나 1라운드 지명권이 필요합니다." : "윈나우 구단이라 즉시전력감(OVR 78+)이 필요합니다.";
+        return showToast(`❌ ${opp.name} 단장 거절 (제안 ${myVal} vs 요구 ${oppVal}): "${hint}"`);
       }
 
       // Execute Trade!
       my.roster = my.roster.filter((p) => !LEAGUE.tradeMyIds.has(p.id)).concat(oppOut);
       opp.roster = opp.roster.filter((p) => !LEAGUE.tradeOppIds.has(p.id)).concat(myOut);
       if (LEAGUE.tradeMyPick) { my.picks--; opp.picks++; }
+      logTx(`🤝 [트레이드] <b>그리핀즈</b>(${oppOut.map((x) => x.name).join(",")} 영입) ↔ <b>${opp.name}</b>(${myOut.map((x) => x.name).join(",") || "지명권"} 이적)`);
       LEAGUE.tradeMyIds.clear(); LEAGUE.tradeOppIds.clear(); LEAGUE.tradeMyPick = false;
       if (!MATCH.running && !MATCH.finished) loadNextMatch();
       sfx(660, 0.16, "sine", 0.1);
       showToast(`🤝 블록버스터 트레이드 성사!! (${oppOut.map((x) => x.name).join(", ")} 영입!)`);
+      saveCareer(true);
       renderAll();
     };
 
@@ -2120,9 +2376,35 @@
         `;
       }).join("");
 
-      // 1:1 Ace Matchup Selector (replaces live manual sub bar!)
+      // Pre-Game Scouting Report + 1-Click Counter-Tactic + Rivalry Badge!
       const my = getPlayerTeam();
       const oppTeam = MATCH.home.isPlayer ? MATCH.away : MATCH.home;
+      const isRivalry = ["silvaren", "valkra", "frost"].includes(oppTeam.id);
+      const oppWeak = getTeamWeakPos(oppTeam);
+      const recOff = oppTeam.def === "zone23" ? "fiveout" : oppTeam.def === "switch" ? "post" : oppTeam.def === "press" ? "triangle" : "pnr";
+      const recDef = oppTeam.off === "fiveout" ? "switch" : oppTeam.off === "post" ? "zone23" : oppTeam.off === "pnr" ? "switch" : "box1";
+      const scEl = document.getElementById("scoutingCard");
+      if (scEl) {
+        scEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+            <div style="font-size:11.5px">
+              <b style="color:var(--gold2)">⚡ 상대 스카우팅: ${oppTeam.name}</b>
+              ${isRivalry ? `<span class="bonus-tag" style="background:rgba(245,158,11,0.28);color:#fde68a">🔥 라이벌전 (홈수익+50%)</span>` : ""}
+              <span style="color:var(--muted)"> · 전술 <b>${OFF_SCHEMES[oppTeam.off].name}/${DEF_SCHEMES[oppTeam.def].name}</b> · 약점 <b>${oppWeak.pos}(OVR ${oppWeak.ovr})</b> · 추천 <b>${OFF_SCHEMES[recOff].name}/${DEF_SCHEMES[recDef].name}</b></span>
+            </div>
+            <button class="btn" id="btnApplyCounter" style="padding:3px 9px;font-size:11px">✨ 추천 상성 전술 적용</button>
+          </div>
+        `;
+        document.getElementById("btnApplyCounter").onclick = () => {
+          LEAGUE.offScheme = recOff; LEAGUE.defScheme = recDef;
+          document.querySelectorAll("[data-off]").forEach((x) => x.classList.toggle("active-tactic", x.dataset.off === recOff));
+          document.querySelectorAll("[data-def]").forEach((x) => x.classList.toggle("active-def", x.dataset.def === recDef));
+          showToast(`✨ 상성 카운터 전술 적용: ${OFF_SCHEMES[recOff].name} / ${DEF_SCHEMES[recDef].name}`);
+          updateMatchUI();
+        };
+      }
+
+      // 1:1 Ace Matchup Selector (replaces live manual sub bar!)
       const oppAce = [...oppTeam.roster].sort((a, b) => b.ovr - a.ovr)[0];
       const aceLbl = document.getElementById("oppAceLabel");
       if (aceLbl && oppAce) aceLbl.textContent = `${oppAce.name} (OVR ${oppAce.ovr})`;
@@ -2566,6 +2848,22 @@
           };
         });
       }
+
+      // Dynasty History Table
+      const hBody = document.getElementById("historyBody");
+      if (hBody) {
+        hBody.innerHTML = LEAGUE.history.length
+          ? LEAGUE.history.map((h) => `
+              <tr>
+                <td><b>시즌 ${h.season}</b></td>
+                <td style="color:var(--gold2);font-weight:800">🏆 ${h.champ}</td>
+                <td>${h.cup}</td>
+                <td>${h.myRec}</td>
+                <td>${h.mvp}</td>
+                <td>${h.scorer}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:10px">시즌 1 종료 시 첫 번째 다이너스티 역사가 기록됩니다!</td></tr>`;
+      }
     }
 
     // Auto-Save & Load Dynasty (localStorage)
@@ -2578,7 +2876,8 @@
           cash: LEAGUE.cash, rings: LEAGUE.rings, facilities: LEAGUE.facilities,
           hallOfFame: LEAGUE.hallOfFame, retiredJerseys: LEAGUE.retiredJerseys,
           offScheme: LEAGUE.offScheme, defScheme: LEAGUE.defScheme, clutchPlan: LEAGUE.clutchPlan,
-          allStarDone: LEAGUE.allStarDone, nextPid,
+          allStarDone: LEAGUE.allStarDone, cupDone: LEAGUE.cupDone, cupWinner: LEAGUE.cupWinner,
+          txLog: LEAGUE.txLog, history: LEAGUE.history, nextPid,
           teams: LEAGUE.teams, schedule: LEAGUE.schedule, freeAgents: LEAGUE.freeAgents,
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
@@ -2599,6 +2898,8 @@
           hallOfFame: d.hallOfFame || [], retiredJerseys: d.retiredJerseys || [],
           offScheme: d.offScheme || "fiveout", defScheme: d.defScheme || "man",
           clutchPlan: d.clutchPlan || "iso", allStarDone: Boolean(d.allStarDone),
+          cupDone: Boolean(d.cupDone), cupWinner: d.cupWinner || "-",
+          txLog: d.txLog || [], history: d.history || [],
           teams: d.teams, schedule: d.schedule, freeAgents: d.freeAgents || [],
         });
         nextPid = d.nextPid || 500;
