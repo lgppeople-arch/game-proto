@@ -289,8 +289,8 @@
     <div class="brand">
       <div class="brand-logo">🏀</div>
       <div>
-        <h1>ABL 5.0 · NBA 다이너스티 · 지능형 AI 리그 에디션</h1>
-        <small>AI 컨텐더/리빌딩 트레이드 & FA · 스카우팅 리포트 · 라이벌전 · ABL 컵 · 선제 오퍼 · 다이너스티 연대기</small>
+        <h1>ABL 6.5 · FM × NBA 다이너스티 마스터 에디션</h1>
+        <small>FM식 스카우팅 잠재력 오차 · 개인별 훈련 & 코치 추천 정확도 · 선호플레이(PPM) · 로터리 16픽 드래프트 · AI 리그</small>
       </div>
     </div>
     <div class="nav-links">
@@ -695,10 +695,80 @@
       save:   { id: "save",   label: "🧊 체력 세이브", defMod: -0.04, stmMult: 0.72, foulMod: -0.025 },
     };
 
+    const PPM_CATALOG = {
+      pullup3:   { id: "pullup3",   label: "🎯 딥쓰리 선호",    desc: "3점 시도↑ · 3점 성공률 +3%" },
+      rimattack: { id: "rimattack", label: "💥 림어택 선호",    desc: "돌파 비중↑ · 자유투 유도 +4%" },
+      pnrmaster: { id: "pnrmaster", label: "🔄 픽앤롤 마스터",  desc: "픽앤롤 전술 시 슛/어시 +5%" },
+      bruiser:   { id: "bruiser",   label: "🧱 하드 스크린",    desc: "코트 위 팀원 슛 보정 +2.5%" },
+      ballhawk:  { id: "ballhawk",  label: "🦊 패싱레인 사냥",  desc: "스틸 +3.5% · 파울 소폭↑" },
+      rimeraser: { id: "rimeraser", label: "🖐️ 체이스다운 블록", desc: "블록 확률 +4.5%" },
+      biggame:   { id: "biggame",   label: "🔥 클러치 본능",    desc: "4Q·플레이오프 슛 +6%" },
+      midking:   { id: "midking",   label: "🧊 미들 장인",      desc: "미들슛 비중↑ · 성공률 +5%" },
+      fastbreak: { id: "fastbreak", label: "⚡ 속공 피니셔",    desc: "7초 속공 시 슛 +6%" },
+      flashy:    { id: "flashy",    label: "🤝 노룩 패서",      desc: "어시스트↑ · 턴오버 소폭↑" },
+    };
+
+    const INDIV_TRAINS = {
+      none:   { id: "none",   label: "휴식/유지",       attrs: [] },
+      shoot:  { id: "shoot",  label: "🏹 3점·슈팅 집중", attrs: ["t3", "mid", "ft"] },
+      finish: { id: "finish", label: "💥 골밑·피니시",   attrs: ["fin", "ft"] },
+      play:   { id: "play",   label: "🎯 패스·핸들링",   attrs: ["pas", "hdl"] },
+      perim:  { id: "perim",  label: "🛡️ 외곽 수비",     attrs: ["pdef", "ath"] },
+      paint:  { id: "paint",  label: "🏰 골밑수비·리바", attrs: ["idef", "reb"] },
+      phys:   { id: "phys",   label: "⚡ 피지컬·스피드", attrs: ["ath", "fin"] },
+      ppm:    { id: "ppm",    label: "✨ 새 선호플레이 습득", attrs: [] },
+    };
+
+    // FM-Style Staff Ratings (1..20 scale derived from Facilities/Staff Lv 1..5!)
+    function getStaffRatings() {
+      const f = LEAGUE.facilities || { coach: 1, scout: 1, medical: 1, arena: 1 };
+      return {
+        tactics:   Math.min(20, 7 + f.coach * 2.5),      // 전술 지휘 (1~20)
+        recAcc:    Math.min(100, 48 + (f.coach - 1) * 13), // 개인훈련 추천 정확도 (48% -> 100%)
+        youthDev:  Math.min(20, 6 + f.coach * 2.8),      // 유망주 육성력 (1~20)
+        potJudge:  Math.min(20, 6 + f.scout * 2.8),      // 잠재력 평가 (1~20)
+        potErr:    Math.max(1, 10 - f.scout * 2),        // 잠재력 오차 범위 (±8 -> ±1!)
+        medPrev:   Math.min(20, 7 + f.medical * 2.6),    // 부상 예방 (1~20)
+      };
+    }
+
+    // FM-Style Scouted Potential Display (Fog of War! Tightens as Scout Lv rises!)
+    function getScoutedPot(p) {
+      const { potErr } = getStaffRatings();
+      const bias = p.scoutBias ?? 0; // deterministic -1..+1 per player
+      const est = clamp(Math.round(p.pot + bias * potErr * 0.75), 65, 99);
+      const lo = clamp(est - potErr, 65, 99);
+      const hi = clamp(est + potErr, 65, 99);
+      const stars = est >= 91 ? "★★★★★" : est >= 85 ? "★★★★☆" : est >= 79 ? "★★★☆☆" : est >= 73 ? "★★☆☆☆" : "★☆☆☆☆";
+      const rangeTxt = potErr <= 1 ? `${est} (확정)` : `${lo}~${hi}`;
+      return { est, lo, hi, stars, rangeTxt, uncertain: potErr >= 5 };
+    }
+
+    // FM-Style Coach Individual Training Recommendation (Accuracy depends on Coach Staff Lv!)
+    function getCoachTrainRec(p) {
+      const { recAcc } = getStaffRatings();
+      // True optimal training based on player's position & weakest core skill
+      let optimal = "shoot";
+      if (p.positions.includes("C") || p.positions.includes("PF")) {
+        optimal = p.idef < p.fin ? "paint" : "finish";
+      } else if (p.positions.includes("PG")) {
+        optimal = p.pas < 80 ? "play" : "shoot";
+      } else {
+        optimal = p.t3 < p.pdef ? "shoot" : "perim";
+      }
+      // Deterministic roll per player + coach level so it doesn't flicker on render
+      const hash = ((p.id * 37 + (LEAGUE.facilities.coach || 1) * 17) % 100);
+      const isAccurate = hash < recAcc;
+      if (isAccurate) return { id: optimal, label: INDIV_TRAINS[optimal].label, accurate: true };
+      const wrongs = Object.keys(INDIV_TRAINS).filter((k) => k !== "none" && k !== optimal);
+      const wrongId = wrongs[p.id % wrongs.length];
+      return { id: wrongId, label: INDIV_TRAINS[wrongId].label, accurate: false };
+    }
+
     const FACILITIES_META = [
-      { key: "coach",   name: "🧠 수석 코치진",   baseCost: 450, desc: "Lv당 팀 공격/수비 전술 효율 +1.5% 영구 증가" },
-      { key: "scout",   name: "🔭 스카우팅 네트워크", baseCost: 400, desc: "Lv당 신인 드래프트/FA 잠재력 +2 & 트레이드 협상 유리" },
-      { key: "medical", name: "🏥 스포츠 메디컬 랩", baseCost: 420, desc: "Lv당 경기·훈련 부상확률 -15% & 주간 피로 회복 +3" },
+      { key: "coach",   name: "🧠 수석 코치진 (육성/추천)", baseCost: 450, desc: "Lv당 전술 효율 +1.5% · 개인훈련 추천 정확도 +13% · 개인성장 속도↑" },
+      { key: "scout",   name: "🔭 스카우팅 팀 (잠재력 평가)", baseCost: 400, desc: "Lv당 잠재력 스카우팅 오차 대폭 축소(±8→±1) · 드래프트/트레이드 유리" },
+      { key: "medical", name: "🏥 스포츠 메디컬 랩", baseCost: 420, desc: "Lv당 부상확률 -15% · 주간 피로 회복 +3" },
       { key: "arena",   name: "🏟️ 홈 아레나 증축", baseCost: 500, desc: "Lv당 홈 경기 입장 수익 +75G 영구 증가" },
     ];
 
@@ -901,13 +971,23 @@
       const persKeys = Object.keys(PERSONALITIES);
       const personality = isRookie && Math.random() < 0.35 ? "prodigy" : persKeys[Math.floor(Math.random() * persKeys.length)];
       const positions = generateMultiPositions(pos);
+      const ppmKeys = Object.keys(PPM_CATALOG);
+      const p1 = ppmKeys[Math.floor(Math.random() * ppmKeys.length)];
+      const ppms = [p1];
+      if (Math.random() < 0.42) {
+        const p2 = ppmKeys.filter((k) => k !== p1)[Math.floor(Math.random() * (ppmKeys.length - 1))];
+        ppms.push(p2);
+      }
       const p = {
         id: nextPid++,
         name: forcedName || generateUniqueName(raceId),
         jersey: rand(0, 99),
         race: raceId, pos, positions, age: isRookie ? rand(19, 21) : rand(20, 32),
         pot: isRookie ? clamp(tier + rand(5, 17), 74, 98) : clamp(tier + rand(0, 6), 70, 96),
+        scoutBias: +(Math.random() * 2 - 1).toFixed(2),
         personality,
+        ppms,
+        indivTrain: "none",
         t3: g(), mid: g(), fin: g(), ft: g(), pas: g(), hdl: g(), pdef: g(), idef: g(), reb: g(), ath: g(),
         role: defaultRoleFor(pos, raceId),
         shotTend: "auto",
@@ -1361,10 +1441,12 @@
         return;
       }
 
+      const hasPpm = (pl, id) => Array.isArray(pl.ppms) && pl.ppms.includes(id);
+
       // 1) Turnover / Steal
-      let tovProb = 0.072 + (dp.pdef - p.hdl) * 0.0024 + offS.tovMod + defS.tovBonus + (dpRole.defBonus * 0.5) + (dpInt.defMod * 0.4);
+      let tovProb = 0.072 + (dp.pdef - p.hdl) * 0.0024 + offS.tovMod + defS.tovBonus + (dpRole.defBonus * 0.5) + (dpInt.defMod * 0.4) + (hasPpm(dp, "ballhawk") ? 0.035 : 0) + (hasPpm(p, "flashy") ? 0.015 : 0);
       if (dp.race === "dwarf" || dp.race === "arcane") tovProb += 0.02;
-      if (Math.random() < clamp(tovProb, 0.03, 0.24)) {
+      if (Math.random() < clamp(tovProb, 0.03, 0.25)) {
         shooter.tov += 1; defender.stl += 1;
         if (!silent) {
           sfx(230, 0.07, "square", 0.06);
@@ -1375,11 +1457,11 @@
         return;
       }
 
-      // 2) Shot type weighted by Offense Scheme + Role + Shot Tendency + 4Q Clutch Plan!
+      // 2) Shot type weighted by Offense Scheme + Role + Shot Tendency + PPMs + 4Q Clutch Plan!
       const clutch3 = (isClutch && atkTeam.isPlayer && LEAGUE.clutchPlan === "three") ? 1.9 : 1.0;
-      let w3 = Math.max(5, (p.t3 + (p.race === "elf" ? 8 : 0)) * offS.w3 * pRole.threeBoost * pTend.w3 * clutch3);
-      let wFin = Math.max(10, (p.fin + (p.race === "horned" ? 10 : 0)) * offS.wFin * pRole.finBoost * pTend.wFin);
-      let wMid = Math.max(5, p.mid * 0.62);
+      let w3 = Math.max(5, (p.t3 + (p.race === "elf" ? 8 : 0)) * offS.w3 * pRole.threeBoost * pTend.w3 * clutch3 * (hasPpm(p, "pullup3") ? 1.35 : 1));
+      let wFin = Math.max(10, (p.fin + (p.race === "horned" ? 10 : 0)) * offS.wFin * pRole.finBoost * pTend.wFin * (hasPpm(p, "rimattack") ? 1.35 : 1));
+      let wMid = Math.max(5, p.mid * 0.62 * (hasPpm(p, "midking") ? 1.55 : 1));
       const roll = Math.random() * (w3 + wFin + wMid);
       const shotType = roll < w3 ? "3pt" : roll < w3 + wMid ? "mid" : "fin";
 
@@ -1387,9 +1469,9 @@
         MATCH.ball = { x: shActor.x, y: shActor.y, sx: shActor.x, sy: shActor.y, tx: hoopX, ty: hoopY, z: 0, inAir: true, airT: 0 };
       }
 
-      // 3) Foul & NBA Bonus Free Throws (+ 4Q Intentional Foul Plan!)
+      // 3) Foul & NBA Bonus Free Throws (+ 4Q Intentional Foul Plan + PPMs!)
       const intentionalFoul = isClutch && defTeam.isPlayer && LEAGUE.clutchPlan === "foul";
-      let foulProb = (shotType === "fin" ? 0.13 : 0.055) + defS.foulMod + dpInt.foulMod + (dp.race === "horned" ? 0.04 : 0) + (p.role === "slasher" ? 0.03 : 0);
+      let foulProb = (shotType === "fin" ? 0.13 : 0.055) + defS.foulMod + dpInt.foulMod + (dp.race === "horned" ? 0.04 : 0) + (p.role === "slasher" ? 0.03 : 0) + (hasPpm(p, "rimattack") ? 0.04 : 0) + (hasPpm(dp, "ballhawk") ? 0.02 : 0);
       if (intentionalFoul) foulProb = 0.68;
       if (Math.random() < clamp(foulProb, 0.03, 0.26)) {
         defender.pf += 1;
@@ -1423,7 +1505,7 @@
       // 4) Block Check
       if (shotType !== "3pt") {
         const rim = defOn[4];
-        let blkProb = 0.06 + (rim.player.idef - p.fin * 0.85) * 0.0022 + (rim.player.race === "scaled" ? 0.055 : 0) + defS.blkBonus;
+        let blkProb = 0.06 + (rim.player.idef - p.fin * 0.85) * 0.0022 + (rim.player.race === "scaled" ? 0.055 : 0) + defS.blkBonus + (hasPpm(rim.player, "rimeraser") ? 0.045 : 0);
         if (Math.random() < clamp(blkProb, 0.02, 0.22)) {
           shooter.fga += 1; rim.blk += 1;
           if (!silent) {
@@ -1461,8 +1543,16 @@
         ? 0.37 + (p.mid - dp.pdef * 0.52) * 0.0044
         : 0.44 + (p.fin - dp.idef * 0.54) * 0.0046 + (p.race === "horned" ? 0.07 : 0);
 
-      makeProb += schemeEdge + box1Mod + chemMod + coachBonus + clutchLock + passFirstBoost + persMod - dpRole.defBonus - dpInt.defMod + (ROLES[passer.player.role]?.pasBonus || 0) + (passer.player.race === "arcane" ? 0.035 : 0) + fatPen + clutch + toBuff;
-      makeProb = clamp(makeProb, 0.14, 0.76);
+      const ppmMod =
+        (shotType === "3pt" && hasPpm(p, "pullup3") ? 0.03 : 0) +
+        (shotType === "mid" && hasPpm(p, "midking") ? 0.05 : 0) +
+        (offId === "pnr" && hasPpm(p, "pnrmaster") ? 0.05 : 0) +
+        (offId === "pace" && hasPpm(p, "fastbreak") ? 0.06 : 0) +
+        ((MATCH.quarter >= 4 || LEAGUE.phase !== "regular") && hasPpm(p, "biggame") ? 0.06 : 0) +
+        (atkOn.some((x) => x.player !== p && hasPpm(x.player, "bruiser")) ? 0.025 : 0);
+
+      makeProb += schemeEdge + box1Mod + chemMod + coachBonus + clutchLock + passFirstBoost + persMod + ppmMod - dpRole.defBonus - dpInt.defMod + (ROLES[passer.player.role]?.pasBonus || 0) + (passer.player.race === "arcane" ? 0.035 : 0) + fatPen + clutch + toBuff;
+      makeProb = clamp(makeProb, 0.14, 0.78);
 
       shooter.fga += 1;
       if (shotType === "3pt") shooter.tpa += 1;
@@ -1622,9 +1712,49 @@
       return `시리즈 ${LEAGUE.seriesWins + LEAGUE.seriesLosses + 1}차전 (${LEAGUE.seriesWins}-${LEAGUE.seriesLosses}) →`;
     }
 
+    function applyWeeklyIndividualTraining(silent) {
+      const my = getPlayerTeam();
+      const { youthDev } = getStaffRatings();
+      const hasMentor = my.roster.some((x) => x.personality === "mentor");
+      const devMult = 0.75 + (youthDev / 25); // 0.99 at Lv1 -> 1.55 at Lv5
+
+      my.roster.forEach((p) => {
+        if (p.injury || !p.indivTrain || p.indivTrain === "none") return;
+        if (p.indivTrain === "ppm") {
+          const curPpms = p.ppms || [];
+          if (curPpms.length >= 3) return;
+          const learnProb = 0.14 + (LEAGUE.facilities.coach - 1) * 0.04;
+          if (Math.random() < learnProb) {
+            const avail = Object.keys(PPM_CATALOG).filter((k) => !curPpms.includes(k));
+            if (avail.length) {
+              const newPpm = avail[Math.floor(Math.random() * avail.length)];
+              p.ppms = [...curPpms, newPpm];
+              p.indivTrain = "none";
+              if (!silent) showToast(`✨ ${p.name}가 새 선호플레이 [${PPM_CATALOG[newPpm].label}]를 완벽히 습득했습니다!`);
+            }
+          }
+          return;
+        }
+        const tr = INDIV_TRAINS[p.indivTrain];
+        if (!tr || !tr.attrs.length) return;
+        // Room to grow toward hidden True Potential (p.pot)
+        const room = Math.max(0.15, (p.pot - p.ovr) / 14);
+        const ageMult = p.age <= 23 ? 1.25 : p.age >= 30 ? 0.45 : 0.85;
+        const mentorMult = (hasMentor && p.age <= 23) ? 1.25 : 1.0;
+        const rec = getCoachTrainRec(p);
+        const recBonus = (rec.accurate && rec.id === p.indivTrain) ? 1.25 : 1.0;
+        const gain = +(0.26 * devMult * ageMult * mentorMult * recBonus * Math.min(1.4, room)).toFixed(2);
+        tr.attrs.forEach((k) => {
+          p[k] = clamp(+(p[k] + gain).toFixed(2), 38, Math.min(99, p.pot));
+        });
+        p.ovr = calcOvr(p);
+      });
+    }
+
     function advanceSchedule(silent = false) {
       const my = getPlayerTeam();
       const medRec = 7 + (LEAGUE.facilities.medical - 1) * 3;
+      applyWeeklyIndividualTraining(silent);
       LEAGUE.teams.forEach((t) => t.roster.forEach((p) => {
         p.fatigue = Math.max(0, p.fatigue - (t.isPlayer ? medRec : 7));
         if (p.injury) { p.injury.weeks -= 1; if (p.injury.weeks <= 0) p.injury = null; }
@@ -2182,18 +2312,22 @@
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:270px;overflow-y:auto">
-          ${DRAFT_CLASS.map((p, i) => `
+          ${DRAFT_CLASS.map((p, i) => {
+            const sp = getScoutedPot(p);
+            const ppmTxt = (p.ppms || []).map((k) => PPM_CATALOG[k]?.label || "").join(" ");
+            return `
             <div style="background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px;font-size:11.5px">
               <div style="display:flex;justify-content:space-between">
                 <span><span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].name}</span><b>${p.name}</b> (${p.positions.join("/")})</span>
                 <b style="color:var(--gold2)">OVR ${p.ovr}</b>
               </div>
-              <div style="color:var(--muted);margin:3px 0">잠재 <b style="color:var(--good)">${p.pot >= 90 ? "S" : p.pot >= 84 ? "A" : "B"} (${p.pot})</b> · 3PT ${p.t3} / 골밑 ${p.fin} / 수비 ${p.pdef} · ${p.annualSal}G</div>
-              <button class="btn primary" style="width:100%;margin-top:4px" data-pick-rookie="${i}" ${isMyTurn ? "" : "disabled"}>
+              <div style="color:var(--muted);margin:3px 0">잠재 <b style="color:var(--good)">${sp.stars} ${sp.rangeTxt}</b> · ${p.annualSal}G</div>
+              <div style="font-size:10.5px;color:#e9d5ff;margin-bottom:3px">${ppmTxt}</div>
+              <button class="btn primary" style="width:100%;margin-top:3px" data-pick-rookie="${i}" ${isMyTurn ? "" : "disabled"}>
                 ${isMyTurn ? `#${curSlot.pickNum} 순위로 지명하기!` : "상대 차례 대기 중"}
               </button>
             </div>
-          `).join("")}
+          `; }).join("")}
         </div>
       `;
 
@@ -2515,6 +2649,11 @@
       if (!found) found = LEAGUE.freeAgents.find((x) => x.id === pid);
       if (!found) return;
       const r = RACES[found.race], s = found.stats, g = Math.max(1, s.gp);
+      const sp = getScoutedPot(found);
+      const ppmHtml = (found.ppms || []).map((k) => {
+        const pm = PPM_CATALOG[k];
+        return pm ? `<span class="trait-pill" title="${pm.desc}">${pm.label}</span>` : "";
+      }).join("");
       document.getElementById("playerModalBody").innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div>
@@ -2522,10 +2661,11 @@
             <span class="pos-badge">${found.positions.join("/")}</span>
             <span class="trait-pill">${PERSONALITIES[found.personality]?.label || ""}</span>
             <span style="color:var(--muted)"> · ${found.age}세 · ${foundTeam ? foundTeam.name : "FA"}</span>
-            <h2 style="margin:4px 0;color:var(--gold2)">${found.name} (OVR ${found.ovr} / 잠재 ${found.pot})</h2>
-            <div style="font-size:12px;color:#cbd5e1">✨ ${found.sig} · 연봉 <b>${found.annualSal}G</b> (${found.contractYrs}년) · 역할: <b>${ROLES[found.role].label}</b></div>
-            <div style="font-size:11.5px;color:var(--good);margin-top:2px">종족 특성: ${r.perk}</div>
-            <div style="font-size:11.5px;color:#e9d5ff;margin-top:2px">성격 효과: ${PERSONALITIES[found.personality]?.desc || ""}</div>
+            <h2 style="margin:4px 0;color:var(--gold2)">#${found.jersey ?? 0} ${found.name} (OVR ${found.ovr})</h2>
+            <div style="font-size:12px;color:#cbd5e1">스카우팅 잠재력: <b style="color:var(--good)">${sp.stars} ${sp.rangeTxt}</b> · 연봉 <b>${found.annualSal}G</b> (${found.contractYrs}년)</div>
+            <div style="font-size:11.5px;color:var(--good);margin-top:3px">종족 특성: ${r.perk}</div>
+            <div style="font-size:11.5px;color:#e9d5ff;margin-top:2px">선호 플레이(PPM): ${ppmHtml || "없음"}</div>
+            <div style="font-size:11.5px;color:#cbd5e1;margin-top:2px">성격 효과: ${PERSONALITIES[found.personality]?.desc || ""}</div>
           </div>
           <button class="btn" onclick="document.getElementById('playerModal').classList.remove('show')">닫기</button>
         </div>
@@ -2643,6 +2783,9 @@
     function renderPlayerCard(p, idx, isStarter, mode = "roster") {
       const r = RACES[p.race];
       const pers = PERSONALITIES[p.personality] || PERSONALITIES.stoic;
+      const sp = getScoutedPot(p);
+      const rec = mode === "roster" ? getCoachTrainRec(p) : null;
+      const ppmBadges = (p.ppms || []).map((k) => PPM_CATALOG[k] ? `<span class="pos-badge" style="background:rgba(96,165,250,0.14);border-color:rgba(96,165,250,0.4);color:#bfdbfe;font-size:9.5px" title="${PPM_CATALOG[k].desc}">${PPM_CATALOG[k].label}</span>` : "").join(" ");
       const sel = mode === "roster" && LEAGUE.selectedRosterIdx === idx;
       const isFocus = mode === "roster" && LEAGUE.focusPlayerId === p.id;
       const slotLabel = isStarter && mode === "roster" ? `<b>[${POSITIONS[idx]}]</b> ` : "";
@@ -2658,6 +2801,10 @@
                 <span style="color:var(--gold);font-size:12px">#${p.jersey ?? 0}</span>
                 <a class="plink" onclick="event.stopPropagation();openPlayerModal(${p.id})">${p.name}</a>
                 <small style="font-weight:500;color:var(--muted)"> · ${p.age}세 · 연 ${p.annualSal}G(${p.contractYrs}년)</small>
+              </div>
+              <div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+                <span style="font-size:10.5px;color:var(--good);font-weight:800" title="스카우팅 Lv.${LEAGUE.facilities.scout} 평가 잠재력">${sp.stars} ${sp.rangeTxt}</span>
+                ${ppmBadges}
               </div>
             </div>
             <div class="p-ovr">${p.ovr}<small>OVR</small></div>
@@ -2677,6 +2824,13 @@
                 ${Object.values(DEF_INTENSITIES).map((di) => `<option value="${di.id}" ${(p.defInt || "normal") === di.id ? "selected" : ""}>${di.label}</option>`).join("")}
               </select>
             </div>
+            <div class="p-meta-row" onclick="event.stopPropagation()" style="gap:5px;background:rgba(8,12,20,0.45);padding:4px 6px;border-radius:7px">
+              <span style="font-size:10.5px;color:var(--gold2);font-weight:800">개인훈련</span>
+              <select class="role-select" data-indiv="${p.id}" style="flex:1">
+                ${Object.values(INDIV_TRAINS).map((it) => `<option value="${it.id}" ${(p.indivTrain || "none") === it.id ? "selected" : ""}>${it.label}</option>`).join("")}
+              </select>
+              <button class="btn" style="padding:2px 6px;font-size:10px" data-apply-rec="${p.id}" data-rec-id="${rec.id}" title="수석코치 추천 (현재 코치 정확도 ${getStaffRatings().recAcc}%)">💡추천: ${rec.label.replace(/^[^ ]+ /, "")}</button>
+            </div>
             <div class="min-slider-row" onclick="event.stopPropagation()">
               <span>출전시간</span>
               <input type="range" min="0" max="44" step="2" value="${p.targetMin}" data-min-slider="${p.id}" />
@@ -2684,7 +2838,7 @@
             </div>
           ` : ""}
           <div class="p-meta-row">
-            <span>${mode === "fa" ? `✨ ${p.sig} · 잠재 <b>${p.pot}</b>` : `피로 <b style="color:${p.fatigue > 60 ? "#f87171" : p.fatigue > 35 ? "#fbbf24" : "#4ade80"}">${Math.round(p.fatigue)}%</b> · PPG <b>${p.stats.gp ? (p.stats.pts/p.stats.gp).toFixed(1) : "0.0"}</b>`}</span>
+            <span>${mode === "fa" ? `✨ ${p.sig}` : `피로 <b style="color:${p.fatigue > 60 ? "#f87171" : p.fatigue > 35 ? "#fbbf24" : "#4ade80"}">${Math.round(p.fatigue)}%</b> · PPG <b>${p.stats.gp ? (p.stats.pts/p.stats.gp).toFixed(1) : "0.0"}</b>`}</span>
             ${mode === "fa"
               ? `<button class="btn primary" style="padding:4px 9px;font-size:11px" data-sign="${idx}">계약 (연 ${p.annualSal}G)</button>`
               : `<span style="display:flex;gap:4px">
@@ -2822,6 +2976,23 @@
         sel.onchange = () => {
           const p = my.roster.find((x) => x.id === Number(sel.dataset.defi));
           if (p) { p.defInt = sel.value; showToast(`🛡️ ${p.name} 수비 강도 → ${DEF_INTENSITIES[p.defInt].label}`); }
+        };
+      });
+      document.querySelectorAll("[data-indiv]").forEach((sel) => {
+        sel.onchange = () => {
+          const p = my.roster.find((x) => x.id === Number(sel.dataset.indiv));
+          if (p) { p.indivTrain = sel.value; showToast(`🏋️ ${p.name} 개인훈련 → ${INDIV_TRAINS[p.indivTrain].label}`); }
+        };
+      });
+      document.querySelectorAll("[data-apply-rec]").forEach((btn) => {
+        btn.onclick = () => {
+          const p = my.roster.find((x) => x.id === Number(btn.dataset.applyRec));
+          const rid = btn.dataset.recId;
+          if (p && rid) {
+            p.indivTrain = rid;
+            showToast(`💡 ${p.name}에 코치 추천 훈련 [${INDIV_TRAINS[rid].label}] 적용! (현재 코치 정확도 ${getStaffRatings().recAcc}%)`);
+            renderAll();
+          }
         };
       });
       document.querySelectorAll("[data-min-slider]").forEach((sl) => {
@@ -3013,7 +3184,18 @@
     document.querySelectorAll(".sortable").forEach((th) => { th.onclick = () => { LEAGUE.statsSort = th.dataset.sort; renderSeasonStatsTab(); }; });
 
     function renderClubTab() {
-      document.getElementById("facilitiesGrid").innerHTML = FACILITIES_META.map((f) => {
+      const sr = getStaffRatings();
+      const staffSummary = `
+        <div style="grid-column:1/-1;background:rgba(8,12,20,0.75);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:14px;font-size:12px;align-items:center;justify-content:space-between">
+          <b style="color:var(--gold2)">👔 FM 스태프 능력치 (1~20)</b>
+          <span>전술지휘 <b style="color:var(--gold2)">${sr.tactics.toFixed(0)}/20</b></span>
+          <span>유망주육성 <b style="color:var(--good)">${sr.youthDev.toFixed(0)}/20</b></span>
+          <span>훈련추천 정확도 <b style="color:${sr.recAcc >= 80 ? "#4ade80" : "#fbbf24"}">${sr.recAcc}%</b></span>
+          <span>잠재력 평가 <b style="color:var(--blue)">${sr.potJudge.toFixed(0)}/20 (오차 ±${sr.potErr})</b></span>
+          <span>부상예방 <b style="color:var(--good)">${sr.medPrev.toFixed(0)}/20</b></span>
+        </div>
+      `;
+      document.getElementById("facilitiesGrid").innerHTML = staffSummary + FACILITIES_META.map((f) => {
         const lv = LEAGUE.facilities[f.key] || 1;
         const cost = f.baseCost * lv;
         const maxed = lv >= 5;
