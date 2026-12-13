@@ -126,6 +126,15 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
             </span>
             <ChevronRight size={16} className="aaa-menu-arrow" />
           </a>
+
+          <a className="aaa-menu-btn" href="./survivors.html" style={{ textDecoration: "none" }}>
+            <span className="aaa-menu-ic">⚡</span>
+            <span className="aaa-menu-copy">
+              <b>신작 액션 · 심연의 생존자 (Abyss Survivors)</b>
+              <small>6종족 뱀서라이크 × 보스 탄막 회피 액션</small>
+            </span>
+            <ChevronRight size={16} className="aaa-menu-arrow" />
+          </a>
         </nav>
 
         <footer className="aaa-title-footer">
