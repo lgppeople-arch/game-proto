@@ -623,6 +623,7 @@
         enemies: [], boss: null, spawnedBossMarks: new Set(),
         pBullets: [], eBullets: [], zones: [], gems: [],
         chests: [], lootDrops: [], dmgNums: [],
+        particles: [], ghosts: [],
         // Extraction Portal State
         portal: null, // { x, y, r: 78, life: 55, hold: 0, holdReq: 8.0 }
         nextPortalAt: zone.extractAt,
@@ -742,12 +743,23 @@
       G.shake = 12; sfx(130, 0.35, "sawtooth", 0.11);
     }
 
+    function spawnBurst(x, y, col, count = 7, spd = 140) {
+      if (!G || G.particles.length > 260) return;
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = spd * (0.4 + Math.random() * 0.8);
+        G.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + Math.random() * 3, col, life: 0.35 + Math.random() * 0.25, maxLife: 0.6 });
+      }
+    }
+
     function damageEnemy(e, dmg, kbX = 0, kbY = 0) {
       e.hp -= dmg; e.hit = 0.12;
       if (!e.isBoss) { e.x += kbX; e.y += kbY; }
+      spawnBurst(e.x, e.y, e.color, 3, 95);
       G.dmgNums.push({ x: e.x + (Math.random() - 0.5) * 14, y: e.y - e.r, text: Math.round(dmg), life: 0.5, col: dmg >= 45 ? "#fbbf24" : "#fff" });
       if (e.hp <= 0 && !e.dead) {
         e.dead = true; G.kills += 1;
+        spawnBurst(e.x, e.y, e.isBoss ? "#fbbf24" : e.color, e.isBoss ? 28 : 9, e.isBoss ? 260 : 150);
         G.gems.push({ kind: "xp", x: e.x, y: e.y, val: e.xp, col: e.xp >= 10 ? "#c084fc" : "#38bdf8" });
         if (Math.random() < 0.22 || e.isBoss) G.gems.push({ kind: "gold", x: e.x + 8, y: e.y, val: e.isBoss ? Math.round(90 * G.zone.diff) : 6 });
         if (Math.random() < 0.035 || e.isBoss) G.gems.push({ kind: "heal", x: e.x - 8, y: e.y, val: 28 });
@@ -997,6 +1009,7 @@
 
       if (p.dashTimer > 0) {
         p.dashTimer -= dt; p.x += p.dashVx * dt; p.y += p.dashVy * dt;
+        G.ghosts.push({ x: p.x, y: p.y, col: G.hero.color, life: 0.22, maxLife: 0.22 });
       } else {
         let dx = 0, dy = 0;
         if (keys.KeyW || keys.ArrowUp) dy -= 1;
@@ -1145,6 +1158,14 @@
       G.gems = G.gems.filter((g) => !g.picked);
       for (const dn of G.dmgNums) { dn.y -= dt * 36; dn.life -= dt; }
       G.dmgNums = G.dmgNums.filter((d) => d.life > 0);
+      for (const pt of G.particles) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= 0.92; pt.vy *= 0.92; pt.life -= dt; }
+      G.particles = G.particles.filter((pt) => pt.life > 0);
+      for (const gh of G.ghosts) { gh.life -= dt; }
+      G.ghosts = G.ghosts.filter((gh) => gh.life > 0);
+      if (G.portal && Math.random() < dt * 10) {
+        const a = Math.random() * Math.PI * 2;
+        G.particles.push({ x: G.portal.x + Math.cos(a) * G.portal.r, y: G.portal.y + Math.sin(a) * G.portal.r, vx: 0, vy: -48, r: 2.8, col: "#4ade80", life: 0.65, maxLife: 0.65 });
+      }
 
       // Sync HUD
       document.getElementById("xpFill").style.width = `${Math.min(100, (G.xp / G.xpNext) * 100)}%`;
@@ -1162,30 +1183,191 @@
       if (G.boss) document.getElementById("bossHpFill").style.width = `${Math.max(0, (G.boss.hp / G.boss.maxHp) * 100)}%`;
     }
 
+    // Deterministic Tile Hash for Atmospheric Ground Details (0 flicker!)
+    function tileHash(tx, ty) {
+      let n = Math.imul(tx, 374761393) + Math.imul(ty, 668265263);
+      n = Math.imul(n ^ (n >>> 13), 1274126177);
+      return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+    }
+
+    function drawHeroSprite(p, hero, t) {
+      const moving = keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || pointerMove;
+      const bob = moving ? Math.abs(Math.sin(t * 13)) * 3.5 : Math.sin(t * 3.5) * 1.2;
+      const tilt = moving ? Math.sin(t * 13) * 0.09 : 0;
+      const faceLeft = p.faceX < -0.15;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      // Ground drop shadow
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath(); ctx.ellipse(0, 14, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.translate(0, -bob);
+      ctx.rotate(tilt);
+      if (p.invuln > 0) ctx.globalAlpha = 0.55;
+
+      // Flowing Hero Cloak & Body
+      ctx.fillStyle = "#111827";
+      ctx.beginPath(); ctx.moveTo(-13, 12); ctx.quadraticCurveTo(-15, -4, 0, -10); ctx.quadraticCurveTo(15, -4, 13, 12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = hero.color;
+      ctx.beginPath(); ctx.roundRect(-10, -4, 20, 16, 6); ctx.fill();
+      ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2.2; ctx.stroke();
+
+      // Head & Race-Specific Silhouette
+      ctx.fillStyle = hero.id === "horned" ? "#6e3838" : hero.id === "scaled" ? "#5b4a7a" : "#f1d3b3";
+      ctx.beginPath(); ctx.arc(0, -10, 9.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2; ctx.stroke();
+
+      if (hero.id === "human") {
+        // Knight Visor Helm + Golden Plume
+        ctx.fillStyle = "#94a3b8"; ctx.beginPath(); ctx.arc(0, -11, 10, Math.PI, 0); ctx.lineTo(10, -6); ctx.lineTo(-10, -6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(-6, -11, 12, 3);
+        ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.moveTo(0, -21); ctx.lineTo(6, -16); ctx.lineTo(-4, -15); ctx.closePath(); ctx.fill();
+      } else if (hero.id === "elf") {
+        // Pointed Elf Ears + Emerald Hood
+        ctx.fillStyle = "#f1d3b3";
+        ctx.beginPath(); ctx.moveTo(-9, -11); ctx.lineTo(-16, -15); ctx.lineTo(-8, -7); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(9, -11); ctx.lineTo(16, -15); ctx.lineTo(8, -7); ctx.fill();
+        ctx.fillStyle = "#059669"; ctx.beginPath(); ctx.arc(0, -12, 10, Math.PI * 1.05, -0.05); ctx.fill();
+      } else if (hero.id === "dwarf") {
+        // Iron Horned Helm + Thick Beard
+        ctx.fillStyle = "#92400e"; ctx.beginPath(); ctx.moveTo(-9, -6); ctx.quadraticCurveTo(0, 7, 9, -6); ctx.fill();
+        ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.arc(0, -12, 10.5, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-9, -14); ctx.lineTo(-15, -20); ctx.moveTo(9, -14); ctx.lineTo(15, -20); ctx.stroke();
+      } else if (hero.id === "arcane") {
+        // Pointed Wizard Hat
+        ctx.fillStyle = "#0e7490"; ctx.beginPath(); ctx.ellipse(0, -16, 14, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-9, -16); ctx.lineTo(2, -30); ctx.lineTo(9, -16); ctx.closePath(); ctx.fill();
+      } else if (hero.id === "horned") {
+        // Curved Crimson Demon Horns
+        ctx.strokeStyle = "#f97316"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-7, -16); ctx.quadraticCurveTo(-15, -24, -10, -28); ctx.moveTo(7, -16); ctx.quadraticCurveTo(15, -24, 10, -28); ctx.stroke();
+      } else if (hero.id === "scaled") {
+        // Dragon Crest Spikes
+        ctx.fillStyle = "#c084fc";
+        ctx.beginPath(); ctx.moveTo(-5, -18); ctx.lineTo(0, -26); ctx.lineTo(5, -18); ctx.fill();
+      }
+
+      // Eyes
+      const ex = faceLeft ? -3 : 3;
+      ctx.fillStyle = hero.id === "horned" ? "#fde047" : "#090d16";
+      ctx.fillRect(ex - 3.5, -11, 2.4, 2.6); ctx.fillRect(ex + 1.5, -11, 2.4, 2.6);
+
+      // Held Weapon oriented toward facing direction
+      const wAng = Math.atan2(p.faceY, p.faceX);
+      ctx.rotate(-tilt);
+      ctx.rotate(wAng);
+      ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(25, 0); ctx.stroke();
+      ctx.strokeStyle = hero.color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(13, -5); ctx.lineTo(13, 5); ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawEnemySprite(e, t) {
+      const bob = Math.abs(Math.sin(t * 9 + e.x * 0.05)) * 2.5;
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      // Drop shadow
+      ctx.fillStyle = "rgba(0,0,0,0.4)";
+      ctx.beginPath(); ctx.ellipse(0, e.r * 0.85, e.r * 0.9, e.r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.translate(0, -bob);
+      const col = e.hit > 0 ? "#ffffff" : e.color;
+
+      if (e.isBoss) {
+        // Pulsing Boss Danger Ring on ground
+        ctx.strokeStyle = "rgba(239,68,68,0.45)"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, bob, e.r + 12 + Math.sin(t * 6) * 4, 0, Math.PI * 2); ctx.stroke();
+        // Boss Armored Torso + Spiked Crown
+        ctx.fillStyle = e.hit > 0 ? "#fff" : "#1f1218";
+        ctx.beginPath(); ctx.roundRect(-e.r * 0.85, -e.r * 0.5, e.r * 1.7, e.r * 1.35, 10); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+        // Crown / Horns
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.moveTo(-e.r * 0.7, -e.r * 0.5); ctx.lineTo(-e.r * 0.9, -e.r * 1.15); ctx.lineTo(-e.r * 0.25, -e.r * 0.65); ctx.lineTo(0, -e.r * 1.25); ctx.lineTo(e.r * 0.25, -e.r * 0.65); ctx.lineTo(e.r * 0.9, -e.r * 1.15); ctx.lineTo(e.r * 0.7, -e.r * 0.5); ctx.closePath(); ctx.fill();
+        // Glowing Boss Eyes
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath(); ctx.arc(-9, -4, 4, 0, Math.PI * 2); ctx.arc(9, -4, 4, 0, Math.PI * 2); ctx.fill();
+      } else if (e.kind === "imp") {
+        // Winged Crimson Imp
+        const flap = Math.sin(t * 22 + e.x) * 6;
+        ctx.fillStyle = e.hit > 0 ? "#fff" : "#7c2d12";
+        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-18, -8 + flap); ctx.lineTo(-13, 6); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(18, -8 + flap); ctx.lineTo(13, 6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fde047"; ctx.fillRect(-4, -3, 2.5, 2.5); ctx.fillRect(2, -3, 2.5, 2.5);
+      } else if (e.kind === "cultist") {
+        // Hooded Arcane Cultist + Glowing Staff
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(0, -e.r - 4); ctx.lineTo(e.r, e.r); ctx.lineTo(-e.r, e.r); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#f0abfc"; ctx.beginPath(); ctx.arc(e.r + 3, -4, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.fillRect(-3, -4, 2, 2); ctx.fillRect(2, -4, 2, 2);
+      } else if (e.kind === "golem") {
+        // Hulking Armored Plague Golem
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.roundRect(-e.r, -e.r * 0.85, e.r * 2, e.r * 1.75, 7); ctx.fill();
+        ctx.strokeStyle = "#14532d"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#bef264"; ctx.fillRect(-7, -6, 5, 4); ctx.fillRect(3, -6, 5, 4);
+      } else {
+        // Skeleton Soldier (Skull + Cloak)
+        ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.roundRect(-9, 1, 18, 12, 4); ctx.fill();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, -4, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#090d16"; ctx.fillRect(-4, -6, 2.5, 3); ctx.fillRect(2, -6, 2.5, 3);
+      }
+      ctx.restore();
+    }
+
     function draw() {
-      ctx.fillStyle = "#0b0f18"; ctx.fillRect(0, 0, W, H);
+      const bgHex = G && G.zone.id === "abyss" ? "#110a0d" : G && G.zone.id === "nahma" ? "#09120e" : "#0b0f18";
+      ctx.fillStyle = bgHex; ctx.fillRect(0, 0, W, H);
       if (!G) return;
       const p = G.p;
       const sx = G.shake ? (Math.random() - 0.5) * G.shake : 0, sy = G.shake ? (Math.random() - 0.5) * G.shake : 0;
       ctx.save(); ctx.translate(W / 2 - p.x + sx, H / 2 - p.y + sy);
 
-      // Grid
-      const grid = 80, gx0 = Math.floor((p.x - W / 2) / grid) * grid, gy0 = Math.floor((p.y - H / 2) / grid) * grid;
-      ctx.strokeStyle = G.zone.id === "abyss" ? "rgba(239,68,68,0.08)" : G.zone.id === "nahma" ? "rgba(74,222,128,0.07)" : "rgba(229,185,92,0.06)";
-      ctx.lineWidth = 1;
-      for (let x = gx0; x < p.x + W / 2 + grid; x += grid) { ctx.beginPath(); ctx.moveTo(x, gy0); ctx.lineTo(x, p.y + H / 2 + grid); ctx.stroke(); }
-      for (let y = gy0; y < p.y + H / 2 + grid; y += grid) { ctx.beginPath(); ctx.moveTo(gx0, y); ctx.lineTo(p.x + W / 2 + grid, y); ctx.stroke(); }
+      // 1) Procedural Weathered Stone / Swamp / Obsidian Ground Tiles
+      const tile = 84;
+      const tx0 = Math.floor((p.x - W / 2) / tile) - 1, tx1 = Math.ceil((p.x + W / 2) / tile) + 1;
+      const ty0 = Math.floor((p.y - H / 2) / tile) - 1, ty1 = Math.ceil((p.y + H / 2) / tile) + 1;
+      for (let tx = tx0; tx <= tx1; tx++) {
+        for (let ty = ty0; ty <= ty1; ty++) {
+          const h = tileHash(tx, ty);
+          const x = tx * tile, y = ty * tile;
+          // Subtle stone slab variation
+          if (h > 0.35) {
+            ctx.fillStyle = G.zone.id === "abyss"
+              ? `rgba(48, 22, 26, ${0.18 + h * 0.14})`
+              : G.zone.id === "nahma"
+              ? `rgba(22, 46, 34, ${0.18 + h * 0.14})`
+              : `rgba(30, 40, 58, ${0.18 + h * 0.14})`;
+            ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);
+          }
+          // Cracks, ember fissures, or glowing moss puddles
+          if (h > 0.87) {
+            ctx.fillStyle = G.zone.id === "abyss" ? "rgba(239,68,68,0.16)" : G.zone.id === "nahma" ? "rgba(74,222,128,0.13)" : "rgba(148,163,184,0.1)";
+            ctx.beginPath(); ctx.ellipse(x + 42, y + 42, 18, 10, h * 3, 0, Math.PI * 2); ctx.fill();
+          } else if (h < 0.12) {
+            ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(x + 14, y + 20); ctx.lineTo(x + 38, y + 36); ctx.lineTo(x + 56, y + 28); ctx.stroke();
+          }
+        }
+      }
 
-      // Extraction Portal Circle!
+      // 2) Extraction Portal Circle (Glowing Emerald Rune Ring!)
       if (G.portal) {
         const pt = G.portal;
         ctx.save();
-        ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3.5; ctx.setLineDash([10, 6]);
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.stroke();
+        const pg = ctx.createRadialGradient(pt.x, pt.y, 10, pt.x, pt.y, pt.r);
+        pg.addColorStop(0, "rgba(74, 222, 128, 0.34)"); pg.addColorStop(1, "rgba(16, 185, 129, 0.04)");
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3.5; ctx.setLineDash([12, 6]);
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, G.t, G.t + Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
-        // Hold Progress Arc
         if (pt.hold > 0) {
           ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 6;
           ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r - 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pt.hold / pt.holdReq)); ctx.stroke();
@@ -1195,71 +1377,147 @@
         ctx.restore();
       }
 
-      // Loot Chests
+      // 3) Ornate Brass-Banded Loot Chests
       for (const ch of G.chests) {
-        ctx.fillStyle = "#d97706"; ctx.fillRect(ch.x - 13, ch.y - 10, 26, 20);
-        ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 2.5; ctx.strokeRect(ch.x - 13, ch.y - 10, 26, 20);
-        ctx.fillStyle = "#fae2a3"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("상자", ch.x, ch.y - 14);
-      }
-
-      // Tarkov Loot Bags
-      for (const ld of G.lootDrops) {
-        const col = RARITY[ld.item.rar].color;
-        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ld.x, ld.y, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = col; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(ld.item.name, ld.x, ld.y - 14);
-      }
-
-      // Zones
-      for (const z of G.zones) {
-        const a = z.life / z.maxLife;
         ctx.save();
-        if (z.kind === "fire") { ctx.fillStyle = `rgba(249,115,22,${0.28 * a})`; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill(); }
-        else if (z.kind === "blade") { ctx.strokeStyle = z.col; ctx.globalAlpha = a * 0.9; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke(); }
-        else if (z.kind === "bolt") { ctx.strokeStyle = "#7dd3fc"; ctx.globalAlpha = a; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(z.x, z.y - 250); ctx.lineTo(z.x + 12, z.y - 110); ctx.lineTo(z.x, z.y); ctx.stroke(); }
+        ctx.fillStyle = "rgba(245,158,11,0.18)"; ctx.beginPath(); ctx.arc(ch.x, ch.y, 26 + Math.sin(G.t * 5) * 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#78350f"; ctx.fillRect(ch.x - 14, ch.y - 10, 28, 20);
+        ctx.fillStyle = "#b45309"; ctx.fillRect(ch.x - 14, ch.y - 10, 28, 8);
+        ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 2.2; ctx.strokeRect(ch.x - 14, ch.y - 10, 28, 20);
+        ctx.fillStyle = "#fbbf24"; ctx.fillRect(ch.x - 3, ch.y - 4, 6, 7);
+        ctx.fillStyle = "#fae2a3"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("📦 보물 상자", ch.x, ch.y - 16);
         ctx.restore();
       }
 
-      // Gems
-      for (const g of G.gems) {
-        if (g.kind === "xp") { ctx.fillStyle = g.col; ctx.beginPath(); ctx.moveTo(g.x, g.y - 6); ctx.lineTo(g.x + 5, g.y); ctx.lineTo(g.x, g.y + 6); ctx.lineTo(g.x - 5, g.y); ctx.closePath(); ctx.fill(); }
-        else if (g.kind === "gold") { ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(g.x, g.y, 5.5, 0, Math.PI * 2); ctx.fill(); }
-        else { ctx.fillStyle = "#4ade80"; ctx.fillRect(g.x - 5, g.y - 5, 10, 10); }
+      // 4) Diablo-Style Loot Beams & Bags!
+      for (const ld of G.lootDrops) {
+        const col = RARITY[ld.item.rar].color;
+        ctx.save();
+        // Shimmering vertical light pillar for Rare / Epic / Legendary!
+        if (ld.item.rar !== "common") {
+          const beamH = ld.item.rar === "legendary" ? 190 : ld.item.rar === "epic" ? 130 : 85;
+          const bg = ctx.createLinearGradient(ld.x, ld.y, ld.x, ld.y - beamH);
+          bg.addColorStop(0, col); bg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.globalAlpha = 0.48 + Math.sin(G.t * 6) * 0.12;
+          ctx.fillStyle = bg; ctx.fillRect(ld.x - 7, ld.y - beamH, 14, beamH);
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ld.x, ld.y, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = col; ctx.font = "900 11.5px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`[${RARITY[ld.item.rar].label}] ${ld.item.name}`, ld.x, ld.y - 15);
+        ctx.restore();
       }
 
-      // Orbs
+      // 5) Weapon VFX Zones (Crescent Slash, Layered Lava, Jagged Lightning)
+      for (const z of G.zones) {
+        const a = z.life / z.maxLife;
+        ctx.save();
+        if (z.kind === "fire") {
+          const fg = ctx.createRadialGradient(z.x, z.y, 4, z.x, z.y, z.r);
+          fg.addColorStop(0, `rgba(254,215,170,${0.42 * a})`); fg.addColorStop(0.6, `rgba(249,115,22,${0.32 * a})`); fg.addColorStop(1, "rgba(220,38,38,0)");
+          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
+        } else if (z.kind === "blade") {
+          ctx.strokeStyle = z.col; ctx.globalAlpha = a * 0.92; ctx.lineWidth = 14 * a;
+          ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(z.x, z.y, z.r - 4, 0, Math.PI * 2); ctx.stroke();
+        } else if (z.kind === "bolt") {
+          ctx.strokeStyle = "#e0f2fe"; ctx.globalAlpha = a; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(z.x, z.y - 260); ctx.lineTo(z.x + 14, z.y - 150); ctx.lineTo(z.x - 12, z.y - 70); ctx.lineTo(z.x, z.y); ctx.stroke();
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (1.2 - a * 0.4), 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 6) XP Gems, Coins, Meat
+      for (const g of G.gems) {
+        if (g.kind === "xp") {
+          ctx.fillStyle = g.col; ctx.beginPath(); ctx.moveTo(g.x, g.y - 7); ctx.lineTo(g.x + 5, g.y); ctx.lineTo(g.x, g.y + 7); ctx.lineTo(g.x - 5, g.y); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.fillRect(g.x - 1, g.y - 3, 2, 2);
+        } else if (g.kind === "gold") {
+          ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(g.x, g.y, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.2; ctx.stroke();
+        } else {
+          ctx.fillStyle = "#4ade80"; ctx.beginPath(); ctx.roundRect(g.x - 6, g.y - 5, 12, 10, 3); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.fillRect(g.x - 1, g.y - 3, 2, 6); ctx.fillRect(g.x - 3, g.y - 1, 6, 2);
+        }
+      }
+
+      // 7) Orbiting Arcane Stars
       if (G.weapons.orb) {
         const st = G.weapons.orb, count = st.lv + p.extraProj + (st.evo ? 3 : 1), rad = st.evo ? 115 : 78 + st.lv * 6;
         for (let i = 0; i < count; i++) {
           const ang = G.orbAngle + (Math.PI * 2 * i) / count;
-          ctx.fillStyle = st.evo ? "#f59e0b" : "#38bdf8"; ctx.beginPath(); ctx.arc(p.x + Math.cos(ang) * rad, p.y + Math.sin(ang) * rad, st.evo ? 12 : 8.5, 0, Math.PI * 2); ctx.fill();
+          const ox = p.x + Math.cos(ang) * rad, oy = p.y + Math.sin(ang) * rad;
+          ctx.fillStyle = st.evo ? "rgba(245,158,11,0.3)" : "rgba(56,189,248,0.28)";
+          ctx.beginPath(); ctx.arc(ox, oy, st.evo ? 18 : 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = st.evo ? "#fbbf24" : "#7dd3fc";
+          ctx.beginPath(); ctx.arc(ox, oy, st.evo ? 10 : 7.5, 0, Math.PI * 2); ctx.fill();
         }
       }
 
-      // Enemies, Bullets & Hero
-      for (const e of G.enemies) {
-        ctx.fillStyle = e.hit > 0 ? "#fff" : e.color; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = e.isBoss ? "#fbbf24" : "#090d16"; ctx.lineWidth = e.isBoss ? 3.5 : 2; ctx.stroke();
+      // 8) Dash Afterimage Ghosts
+      for (const gh of G.ghosts) {
+        ctx.save(); ctx.globalAlpha = (gh.life / gh.maxLife) * 0.45;
+        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(gh.x, gh.y, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
-      for (const b of G.pBullets) { ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); }
-      for (const eb of G.eBullets) {
-        ctx.fillStyle = eb.col; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r * 0.45, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.save();
-      if (p.invuln > 0) ctx.globalAlpha = 0.55;
-      ctx.fillStyle = G.hero.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 3; ctx.stroke();
-      ctx.restore();
 
+      // 9) Enemies & Hero Sprites
+      for (const e of G.enemies) drawEnemySprite(e, G.t);
+      drawHeroSprite(p, G.hero, G.t);
+
+      // 10) Player Projectiles (Feathered Arrows & Spinning Axes)
+      for (const b of G.pBullets) {
+        ctx.save(); ctx.translate(b.x, b.y);
+        if (b.kind === "arrow") {
+          ctx.rotate(Math.atan2(b.vy, b.vx));
+          ctx.strokeStyle = b.col; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(8, 0); ctx.stroke();
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(4, -3.5); ctx.lineTo(4, 3.5); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.rotate(G.t * 14);
+          ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(0, 0, b.r, -0.8, 0.8); ctx.lineTo(0, 0); ctx.arc(0, 0, b.r, Math.PI - 0.8, Math.PI + 0.8); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 11) Glowing Bullet-Hell Enemy Projectiles
+      for (const eb of G.eBullets) {
+        ctx.fillStyle = eb.col; ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r * 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = eb.col; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r * 0.48, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 12) Impact & Explosion Particles
+      for (const pt of G.particles) {
+        ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.col; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // 13) Damage Numbers
       ctx.font = "900 13px sans-serif"; ctx.textAlign = "center";
-      for (const dn of G.dmgNums) { ctx.fillStyle = dn.col; ctx.globalAlpha = Math.max(0, dn.life * 1.8); ctx.fillText(dn.text, dn.x, dn.y); }
+      for (const dn of G.dmgNums) {
+        ctx.fillStyle = dn.col; ctx.globalAlpha = Math.max(0, dn.life * 1.8);
+        ctx.strokeStyle = "#000"; ctx.lineWidth = 2.5; ctx.strokeText(dn.text, dn.x, dn.y);
+        ctx.fillText(dn.text, dn.x, dn.y);
+      }
       ctx.globalAlpha = 1;
       ctx.restore();
 
-      // Screen-Space Directional Arrow to Open Extraction Portal!
+      // 14) Atmospheric Torchlight Radial Vignette (Screen Space!)
+      const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.24, W / 2, H / 2, Math.max(W, H) * 0.72);
+      vig.addColorStop(0, "rgba(245, 180, 90, 0.04)");
+      vig.addColorStop(0.65, "rgba(5, 8, 15, 0.16)");
+      vig.addColorStop(1, "rgba(3, 5, 10, 0.68)");
+      ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+
+      // 15) Directional Arrow to Open Extraction Portal
       if (G.portal) {
         const dx = G.portal.x - p.x, dy = G.portal.y - p.y, dist = Math.hypot(dx, dy);
         if (dist > 140) {
@@ -1267,8 +1525,8 @@
           const ax = W / 2 + Math.cos(ang) * Math.min(W * 0.42, 260);
           const ay = H / 2 + Math.sin(ang) * Math.min(H * 0.38, 200);
           ctx.save();
-          ctx.fillStyle = "rgba(6, 32, 22, 0.9)"; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.roundRect(ax - 52, ay - 14, 104, 28, 14); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "rgba(6, 32, 22, 0.92)"; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(ax - 54, ay - 14, 108, 28, 14); ctx.fill(); ctx.stroke();
           ctx.fillStyle = "#a7f3d0"; ctx.font = "900 11.5px sans-serif"; ctx.textAlign = "center";
           ctx.fillText(`🌀 탈출구 ${Math.round(dist / 10)}m`, ax, ay + 4);
           ctx.restore();
