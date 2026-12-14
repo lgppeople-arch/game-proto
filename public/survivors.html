@@ -98,6 +98,11 @@
       padding: 18px 14px; overflow-y: auto;
     }
     .overlay.show { display: flex; }
+    #titleOverlay {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(10, 14, 24, 0.45), rgba(5, 7, 13, 0.88)),
+        url("./ui/ext-hideout-bg.jpg") center/cover no-repeat fixed;
+    }
     .box {
       width: 100%; max-width: 1120px; background: var(--panel);
       border: 1.5px solid var(--gold); border-radius: 15px; padding: 18px;
@@ -1183,6 +1188,19 @@
       if (G.boss) document.getElementById("bossHpFill").style.width = `${Math.max(0, (G.boss.hp / G.boss.maxHp) * 100)}%`;
     }
 
+    // Preload Nano Banana Seamless Zone Floor Textures as 60 FPS CanvasPatterns!
+    const FLOOR_PATTERNS = {};
+    const FLOOR_URLS = {
+      bridge: "./ui/ext-floor-bridge.jpg",
+      nahma:  "./ui/ext-floor-nahma.jpg",
+      abyss:  "./ui/ext-floor-abyss.jpg",
+    };
+    Object.entries(FLOOR_URLS).forEach(([k, url]) => {
+      const img = new Image();
+      img.onload = () => { FLOOR_PATTERNS[k] = ctx.createPattern(img, "repeat"); };
+      img.src = url;
+    });
+
     // Deterministic Tile Hash for Atmospheric Ground Details (0 flicker!)
     function tileHash(tx, ty) {
       let n = Math.imul(tx, 374761393) + Math.imul(ty, 668265263);
@@ -1330,30 +1348,26 @@
       const sx = G.shake ? (Math.random() - 0.5) * G.shake : 0, sy = G.shake ? (Math.random() - 0.5) * G.shake : 0;
       ctx.save(); ctx.translate(W / 2 - p.x + sx, H / 2 - p.y + sy);
 
-      // 1) Procedural Weathered Stone / Swamp / Obsidian Ground Tiles
-      const tile = 84;
-      const tx0 = Math.floor((p.x - W / 2) / tile) - 1, tx1 = Math.ceil((p.x + W / 2) / tile) + 1;
-      const ty0 = Math.floor((p.y - H / 2) / tile) - 1, ty1 = Math.ceil((p.y + H / 2) / tile) + 1;
-      for (let tx = tx0; tx <= tx1; tx++) {
-        for (let ty = ty0; ty <= ty1; ty++) {
-          const h = tileHash(tx, ty);
-          const x = tx * tile, y = ty * tile;
-          // Subtle stone slab variation
-          if (h > 0.35) {
-            ctx.fillStyle = G.zone.id === "abyss"
-              ? `rgba(48, 22, 26, ${0.18 + h * 0.14})`
-              : G.zone.id === "nahma"
-              ? `rgba(22, 46, 34, ${0.18 + h * 0.14})`
-              : `rgba(30, 40, 58, ${0.18 + h * 0.14})`;
-            ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);
-          }
-          // Cracks, ember fissures, or glowing moss puddles
-          if (h > 0.87) {
-            ctx.fillStyle = G.zone.id === "abyss" ? "rgba(239,68,68,0.16)" : G.zone.id === "nahma" ? "rgba(74,222,128,0.13)" : "rgba(148,163,184,0.1)";
-            ctx.beginPath(); ctx.ellipse(x + 42, y + 42, 18, 10, h * 3, 0, Math.PI * 2); ctx.fill();
-          } else if (h < 0.12) {
-            ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.moveTo(x + 14, y + 20); ctx.lineTo(x + 38, y + 36); ctx.lineTo(x + 56, y + 28); ctx.stroke();
+      // 1) Nano Banana Seamless Painted Floor Texture (with procedural fallback!)
+      const pat = FLOOR_PATTERNS[G.zone.id];
+      if (pat) {
+        ctx.fillStyle = pat;
+        ctx.fillRect(p.x - W / 2 - 40, p.y - H / 2 - 40, W + 80, H + 80);
+        // Subtle dark atmospheric wash so characters, loot beams & bullets POP!
+        ctx.fillStyle = "rgba(6, 9, 16, 0.36)";
+        ctx.fillRect(p.x - W / 2 - 40, p.y - H / 2 - 40, W + 80, H + 80);
+      } else {
+        const tile = 84;
+        const tx0 = Math.floor((p.x - W / 2) / tile) - 1, tx1 = Math.ceil((p.x + W / 2) / tile) + 1;
+        const ty0 = Math.floor((p.y - H / 2) / tile) - 1, ty1 = Math.ceil((p.y + H / 2) / tile) + 1;
+        for (let tx = tx0; tx <= tx1; tx++) {
+          for (let ty = ty0; ty <= ty1; ty++) {
+            const h = tileHash(tx, ty);
+            const x = tx * tile, y = ty * tile;
+            if (h > 0.35) {
+              ctx.fillStyle = `rgba(30, 40, 58, ${0.18 + h * 0.14})`;
+              ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);
+            }
           }
         }
       }
