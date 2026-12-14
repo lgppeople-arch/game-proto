@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>심연의 생존자 (Abyss Survivors) — 아르카디아 뱀서라이크 × 탄막 회피</title>
+  <title>심연 탈출 (Abyss Extraction) — 아르카디아 뱀서라이크 × 타르코프 익스트랙션</title>
   <style>
     :root {
       --bg: #07090f;
-      --panel: rgba(14, 18, 30, 0.94);
-      --border: rgba(229, 185, 92, 0.35);
+      --panel: rgba(14, 18, 30, 0.95);
+      --panel2: #141c2d;
+      --border: rgba(229, 185, 92, 0.34);
       --gold: #e5b95c;
       --gold2: #fae2a3;
       --text: #eef3fb;
       --muted: #94a3b8;
       --good: #4ade80;
       --danger: #f87171;
+      --cyan: #38bdf8;
       --purple: #c084fc;
     }
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -23,85 +25,83 @@
       overflow: hidden; background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     }
-    canvas#gameCanvas {
-      display: block; width: 100vw; height: 100vh; cursor: crosshair;
-    }
+    canvas#gameCanvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
 
     /* HUD */
-    .hud-top {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-      pointer-events: none;
-    }
-    .xp-track {
-      width: 100%; height: 9px; background: rgba(6, 9, 16, 0.9);
-      border-bottom: 1px solid rgba(229, 185, 92, 0.35);
-    }
-    .xp-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #3b82f6, #a855f7, #f59e0b);
-      transition: width 0.12s ease;
-    }
-    .hud-row {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 10px 14px; gap: 10px; flex-wrap: wrap;
-    }
+    .hud-top { position: fixed; top: 0; left: 0; right: 0; z-index: 20; pointer-events: none; }
+    .xp-track { width: 100%; height: 8px; background: rgba(6, 9, 16, 0.9); border-bottom: 1px solid rgba(229, 185, 92, 0.3); }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #a855f7, #f59e0b); transition: width 0.12s; }
+    .hud-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 9px 14px; gap: 8px; flex-wrap: wrap; }
     .hud-pill {
-      pointer-events: auto;
-      background: rgba(10, 14, 24, 0.86); border: 1px solid var(--border);
-      border-radius: 10px; padding: 6px 11px; font-size: 12px;
-      display: flex; align-items: center; gap: 10px; backdrop-filter: blur(6px);
+      pointer-events: auto; background: rgba(10, 14, 24, 0.88); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-size: 12px;
+      display: flex; align-items: center; gap: 9px; backdrop-filter: blur(6px);
     }
-    .hud-timer {
-      font-size: 20px; font-weight: 900; color: var(--gold2);
-      font-variant-numeric: tabular-nums; letter-spacing: 0.5px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-    }
-    .hp-bar-wrap {
-      width: 140px; height: 12px; background: #1e293b; border-radius: 999px;
-      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.2); position: relative;
-    }
+    .hud-timer { font-size: 19px; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; }
+    .hp-bar-wrap { width: 130px; height: 12px; background: #1e293b; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); }
     .hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f87171); transition: width 0.12s; }
-    .dash-bar-wrap {
-      width: 72px; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden;
-    }
+    .dash-bar-wrap { width: 64px; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
     .dash-fill { height: 100%; background: #38bdf8; }
 
     .boss-bar-wrap {
-      position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
-      width: min(460px, 88vw); z-index: 22; display: none;
-      background: rgba(14, 10, 18, 0.9); border: 1.5px solid #ef4444;
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      width: min(440px, 86vw); z-index: 22; display: none;
+      background: rgba(14, 10, 18, 0.92); border: 1.5px solid #ef4444;
       border-radius: 10px; padding: 6px 10px; text-align: center;
       box-shadow: 0 0 24px rgba(239, 68, 68, 0.45);
     }
     .boss-bar-wrap.show { display: block; }
-    .boss-hp-track { width: 100%; height: 10px; background: #1f1218; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .boss-hp-track { width: 100%; height: 9px; background: #1f1218; border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .boss-hp-fill { height: 100%; background: linear-gradient(90deg, #dc2626, #f97316); transition: width 0.1s; }
 
+    /* Extraction Status Banner */
+    .extract-banner {
+      position: fixed; top: 112px; left: 50%; transform: translateX(-50%);
+      z-index: 24; display: none;
+      background: rgba(6, 28, 22, 0.94); border: 1.5px solid var(--good);
+      border-radius: 10px; padding: 7px 14px; font-size: 12.5px; font-weight: 900;
+      color: #a7f3d0; box-shadow: 0 0 22px rgba(74, 222, 128, 0.45);
+      text-align: center;
+    }
+    .extract-banner.show { display: block; }
+
     .weapons-bar {
-      position: fixed; bottom: 12px; left: 14px; z-index: 20;
-      display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none;
+      position: fixed; bottom: 12px; left: 12px; z-index: 20;
+      display: flex; gap: 5px; flex-wrap: wrap; pointer-events: none; max-width: 52vw;
     }
     .w-slot {
       background: rgba(10, 14, 24, 0.88); border: 1px solid var(--border);
-      border-radius: 9px; padding: 5px 8px; font-size: 11px; font-weight: 800;
-      display: flex; align-items: center; gap: 5px;
+      border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 800;
     }
-    .w-slot.evo { border-color: #f59e0b; box-shadow: 0 0 12px rgba(245, 158, 11, 0.5); color: var(--gold2); }
+    .w-slot.evo { border-color: #f59e0b; box-shadow: 0 0 10px rgba(245,158,11,0.5); color: var(--gold2); }
 
-    /* Overlays (Title, Level-Up, Game Over) */
+    /* Live Raid Backpack Strip (Bottom-Right) */
+    .bag-hud {
+      position: fixed; bottom: 12px; right: 12px; z-index: 20;
+      background: rgba(10, 14, 24, 0.9); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 10px; max-width: 44vw; pointer-events: none;
+    }
+    .bag-hud-head { font-size: 11px; font-weight: 800; color: var(--gold2); display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .bag-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+    .bag-pill {
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px;
+      background: #141c2d; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .bag-pill.sec { box-shadow: 0 0 8px rgba(56, 189, 248, 0.55); border-color: #38bdf8; }
+
+    /* Overlays */
     .overlay {
       position: fixed; inset: 0; z-index: 50;
-      background: radial-gradient(circle at 50% 35%, rgba(24, 18, 36, 0.92), rgba(5, 7, 13, 0.97));
+      background: radial-gradient(circle at 50% 30%, rgba(20, 18, 34, 0.94), rgba(5, 7, 13, 0.98));
       backdrop-filter: blur(6px);
-      display: none; align-items: flex-start; justify-content: center; padding: 20px 16px;
-      overflow-y: auto;
+      display: none; align-items: flex-start; justify-content: center;
+      padding: 18px 14px; overflow-y: auto;
     }
     .overlay.show { display: flex; }
     .box {
-      width: 100%; max-width: 780px; background: var(--panel);
-      border: 1.5px solid var(--gold); border-radius: 16px; padding: 20px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
-      margin: auto;
+      width: 100%; max-width: 1120px; background: var(--panel);
+      border: 1.5px solid var(--gold); border-radius: 15px; padding: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85); margin: auto;
     }
     .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
     .nav-links a, .btn {
@@ -109,23 +109,37 @@
       padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
       background: rgba(20, 28, 44, 0.9); cursor: pointer; transition: all 0.14s;
     }
-    .nav-links a:hover, .btn:hover:not(:disabled) { background: rgba(229, 185, 92, 0.2); border-color: var(--gold2); }
-    .btn.primary {
-      background: linear-gradient(180deg, #e5b95c, #b58429);
-      color: #140e04; border-color: var(--gold2);
-    }
-    .btn.primary:hover { filter: brightness(1.08); color: #140e04; }
+    .nav-links a:hover, .btn:hover:not(:disabled) { background: rgba(229,185,92,0.2); border-color: var(--gold2); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn.primary { background: linear-gradient(180deg, #e5b95c, #b58429); color: #140e04; border-color: var(--gold2); }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); color: #140e04; }
 
-    .hero-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 9px; margin: 12px 0;
+    .hideout-grid { display: grid; grid-template-columns: 1.05fr 1fr 1.15fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 960px) { .hideout-grid { grid-template-columns: 1fr; } }
+    .sub-panel {
+      background: rgba(8, 12, 20, 0.72); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 11px; padding: 11px;
     }
-    .hero-card {
-      background: #141c2d; border: 1.5px solid rgba(255, 255, 255, 0.12);
-      border-radius: 11px; padding: 11px; cursor: pointer; transition: all 0.14s;
+    .sub-title { font-size: 12.5px; font-weight: 900; color: var(--gold2); margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; }
+
+    .choice-list { display: flex; flex-direction: column; gap: 6px; }
+    .mini-card {
+      background: var(--panel2); border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 9px; padding: 8px 9px; cursor: pointer; font-size: 11.5px; transition: all 0.13s;
     }
-    .hero-card:hover { border-color: var(--gold); transform: translateY(-1px); }
-    .hero-card.sel { border-color: var(--good); background: rgba(74, 222, 128, 0.12); box-shadow: 0 0 14px rgba(74, 222, 128, 0.28); }
+    .mini-card:hover { border-color: var(--gold); }
+    .mini-card.sel { border-color: var(--good); background: rgba(74, 222, 128, 0.12); }
+
+    .stash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 310px; overflow-y: auto; }
+    .item-card {
+      background: var(--panel2); border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 9px; padding: 7px 8px; font-size: 11px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
+    }
+    .rar-common    { border-color: #64748b; }
+    .rar-rare      { border-color: #38bdf8; box-shadow: inset 0 0 12px rgba(56,189,248,0.12); }
+    .rar-epic      { border-color: #c084fc; box-shadow: inset 0 0 12px rgba(192,132,252,0.14); }
+    .rar-legendary { border-color: #f59e0b; box-shadow: inset 0 0 14px rgba(245,158,11,0.2); }
 
     .up-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
     @media (max-width: 700px) { .up-grid { grid-template-columns: 1fr; } }
@@ -134,22 +148,22 @@
       border-radius: 12px; padding: 14px 12px; cursor: pointer; transition: all 0.15s;
       display: flex; flex-direction: column; gap: 6px;
     }
-    .up-card:hover { border-color: var(--gold2); background: rgba(229, 185, 92, 0.16); transform: translateY(-3px); }
-    .up-card.evo { border-color: #f59e0b; background: linear-gradient(180deg, rgba(245, 158, 11, 0.2), #141c2d); }
+    .up-card:hover { border-color: var(--gold2); background: rgba(229,185,92,0.16); transform: translateY(-2px); }
+    .up-card.evo { border-color: #f59e0b; background: linear-gradient(180deg, rgba(245,158,11,0.2), #141c2d); }
 
-    .meta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 7px; margin-top: 8px; }
-    .meta-btn {
-      background: #111827; border: 1px solid var(--border); border-radius: 9px;
-      padding: 8px; color: var(--text); cursor: pointer; text-align: left; font-size: 11.5px;
+    .toast {
+      position: fixed; top: 56px; right: 16px; z-index: 80;
+      background: rgba(12, 18, 32, 0.96); border: 1px solid var(--gold); color: var(--gold2);
+      padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s;
     }
-    .meta-btn:hover:not(:disabled) { border-color: var(--gold2); background: rgba(229, 185, 92, 0.14); }
-    .meta-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- LIVE HUD -->
+  <!-- LIVE RAID HUD -->
   <div class="hud-top">
     <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
     <div class="hud-row">
@@ -161,9 +175,9 @@
         <div class="dash-bar-wrap"><div class="dash-fill" id="dashFill" style="width:100%"></div></div>
       </div>
 
-      <div class="hud-pill" style="flex-direction:column;gap:1px;padding:4px 16px">
+      <div class="hud-pill" style="flex-direction:column;gap:1px;padding:4px 14px">
         <div class="hud-timer" id="hudTimer">00:00</div>
-        <div style="font-size:10px;color:var(--muted)" id="hudWave">웨이브 1 · 5:00 생존 목표</div>
+        <div style="font-size:10.5px;color:var(--good);font-weight:800" id="hudExtractState">탈출구 개방 대기 중...</div>
       </div>
 
       <div class="hud-pill">
@@ -175,22 +189,32 @@
     </div>
   </div>
 
-  <!-- BOSS HP BAR -->
+  <!-- BOSS BAR -->
   <div class="boss-bar-wrap" id="bossBar">
     <div style="font-size:12.5px;font-weight:900;color:#fca5a5" id="bossName">보스 출현!</div>
     <div class="boss-hp-track"><div class="boss-hp-fill" id="bossHpFill" style="width:100%"></div></div>
   </div>
 
-  <!-- ACTIVE WEAPONS STRIP -->
-  <div class="weapons-bar" id="weaponsBar"></div>
+  <!-- EXTRACTION HOLD BANNER -->
+  <div class="extract-banner" id="extractBanner">🌀 탈출 포탈 수성 중... 8.0초 남음!</div>
 
-  <!-- TITLE / HERO SELECT & META UPGRADES -->
+  <!-- WEAPONS & LIVE BACKPACK -->
+  <div class="weapons-bar" id="weaponsBar"></div>
+  <div class="bag-hud" id="bagHud" style="display:none">
+    <div class="bag-hud-head">
+      <span id="bagCapText">🎒 배낭 0/6 (🔒파우치 1)</span>
+      <span id="bagWeightText" style="color:var(--muted)">무게 -0%</span>
+    </div>
+    <div class="bag-pills" id="bagPills"></div>
+  </div>
+
+  <!-- HIDEOUT / STASH / ZONE SELECT OVERLAY -->
   <div class="overlay show" id="titleOverlay">
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div>
-          <h1 style="margin:0;font-size:22px;color:var(--gold2)">⚔️ 심연의 생존자 (Abyss Survivors)</h1>
-          <div style="font-size:12px;color:var(--muted)">아르카디아 6종족 뱀서라이크 × 보스 탄막 회피 액션 · 5분 생존 & 대마왕 분신 격파!</div>
+          <h1 style="margin:0;font-size:21px;color:var(--gold2)">🌀 심연 탈출 (Abyss Extraction) — 뱀서라이크 × 타르코프</h1>
+          <div style="font-size:12px;color:var(--muted)">장비를 챙겨 심연에 출격하고, 상자·보스 전리품을 배낭에 담아 <b>8초 탈출 포탈</b>을 뚫고 생환하세요! (사망 시 🔒파우치 외 전부 손실!)</div>
         </div>
         <div class="nav-links">
           <a href="./basketball.html">🏀 ABL 농구</a>
@@ -200,51 +224,82 @@
         </div>
       </div>
 
-      <div style="margin-top:12px;font-size:12.5px;font-weight:800;color:var(--gold2)">1. 출전 영웅 선택 (6종족 고유 무기 & 패시브)</div>
-      <div class="hero-grid" id="heroGrid"></div>
+      <div class="hideout-grid">
+        <!-- COL 1: HERO & RAID ZONE -->
+        <div class="sub-panel">
+          <div class="sub-title"><span>1. 출격 구역 선택 (위험도 · 드랍률)</span></div>
+          <div class="choice-list" id="zoneGrid" style="margin-bottom:10px"></div>
 
-      <div style="margin-top:10px;padding:10px;background:rgba(8,12,20,0.75);border-radius:11px;border:1px solid var(--border)">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <b style="color:var(--gold2);font-size:12.5px">🏛️ 영구 메타 업그레이드 (누적 골드: <span id="metaGoldTxt">0</span>G)</b>
-          <small style="color:var(--muted)">조작: WASD / 방향키 이동 · Space / Shift 무적 대시 · 자동 공격</small>
+          <div class="sub-title"><span>2. 출전 영웅 (6종족)</span></div>
+          <div class="choice-list" id="heroGrid" style="max-height:220px;overflow-y:auto"></div>
         </div>
-        <div class="meta-grid" id="metaGrid"></div>
+
+        <!-- COL 2: LOADOUT, INSURANCE & HIDEOUT UPGRADES -->
+        <div class="sub-panel">
+          <div class="sub-title">
+            <span>3. 출격 로드아웃 (사망 시 소실 주의!)</span>
+            <span style="color:var(--gold2)">🪙 <b id="metaGoldTxt">0</b>G</span>
+          </div>
+          <div class="choice-list" id="loadoutGrid" style="margin-bottom:9px"></div>
+
+          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:8px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);font-size:11.5px;cursor:pointer;margin-bottom:10px">
+            <span><input type="checkbox" id="chkInsure" /> <b>🛡️ 장비 보험 가입 (80G)</b> <small style="color:var(--muted)">사망 시 70% 회수</small></span>
+          </label>
+
+          <div class="sub-title"><span>🏠 기지 영구 업그레이드</span></div>
+          <div class="stash-grid" id="metaGrid" style="max-height:175px"></div>
+        </div>
+
+        <!-- COL 3: STASH (EXTRACTED LOOT) -->
+        <div class="sub-panel">
+          <div class="sub-title">
+            <span id="stashTitle">📦 기지 창고 (0/24)</span>
+            <button class="btn" id="btnSellAllLoot" style="padding:3px 8px;font-size:11px">🪙 유물 일괄판매</button>
+          </div>
+          <div class="stash-grid" id="stashGrid"></div>
+        </div>
       </div>
 
-      <button class="btn primary" id="btnStartRun" style="width:100%;margin-top:14px;padding:13px;font-size:15px">🔥 잿빛 협곡 출격하기 (5분 생존 도전!)</button>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn primary" id="btnStartRun" style="flex:1;padding:13px;font-size:15px">🔥 선택한 구역으로 레이드 출격! (WASD 이동 · Space 무적 대시)</button>
+        <button class="btn" id="btnResetMeta" style="padding:13px">초기화</button>
+      </div>
     </div>
   </div>
 
-  <!-- LEVEL UP CHOICE MODAL -->
+  <!-- LEVEL UP MODAL -->
   <div class="overlay" id="levelOverlay">
     <div class="box" style="max-width:680px">
       <div style="text-align:center">
         <div style="font-size:12px;color:var(--gold);font-weight:800">LEVEL UP!</div>
-        <h2 style="margin:4px 0 2px;color:var(--gold2)" id="lvlTitle">레벨 업 — 스킬을 선택하세요</h2>
+        <h2 style="margin:4px 0 2px;color:var(--gold2)" id="lvlTitle">레벨 업!</h2>
         <div style="font-size:12px;color:var(--muted)">무기 Lv.5 달성 시 초월 진화 무기로 각성합니다!</div>
       </div>
       <div class="up-grid" id="upGrid"></div>
     </div>
   </div>
 
-  <!-- GAME OVER / VICTORY MODAL -->
+  <!-- EXTRACTION / KIA RESULT MODAL -->
   <div class="overlay" id="endOverlay">
-    <div class="box" style="max-width:460px;text-align:center">
-      <div style="font-size:12px;font-weight:800;color:var(--gold)" id="endTag">전투 결과</div>
-      <h2 style="margin:6px 0 8px;font-size:24px" id="endTitle">전사했습니다</h2>
-      <p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0 0 14px" id="endDesc"></p>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+    <div class="box" style="max-width:520px;text-align:center">
+      <div style="font-size:12px;font-weight:900;color:var(--gold)" id="endTag">레이드 결과</div>
+      <h2 style="margin:6px 0 8px;font-size:24px" id="endTitle">탈출 성공!</h2>
+      <p style="font-size:13px;color:#cbd5e1;line-height:1.55;margin:0 0 12px" id="endDesc"></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
         <div style="background:#111827;border:1px solid var(--border);border-radius:9px;padding:8px;font-size:11px;color:var(--muted)">생존 시간<b id="endTime" style="display:block;font-size:16px;color:var(--gold2)">00:00</b></div>
         <div style="background:#111827;border:1px solid var(--border);border-radius:9px;padding:8px;font-size:11px;color:var(--muted)">처치 수<b id="endKills" style="display:block;font-size:16px;color:#fca5a5">0</b></div>
         <div style="background:#111827;border:1px solid var(--border);border-radius:9px;padding:8px;font-size:11px;color:var(--muted)">획득 골드<b id="endGold" style="display:block;font-size:16px;color:var(--good)">+0G</b></div>
       </div>
-      <button class="btn primary" id="btnReturnTitle" style="width:100%;padding:12px;font-size:14px">영웅 선택 & 메타 업그레이드로 돌아가기 →</button>
+      <div id="endLootSummary" style="text-align:left;background:rgba(8,12,20,0.75);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;margin-bottom:14px;max-height:170px;overflow-y:auto"></div>
+      <button class="btn primary" id="btnReturnTitle" style="width:100%;padding:12px;font-size:14px">🏠 기지 창고로 복귀하기 →</button>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
     // =========================================================================
-    // 1. AUDIO & META PERSISTENCE
+    // 1. AUDIO, TOAST & PERSISTENT HIDEOUT STASH
     // =========================================================================
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let actx = null, muted = false;
@@ -260,114 +315,252 @@
         o.start(); o.stop(actx.currentTime + dur);
       } catch {}
     }
-    document.getElementById("btnMute").onclick = (e) => {
-      muted = !muted;
-      e.target.textContent = muted ? "🔇" : "🔊";
+    document.getElementById("btnMute").onclick = (e) => { muted = !muted; e.target.textContent = muted ? "🔇" : "🔊"; };
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    const RARITY = {
+      common:    { label: "일반", color: "#94a3b8", mult: 1.0, val: 55 },
+      rare:      { label: "희귀", color: "#38bdf8", mult: 1.5, val: 130 },
+      epic:      { label: "영웅", color: "#c084fc", mult: 2.2, val: 260 },
+      legendary: { label: "전설", color: "#f59e0b", mult: 3.3, val: 520 },
     };
 
-    const META_KEY = "arcadia_survivors_meta_v1";
-    let META = JSON.parse(localStorage.getItem(META_KEY) || "null") || {
-      gold: 120,
-      upgrades: { might: 0, hp: 0, speed: 0, magnet: 0, haste: 0 },
-    };
+    let WORLD_RELIC_NAMES = [
+      "태고신의 심장 파편", "회색 다리의 황금 인장", "심부 모루의 미스릴 주괴",
+      "실바렌 달가지 왕관", "유리곶 천체 수정구", "아자르의 잿빛 뿔",
+      "여명 교단의 성배", "나흐마 순금 방독면", "발크라 왕실 검집",
+    ];
+    fetch("./world-bible/legendary_relics.json")
+      .then((r) => r.ok ? r.json() : [])
+      .then((arr) => { if (Array.isArray(arr) && arr.length > 10) WORLD_RELIC_NAMES = arr.map((x) => x.name).filter(Boolean); })
+      .catch(() => {});
+
+    let nextItemId = 100;
+    function generateLootItem(zoneDiff = 1, forceHigh = false) {
+      const r = Math.random();
+      let rar = "common";
+      if (forceHigh) rar = r < 0.35 * zoneDiff ? "legendary" : r < 0.78 ? "epic" : "rare";
+      else if (zoneDiff >= 2.2) rar = r < 0.22 ? "legendary" : r < 0.58 ? "epic" : "rare";
+      else if (zoneDiff >= 1.5) rar = r < 0.08 ? "legendary" : r < 0.38 ? "epic" : r < 0.78 ? "rare" : "common";
+      else rar = r < 0.04 ? "epic" : r < 0.36 ? "rare" : "common";
+
+      const m = RARITY[rar].mult;
+      const typeRoll = Math.random();
+      if (typeRoll < 0.36) {
+        // High-value Arcadia Treasure / Relic (sell for Gold!)
+        const name = WORLD_RELIC_NAMES[Math.floor(Math.random() * WORLD_RELIC_NAMES.length)];
+        return { id: nextItemId++, slot: "treasure", rar, name, icon: "🏺", statTxt: "환금성 고대 유물", val: Math.round(RARITY[rar].val * (1.2 + Math.random() * 0.45)) };
+      } else if (typeRoll < 0.58) {
+        const might = Math.round(10 * m);
+        const names = { common: "강철 단검", rare: "칸돌 룬검", epic: "여명 기사단 대검", legendary: "심장을 벤 자의 파편검" };
+        return { id: nextItemId++, slot: "weapon", rar, name: names[rar], icon: "⚔️", bonus: { might: might / 100 }, statTxt: `공격력 +${might}%`, val: RARITY[rar].val };
+      } else if (typeRoll < 0.80) {
+        const hp = Math.round(22 * m), armor = Math.max(1, Math.round(1.2 * m));
+        const names = { common: "가죽 흉갑", rare: "사슬 판금갑", epic: "서리곡괭이 중갑", legendary: "용비늘 불멸갑" };
+        return { id: nextItemId++, slot: "armor", rar, name: names[rar], icon: "🛡️", bonus: { hp, armor }, statTxt: `HP +${hp}, 방어 +${armor}`, val: RARITY[rar].val };
+      } else {
+        const spd = Math.round(6 * m), haste = Math.round(5 * m);
+        const names = { common: "순례자 목걸이", rare: "실바렌 바람 부적", epic: "유리곶 시간 반지", legendary: "태고의 별빛 성유물" };
+        return { id: nextItemId++, slot: "charm", rar, name: names[rar], icon: "💍", bonus: { spd: spd / 100, haste: haste / 100 }, statTxt: `이속 +${spd}%, 쿨감 +${haste}%`, val: RARITY[rar].val };
+      }
+    }
+
+    const META_KEY = "arcadia_extraction_v1";
+    function defaultMeta() {
+      return {
+        gold: 180,
+        upgrades: { bag: 0, pouch: 0, might: 0, hp: 0, haste: 0 },
+        loadout: { weapon: null, armor: null, charm: null },
+        stash: [
+          { id: 1, slot: "weapon", rar: "common", name: "녹슨 철검", icon: "⚔️", bonus: { might: 0.1 }, statTxt: "공격력 +10%", val: 50 },
+          { id: 2, slot: "armor",  rar: "common", name: "용병 가죽갑", icon: "🛡️", bonus: { hp: 20, armor: 1 }, statTxt: "HP +20, 방어 +1", val: 50 },
+        ],
+      };
+    }
+    let META = JSON.parse(localStorage.getItem(META_KEY) || "null") || defaultMeta();
     function saveMeta() { localStorage.setItem(META_KEY, JSON.stringify(META)); }
 
-    const META_DEFS = [
-      { key: "might",  name: "⚔️ 공격력 강화", desc: "Lv당 피해 +10%", base: 60 },
-      { key: "hp",     name: "❤️ 최대 체력",   desc: "Lv당 HP +20",   base: 50 },
-      { key: "speed",  name: "👟 이동 속도",   desc: "Lv당 이속 +6%", base: 55 },
-      { key: "haste",  name: "⚡ 공격 가속",   desc: "Lv당 쿨타임 -6%", base: 70 },
-      { key: "magnet", name: "🧲 경험치 자석", desc: "Lv당 흡수범위 +25%", base: 45 },
+    const ZONES = [
+      { id: "bridge", name: "🟢 1구역: 회색 다리 외곽",   diff: 1.0,  extractAt: 45, desc: "초반 파밍 추천 · 일반~희귀 드랍 · 0:45 탈출구 개방" },
+      { id: "nahma",  name: "🟠 2구역: 나흐마 역병 늪지", diff: 1.65, extractAt: 65, desc: "중위험 · 희귀~영웅 장비 & 탄막 강화 · 1:05 탈출구 개방" },
+      { id: "abyss",  name: "🔴 3구역: 심연의 잿빛 협곡", diff: 2.35, extractAt: 85, desc: "극위험 · 전설 유물 고확률 드랍 · 1:25 탈출구 개방" },
     ];
 
-    // =========================================================================
-    // 2. 6 ARCADIA HEROES, 6 WEAPONS (+ EVOLUTIONS) & 5 PASSIVE RELICS
-    // =========================================================================
+    const META_DEFS = [
+      { key: "bag",   name: "🎒 배낭 확장",   desc: "Lv당 배낭 +1칸 (기본 6)", base: 90, max: 4 },
+      { key: "pouch", name: "🔒 보안 파우치", desc: "Lv당 안전칸 +1 (사망 시 보호!)", base: 180, max: 2 },
+      { key: "might", name: "⚔️ 공격력 단련", desc: "Lv당 피해 +10%", base: 70, max: 5 },
+      { key: "hp",    name: "❤️ 체력 단련",   desc: "Lv당 HP +20", base: 65, max: 5 },
+      { key: "haste", name: "⚡ 가속 단련",   desc: "Lv당 쿨감 +6%", base: 80, max: 5 },
+    ];
+
     const HEROES = [
-      { id: "human",  name: "알드릭 (인간 기사단장)", race: "인간", color: "#3b82f6", startWeapon: "blade",   hp: 115, spd: 215, might: 1.0,  haste: 0.9,  perk: "방어력 +2 · 쿨타임 -10%" },
-      { id: "elf",    name: "라엘 (엘프 명사수)",     race: "엘프", color: "#10b981", startWeapon: "arrow",   hp: 90,  spd: 245, might: 1.05, haste: 0.95, perk: "이속 +15% · 고속 추적 화살" },
-      { id: "dwarf",  name: "브룬 (드워프 철장부)",   race: "드워프", color: "#f59e0b", startWeapon: "axe",   hp: 145, spd: 195, might: 1.15, haste: 1.0,  perk: "최대 HP +35 · 강철 넉백" },
-      { id: "arcane", name: "세라피나 (유리 대마도사)", race: "유리마도", color: "#06b6d4", startWeapon: "orb", hp: 95,  spd: 220, might: 1.0,  haste: 0.92, perk: "투사체 +1 · 자석 범위 +35%" },
-      { id: "horned", name: "카시안 (뿔족 화염술사)", race: "뿔족", color: "#ef4444", startWeapon: "fire",    hp: 110, spd: 225, might: 1.22, haste: 1.0,  perk: "공격력 +22% · 폭발 범위↑" },
-      { id: "scaled", name: "드라코스 (비늘 뇌전수호자)", race: "비늘족", color: "#8b5cf6", startWeapon: "bolt", hp: 125, spd: 215, might: 1.08, haste: 0.94, perk: "대시 쿨 -30% · 연쇄 낙뢰" },
+      { id: "human",  name: "알드릭 (인간)", color: "#3b82f6", startWeapon: "blade", hp: 115, spd: 215, might: 1.0,  haste: 0.9,  perk: "방어+2 · 쿨-10%" },
+      { id: "elf",    name: "라엘 (엘프)",   color: "#10b981", startWeapon: "arrow", hp: 92,  spd: 245, might: 1.05, haste: 0.95, perk: "이속+15% · 유도화살" },
+      { id: "dwarf",  name: "브룬 (드워프)", color: "#f59e0b", startWeapon: "axe",   hp: 145, spd: 198, might: 1.15, haste: 1.0,  perk: "HP+35 · 관통도끼" },
+      { id: "arcane", name: "세라피나 (마도)", color: "#06b6d4", startWeapon: "orb", hp: 96,  spd: 220, might: 1.0,  haste: 0.92, perk: "투사체+1 · 자석↑" },
+      { id: "horned", name: "카시안 (뿔족)", color: "#ef4444", startWeapon: "fire",  hp: 112, spd: 225, might: 1.22, haste: 1.0,  perk: "공격+22% · 화염장판" },
+      { id: "scaled", name: "드라코스 (비늘)", color: "#8b5cf6", startWeapon: "bolt", hp: 125, spd: 215, might: 1.08, haste: 0.94, perk: "대시쿨-30% · 낙뢰" },
     ];
 
     const WEAPONS = {
-      blade: { id: "blade", name: "여명의 회전 대검", evoName: "🌟 심장을 벤 자의 성검", icon: "⚔️", desc: "주변 360도 황금 검기 휩쓸기", cd: 1.35, dmg: 26 },
-      arrow: { id: "arrow", name: "달가지 추적 화살", evoName: "🌙 은빛 유성우",       icon: "🏹", desc: "가장 가까운 적에게 고속 유도 화살 발사", cd: 0.72, dmg: 18 },
-      axe:   { id: "axe",   name: "칸돌 회전 도끼",   evoName: "🪓 심부 모루의 파괴부", icon: "🪓", desc: "관통 회전 도끼 투척 (고피해·넉백)", cd: 1.55, dmg: 38 },
-      orb:   { id: "orb",   name: "별빛 마력 구체",   evoName: "🌌 천체 궤도 포격",     icon: "🔮", desc: "영웅 주위를 영구 공전하며 적 분쇄", cd: 0.1, dmg: 16 },
-      fire:  { id: "fire",  name: "잿빛 화염 장판",   evoName: "🔥 대마왕의 잿빛 지옥", icon: "🔥", desc: "적 무리 발밑에 폭발 화염 지대 생성", cd: 2.0, dmg: 34 },
-      bolt:  { id: "bolt",  name: "용의 연쇄 낙뢰",   evoName: "⚡ 태고신의 천벌",      icon: "⚡", desc: "무작위 적에게 치명적인 낙뢰 투하", cd: 1.25, dmg: 32 },
+      blade: { id: "blade", name: "여명의 회전 대검", evoName: "🌟 심장을 벤 자의 성검", icon: "⚔️", desc: "주변 360도 황금 검기", cd: 1.32, dmg: 26 },
+      arrow: { id: "arrow", name: "달가지 추적 화살", evoName: "🌙 은빛 유성우",       icon: "🏹", desc: "가장 가까운 적 고속 화살", cd: 0.70, dmg: 18 },
+      axe:   { id: "axe",   name: "칸돌 회전 도끼",   evoName: "🪓 심부 모루의 파괴부", icon: "🪓", desc: "관통 회전 도끼 투척", cd: 1.50, dmg: 38 },
+      orb:   { id: "orb",   name: "별빛 마력 구체",   evoName: "🌌 천체 궤도 포격",     icon: "🔮", desc: "영구 공전 오비탈", cd: 0.1, dmg: 16 },
+      fire:  { id: "fire",  name: "잿빛 화염 장판",   evoName: "🔥 대마왕의 잿빛 지옥", icon: "🔥", desc: "적 발밑 폭발 화염", cd: 1.95, dmg: 34 },
+      bolt:  { id: "bolt",  name: "용의 연쇄 낙뢰",   evoName: "⚡ 태고신의 천벌",      icon: "⚡", desc: "랜덤 적 치명 낙뢰", cd: 1.22, dmg: 32 },
     };
 
     const PASSIVES = {
-      power:  { id: "power",  name: "심연의 팔찌",   icon: "💪", desc: "모든 무기 공격력 +18%" },
-      haste:  { id: "haste",  name: "시간의 모래시계", icon: "⏱️", desc: "모든 무기 쿨타임 -12%" },
-      boots:  { id: "boots",  name: "바람의 장화",   icon: "👢", desc: "이동속도 +14% & 대시 회복↑" },
-      magnet: { id: "magnet", name: "별빛 나침반",   icon: "🧲", desc: "경험치 흡수 범위 +45%" },
-      regen:  { id: "regen",  name: "세계수 수액",   icon: "💚", desc: "최대 HP +25 & 초당 HP 회복 +1.5" },
+      power:  { id: "power",  name: "심연의 팔찌",   icon: "💪", desc: "공격력 +18%" },
+      haste:  { id: "haste",  name: "시간 모래시계", icon: "⏱️", desc: "쿨타임 -12%" },
+      boots:  { id: "boots",  name: "바람의 장화",   icon: "👢", desc: "이동속도 +14%" },
+      magnet: { id: "magnet", name: "별빛 나침반",   icon: "🧲", desc: "흡수 범위 +45%" },
+      regen:  { id: "regen",  name: "세계수 수액",   icon: "💚", desc: "최대 HP +25 & 재생" },
     };
 
     let selectedHeroId = "human";
+    let selectedZoneId = "bridge";
 
-    function renderTitleUI() {
+    function renderHideoutUI() {
       document.getElementById("metaGoldTxt").textContent = META.gold.toLocaleString();
-      document.getElementById("heroGrid").innerHTML = HEROES.map((h) => {
-        const w = WEAPONS[h.startWeapon];
+
+      // Zones
+      document.getElementById("zoneGrid").innerHTML = ZONES.map((z) => `
+        <div class="mini-card ${selectedZoneId === z.id ? "sel" : ""}" data-zone="${z.id}">
+          <b style="color:var(--gold2)">${z.name}</b>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px">${z.desc}</div>
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-zone]").forEach((el) => { el.onclick = () => { selectedZoneId = el.dataset.zone; renderHideoutUI(); }; });
+
+      // Heroes
+      document.getElementById("heroGrid").innerHTML = HEROES.map((h) => `
+        <div class="mini-card ${selectedHeroId === h.id ? "sel" : ""}" data-hero="${h.id}" style="display:flex;justify-content:space-between;align-items:center">
+          <div><b>${h.name}</b> <small style="color:var(--good)">${h.perk}</small></div>
+          <span>${WEAPONS[h.startWeapon].icon}</span>
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-hero]").forEach((el) => { el.onclick = () => { selectedHeroId = el.dataset.hero; renderHideoutUI(); }; });
+
+      // Loadout 3 Slots
+      const slotMeta = [
+        { k: "weapon", label: "⚔️ 무기 슬롯" },
+        { k: "armor",  label: "🛡️ 갑옷 슬롯" },
+        { k: "charm",  label: "💍 부적 슬롯" },
+      ];
+      document.getElementById("loadoutGrid").innerHTML = slotMeta.map((s) => {
+        const it = META.loadout[s.k];
+        if (!it) return `<div class="mini-card" style="color:var(--muted);cursor:default">${s.label}: <small>비어 있음 (우측 창고에서 장착)</small></div>`;
         return `
-          <div class="hero-card ${selectedHeroId === h.id ? "sel" : ""}" data-hero="${h.id}">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <b style="color:var(--gold2);font-size:13.5px">${h.name}</b>
-              <span style="width:12px;height:12px;border-radius:50%;background:${h.color};display:inline-block"></span>
+          <div class="mini-card rar-${it.rar}" style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <b style="color:${RARITY[it.rar].color}">[${RARITY[it.rar].label}] ${it.icon} ${it.name}</b>
+              <div style="font-size:10.5px;color:#cbd5e1">${it.statTxt}</div>
             </div>
-            <div style="font-size:11.5px;color:#cbd5e1;margin:4px 0">시작 무기: ${w.icon} <b>${w.name}</b></div>
-            <div style="font-size:11px;color:var(--good)">${h.perk}</div>
+            <button class="btn" data-unequip="${s.k}" style="padding:3px 7px;font-size:10.5px">해제</button>
           </div>
         `;
       }).join("");
-      document.querySelectorAll("[data-hero]").forEach((el) => {
-        el.onclick = () => { selectedHeroId = el.dataset.hero; renderTitleUI(); };
+      document.querySelectorAll("[data-unequip]").forEach((b) => {
+        b.onclick = () => {
+          const k = b.dataset.unequip;
+          if (META.stash.length >= 24) return showToast("창고가 가득 찼습니다!");
+          META.stash.push(META.loadout[k]);
+          META.loadout[k] = null;
+          saveMeta(); renderHideoutUI();
+        };
       });
 
+      // Hideout Meta Upgrades
       document.getElementById("metaGrid").innerHTML = META_DEFS.map((m) => {
         const lv = META.upgrades[m.key] || 0;
         const cost = m.base * (lv + 1);
-        const maxed = lv >= 5;
+        const maxed = lv >= m.max;
         return `
-          <button class="meta-btn" data-meta="${m.key}" ${maxed || META.gold < cost ? "disabled" : ""}>
-            <div style="display:flex;justify-content:space-between"><b>${m.name}</b><span style="color:var(--gold)">Lv.${lv}/5</span></div>
-            <div style="color:var(--muted);font-size:10.5px;margin:2px 0">${m.desc}</div>
-            <div style="color:${maxed ? "var(--good)" : "var(--gold2)"};font-weight:800">${maxed ? "MAX" : `${cost}G`}</div>
+          <button class="item-card" data-meta="${m.key}" ${maxed || META.gold < cost ? "disabled" : ""} style="cursor:pointer;text-align:left;color:var(--text)">
+            <div><b>${m.name}</b> <span style="color:var(--gold)">Lv.${lv}/${m.max}</span></div>
+            <div style="color:var(--muted);font-size:10px">${m.desc}</div>
+            <div style="color:${maxed ? "var(--good)" : "var(--gold2)"};font-weight:900">${maxed ? "MAX" : `${cost}G`}</div>
           </button>
         `;
       }).join("");
       document.querySelectorAll("[data-meta]").forEach((b) => {
         b.onclick = () => {
-          const k = b.dataset.meta;
-          const m = META_DEFS.find((x) => x.key === k);
-          const lv = META.upgrades[k] || 0;
-          const cost = m.base * (lv + 1);
-          if (lv >= 5 || META.gold < cost) return;
-          META.gold -= cost;
-          META.upgrades[k] = lv + 1;
-          saveMeta();
-          sfx(640, 0.12, "sine", 0.08);
-          renderTitleUI();
+          const k = b.dataset.meta, m = META_DEFS.find((x) => x.key === k);
+          const lv = META.upgrades[k] || 0, cost = m.base * (lv + 1);
+          if (lv >= m.max || META.gold < cost) return;
+          META.gold -= cost; META.upgrades[k] = lv + 1;
+          saveMeta(); sfx(660, 0.12, "sine", 0.08); renderHideoutUI();
+        };
+      });
+
+      // Stash
+      document.getElementById("stashTitle").textContent = `📦 기지 창고 (${META.stash.length}/24)`;
+      document.getElementById("stashGrid").innerHTML = META.stash.length
+        ? META.stash.map((it, i) => `
+            <div class="item-card rar-${it.rar}">
+              <div>
+                <div style="color:${RARITY[it.rar].color};font-weight:900">[${RARITY[it.rar].label}] ${it.icon} ${it.name}</div>
+                <div style="color:#cbd5e1;font-size:10.5px;margin-top:2px">${it.statTxt}</div>
+              </div>
+              <div style="display:flex;gap:4px">
+                ${it.slot !== "treasure" ? `<button class="btn primary" data-equip="${i}" style="flex:1;padding:3px 5px;font-size:10.5px">장착</button>` : ""}
+                <button class="btn" data-sell="${i}" style="flex:1;padding:3px 5px;font-size:10.5px">판매 ${it.val}G</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div style="grid-column:1/-1;color:var(--muted);font-size:12px;padding:12px;text-align:center">창고가 비어 있습니다. 레이드에서 보물 상자와 보스를 털어 탈출하세요!</div>`;
+
+      document.querySelectorAll("[data-equip]").forEach((b) => {
+        b.onclick = () => {
+          const idx = Number(b.dataset.equip), it = META.stash[idx];
+          if (!it || it.slot === "treasure") return;
+          const prev = META.loadout[it.slot];
+          META.loadout[it.slot] = it;
+          META.stash.splice(idx, 1);
+          if (prev) META.stash.push(prev);
+          saveMeta(); sfx(580, 0.08, "triangle", 0.07); renderHideoutUI();
+        };
+      });
+      document.querySelectorAll("[data-sell]").forEach((b) => {
+        b.onclick = () => {
+          const idx = Number(b.dataset.sell), it = META.stash.splice(idx, 1)[0];
+          META.gold += it.val;
+          saveMeta(); sfx(760, 0.07, "sine", 0.07); renderHideoutUI();
         };
       });
     }
 
+    document.getElementById("btnSellAllLoot").onclick = () => {
+      let earned = 0, cnt = 0;
+      META.stash = META.stash.filter((it) => {
+        if (it.slot === "treasure") { earned += it.val; cnt++; return false; }
+        return true;
+      });
+      if (!cnt) return showToast("판매할 환금성 유물이 없습니다!");
+      META.gold += earned;
+      saveMeta(); sfx(820, 0.12, "sine", 0.09);
+      showToast(`🪙 고대 유물 ${cnt}점 일괄 판매! +${earned.toLocaleString()}G`);
+      renderHideoutUI();
+    };
+    document.getElementById("btnResetMeta").onclick = () => {
+      if (!confirm("창고·장비·골드를 모두 초기화할까요?")) return;
+      META = defaultMeta(); saveMeta(); renderHideoutUI();
+    };
+
     // =========================================================================
-    // 3. GAME ENGINE (60 FPS CANVAS — HORDE + BOSS BULLET HELL + DASH I-FRAMES)
+    // 2. RAID ENGINE (VAMPIRE SURVIVORS + BACKPACK LOOT + 8s EXTRACTION PORTAL)
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
     let W = window.innerWidth, H = window.innerHeight;
-    function resize() {
-      W = window.innerWidth; H = window.innerHeight;
-      canvas.width = W; canvas.height = H;
-    }
+    function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; }
     window.addEventListener("resize", resize);
     resize();
 
@@ -385,27 +578,41 @@
 
     let G = null;
 
-    function startRun() {
+    function startRaid() {
       const hero = HEROES.find((h) => h.id === selectedHeroId) || HEROES[0];
+      const zone = ZONES.find((z) => z.id === selectedZoneId) || ZONES[0];
       const u = META.upgrades;
-      const maxHp = hero.hp + (u.hp || 0) * 20;
+      const insured = document.getElementById("chkInsure").checked;
+      if (insured) {
+        if (META.gold < 80) return showToast("보험료 80G가 부족합니다!");
+        META.gold -= 80; saveMeta();
+      }
+
+      // Compute Gear Bonuses from Equipped Loadout
+      const gearMight = META.loadout.weapon?.bonus?.might || 0;
+      const gearHp = META.loadout.armor?.bonus?.hp || 0;
+      const gearArmor = META.loadout.armor?.bonus?.armor || 0;
+      const gearSpd = META.loadout.charm?.bonus?.spd || 0;
+      const gearHaste = META.loadout.charm?.bonus?.haste || 0;
+
+      const maxHp = hero.hp + (u.hp || 0) * 20 + gearHp;
+      const bagCap = 6 + (u.bag || 0);
+      const pouchCap = 1 + (u.pouch || 0);
 
       G = {
         running: true, paused: false,
-        hero,
-        t: 0,           // elapsed seconds (goal: 300s = 5:00 + Final Boss!)
-        kills: 0, gold: 0,
-        lv: 1, xp: 0, xpNext: 22,
-        shake: 0,
+        hero, zone, insured,
+        t: 0, kills: 0, gold: 0,
+        lv: 1, xp: 0, xpNext: 22, shake: 0,
+        bagCap, pouchCap, bag: [],
         p: {
-          x: 0, y: 0, r: 14,
-          hp: maxHp, maxHp,
-          spd: hero.spd * (1 + (u.speed || 0) * 0.06),
-          might: hero.might * (1 + (u.might || 0) * 0.1),
-          haste: hero.haste * Math.max(0.55, 1 - (u.haste || 0) * 0.06),
-          magnet: (hero.id === "arcane" ? 135 : 95) * (1 + (u.magnet || 0) * 0.25),
-          armor: hero.id === "human" ? 2 : 0,
-          regen: 0.4,
+          x: 0, y: 0, r: 14, hp: maxHp, maxHp,
+          baseSpd: hero.spd * (1 + gearSpd),
+          might: hero.might * (1 + (u.might || 0) * 0.1 + gearMight),
+          haste: hero.haste * Math.max(0.5, 1 - (u.haste || 0) * 0.06 - gearHaste),
+          magnet: hero.id === "arcane" ? 140 : 100,
+          armor: (hero.id === "human" ? 2 : 0) + gearArmor,
+          regen: 0.45,
           extraProj: hero.id === "arcane" ? 1 : 0,
           dashCd: 0, dashMaxCd: hero.id === "scaled" ? 1.5 : 2.1,
           dashTimer: 0, dashVx: 0, dashVy: 0,
@@ -413,24 +620,59 @@
         },
         weapons: { [hero.startWeapon]: { lv: 1, cd: 0, evo: false } },
         passives: {},
-        enemies: [],
-        boss: null,
-        spawnedBossMarks: new Set(),
-        pBullets: [],   // player projectiles
-        eBullets: [],   // BOSS & RANGED BULLET HELL projectiles!
-        zones: [],      // fire/lightning/slash VFX zones
-        gems: [],       // XP gems, gold coins, healing meat
-        dmgNums: [],
-        spawnTimer: 0,
-        orbAngle: 0,
+        enemies: [], boss: null, spawnedBossMarks: new Set(),
+        pBullets: [], eBullets: [], zones: [], gems: [],
+        chests: [], lootDrops: [], dmgNums: [],
+        // Extraction Portal State
+        portal: null, // { x, y, r: 78, life: 55, hold: 0, holdReq: 8.0 }
+        nextPortalAt: zone.extractAt,
+        spawnTimer: 0, chestTimer: 12, orbAngle: 0,
       };
+
+      // Spawn 2 initial Loot Chests around the zone!
+      for (let i = 0; i < 2; i++) spawnLootChest();
 
       document.getElementById("titleOverlay").classList.remove("show");
       document.getElementById("endOverlay").classList.remove("show");
       document.getElementById("levelOverlay").classList.remove("show");
       document.getElementById("bossBar").classList.remove("show");
+      document.getElementById("extractBanner").classList.remove("show");
+      document.getElementById("bagHud").style.display = "block";
       updateWeaponsBar();
-      sfx(440, 0.14, "sine", 0.08);
+      updateBagHud();
+      sfx(460, 0.14, "sine", 0.08);
+    }
+
+    function spawnLootChest() {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 260 + Math.random() * 340;
+      G.chests.push({ x: G.p.x + Math.cos(ang) * dist, y: G.p.y + Math.sin(ang) * dist, r: 18, hp: 1 });
+    }
+
+    function spawnExtractionPortal() {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 480 + Math.random() * 140;
+      G.portal = { x: G.p.x + Math.cos(ang) * dist, y: G.p.y + Math.sin(ang) * dist, r: 76, life: 60, hold: 0, holdReq: 8.0 };
+      sfx(620, 0.25, "sine", 0.1);
+      showToast("🌀 탈출 포탈 개방! 초록 화살표를 따라 8초간 수성하세요!");
+    }
+
+    function getSecureItemIds() {
+      // Top pouchCap highest-value items are automatically protected in Secure Pouch!
+      const sorted = [...G.bag].sort((a, b) => b.val - a.val);
+      return new Set(sorted.slice(0, G.pouchCap).map((x) => x.id));
+    }
+
+    function updateBagHud() {
+      if (!G) return;
+      const secIds = getSecureItemIds();
+      const weightPen = Math.min(18, Math.round(G.bag.length * 2.2));
+      document.getElementById("bagCapText").textContent = `🎒 배낭 ${G.bag.length}/${G.bagCap} (🔒안전 ${G.pouchCap})`;
+      document.getElementById("bagWeightText").textContent = `무게 -${weightPen}%`;
+      document.getElementById("bagPills").innerHTML = G.bag.map((it) => {
+        const isSec = secIds.has(it.id);
+        return `<span class="bag-pill ${isSec ? "sec" : ""}" style="color:${RARITY[it.rar].color}">${isSec ? "🔒" : ""}${it.icon}${it.name.slice(0, 7)}</span>`;
+      }).join("") || `<span style="font-size:10px;color:var(--muted)">상자·보스를 털어 전리품을 챙기세요!</span>`;
     }
 
     function triggerDash() {
@@ -443,13 +685,9 @@
       if (keys.KeyD || keys.ArrowRight) dx += 1;
       if (!dx && !dy) { dx = p.faceX; dy = p.faceY; }
       const len = Math.hypot(dx, dy) || 1;
-      p.dashVx = (dx / len) * 680;
-      p.dashVy = (dy / len) * 680;
-      p.dashTimer = 0.18;
-      p.invuln = Math.max(p.invuln, 0.34);
-      p.dashCd = p.dashMaxCd;
-      G.shake = 5;
-      sfx(520, 0.08, "triangle", 0.07);
+      p.dashVx = (dx / len) * 680; p.dashVy = (dy / len) * 680;
+      p.dashTimer = 0.18; p.invuln = Math.max(p.invuln, 0.34); p.dashCd = p.dashMaxCd;
+      G.shake = 5; sfx(520, 0.08, "triangle", 0.07);
     }
 
     function togglePause() {
@@ -461,80 +699,68 @@
 
     function updateWeaponsBar() {
       if (!G) return;
-      const el = document.getElementById("weaponsBar");
-      el.innerHTML = Object.entries(G.weapons).map(([id, st]) => {
+      document.getElementById("weaponsBar").innerHTML = Object.entries(G.weapons).map(([id, st]) => {
         const w = WEAPONS[id];
         return `<div class="w-slot ${st.evo ? "evo" : ""}">${w.icon} ${st.evo ? w.evoName : `${w.name} Lv.${st.lv}`}</div>`;
       }).join("");
     }
 
-    function spawnEnemy() {
+    function spawnEnemy(rushPortal = false) {
       const ang = Math.random() * Math.PI * 2;
-      const dist = Math.hypot(W, H) * 0.56 + 40;
+      const dist = Math.hypot(W, H) * 0.54 + 35;
       const x = G.p.x + Math.cos(ang) * dist;
       const y = G.p.y + Math.sin(ang) * dist;
-      const mins = G.t / 60;
-      const scale = 1 + mins * 0.55;
-
-      // 4 Enemy archetypes (including Bullet-Hell Ranged Cultists!)
+      const scale = (1 + (G.t / 60) * 0.52) * G.zone.diff;
       const roll = Math.random();
-      if (mins >= 0.5 && roll < 0.18) {
-        // Ranged Abyss Cultist (fires dodgeable glowing bullets!)
-        G.enemies.push({ kind: "cultist", x, y, r: 14, hp: 28 * scale, maxHp: 28 * scale, spd: 82, dmg: 12, color: "#c084fc", xp: 6, hit: 0, shootCd: 1.8 });
-      } else if (mins >= 1.2 && roll < 0.32) {
-        // Armored Plague Golem (Tanky)
-        G.enemies.push({ kind: "golem", x, y, r: 21, hp: 85 * scale, maxHp: 85 * scale, spd: 68, dmg: 18, color: "#65a30d", xp: 12, hit: 0 });
-      } else if (roll < 0.55) {
-        // Fast Shadow Imp
-        G.enemies.push({ kind: "imp", x, y, r: 11, hp: 16 * scale, maxHp: 16 * scale, spd: 138, dmg: 9, color: "#f97316", xp: 4, hit: 0 });
+      if (roll < 0.2) {
+        G.enemies.push({ kind: "cultist", x, y, r: 14, hp: 28 * scale, maxHp: 28 * scale, spd: 86, dmg: 11 * G.zone.diff, color: "#c084fc", xp: 6, hit: 0, shootCd: 1.7 });
+      } else if (roll < 0.34) {
+        G.enemies.push({ kind: "golem", x, y, r: 21, hp: 85 * scale, maxHp: 85 * scale, spd: 72, dmg: 16 * G.zone.diff, color: "#65a30d", xp: 12, hit: 0 });
+      } else if (roll < 0.58 || rushPortal) {
+        G.enemies.push({ kind: "imp", x, y, r: 11, hp: 16 * scale, maxHp: 16 * scale, spd: 145, dmg: 9 * G.zone.diff, color: "#f97316", xp: 4, hit: 0 });
       } else {
-        // Undead Skeleton Soldier
-        G.enemies.push({ kind: "skel", x, y, r: 13, hp: 24 * scale, maxHp: 24 * scale, spd: 102, dmg: 11, color: "#94a3b8", xp: 5, hit: 0 });
+        G.enemies.push({ kind: "skel", x, y, r: 13, hp: 24 * scale, maxHp: 24 * scale, spd: 105, dmg: 11 * G.zone.diff, color: "#94a3b8", xp: 5, hit: 0 });
       }
     }
 
     function spawnBoss(markMin) {
-      const configs = {
-        1: { name: "💀 1분 보스 · 납골당 기사단장", hp: 900,  r: 30, spd: 95,  color: "#e2e8f0", pattern: "ring" },
-        2: { name: "☠️ 2분 보스 · 나흐마 역병 거신", hp: 1850, r: 36, spd: 82,  color: "#4ade80", pattern: "spiral" },
-        3: { name: "🔥 3분 보스 · 심연의 잿빛 사자", hp: 3100, r: 34, spd: 110, color: "#f97316", pattern: "burst" },
-        4: { name: "👑 최종 보스 · 대마왕 아자르의 분신", hp: 5200, r: 42, spd: 105, color: "#ef4444", pattern: "azar", isFinal: true },
-      };
-      const cfg = configs[markMin];
-      if (!cfg) return;
+      const names = ["💀 납골당 기사단장", "☠️ 나흐마 역병 거신", "🔥 심연의 잿빛 사자", "👑 대마왕 아자르의 분신"];
+      const pats = ["ring", "spiral", "burst", "azar"];
+      const idx = Math.min(3, markMin - 1);
       const ang = Math.random() * Math.PI * 2;
+      const hp = Math.round((850 + idx * 950) * G.zone.diff);
       const boss = {
-        ...cfg, isBoss: true, maxHp: cfg.hp,
-        x: G.p.x + Math.cos(ang) * 420,
-        y: G.p.y + Math.sin(ang) * 420,
-        dmg: 22, xp: 60, hit: 0, atkCd: 1.5, phaseAng: 0,
+        name: names[idx], pattern: pats[idx], isBoss: true,
+        hp, maxHp: hp, r: 32 + idx * 3, spd: 96, dmg: Math.round(18 * G.zone.diff),
+        color: idx === 3 ? "#ef4444" : idx === 2 ? "#f97316" : "#4ade80",
+        x: G.p.x + Math.cos(ang) * 400, y: G.p.y + Math.sin(ang) * 400,
+        xp: 65, hit: 0, atkCd: 1.4, phaseAng: 0,
       };
-      G.enemies.push(boss);
-      G.boss = boss;
+      G.enemies.push(boss); G.boss = boss;
       document.getElementById("bossName").textContent = boss.name;
       document.getElementById("bossBar").classList.add("show");
-      G.shake = 12;
-      sfx(130, 0.35, "sawtooth", 0.11);
+      G.shake = 12; sfx(130, 0.35, "sawtooth", 0.11);
     }
 
     function damageEnemy(e, dmg, kbX = 0, kbY = 0) {
-      e.hp -= dmg;
-      e.hit = 0.12;
+      e.hp -= dmg; e.hit = 0.12;
       if (!e.isBoss) { e.x += kbX; e.y += kbY; }
-      G.dmgNums.push({ x: e.x + (Math.random() - 0.5) * 14, y: e.y - e.r, text: Math.round(dmg), life: 0.55, col: dmg >= 45 ? "#fbbf24" : "#fff" });
+      G.dmgNums.push({ x: e.x + (Math.random() - 0.5) * 14, y: e.y - e.r, text: Math.round(dmg), life: 0.5, col: dmg >= 45 ? "#fbbf24" : "#fff" });
       if (e.hp <= 0 && !e.dead) {
-        e.dead = true;
-        G.kills += 1;
-        // Drop XP gem, gold coin, or healing meat
+        e.dead = true; G.kills += 1;
         G.gems.push({ kind: "xp", x: e.x, y: e.y, val: e.xp, col: e.xp >= 10 ? "#c084fc" : "#38bdf8" });
-        if (Math.random() < 0.22 || e.isBoss) G.gems.push({ kind: "gold", x: e.x + 8, y: e.y, val: e.isBoss ? 120 : 6 });
-        if (Math.random() < 0.03 || e.isBoss) G.gems.push({ kind: "heal", x: e.x - 8, y: e.y, val: 28 });
+        if (Math.random() < 0.22 || e.isBoss) G.gems.push({ kind: "gold", x: e.x + 8, y: e.y, val: e.isBoss ? Math.round(90 * G.zone.diff) : 6 });
+        if (Math.random() < 0.035 || e.isBoss) G.gems.push({ kind: "heal", x: e.x - 8, y: e.y, val: 28 });
+        // Elite & Boss drop Tarkov Loot Bags!
+        if (e.isBoss || (e.kind === "golem" && Math.random() < 0.28)) {
+          const item = generateLootItem(G.zone.diff, e.isBoss);
+          G.lootDrops.push({ x: e.x, y: e.y, item });
+        }
         if (e.isBoss) {
           G.boss = null;
           document.getElementById("bossBar").classList.remove("show");
-          G.shake = 14;
-          sfx(680, 0.3, "sine", 0.11);
-          if (e.isFinal) endRun(true);
+          G.shake = 14; sfx(680, 0.3, "sine", 0.11);
+          showToast("💎 보스 격파! 고급 전리품이 드랍되었습니다!");
         }
       }
     }
@@ -544,218 +770,214 @@
       if (p.invuln > 0) return;
       const dmg = Math.max(2, rawDmg - p.armor);
       p.hp = Math.max(0, p.hp - dmg);
-      p.invuln = 0.55;
-      G.shake = 9;
+      p.invuln = 0.55; G.shake = 9;
       sfx(150, 0.14, "sawtooth", 0.1);
       G.dmgNums.push({ x: p.x, y: p.y - 20, text: `-${Math.round(dmg)}`, life: 0.7, col: "#f87171" });
-      if (p.hp <= 0) endRun(false);
+      if (p.hp <= 0) finishRaid(false);
     }
 
     function triggerLevelUp() {
-      G.paused = true;
-      sfx(720, 0.18, "sine", 0.09);
-
-      // Build 3 upgrade choices (including Weapon Evolutions at Lv 5!)
+      G.paused = true; sfx(720, 0.18, "sine", 0.09);
       const pool = [];
       Object.values(WEAPONS).forEach((w) => {
         const cur = G.weapons[w.id];
-        if (!cur && Object.keys(G.weapons).length < 5) {
-          pool.push({ type: "weapon", id: w.id, title: `${w.icon} 신규 무기: ${w.name}`, desc: w.desc, badge: "NEW" });
-        } else if (cur && !cur.evo && cur.lv < 5) {
-          pool.push({ type: "weapon", id: w.id, title: `${w.icon} ${w.name} Lv.${cur.lv + 1}`, desc: `피해 +22% · 투사체/범위 강화`, badge: `LV.${cur.lv + 1}` });
-        } else if (cur && !cur.evo && cur.lv >= 5) {
-          pool.push({ type: "evo", id: w.id, title: `${w.evoName}`, desc: `초월 진화! 압도적인 피해·범위·연사력으로 각성합니다!`, badge: "✨ 진화", isEvo: true });
-        }
+        if (!cur && Object.keys(G.weapons).length < 5) pool.push({ type: "weapon", id: w.id, title: `${w.icon} 신규: ${w.name}`, desc: w.desc, badge: "NEW" });
+        else if (cur && !cur.evo && cur.lv < 5) pool.push({ type: "weapon", id: w.id, title: `${w.icon} ${w.name} Lv.${cur.lv + 1}`, desc: "피해 +24% · 투사체/범위 강화", badge: `LV.${cur.lv + 1}` });
+        else if (cur && !cur.evo && cur.lv >= 5) pool.push({ type: "evo", id: w.id, title: `${w.evoName}`, desc: "초월 진화! 압도적인 위력으로 각성!", badge: "✨ 진화", isEvo: true });
       });
       Object.values(PASSIVES).forEach((ps) => {
         const lv = G.passives[ps.id] || 0;
-        if (lv < 5) {
-          pool.push({ type: "passive", id: ps.id, title: `${ps.icon} ${ps.name} Lv.${lv + 1}`, desc: ps.desc, badge: "유물" });
-        }
+        if (lv < 5) pool.push({ type: "passive", id: ps.id, title: `${ps.icon} ${ps.name} Lv.${lv + 1}`, desc: ps.desc, badge: "유물" });
       });
-
       const choices = pool.sort(() => Math.random() - 0.5).slice(0, 3);
-      if (!choices.length) {
-        choices.push({ type: "heal", title: "🍖 성채 만찬", desc: "HP 50 회복 + 골드 +40G", badge: "보너스" });
-      }
+      if (!choices.length) choices.push({ type: "heal", title: "🍖 성채 만찬", desc: "HP 50 회복 + 골드 +40G", badge: "보너스" });
 
-      document.getElementById("lvlTitle").textContent = `LEVEL ${G.lv} 달성! 강화를 선택하세요`;
+      document.getElementById("lvlTitle").textContent = `LEVEL ${G.lv} 달성!`;
       document.getElementById("upGrid").innerHTML = choices.map((c, i) => `
         <div class="up-card ${c.isEvo ? "evo" : ""}" data-pick="${i}">
           <div style="font-size:10.5px;font-weight:900;color:${c.isEvo ? "#fbbf24" : "var(--good)"}">${c.badge}</div>
           <div style="font-size:15px;font-weight:900;color:var(--gold2)">${c.title}</div>
-          <div style="font-size:12px;color:#cbd5e1;line-height:1.45">${c.desc}</div>
+          <div style="font-size:12px;color:#cbd5e1">${c.desc}</div>
         </div>
       `).join("");
-
       document.querySelectorAll("[data-pick]").forEach((el) => {
         el.onclick = () => {
           const c = choices[Number(el.dataset.pick)];
-          if (c.type === "weapon") {
-            if (!G.weapons[c.id]) G.weapons[c.id] = { lv: 1, cd: 0, evo: false };
-            else G.weapons[c.id].lv += 1;
-          } else if (c.type === "evo") {
-            G.weapons[c.id].evo = true;
-            G.weapons[c.id].lv = 6;
-          } else if (c.type === "passive") {
+          if (c.type === "weapon") { if (!G.weapons[c.id]) G.weapons[c.id] = { lv: 1, cd: 0, evo: false }; else G.weapons[c.id].lv += 1; }
+          else if (c.type === "evo") { G.weapons[c.id].evo = true; G.weapons[c.id].lv = 6; }
+          else if (c.type === "passive") {
             G.passives[c.id] = (G.passives[c.id] || 0) + 1;
             if (c.id === "power") G.p.might *= 1.18;
             if (c.id === "haste") G.p.haste *= 0.88;
-            if (c.id === "boots") { G.p.spd *= 1.14; G.p.dashMaxCd = Math.max(0.8, G.p.dashMaxCd * 0.9); }
+            if (c.id === "boots") { G.p.baseSpd *= 1.14; G.p.dashMaxCd = Math.max(0.8, G.p.dashMaxCd * 0.9); }
             if (c.id === "magnet") G.p.magnet *= 1.45;
             if (c.id === "regen") { G.p.maxHp += 25; G.p.hp = Math.min(G.p.maxHp, G.p.hp + 25); G.p.regen += 1.5; }
-          } else {
-            G.p.hp = Math.min(G.p.maxHp, G.p.hp + 50); G.gold += 40;
-          }
+          } else { G.p.hp = Math.min(G.p.maxHp, G.p.hp + 50); G.gold += 40; }
           updateWeaponsBar();
           document.getElementById("levelOverlay").classList.remove("show");
-          G.paused = false;
-          sfx(560, 0.1, "triangle", 0.08);
+          G.paused = false; sfx(560, 0.1, "triangle", 0.08);
         };
       });
       document.getElementById("levelOverlay").classList.add("show");
     }
 
-    function endRun(victory) {
+    function finishRaid(extracted) {
       G.running = false;
-      const bonus = victory ? 250 : 0;
-      const totalGold = G.gold + bonus;
-      META.gold += totalGold;
+      document.getElementById("extractBanner").classList.remove("show");
+      document.getElementById("bagHud").style.display = "none";
+
+      const lines = [];
+      let earnedGold = 0;
+
+      if (extracted) {
+        // EXTRACTION SUCCESS: Keep ALL backpack items, ALL gold, ALL equipped gear!
+        earnedGold = G.gold + Math.round(60 * G.zone.diff);
+        META.gold += earnedGold;
+        G.bag.forEach((it) => {
+          if (META.stash.length < 24) {
+            META.stash.push(it);
+            lines.push(`<div style="color:${RARITY[it.rar].color}">✅ 생환 획득: [${RARITY[it.rar].label}] ${it.icon} ${it.name} (${it.statTxt})</div>`);
+          } else {
+            META.gold += it.val; earnedGold += it.val;
+            lines.push(`<div style="color:var(--gold2)">🪙 창고 가득 → 자동 판매: ${it.name} (+${it.val}G)</div>`);
+          }
+        });
+        if (!G.bag.length) lines.push(`<div style="color:var(--muted)">배낭이 비어 있었지만 무사히 장비와 골드를 지켜냈습니다!</div>`);
+        sfx(740, 0.3, "sine", 0.11);
+      } else {
+        // KIA (FULL LOOT LOSS EXCEPT SECURE POUCH + INSURANCE!)
+        const secIds = getSecureItemIds();
+        earnedGold = Math.round(G.gold * 0.25); // lose 75% loose raid gold
+        META.gold += earnedGold;
+
+        // 1) Process Backpack
+        G.bag.forEach((it) => {
+          if (secIds.has(it.id)) {
+            if (META.stash.length < 24) META.stash.push(it);
+            else META.gold += it.val;
+            lines.push(`<div style="color:#38bdf8">🔒 보안 파우치 보호 성공: [${RARITY[it.rar].label}] ${it.icon} ${it.name}</div>`);
+          } else {
+            lines.push(`<div style="color:#f87171">💀 손실됨: [${RARITY[it.rar].label}] ${it.icon} ${it.name}</div>`);
+          }
+        });
+
+        // 2) Process Equipped Loadout (Lost unless Insured & 70% roll!)
+        ["weapon", "armor", "charm"].forEach((slot) => {
+          const eq = META.loadout[slot];
+          if (!eq) return;
+          if (G.insured && Math.random() < 0.7) {
+            lines.push(`<div style="color:var(--good)">🛡️ 보험 회수 성공: ${eq.icon} ${eq.name}</div>`);
+          } else {
+            META.loadout[slot] = null;
+            lines.push(`<div style="color:#ef4444;font-weight:800">💥 장착 장비 영구 손실: ${eq.icon} ${eq.name}</div>`);
+          }
+        });
+      }
+
       saveMeta();
 
       const mm = String(Math.floor(G.t / 60)).padStart(2, "0");
       const ss = String(Math.floor(G.t % 60)).padStart(2, "0");
-      document.getElementById("endTag").textContent = victory ? "🏆 심연 정복 성공!" : "💀 잿빛 협곡 전사";
-      document.getElementById("endTitle").textContent = victory ? "대마왕의 분신을 격파했습니다!" : "심연의 파도에 휩쓸렸습니다";
-      document.getElementById("endTitle").style.color = victory ? "var(--good)" : "#fca5a5";
-      document.getElementById("endDesc").textContent = victory
-        ? `${G.hero.name}가 5분간의 탄막 공세를 뚫고 아자르의 분신을 베어냈습니다! (승리 보너스 +${bonus}G)`
-        : `획득한 골드로 영구 메타 업그레이드를 강화해 다시 도전하세요!`;
+      document.getElementById("endTag").textContent = extracted ? "🚁 EXTRACTION SUCCESS" : "💀 KILLED IN ACTION (KIA)";
+      document.getElementById("endTitle").textContent = extracted ? "심연 탈출 성공!!" : "레이드 중 전사했습니다";
+      document.getElementById("endTitle").style.color = extracted ? "var(--good)" : "#f87171";
+      document.getElementById("endDesc").textContent = extracted
+        ? `${G.zone.name}에서 8초 탈출 수성전을 돌파해 모든 전리품을 기지 창고로 안전하게 귀환시켰습니다!`
+        : `탈출하지 못하고 전사했습니다. 🔒보안 파우치 아이템과 보험 회수 장비만 기지로 돌아옵니다.`;
       document.getElementById("endTime").textContent = `${mm}:${ss}`;
       document.getElementById("endKills").textContent = G.kills;
-      document.getElementById("endGold").textContent = `+${totalGold}G`;
+      document.getElementById("endGold").textContent = `+${earnedGold}G`;
+      document.getElementById("endLootSummary").innerHTML = lines.join("") || `<div style="color:var(--muted)">손실된 장비가 없습니다 (맨몸 스캐브 런).</div>`;
       document.getElementById("endOverlay").classList.add("show");
     }
 
     function nearestEnemy() {
       let best = null, bd = 1e9;
-      for (const e of G.enemies) {
-        const d = Math.hypot(e.x - G.p.x, e.y - G.p.y);
-        if (d < bd) { bd = d; best = e; }
-      }
+      for (const e of G.enemies) { const d = Math.hypot(e.x - G.p.x, e.y - G.p.y); if (d < bd) { bd = d; best = e; } }
       return best;
     }
 
     function fireWeapons(dt) {
       const p = G.p;
       G.orbAngle += dt * (G.weapons.orb?.evo ? 5.2 : 3.2);
-
       for (const [id, st] of Object.entries(G.weapons)) {
         const w = WEAPONS[id];
         const dmg = w.dmg * (1 + (st.lv - 1) * 0.24) * (st.evo ? 1.55 : 1) * p.might;
-
         if (id === "orb") {
-          const count = st.lv + p.extraProj + (st.evo ? 3 : 1);
-          const rad = st.evo ? 115 : 78 + st.lv * 6;
+          const count = st.lv + p.extraProj + (st.evo ? 3 : 1), rad = st.evo ? 115 : 78 + st.lv * 6;
           for (let i = 0; i < count; i++) {
             const ang = G.orbAngle + (Math.PI * 2 * i) / count;
             const ox = p.x + Math.cos(ang) * rad, oy = p.y + Math.sin(ang) * rad;
             for (const e of G.enemies) {
               if (!e.dead && Math.hypot(e.x - ox, e.y - oy) < e.r + (st.evo ? 16 : 11) && (!e.orbHit || G.t - e.orbHit > 0.22)) {
-                e.orbHit = G.t;
-                damageEnemy(e, dmg, Math.cos(ang) * 8, Math.sin(ang) * 8);
+                e.orbHit = G.t; damageEnemy(e, dmg, Math.cos(ang) * 8, Math.sin(ang) * 8);
               }
             }
           }
           continue;
         }
-
-        st.cd -= dt;
-        if (st.cd > 0) continue;
+        st.cd -= dt; if (st.cd > 0) continue;
         st.cd = w.cd * p.haste * (st.evo ? 0.65 : 1);
-
         if (id === "blade") {
-          const rad = (st.evo ? 155 : 88 + st.lv * 12);
+          const rad = st.evo ? 155 : 88 + st.lv * 12;
           G.zones.push({ kind: "blade", x: p.x, y: p.y, r: rad, life: 0.24, maxLife: 0.24, col: st.evo ? "#fbbf24" : "#93c5fd" });
-          sfx(290, 0.06, "triangle", 0.05);
-          for (const e of G.enemies) {
-            if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < rad + e.r) {
-              const a = Math.atan2(e.y - p.y, e.x - p.x);
-              damageEnemy(e, dmg, Math.cos(a) * 18, Math.sin(a) * 18);
-            }
-          }
+          sfx(290, 0.05, "triangle", 0.04);
+          for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < rad + e.r) { const a = Math.atan2(e.y - p.y, e.x - p.x); damageEnemy(e, dmg, Math.cos(a) * 18, Math.sin(a) * 18); }
         } else if (id === "arrow") {
           const count = Math.min(6, 1 + Math.floor(st.lv / 2) + p.extraProj + (st.evo ? 2 : 0));
-          const target = nearestEnemy();
-          const baseAng = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.faceY, p.faceX);
+          const target = nearestEnemy(), baseAng = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.faceY, p.faceX);
           for (let i = 0; i < count; i++) {
-            const spread = (i - (count - 1) / 2) * 0.16;
-            const a = baseAng + spread;
+            const a = baseAng + (i - (count - 1) / 2) * 0.16;
             G.pBullets.push({ kind: "arrow", x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: st.evo ? 7 : 5, dmg, pierce: st.evo ? 3 : 1, life: 1.5, col: st.evo ? "#fae2a3" : "#4ade80" });
           }
-          sfx(560, 0.04, "sine", 0.04);
         } else if (id === "axe") {
           const count = 1 + Math.floor(st.lv / 2) + p.extraProj + (st.evo ? 2 : 0);
           for (let i = 0; i < count; i++) {
             const a = Math.random() * Math.PI * 2;
-            G.pBullets.push({ kind: "axe", x: p.x, y: p.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, r: st.evo ? 18 : 13, dmg, pierce: 99, life: 1.1, col: st.evo ? "#f59e0b" : "#cbd5e1", spin: 0 });
+            G.pBullets.push({ kind: "axe", x: p.x, y: p.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, r: st.evo ? 18 : 13, dmg, pierce: 99, life: 1.1, col: st.evo ? "#f59e0b" : "#cbd5e1" });
           }
         } else if (id === "fire") {
           const count = 1 + Math.floor(st.lv / 2) + (st.evo ? 2 : 0);
           for (let i = 0; i < count; i++) {
             const target = G.enemies.length ? G.enemies[Math.floor(Math.random() * G.enemies.length)] : null;
-            const fx = target ? target.x : p.x + (Math.random() - 0.5) * 260;
-            const fy = target ? target.y : p.y + (Math.random() - 0.5) * 260;
-            const rad = st.evo ? 96 : 56 + st.lv * 6;
-            G.zones.push({ kind: "fire", x: fx, y: fy, r: rad, life: 1.6, maxLife: 1.6, dmg, tick: 0, col: "#f97316" });
+            const fx = target ? target.x : p.x + (Math.random() - 0.5) * 260, fy = target ? target.y : p.y + (Math.random() - 0.5) * 260;
+            G.zones.push({ kind: "fire", x: fx, y: fy, r: st.evo ? 96 : 56 + st.lv * 6, life: 1.6, maxLife: 1.6, dmg, tick: 0 });
           }
         } else if (id === "bolt") {
           const count = 1 + st.lv + p.extraProj + (st.evo ? 3 : 0);
           for (let i = 0; i < count && G.enemies.length; i++) {
             const e = G.enemies[Math.floor(Math.random() * G.enemies.length)];
-            if (e && !e.dead) {
-              damageEnemy(e, dmg);
-              G.zones.push({ kind: "bolt", x: e.x, y: e.y, r: st.evo ? 42 : 24, life: 0.25, maxLife: 0.25, col: "#38bdf8" });
-            }
+            if (e && !e.dead) { damageEnemy(e, dmg); G.zones.push({ kind: "bolt", x: e.x, y: e.y, r: st.evo ? 42 : 24, life: 0.25, maxLife: 0.25 }); }
           }
-          if (G.enemies.length) sfx(780, 0.05, "sawtooth", 0.04);
         }
       }
     }
 
     function fireBossBullets(b, dt) {
-      b.atkCd -= dt;
-      if (b.atkCd > 0) return;
-      const p = G.p;
-      if (b.pattern === "ring") {
-        b.atkCd = 1.9;
-        for (let i = 0; i < 12; i++) {
-          const a = (Math.PI * 2 * i) / 12 + b.phaseAng;
-          G.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, r: 6, dmg: 14, col: "#f87171", life: 4 });
+      b.atkCd -= dt; if (b.atkCd > 0) return;
+      const p = G.p, spd = 195 + G.zone.diff * 22;
+      if (b.pattern === "ring" || b.pattern === "azar") {
+        b.atkCd = b.pattern === "azar" ? 0.95 : 1.8;
+        const n = b.pattern === "azar" ? 14 : 11;
+        for (let i = 0; i < n; i++) {
+          const a = (Math.PI * 2 * i) / n + b.phaseAng;
+          G.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 6.5, dmg: Math.round(12 * G.zone.diff), col: "#ef4444", life: 4 });
         }
-        b.phaseAng += 0.25;
+        b.phaseAng += 0.24;
       } else if (b.pattern === "spiral") {
         b.atkCd = 0.28;
         for (let i = 0; i < 3; i++) {
           const a = b.phaseAng + (Math.PI * 2 * i) / 3;
-          G.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, r: 6, dmg: 14, col: "#4ade80", life: 4 });
+          G.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 6, dmg: Math.round(12 * G.zone.diff), col: "#4ade80", life: 4 });
         }
-        b.phaseAng += 0.35;
-      } else if (b.pattern === "burst") {
-        b.atkCd = 1.35;
+        b.phaseAng += 0.34;
+      } else {
+        b.atkCd = 1.3;
         const aim = Math.atan2(p.y - b.y, p.x - b.x);
         for (let i = -3; i <= 3; i++) {
           const a = aim + i * 0.16;
-          G.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, r: 6.5, dmg: 16, col: "#fb923c", life: 3.5 });
+          G.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * (spd + 40), vy: Math.sin(a) * (spd + 40), r: 6.5, dmg: Math.round(14 * G.zone.diff), col: "#fb923c", life: 3.5 });
         }
-      } else if (b.pattern === "azar") {
-        // Final Boss: Alternating 16-way Spiral Ring + Aimed Crimson Fan!
-        b.atkCd = 0.95;
-        for (let i = 0; i < 14; i++) {
-          const a = (Math.PI * 2 * i) / 14 + b.phaseAng;
-          G.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 225, vy: Math.sin(a) * 225, r: 7, dmg: 18, col: "#ef4444", life: 4.2 });
-        }
-        b.phaseAng += 0.22;
       }
     }
 
@@ -769,10 +991,12 @@
       if (p.invuln > 0) p.invuln -= dt;
       if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
 
-      // Movement (Keyboard or Pointer)
+      // Weight Penalty from Tarkov Backpack!
+      const weightMult = Math.max(0.82, 1 - G.bag.length * 0.022);
+      const curSpd = p.baseSpd * weightMult;
+
       if (p.dashTimer > 0) {
-        p.dashTimer -= dt;
-        p.x += p.dashVx * dt; p.y += p.dashVy * dt;
+        p.dashTimer -= dt; p.x += p.dashVx * dt; p.y += p.dashVy * dt;
       } else {
         let dx = 0, dy = 0;
         if (keys.KeyW || keys.ArrowUp) dy -= 1;
@@ -784,121 +1008,141 @@
           if (Math.hypot(pdx, pdy) > 18) { dx = pdx; dy = pdy; }
         }
         const len = Math.hypot(dx, dy);
-        if (len > 0) {
-          p.faceX = dx / len; p.faceY = dy / len;
-          p.x += p.faceX * p.spd * dt;
-          p.y += p.faceY * p.spd * dt;
+        if (len > 0) { p.faceX = dx / len; p.faceY = dy / len; p.x += p.faceX * curSpd * dt; p.y += p.faceY * curSpd * dt; }
+      }
+
+      // Extraction Portal Lifecycle!
+      if (!G.portal && G.t >= G.nextPortalAt) spawnExtractionPortal();
+      const exBanner = document.getElementById("extractBanner");
+      if (G.portal) {
+        G.portal.life -= dt;
+        const distP = Math.hypot(p.x - G.portal.x, p.y - G.portal.y);
+        if (distP <= G.portal.r) {
+          G.portal.hold += dt;
+          exBanner.classList.add("show");
+          exBanner.textContent = `🌀 탈출 포탈 수성 중!! ${Math.max(0, G.portal.holdReq - G.portal.hold).toFixed(1)}초 남음!`;
+          // Frenzy rush while holding extraction!
+          if (Math.random() < dt * 2.2 && G.enemies.length < 130) spawnEnemy(true);
+          if (G.portal.hold >= G.portal.holdReq) { finishRaid(true); return; }
+        } else {
+          G.portal.hold = Math.max(0, G.portal.hold - dt * 0.8);
+          exBanner.classList.remove("show");
+        }
+        if (G.portal.life <= 0) {
+          G.portal = null;
+          G.nextPortalAt = G.t + 30;
+          exBanner.classList.remove("show");
+          showToast("⏳ 탈출 포탈이 닫혔습니다! 30초 후 새 위치에 열립니다.");
         }
       }
 
-      // Boss Spawns at 1:00, 2:00, 3:00, and Final Boss at 4:00 (survive & defeat!)
-      [1, 2, 3, 4].forEach((m) => {
-        if (G.t >= m * 60 && !G.spawnedBossMarks.has(m)) {
-          G.spawnedBossMarks.add(m);
-          spawnBoss(m);
-        }
-      });
+      // Boss Spawns & Loot Chests
+      [1, 2, 3, 4].forEach((m) => { if (G.t >= m * 60 && !G.spawnedBossMarks.has(m)) { G.spawnedBossMarks.add(m); spawnBoss(m); } });
+      G.chestTimer -= dt;
+      if (G.chestTimer <= 0 && G.chests.length < 4) { G.chestTimer = 18; spawnLootChest(); }
 
-      // Horde Spawning (escalates with time)
+      // Open Loot Chests on touch!
+      for (const ch of G.chests) {
+        if (Math.hypot(p.x - ch.x, p.y - ch.y) < ch.r + p.r + 8) {
+          ch.opened = true;
+          const item = generateLootItem(G.zone.diff, Math.random() < 0.25);
+          G.lootDrops.push({ x: ch.x, y: ch.y, item });
+          sfx(640, 0.1, "sine", 0.08);
+          showToast(`📦 보물 상자 개봉! [${RARITY[item.rar].label}] ${item.name}`);
+        }
+      }
+      G.chests = G.chests.filter((c) => !c.opened);
+
+      // Pick up Tarkov Loot Drops into Backpack!
+      for (const ld of G.lootDrops) {
+        if (Math.hypot(p.x - ld.x, p.y - ld.y) < p.r + 22) {
+          if (G.bag.length < G.bagCap) {
+            ld.picked = true;
+            G.bag.push(ld.item);
+            sfx(780, 0.09, "triangle", 0.08);
+            showToast(`🎒 획득: [${RARITY[ld.item.rar].label}] ${ld.item.icon} ${ld.item.name}`);
+            updateBagHud();
+          } else {
+            // Auto-swap if dropped item is worth MORE than cheapest non-secure item!
+            const minIdx = G.bag.reduce((mi, x, i, arr) => x.val < arr[mi].val ? i : mi, 0);
+            if (ld.item.val > G.bag[minIdx].val) {
+              const dropped = G.bag[minIdx];
+              G.bag[minIdx] = ld.item;
+              ld.picked = true;
+              showToast(`🔄 배낭 교체: ${dropped.name} 버리고 ${ld.item.name} 획득!`);
+              updateBagHud();
+            }
+          }
+        }
+      }
+      G.lootDrops = G.lootDrops.filter((d) => !d.picked);
+
+      // Horde Spawn
       G.spawnTimer -= dt;
       if (G.spawnTimer <= 0 && G.enemies.length < 130) {
-        const rate = Math.max(0.16, 0.72 - (G.t / 60) * 0.13);
-        G.spawnTimer = rate;
-        spawnEnemy();
+        G.spawnTimer = Math.max(0.16, 0.72 - (G.t / 60) * 0.12);
+        spawnEnemy(false);
       }
 
       fireWeapons(dt);
 
-      // Update Player Bullets
+      // Bullets, Zones, Enemies, Gems
       for (const b of G.pBullets) {
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-        if (b.kind === "axe") b.spin += dt * 14;
         for (const e of G.enemies) {
           if (!e.dead && b.pierce > 0 && Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r) {
-            b.pierce -= 1;
-            damageEnemy(e, b.dmg, b.vx * 0.02, b.vy * 0.02);
+            b.pierce -= 1; damageEnemy(e, b.dmg, b.vx * 0.02, b.vy * 0.02);
             if (b.pierce <= 0) b.life = 0;
           }
         }
       }
       G.pBullets = G.pBullets.filter((b) => b.life > 0);
 
-      // Update Zones (Fire DoT, Slash, Bolt)
       for (const z of G.zones) {
         z.life -= dt;
         if (z.kind === "fire") {
           z.tick -= dt;
           if (z.tick <= 0) {
             z.tick = 0.35;
-            for (const e of G.enemies) {
-              if (!e.dead && Math.hypot(e.x - z.x, e.y - z.y) < z.r + e.r) damageEnemy(e, z.dmg * 0.45);
-            }
+            for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - z.x, e.y - z.y) < z.r + e.r) damageEnemy(e, z.dmg * 0.45);
           }
         }
       }
       G.zones = G.zones.filter((z) => z.life > 0);
 
-      // Update Enemies & Bullet-Hell Shooters
       for (const e of G.enemies) {
         if (e.dead) continue;
         if (e.hit > 0) e.hit -= dt;
-        const ang = Math.atan2(p.y - e.y, p.x - e.x);
-        const dist = Math.hypot(p.x - e.x, p.y - e.y);
-        if (e.kind !== "cultist" || dist > 200) {
-          e.x += Math.cos(ang) * e.spd * dt;
-          e.y += Math.sin(ang) * e.spd * dt;
-        }
+        const ang = Math.atan2(p.y - e.y, p.x - e.x), dist = Math.hypot(p.x - e.x, p.y - e.y);
+        if (e.kind !== "cultist" || dist > 200) { e.x += Math.cos(ang) * e.spd * dt; e.y += Math.sin(ang) * e.spd * dt; }
         if (e.kind === "cultist") {
           e.shootCd -= dt;
-          if (e.shootCd <= 0 && dist < 440) {
-            e.shootCd = 2.4;
-            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195, r: 5.5, dmg: 12, col: "#e879f9", life: 3.2 });
-          }
+          if (e.shootCd <= 0 && dist < 440) { e.shootCd = 2.3; G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195, r: 5.5, dmg: Math.round(10 * G.zone.diff), col: "#e879f9", life: 3.2 }); }
         }
         if (e.isBoss) fireBossBullets(e, dt);
         if (dist < e.r + p.r - 2) damagePlayer(e.dmg);
       }
       G.enemies = G.enemies.filter((e) => !e.dead);
 
-      // Update Enemy Bullet-Hell Projectiles
       for (const eb of G.eBullets) {
         eb.x += eb.vx * dt; eb.y += eb.vy * dt; eb.life -= dt;
-        if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.r + p.r - 4) {
-          eb.life = 0;
-          damagePlayer(eb.dmg);
-        }
+        if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.r + p.r - 4) { eb.life = 0; damagePlayer(eb.dmg); }
       }
       G.eBullets = G.eBullets.filter((b) => b.life > 0);
 
-      // Update Gems (Magnet Vacuum!)
       for (const g of G.gems) {
         const d = Math.hypot(p.x - g.x, p.y - g.y);
-        if (d < p.magnet) {
-          const a = Math.atan2(p.y - g.y, p.x - g.x);
-          g.x += Math.cos(a) * 440 * dt;
-          g.y += Math.sin(a) * 440 * dt;
-        }
+        if (d < p.magnet) { const a = Math.atan2(p.y - g.y, p.x - g.x); g.x += Math.cos(a) * 440 * dt; g.y += Math.sin(a) * 440 * dt; }
         if (d < p.r + 12) {
           g.picked = true;
           if (g.kind === "xp") {
             G.xp += g.val;
-            sfx(820, 0.03, "sine", 0.03);
-            if (G.xp >= G.xpNext) {
-              G.xp -= G.xpNext;
-              G.lv += 1;
-              G.xpNext = Math.round(G.xpNext * 1.32 + 12);
-              triggerLevelUp();
-            }
-          } else if (g.kind === "gold") {
-            G.gold += g.val; sfx(920, 0.05, "triangle", 0.04);
-          } else if (g.kind === "heal") {
-            p.hp = Math.min(p.maxHp, p.hp + g.val); sfx(620, 0.09, "sine", 0.06);
-          }
+            if (G.xp >= G.xpNext) { G.xp -= G.xpNext; G.lv += 1; G.xpNext = Math.round(G.xpNext * 1.32 + 12); triggerLevelUp(); }
+          } else if (g.kind === "gold") { G.gold += g.val; sfx(920, 0.04, "triangle", 0.03); }
+          else { p.hp = Math.min(p.maxHp, p.hp + g.val); sfx(620, 0.08, "sine", 0.06); }
         }
       }
       G.gems = G.gems.filter((g) => !g.picked);
-
-      // Floating Damage Numbers
       for (const dn of G.dmgNums) { dn.y -= dt * 36; dn.life -= dt; }
       G.dmgNums = G.dmgNums.filter((d) => d.life > 0);
 
@@ -908,130 +1152,128 @@
       document.getElementById("hpFill").style.width = `${(p.hp / p.maxHp) * 100}%`;
       document.getElementById("hudHpText").textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
       document.getElementById("dashFill").style.width = `${Math.max(0, 1 - p.dashCd / p.dashMaxCd) * 100}%`;
-      const mm = String(Math.floor(G.t / 60)).padStart(2, "0");
-      const ss = String(Math.floor(G.t % 60)).padStart(2, "0");
+      const mm = String(Math.floor(G.t / 60)).padStart(2, "0"), ss = String(Math.floor(G.t % 60)).padStart(2, "0");
       document.getElementById("hudTimer").textContent = `${mm}:${ss}`;
-      document.getElementById("hudWave").textContent = `웨이브 ${Math.floor(G.t / 60) + 1} · 4:00 대마왕 분신 출현`;
+      document.getElementById("hudExtractState").textContent = G.portal
+        ? `🌀 탈출구 개방 중! (남은 시간 ${Math.ceil(G.portal.life)}초)`
+        : `탈출구 개방까지 ${Math.max(0, Math.ceil(G.nextPortalAt - G.t))}초`;
       document.getElementById("hudKills").textContent = G.kills;
       document.getElementById("hudGold").textContent = G.gold;
-      if (G.boss) {
-        document.getElementById("bossHpFill").style.width = `${Math.max(0, (G.boss.hp / G.boss.maxHp) * 100)}%`;
-      }
+      if (G.boss) document.getElementById("bossHpFill").style.width = `${Math.max(0, (G.boss.hp / G.boss.maxHp) * 100)}%`;
     }
 
     function draw() {
-      ctx.fillStyle = "#0b0f18";
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#0b0f18"; ctx.fillRect(0, 0, W, H);
       if (!G) return;
-
       const p = G.p;
-      const sx = G.shake ? (Math.random() - 0.5) * G.shake : 0;
-      const sy = G.shake ? (Math.random() - 0.5) * G.shake : 0;
-      const camX = W / 2 - p.x + sx;
-      const camY = H / 2 - p.y + sy;
+      const sx = G.shake ? (Math.random() - 0.5) * G.shake : 0, sy = G.shake ? (Math.random() - 0.5) * G.shake : 0;
+      ctx.save(); ctx.translate(W / 2 - p.x + sx, H / 2 - p.y + sy);
 
-      ctx.save();
-      ctx.translate(camX, camY);
-
-      // Infinite Ash Canyon Tile Grid
-      const grid = 80;
-      const gx0 = Math.floor((p.x - W / 2) / grid) * grid;
-      const gy0 = Math.floor((p.y - H / 2) / grid) * grid;
-      ctx.strokeStyle = "rgba(229, 185, 92, 0.06)";
+      // Grid
+      const grid = 80, gx0 = Math.floor((p.x - W / 2) / grid) * grid, gy0 = Math.floor((p.y - H / 2) / grid) * grid;
+      ctx.strokeStyle = G.zone.id === "abyss" ? "rgba(239,68,68,0.08)" : G.zone.id === "nahma" ? "rgba(74,222,128,0.07)" : "rgba(229,185,92,0.06)";
       ctx.lineWidth = 1;
-      for (let x = gx0; x < p.x + W / 2 + grid; x += grid) {
-        ctx.beginPath(); ctx.moveTo(x, gy0); ctx.lineTo(x, p.y + H / 2 + grid); ctx.stroke();
-      }
-      for (let y = gy0; y < p.y + H / 2 + grid; y += grid) {
-        ctx.beginPath(); ctx.moveTo(gx0, y); ctx.lineTo(p.x + W / 2 + grid, y); ctx.stroke();
-      }
+      for (let x = gx0; x < p.x + W / 2 + grid; x += grid) { ctx.beginPath(); ctx.moveTo(x, gy0); ctx.lineTo(x, p.y + H / 2 + grid); ctx.stroke(); }
+      for (let y = gy0; y < p.y + H / 2 + grid; y += grid) { ctx.beginPath(); ctx.moveTo(gx0, y); ctx.lineTo(p.x + W / 2 + grid, y); ctx.stroke(); }
 
-      // Zones (Fire, Slash, Bolt)
-      for (const z of G.zones) {
-        const a = z.life / z.maxLife;
+      // Extraction Portal Circle!
+      if (G.portal) {
+        const pt = G.portal;
         ctx.save();
-        if (z.kind === "fire") {
-          ctx.fillStyle = `rgba(249, 115, 22, ${0.28 * a})`;
-          ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = `rgba(251, 191, 36, ${0.65 * a})`; ctx.lineWidth = 2; ctx.stroke();
-        } else if (z.kind === "blade") {
-          ctx.strokeStyle = z.col; ctx.globalAlpha = a * 0.9; ctx.lineWidth = 10;
-          ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke();
-        } else if (z.kind === "bolt") {
-          ctx.strokeStyle = "#7dd3fc"; ctx.globalAlpha = a; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(z.x, z.y - 260); ctx.lineTo(z.x + 12, z.y - 120); ctx.lineTo(z.x - 10, z.y - 50); ctx.lineTo(z.x, z.y); ctx.stroke();
-          ctx.fillStyle = "rgba(56, 189, 248, 0.35)"; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3.5; ctx.setLineDash([10, 6]);
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        // Hold Progress Arc
+        if (pt.hold > 0) {
+          ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r - 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pt.hold / pt.holdReq)); ctx.stroke();
         }
+        ctx.fillStyle = "#a7f3d0"; ctx.font = "900 13px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("🌀 탈출 포탈 (8초 수성)", pt.x, pt.y - pt.r - 10);
         ctx.restore();
       }
 
-      // Gems & Drops
-      for (const g of G.gems) {
-        if (g.kind === "xp") {
-          ctx.fillStyle = g.col;
-          ctx.beginPath(); ctx.moveTo(g.x, g.y - 6); ctx.lineTo(g.x + 5, g.y); ctx.lineTo(g.x, g.y + 6); ctx.lineTo(g.x - 5, g.y); ctx.closePath(); ctx.fill();
-        } else if (g.kind === "gold") {
-          ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(g.x, g.y, 5.5, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.fillStyle = "#4ade80"; ctx.fillRect(g.x - 5, g.y - 5, 10, 10);
-        }
+      // Loot Chests
+      for (const ch of G.chests) {
+        ctx.fillStyle = "#d97706"; ctx.fillRect(ch.x - 13, ch.y - 10, 26, 20);
+        ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 2.5; ctx.strokeRect(ch.x - 13, ch.y - 10, 26, 20);
+        ctx.fillStyle = "#fae2a3"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("상자", ch.x, ch.y - 14);
       }
 
-      // Orbiting Stars (if orb weapon owned)
+      // Tarkov Loot Bags
+      for (const ld of G.lootDrops) {
+        const col = RARITY[ld.item.rar].color;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ld.x, ld.y, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = col; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(ld.item.name, ld.x, ld.y - 14);
+      }
+
+      // Zones
+      for (const z of G.zones) {
+        const a = z.life / z.maxLife;
+        ctx.save();
+        if (z.kind === "fire") { ctx.fillStyle = `rgba(249,115,22,${0.28 * a})`; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill(); }
+        else if (z.kind === "blade") { ctx.strokeStyle = z.col; ctx.globalAlpha = a * 0.9; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke(); }
+        else if (z.kind === "bolt") { ctx.strokeStyle = "#7dd3fc"; ctx.globalAlpha = a; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(z.x, z.y - 250); ctx.lineTo(z.x + 12, z.y - 110); ctx.lineTo(z.x, z.y); ctx.stroke(); }
+        ctx.restore();
+      }
+
+      // Gems
+      for (const g of G.gems) {
+        if (g.kind === "xp") { ctx.fillStyle = g.col; ctx.beginPath(); ctx.moveTo(g.x, g.y - 6); ctx.lineTo(g.x + 5, g.y); ctx.lineTo(g.x, g.y + 6); ctx.lineTo(g.x - 5, g.y); ctx.closePath(); ctx.fill(); }
+        else if (g.kind === "gold") { ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(g.x, g.y, 5.5, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.fillStyle = "#4ade80"; ctx.fillRect(g.x - 5, g.y - 5, 10, 10); }
+      }
+
+      // Orbs
       if (G.weapons.orb) {
-        const st = G.weapons.orb;
-        const count = st.lv + p.extraProj + (st.evo ? 3 : 1);
-        const rad = st.evo ? 115 : 78 + st.lv * 6;
+        const st = G.weapons.orb, count = st.lv + p.extraProj + (st.evo ? 3 : 1), rad = st.evo ? 115 : 78 + st.lv * 6;
         for (let i = 0; i < count; i++) {
           const ang = G.orbAngle + (Math.PI * 2 * i) / count;
-          const ox = p.x + Math.cos(ang) * rad, oy = p.y + Math.sin(ang) * rad;
-          ctx.fillStyle = st.evo ? "#f59e0b" : "#38bdf8";
-          ctx.beginPath(); ctx.arc(ox, oy, st.evo ? 12 : 8.5, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = st.evo ? "#f59e0b" : "#38bdf8"; ctx.beginPath(); ctx.arc(p.x + Math.cos(ang) * rad, p.y + Math.sin(ang) * rad, st.evo ? 12 : 8.5, 0, Math.PI * 2); ctx.fill();
         }
       }
 
-      // Enemies
+      // Enemies, Bullets & Hero
       for (const e of G.enemies) {
-        ctx.fillStyle = e.hit > 0 ? "#fff" : e.color;
-        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = e.isBoss ? "#fbbf24" : "#090d16";
-        ctx.lineWidth = e.isBoss ? 3.5 : 2; ctx.stroke();
+        ctx.fillStyle = e.hit > 0 ? "#fff" : e.color; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = e.isBoss ? "#fbbf24" : "#090d16"; ctx.lineWidth = e.isBoss ? 3.5 : 2; ctx.stroke();
       }
-
-      // Player Bullets
-      for (const b of G.pBullets) {
-        ctx.fillStyle = b.col;
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // Enemy Bullet-Hell Projectiles (Bright glowing core so they're crisp to dodge!)
+      for (const b of G.pBullets) { ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); }
       for (const eb of G.eBullets) {
-        ctx.fillStyle = eb.col;
-        ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r * 0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = eb.col; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r * 0.45, 0, Math.PI * 2); ctx.fill();
       }
-
-      // Hero Sprite
       ctx.save();
       if (p.invuln > 0) ctx.globalAlpha = 0.55;
-      ctx.fillStyle = G.hero.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = G.hero.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 3; ctx.stroke();
-      // Facing indicator
-      ctx.fillStyle = "#fff";
-      ctx.beginPath(); ctx.arc(p.x + p.faceX * 8, p.y + p.faceY * 8, 3.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      // Floating Damage Numbers
       ctx.font = "900 13px sans-serif"; ctx.textAlign = "center";
-      for (const dn of G.dmgNums) {
-        ctx.fillStyle = dn.col; ctx.globalAlpha = Math.max(0, dn.life * 1.8);
-        ctx.fillText(dn.text, dn.x, dn.y);
-      }
+      for (const dn of G.dmgNums) { ctx.fillStyle = dn.col; ctx.globalAlpha = Math.max(0, dn.life * 1.8); ctx.fillText(dn.text, dn.x, dn.y); }
       ctx.globalAlpha = 1;
       ctx.restore();
+
+      // Screen-Space Directional Arrow to Open Extraction Portal!
+      if (G.portal) {
+        const dx = G.portal.x - p.x, dy = G.portal.y - p.y, dist = Math.hypot(dx, dy);
+        if (dist > 140) {
+          const ang = Math.atan2(dy, dx);
+          const ax = W / 2 + Math.cos(ang) * Math.min(W * 0.42, 260);
+          const ay = H / 2 + Math.sin(ang) * Math.min(H * 0.38, 200);
+          ctx.save();
+          ctx.fillStyle = "rgba(6, 32, 22, 0.9)"; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(ax - 52, ay - 14, 104, 28, 14); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#a7f3d0"; ctx.font = "900 11.5px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(`🌀 탈출구 ${Math.round(dist / 10)}m`, ax, ay + 4);
+          ctx.restore();
+        }
+      }
     }
 
     let lastTs = performance.now();
@@ -1043,14 +1285,14 @@
       requestAnimationFrame(loop);
     }
 
-    document.getElementById("btnStartRun").onclick = startRun;
+    document.getElementById("btnStartRun").onclick = startRaid;
     document.getElementById("btnReturnTitle").onclick = () => {
       document.getElementById("endOverlay").classList.remove("show");
       document.getElementById("titleOverlay").classList.add("show");
-      renderTitleUI();
+      renderHideoutUI();
     };
 
-    renderTitleUI();
+    renderHideoutUI();
     requestAnimationFrame(loop);
   </script>
 </body>
