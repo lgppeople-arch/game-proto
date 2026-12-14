@@ -715,6 +715,16 @@
       { id: "archangel", req: ["regen", "power"], icon: "🪽", name: "대천사의 가호", desc: "치명상 시 1회 기적의 부활 (HP 70% + 무적 3초)!" },
     ];
 
+    // TACTICAL PERKS & BONK GAMBLE CHOICES (for deep build variety!)
+    const TACTICAL_PERKS = [
+      { id: "corpse_boom",   icon: "💥", name: "연쇄 시체 폭발",   desc: "적 처치 시 28% 확률로 주변 85px 광역 화염 폭발!" },
+      { id: "frost_aura",    icon: "❄️", name: "영구 서리 오라",   desc: "플레이어 주변 145px 이내 적 상시 빙결 감속 + 지속 피해!" },
+      { id: "bolt_dash",     icon: "⚡", name: "뇌전 대시",        desc: "대시할 때마다 주변 적 4마리에게 즉발 연쇄 낙뢰!" },
+      { id: "energy_shield", icon: "🛡️", name: "비전 보호막",      desc: "10초마다 피격 1회를 완전 무효화하는 보호막 자동 충전!" },
+      { id: "giant_slayer",  icon: "🎯", name: "거인 학살자",      desc: "보스·골렘·방패병·돌격병 대상 피해 +40%!" },
+      { id: "midas_xp",      icon: "💰", name: "미다스의 손길",    desc: "경험치 보석 흡수 시 골드 +2G & 자석 범위 +25%!" },
+    ];
+
     // POKEBONK STYLE: Wild Alpha Companion Encounters!
     const ALLY_DEFS = [
       { id: "paladin", name: "성기사 가렌",   icon: "🛡️", color: "#60a5fa", cd: 1.1, dmg: 26, style: "nova",  desc: "주변 적 넉백 성광 파동" },
@@ -1042,7 +1052,18 @@
     const miniCanvas = document.getElementById("minimapCanvas");
     const mctx = miniCanvas.getContext("2d");
     let W = window.innerWidth, H = window.innerHeight;
-    function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; }
+    const vigCanvas = document.createElement("canvas");
+    const vctx = vigCanvas.getContext("2d");
+    function rebuildVignette() {
+      vigCanvas.width = W; vigCanvas.height = H;
+      const vig = vctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.max(W, H) * 0.72);
+      vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+      vig.addColorStop(0.7, "rgba(4, 7, 14, 0.16)");
+      vig.addColorStop(1, "rgba(2, 4, 10, 0.58)");
+      vctx.clearRect(0, 0, W, H);
+      vctx.fillStyle = vig; vctx.fillRect(0, 0, W, H);
+    }
+    function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; rebuildVignette(); }
     window.addEventListener("resize", resize);
     resize();
 
@@ -1064,7 +1085,10 @@
     let pointerMove = null;
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
-      if ((e.code === "Space" || e.code === "ShiftLeft") && G && G.running && !G.paused) triggerDash();
+      if ((e.code === "Space" || e.code === "ShiftLeft") && G && G.running && !G.paused) {
+        e.preventDefault();
+        triggerDash();
+      }
       if (e.code === "Digit1" && G && G.running && !G.paused) useConsumable("pot");
       if (e.code === "Digit2" && G && G.running && !G.paused) useConsumable("fury");
       if (e.code === "Digit3" && G && G.running && !G.paused) useConsumable("flash");
@@ -1122,9 +1146,11 @@
         weapons: { [hero.startWeapon]: { lv: 1, cd: 0, evo: false, branch: null } },
         fusions: {}, // 2-weapon Magic Survival Fusions!
         passives: {},
+        perks: new Set(),
         synergies: new Set(),
         revived: false,
-        // Bonk Combo, Fever, Hitstop, Risk Tier, Deep Dive & Pokebonk Allies!
+        shieldReady: false, shieldCd: 0, slowTimer: 0,
+        // Bonk Combo, Fever, Risk Tier, Deep Dive & Pokebonk Allies!
         combo: 0, comboTimer: 0, fever: 0, feverTimer: 0, hitstop: 0,
         riskTier: 0, depth: 1, rerollCost: 25,
         allies: [], allyTimer: 36,
@@ -1311,6 +1337,16 @@
         }
         G.shake = 10; sfx(210, 0.12, "sawtooth", 0.09);
       }
+      // TACTICAL PERK: Lightning Dash!
+      if (G.perks.has("bolt_dash") && G.enemies.length) {
+        for (let i = 0; i < 4; i++) {
+          const e = G.enemies[Math.floor(Math.random() * G.enemies.length)];
+          if (e && !e.dead) {
+            damageEnemy(e, 55 * p.might);
+            G.zones.push({ kind: "bolt", x: e.x, y: e.y, r: 32, life: 0.25, maxLife: 0.25 });
+          }
+        }
+      }
     }
 
     function togglePause() {
@@ -1342,17 +1378,35 @@
       const y = G.p.y + Math.sin(ang) * dist;
       const scale = (1 + (G.t / 60) * 0.52) * G.zone.diff * (1 + G.riskTier * 0.28) * (1 + (G.depth - 1) * 0.55);
       const roll = Math.random();
-      if (roll < 0.18 || (G.zone.id === "spire" && roll < 0.35)) {
+      if (roll < 0.12 || (G.zone.id === "spire" && roll < 0.24)) {
         G.enemies.push({ kind: "cultist", x, y, r: 14, hp: 28 * scale, maxHp: 28 * scale, spd: 86, dmg: 11 * G.zone.diff, color: "#c084fc", xp: 6, hit: 0, shootCd: 1.7 });
-      } else if (roll < 0.30) {
+      } else if (roll < 0.20) {
         G.enemies.push({ kind: "golem", x, y, r: 21, hp: 85 * scale, maxHp: 85 * scale, spd: 72, dmg: 16 * G.zone.diff, color: "#65a30d", xp: 12, hit: 0 });
-      } else if (G.zone.diff >= 1.5 && roll < 0.42) {
-        // Plague Bomber (explodes into poison ring on death!)
+      } else if (roll < 0.28) {
+        // Shielded Skeleton Knight (40% damage reduction!)
+        G.enemies.push({ kind: "shielder", x, y, r: 15, hp: 56 * scale, maxHp: 56 * scale, spd: 82, dmg: 12 * G.zone.diff, color: "#60a5fa", xp: 9, hit: 0 });
+      } else if (roll < 0.36) {
+        // Blinking Wraith Assassin!
+        G.enemies.push({ kind: "wraith", x, y, r: 13, hp: 26 * scale, maxHp: 26 * scale, spd: 122, dmg: 13 * G.zone.diff, color: "#22d3ee", xp: 8, hit: 0, blinkCd: 3.2 });
+      } else if (roll < 0.44) {
+        // Web Weaver Spider (fires slowing web bolt!)
+        G.enemies.push({ kind: "weaver", x, y, r: 13, hp: 30 * scale, maxHp: 30 * scale, spd: 110, dmg: 10 * G.zone.diff, color: "#a855f7", xp: 7, hit: 0, shootCd: 2.2 });
+      } else if (roll < 0.52) {
+        // Abyssal Splitter Slime (splits into 2 mini slimes on death!)
+        G.enemies.push({ kind: "splitter", x, y, r: 17, hp: 44 * scale, maxHp: 44 * scale, spd: 88, dmg: 12 * G.zone.diff, color: "#e879f9", xp: 9, hit: 0 });
+      } else if (roll < 0.59 && G.t > 20) {
+        // Necromancer Summoner (summons skeletons!)
+        G.enemies.push({ kind: "necro", x, y, r: 15, hp: 48 * scale, maxHp: 48 * scale, spd: 74, dmg: 11 * G.zone.diff, color: "#10b981", xp: 12, hit: 0, summonCd: 4.5 });
+      } else if (roll < 0.67) {
+        // Swarm of 4 Crimson Fire Bats!
+        for (let i = 0; i < 4; i++) {
+          G.enemies.push({ kind: "bat", x: x + (Math.random() - 0.5) * 48, y: y + (Math.random() - 0.5) * 48, r: 9, hp: 11 * scale, maxHp: 11 * scale, spd: 162, dmg: 7 * G.zone.diff, color: "#fb7185", xp: 3, hit: 0 });
+        }
+      } else if (G.zone.diff >= 1.5 && roll < 0.75) {
         G.enemies.push({ kind: "bomber", x, y, r: 13, hp: 20 * scale, maxHp: 20 * scale, spd: 128, dmg: 14 * G.zone.diff, color: "#a3e635", xp: 7, hit: 0 });
-      } else if (G.zone.diff >= 2.0 && roll < 0.54) {
-        // Horned Charger (fast heavy rusher!)
+      } else if (G.zone.diff >= 2.0 && roll < 0.83) {
         G.enemies.push({ kind: "charger", x, y, r: 16, hp: 46 * scale, maxHp: 46 * scale, spd: 155, dmg: 15 * G.zone.diff, color: "#ef4444", xp: 9, hit: 0 });
-      } else if (roll < 0.72 || rushPortal) {
+      } else if (roll < 0.91 || rushPortal) {
         G.enemies.push({ kind: "imp", x, y, r: 11, hp: 16 * scale, maxHp: 16 * scale, spd: 145, dmg: 9 * G.zone.diff, color: "#f97316", xp: 4, hit: 0 });
       } else {
         G.enemies.push({ kind: "skel", x, y, r: 13, hp: 24 * scale, maxHp: 24 * scale, spd: 105, dmg: 11 * G.zone.diff, color: "#94a3b8", xp: 5, hit: 0 });
@@ -1392,6 +1446,8 @@
       const isFever = G.feverTimer > 0;
       const isCrit = isFever || Math.random() < (G.p.critChance || 0.05);
       let dmg = isCrit ? rawDmg * 2 : rawDmg;
+      if (e.kind === "shielder") dmg *= 0.6;
+      if (G.perks.has("giant_slayer") && (e.isBoss || e.kind === "golem" || e.kind === "shielder" || e.kind === "charger")) dmg *= 1.4;
       // Magic Survival Synergy: Reaper Execute!
       let executed = false;
       if (!e.isBoss && G.synergies.has("reaper") && e.hp / e.maxHp <= 0.22) {
@@ -1414,7 +1470,7 @@
         if (G.feverTimer <= 0) {
           G.fever = Math.min(100, G.fever + (e.isBoss ? 40 : 4.2));
           if (G.fever >= 100) {
-            G.fever = 100; G.feverTimer = 8.5; G.hitstop = 0.06; G.shake = 14;
+            G.fever = 100; G.feverTimer = 8.5; G.shake = 12;
             document.getElementById("feverBorder").classList.add("active");
             sfx(880, 0.28, "sawtooth", 0.12);
             showToast("🔥 BONK FEVER 발동!! 8.5초간 치명타 100% · 공속 1.8배 · 대시 충격파!!");
@@ -1430,10 +1486,21 @@
           G.gems.push({ kind: "gold", x: e.x + 8, y: e.y, val: Math.round((e.isBoss ? 90 : e.kind === "goblin" ? 65 : 6) * G.zone.diff * goldMult) });
         }
         if (Math.random() < 0.035 || e.isBoss) G.gems.push({ kind: "heal", x: e.x - 8, y: e.y, val: 28 });
+        // Tactical Perk: Corpse Explosion!
+        if (G.perks.has("corpse_boom") && Math.random() < 0.28 && G.zones.length < 36) {
+          G.zones.push({ kind: "blade", x: e.x, y: e.y, r: 85, life: 0.22, maxLife: 0.22, col: "#f97316" });
+          for (const oe of G.enemies) if (!oe.dead && oe !== e && Math.hypot(oe.x - e.x, oe.y - e.y) < 85 + oe.r) damageEnemy(oe, 34 * G.p.might);
+        }
+        // Splitter Slime splits into 2 mini slimes on death!
+        if (e.kind === "splitter" && G.enemies.length < 90) {
+          for (let i = 0; i < 2; i++) {
+            G.enemies.push({ kind: "mini_slime", x: e.x + (i ? 14 : -14), y: e.y, r: 9, hp: e.maxHp * 0.35, maxHp: e.maxHp * 0.35, spd: 138, dmg: e.dmg * 0.7, color: "#f0abfc", xp: 3, hit: 0 });
+          }
+        }
         // Pokebonk Alpha Companion Recruitment!
         if (e.kind === "alpha" && e.allyDef) {
           G.allies.push({ ...e.allyDef, x: e.x, y: e.y, cdTimer: 0.4, angle: Math.random() * Math.PI * 2 });
-          G.hitstop = 0.06; G.shake = 12; sfx(940, 0.26, "sine", 0.11);
+          G.shake = 10; sfx(940, 0.26, "sine", 0.11);
           showToast(`🤝 [${e.allyDef.icon} ${e.allyDef.name}] 영입 성공!! 전투 동료로 합류했습니다!`);
           updateSynBar();
         }
@@ -1450,11 +1517,11 @@
           const item = generateLootItem(lootDiff, e.isBoss || e.kind === "goblin");
           G.lootDrops.push({ x: e.x, y: e.y, item });
         }
-        if (e.kind === "goblin") { G.goblinsKilled++; G.hitstop = 0.05; showToast("💎 황금 고블린 처치! 고급 전리품 폭발!"); }
+        if (e.kind === "goblin") { G.goblinsKilled++; showToast("💎 황금 고블린 처치! 고급 전리품 폭발!"); }
         if (e.isBoss) {
-          G.boss = null; G.bossesKilled++; G.hitstop = 0.08;
+          G.boss = null; G.bossesKilled++;
           document.getElementById("bossBar").classList.remove("show");
-          G.shake = 16; sfx(680, 0.3, "sine", 0.11);
+          G.shake = 14; sfx(680, 0.3, "sine", 0.11);
           showToast("💎 보스 격파! 고급 전리품이 드랍되었습니다!");
         }
       }
@@ -1463,6 +1530,12 @@
     function damagePlayer(rawDmg) {
       const p = G.p;
       if (p.invuln > 0) return;
+      if (G.shieldReady) {
+        G.shieldReady = false; G.shieldCd = 10; p.invuln = 0.65;
+        G.zones.push({ kind: "aegis", x: p.x, y: p.y, r: 95, life: 0.3, maxLife: 0.3, col: "#38bdf8" });
+        sfx(780, 0.14, "sine", 0.09); showToast("🛡️ 비전 보호막이 피해를 완전 무효화했습니다!");
+        return;
+      }
       const dmg = Math.max(2, rawDmg - p.armor);
       p.hp = Math.max(0, p.hp - dmg);
       p.invuln = 0.55; G.shake = 9;
@@ -1529,6 +1602,14 @@
           const lv = G.passives[ps.id] || 0;
           if (lv < 5) pool.push({ type: "passive", id: ps.id, baseTitle: `${ps.icon} ${ps.name}`, baseDesc: ps.desc });
         });
+        // Add Tactical Perks & Special Bonk Gamble/Utility Cards!
+        TACTICAL_PERKS.forEach((pk) => {
+          if (!G.perks.has(pk.id)) pool.push({ type: "perk", perk: pk });
+        });
+        if (Math.random() < 0.45) pool.push({ type: "gamble_box" });
+        if (Math.random() < 0.35) pool.push({ type: "blood_pact" });
+        if (G.allies.length < 2 && Math.random() < 0.3) pool.push({ type: "recruit_ally" });
+
         const shuffled = pool.sort(() => Math.random() - 0.5);
         while (choices.length < 3 && shuffled.length) {
           const item = shuffled.shift();
@@ -1543,13 +1624,34 @@
               badge: `[${rar.label}] ${item.isNew ? "NEW" : `+${gain} LV`}`,
               cardClass: rar.key !== "common" ? `rar-${rar.key}` : "",
             });
-          } else if (ob.kind === "totem") {
-            G.riskTier += 1;
-            for (let i = 0; i < 5; i++) spawnEnemy(true);
-            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
-            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
-            updateSynBar();
-            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
+          } else if (item.type === "perk") {
+            choices.push({
+              type: "perk", perk: item.perk,
+              title: `${item.perk.icon} [특성] ${item.perk.name}`,
+              desc: item.perk.desc,
+              badge: "⚡ 전술 특성", cardClass: "rar-epic",
+            });
+          } else if (item.type === "gamble_box") {
+            choices.push({
+              type: "gamble_box",
+              title: "🎁 밀수 보물 상자",
+              desc: "즉시 고급 전리품 1개 배낭 지급 + 골드 +45G!",
+              badge: "🎲 보너스", cardClass: "rar-rare",
+            });
+          } else if (item.type === "blood_pact") {
+            choices.push({
+              type: "blood_pact",
+              title: "🔥 광폭의 서약 (하이리스크)",
+              desc: "최대 HP -15% 대신 공격력 +35% & 치명타 +15% 영구 증가!",
+              badge: "☠️ 금단의 거래", cardClass: "rar-legendary",
+            });
+          } else if (item.type === "recruit_ally") {
+            choices.push({
+              type: "recruit_ally",
+              title: "🤝 용병 소집령",
+              desc: "즉시 AI 전투 동료 1명을 소환해 옆에서 함께 싸우게 합니다!",
+              badge: "💚 동료 영입", cardClass: "rar-rare",
+            });
           } else {
             const lv = G.passives[item.id] || 0;
             choices.push({
@@ -1618,13 +1720,30 @@
             if (c.id === "crit") G.p.critChance += 0.14 * m;
             if (c.id === "luck") G.p.luckLv += 1;
             checkSynergies();
-          } else if (ob.kind === "totem") {
-            G.riskTier += 1;
-            for (let i = 0; i < 5; i++) spawnEnemy(true);
-            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
-            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
+          } else if (c.type === "perk") {
+            G.perks.add(c.perk.id);
+            if (c.perk.id === "energy_shield") G.shieldReady = true;
+            if (c.perk.id === "midas_xp") G.p.magnet *= 1.25;
+            showToast(`⚡ 전술 특성 획득: ${c.perk.icon} ${c.perk.name}!`);
             updateSynBar();
-            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
+          } else if (c.type === "gamble_box") {
+            const item = generateLootItem(G.zone.diff + 0.4, true);
+            G.gold += 45;
+            if (G.bag.length < G.bagCap) { G.bag.push(item); updateBagHud(); showToast(`🎁 획득: [${RARITY[item.rar].label}] ${item.name} + 45G!`); }
+            else { G.gold += item.val; showToast(`🎁 배낭 가득 → ${item.name} 환급 (+${item.val + 45}G)!`); }
+          } else if (c.type === "blood_pact") {
+            G.p.maxHp = Math.max(40, Math.round(G.p.maxHp * 0.85));
+            G.p.hp = Math.min(G.p.hp, G.p.maxHp);
+            G.p.might *= 1.35; G.p.critChance += 0.15;
+            showToast("🔥 광폭의 서약 체결! 공격력 +35% · 치명타 +15%!");
+          } else if (c.type === "recruit_ally") {
+            const poolA = ALLY_DEFS.filter((a) => !G.allies.some((x) => x.id === a.id));
+            if (poolA.length) {
+              const def = poolA[Math.floor(Math.random() * poolA.length)];
+              G.allies.push({ ...def, x: G.p.x + 40, y: G.p.y, cdTimer: 0.4, angle: Math.random() * Math.PI * 2 });
+              showToast(`🤝 동료 합류: ${def.icon} ${def.name}!`);
+              updateSynBar();
+            }
           } else { G.p.hp = Math.min(G.p.maxHp, G.p.hp + 50); G.gold += 60; }
           updateWeaponsBar();
           document.getElementById("levelOverlay").classList.remove("show");
@@ -1706,13 +1825,6 @@
           if (META.stash.length < 24) {
             META.stash.push(it);
             lines.push(`<div style="color:${RARITY[it.rar].color}">✅ 생환 획득: [${RARITY[it.rar].label}] ${it.icon} ${it.name} (${it.statTxt})</div>`);
-          } else if (ob.kind === "totem") {
-            G.riskTier += 1;
-            for (let i = 0; i < 5; i++) spawnEnemy(true);
-            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
-            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
-            updateSynBar();
-            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
           } else {
             META.gold += it.val; earnedGold += it.val;
             lines.push(`<div style="color:var(--gold2)">🪙 창고 가득 → 자동 판매: ${it.name} (+${it.val}G)</div>`);
@@ -1732,13 +1844,6 @@
             if (META.stash.length < 24) META.stash.push(it);
             else META.gold += it.val;
             lines.push(`<div style="color:#38bdf8">🔒 보안 파우치 보호 성공: [${RARITY[it.rar].label}] ${it.icon} ${it.name}</div>`);
-          } else if (ob.kind === "totem") {
-            G.riskTier += 1;
-            for (let i = 0; i < 5; i++) spawnEnemy(true);
-            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
-            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
-            updateSynBar();
-            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
           } else {
             lines.push(`<div style="color:#f87171">💀 손실됨: [${RARITY[it.rar].label}] ${it.icon} ${it.name}</div>`);
           }
@@ -1750,13 +1855,6 @@
           if (!eq) return;
           if (G.insured && Math.random() < 0.7) {
             lines.push(`<div style="color:var(--good)">🛡️ 보험 회수 성공: ${eq.icon} ${eq.name}</div>`);
-          } else if (ob.kind === "totem") {
-            G.riskTier += 1;
-            for (let i = 0; i < 5; i++) spawnEnemy(true);
-            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
-            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
-            updateSynBar();
-            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
           } else {
             META.loadout[slot] = null;
             lines.push(`<div style="color:#ef4444;font-weight:800">💥 장착 장비 영구 손실: ${eq.icon} ${eq.name}</div>`);
@@ -2050,10 +2148,29 @@
       if (p.invuln > 0) p.invuln -= dt;
       if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
       if (p.furyTimer > 0) p.furyTimer = Math.max(0, p.furyTimer - dt);
+      if (G.slowTimer > 0) G.slowTimer = Math.max(0, G.slowTimer - dt);
+      // Energy Shield Perk Recharge
+      if (G.perks.has("energy_shield") && !G.shieldReady) {
+        G.shieldCd -= dt;
+        if (G.shieldCd <= 0) { G.shieldReady = true; sfx(720, 0.08, "sine", 0.05); }
+      }
+      // Permanent Frost Aura Perk
+      if (G.perks.has("frost_aura")) {
+        G.frostAuraTick = (G.frostAuraTick || 0) - dt;
+        if (G.frostAuraTick <= 0) {
+          G.frostAuraTick = 0.45;
+          for (const e of G.enemies) {
+            if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 145 + e.r) {
+              e.freeze = Math.max(e.freeze || 0, 1.1);
+              damageEnemy(e, 9 * p.might);
+            }
+          }
+        }
+      }
 
-      // Weight Penalty from Tarkov Backpack (+speed during Fury or BONK FEVER!)
+      // Weight Penalty from Tarkov Backpack (+speed during Fury or BONK FEVER, -30% when webbed!)
       const weightMult = Math.max(0.82, 1 - G.bag.length * 0.022);
-      const curSpd = p.baseSpd * weightMult * (p.furyTimer > 0 ? 1.3 : 1) * (G.feverTimer > 0 ? 1.25 : 1);
+      const curSpd = p.baseSpd * weightMult * (p.furyTimer > 0 ? 1.3 : 1) * (G.feverTimer > 0 ? 1.25 : 1) * (G.slowTimer > 0 ? 0.7 : 1);
 
       if (p.dashTimer > 0) {
         p.dashTimer -= dt; p.x += p.dashVx * dt; p.y += p.dashVy * dt;
@@ -2139,14 +2256,7 @@
             if (Math.random() < 0.5) {
               p.might *= 1.18;
               showToast("⛩️ 고대 제단의 축복! 공격력 +18% 영구 증가!");
-            } else if (ob.kind === "totem") {
-            G.riskTier += 1;
-            for (let i = 0; i < 5; i++) spawnEnemy(true);
-            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
-            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
-            updateSynBar();
-            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
-          } else {
+            } else {
               p.hp = p.maxHp;
               showToast("⛩️ 고대 제단의 축복! 체력 100% 완전 회복!");
             }
@@ -2181,13 +2291,6 @@
             sfx(780, 0.09, "triangle", 0.08);
             showToast(`🎒 획득: [${RARITY[ld.item.rar].label}] ${ld.item.icon} ${ld.item.name}`);
             updateBagHud();
-          } else if (ob.kind === "totem") {
-            G.riskTier += 1;
-            for (let i = 0; i < 5; i++) spawnEnemy(true);
-            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
-            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
-            updateSynBar();
-            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
           } else {
             // Auto-swap if dropped item is worth MORE than cheapest non-secure item!
             const minIdx = G.bag.reduce((mi, x, i, arr) => x.val < arr[mi].val ? i : mi, 0);
@@ -2203,10 +2306,10 @@
       }
       G.lootDrops = G.lootDrops.filter((d) => !d.picked);
 
-      // Horde Spawn
+      // Horde Spawn (capped at 95 for crisp readability & locked 60 FPS!)
       G.spawnTimer -= dt;
-      if (G.spawnTimer <= 0 && G.enemies.length < 130) {
-        G.spawnTimer = Math.max(0.16, 0.72 - (G.t / 60) * 0.12);
+      if (G.spawnTimer <= 0 && G.enemies.length < 95) {
+        G.spawnTimer = Math.max(0.22, 0.78 - (G.t / 60) * 0.12);
         spawnEnemy(false);
       }
 
@@ -2274,12 +2377,37 @@
           e.y -= Math.sin(ang) * e.spd * spdMult * dt;
           continue;
         }
-        if (e.kind !== "cultist" || dist > 200) { e.x += Math.cos(ang) * e.spd * spdMult * dt; e.y += Math.sin(ang) * e.spd * spdMult * dt; }
+        if ((e.kind !== "cultist" && e.kind !== "weaver" && e.kind !== "necro") || dist > 210) {
+          e.x += Math.cos(ang) * e.spd * spdMult * dt; e.y += Math.sin(ang) * e.spd * spdMult * dt;
+        }
         if (e.kind === "cultist") {
           e.shootCd -= dt * spdMult;
-          if (e.shootCd <= 0 && dist < 460 && G.eBullets.length < 170) {
+          if (e.shootCd <= 0 && dist < 460 && G.eBullets.length < 160) {
             e.shootCd = 2.3;
-            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195, r: 5.5, dmg: Math.round(10 * G.zone.diff), col: "#e879f9", life: 3.2 });
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195, r: 6, dmg: Math.round(10 * G.zone.diff), col: "#e879f9", life: 3.2 });
+          }
+        } else if (e.kind === "weaver") {
+          e.shootCd -= dt * spdMult;
+          if (e.shootCd <= 0 && dist < 420 && G.eBullets.length < 160) {
+            e.shootCd = 2.6;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 215, vy: Math.sin(ang) * 215, r: 6.5, dmg: Math.round(8 * G.zone.diff), col: "#a855f7", slow: true, life: 2.8 });
+          }
+        } else if (e.kind === "wraith") {
+          e.blinkCd -= dt * spdMult;
+          if (e.blinkCd <= 0 && dist > 110 && dist < 440) {
+            e.blinkCd = 3.6;
+            const ba = Math.random() * Math.PI * 2;
+            e.x = p.x + Math.cos(ba) * 135; e.y = p.y + Math.sin(ba) * 135;
+            spawnBurst(e.x, e.y, "#22d3ee", 5, 80);
+          }
+        } else if (e.kind === "necro") {
+          e.summonCd -= dt * spdMult;
+          if (e.summonCd <= 0 && G.enemies.length < 90) {
+            e.summonCd = 5.2;
+            for (let i = 0; i < 2; i++) {
+              G.enemies.push({ kind: "skel", x: e.x + (i ? 22 : -22), y: e.y + 10, r: 12, hp: 18 * G.zone.diff, maxHp: 18 * G.zone.diff, spd: 110, dmg: 9 * G.zone.diff, color: "#94a3b8", xp: 3, hit: 0 });
+            }
+            spawnBurst(e.x, e.y, "#10b981", 6, 90);
           }
         }
         if (e.isBoss) fireBossBullets(e, dt);
@@ -2289,7 +2417,11 @@
 
       for (const eb of G.eBullets) {
         eb.x += eb.vx * dt; eb.y += eb.vy * dt; eb.life -= dt;
-        if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.r + p.r - 4) { eb.life = 0; damagePlayer(eb.dmg); }
+        if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.r + p.r - 4) {
+          eb.life = 0;
+          if (eb.slow) { G.slowTimer = 1.8; showToast("🕸️ 거미줄에 걸려 이동속도 감소!"); }
+          damagePlayer(eb.dmg);
+        }
       }
       G.eBullets = G.eBullets.filter((b) => b.life > 0);
 
@@ -2311,6 +2443,7 @@
           g.picked = true;
           if (g.kind === "xp") {
             G.xp += g.val;
+            if (G.perks.has("midas_xp")) G.gold += 2;
             if (!leveledThisFrame && G.xp >= G.xpNext) {
               leveledThisFrame = true;
               G.xp -= G.xpNext; G.lv += 1; G.xpNext = Math.round(G.xpNext * 1.32 + 12);
@@ -2387,7 +2520,52 @@
           mctx.strokeStyle = "#fde047"; mctx.lineWidth = 1.5; mctx.stroke();
         } else if (e.kind === "goblin") {
           mctx.fillStyle = "#fde047"; mctx.beginPath(); mctx.arc(m.x, m.y, 4, 0, Math.PI * 2); mctx.fill();
-        } else if (e.kind === "alpha") {
+        } else if (e.kind === "wraith") {
+        // Spectral Blinking Wraith Assassin (translucent cyan cloak + twin daggers)
+        ctx.globalAlpha = 0.82;
+        ctx.fillStyle = hit ? "#fff" : "#083344";
+        ctx.beginPath(); ctx.moveTo(0, -e.r - 5); ctx.lineTo(e.r, e.r); ctx.lineTo(0, e.r - 4); ctx.lineTo(-e.r, e.r); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = "#ecfeff"; ctx.fillRect(-4, -5, 3, 2.2); ctx.fillRect(1.5, -5, 3, 2.2);
+        ctx.globalAlpha = 1;
+      } else if (e.kind === "shielder") {
+        // Armored Skeleton Knight with Massive Iron Tower Shield!
+        ctx.fillStyle = "#1e3a8a"; ctx.beginPath(); ctx.roundRect(-11, -4, 22, 16, 4); ctx.fill();
+        ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.arc(0, -7, 8, 0, Math.PI * 2); ctx.fill();
+        // Big Front Tower Shield
+        ctx.fillStyle = hit ? "#fff" : "#64748b";
+        ctx.beginPath(); ctx.roundRect(facing * 4 - 6, -10, 12, 22, 3); ctx.fill();
+        ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 2.2; ctx.stroke();
+      } else if (e.kind === "weaver") {
+        // Venomous Purple Web Spider (8 legs + glowing eyes)
+        ctx.strokeStyle = "#581c87"; ctx.lineWidth = 2;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath(); ctx.moveTo(-6, i * 3); ctx.lineTo(-16, i * 7 - 2);
+          ctx.moveTo(6, i * 3); ctx.lineTo(16, i * 7 - 2); ctx.stroke();
+        }
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, e.r * 0.85, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#f5d0fe"; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = "#fde047"; ctx.fillRect(-4, -3, 2, 2); ctx.fillRect(0, -4, 2, 2); ctx.fillRect(3, -3, 2, 2);
+      } else if (e.kind === "splitter" || e.kind === "mini_slime") {
+        // Translucent Abyssal Splitter Slime with Glowing Nucleus
+        const sq = Math.sin(t * 14 + e.x) * 2;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, 2, e.r + sq, e.r - sq * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fdf4ff"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#4a044e"; ctx.beginPath(); ctx.arc(0, 1, e.r * 0.42, 0, Math.PI * 2); ctx.fill();
+      } else if (e.kind === "bat") {
+        // Fast Swarm Fire Bat
+        const fl = Math.sin(t * 28 + e.x) * 6;
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-14, -7 + fl); ctx.lineTo(-7, 4); ctx.lineTo(0, 2); ctx.lineTo(7, 4); ctx.lineTo(14, -7 + fl); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fef08a"; ctx.fillRect(-3, -2, 2, 2); ctx.fillRect(1, -2, 2, 2);
+      } else if (e.kind === "necro") {
+        // Emerald Necromancer with Skull Staff
+        ctx.fillStyle = hit ? "#fff" : "#064e3b";
+        ctx.beginPath(); ctx.moveTo(0, -e.r - 8); ctx.lineTo(e.r, e.r); ctx.lineTo(-e.r, e.r); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.fillStyle = "#6ee7b7"; ctx.fillRect(-4, -5, 2.5, 2.5); ctx.fillRect(1.5, -5, 2.5, 2.5);
+        ctx.fillStyle = "#a7f3d0"; ctx.beginPath(); ctx.arc(facing * 15, -10, 4.5, 0, Math.PI * 2); ctx.fill();
+      } else if (e.kind === "alpha") {
           mctx.fillStyle = "#4ade80"; mctx.beginPath(); mctx.arc(m.x, m.y, 4.2, 0, Math.PI * 2); mctx.fill();
         } else if (!m.out) {
           mctx.fillStyle = "rgba(248, 113, 113, 0.55)"; mctx.fillRect(m.x - 1, m.y - 1, 2, 2);
@@ -2457,10 +2635,23 @@
 
       ctx.save();
       ctx.translate(p.x, p.y);
+      // High-Visibility Hero Locator Ring (Always spot yourself instantly!)
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.55)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 14, 18, 8, 0, 0, Math.PI * 2); ctx.stroke();
+      // Permanent Frost Aura Ring
+      if (G.perks.has("frost_aura")) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.25)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 145, 0, Math.PI * 2); ctx.stroke();
+      }
+      // Energy Shield Bubble
+      if (G.shieldReady) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.85)"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.stroke();
+      }
       // Fury Serum Aura
       if (p.furyTimer > 0) {
-        ctx.strokeStyle = "rgba(249,115,22,0.75)"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(0, 0, 22 + Math.sin(t * 20) * 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(249,115,22,0.85)"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, 27 + Math.sin(t * 20) * 3, 0, Math.PI * 2); ctx.stroke();
       }
       // Ground drop shadow
       ctx.fillStyle = "rgba(0,0,0,0.45)";
@@ -2665,6 +2856,51 @@
         ctx.fillStyle = "#fde047"; ctx.fillRect(-6, -5, 4, 3); ctx.fillRect(2, -5, 4, 3);
         ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(0, 4, 3.5, 0, Math.PI * 2); ctx.stroke();
+      } else if (e.kind === "wraith") {
+        // Spectral Blinking Wraith Assassin (translucent cyan cloak + twin daggers)
+        ctx.globalAlpha = 0.82;
+        ctx.fillStyle = hit ? "#fff" : "#083344";
+        ctx.beginPath(); ctx.moveTo(0, -e.r - 5); ctx.lineTo(e.r, e.r); ctx.lineTo(0, e.r - 4); ctx.lineTo(-e.r, e.r); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = "#ecfeff"; ctx.fillRect(-4, -5, 3, 2.2); ctx.fillRect(1.5, -5, 3, 2.2);
+        ctx.globalAlpha = 1;
+      } else if (e.kind === "shielder") {
+        // Armored Skeleton Knight with Massive Iron Tower Shield!
+        ctx.fillStyle = "#1e3a8a"; ctx.beginPath(); ctx.roundRect(-11, -4, 22, 16, 4); ctx.fill();
+        ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.arc(0, -7, 8, 0, Math.PI * 2); ctx.fill();
+        // Big Front Tower Shield
+        ctx.fillStyle = hit ? "#fff" : "#64748b";
+        ctx.beginPath(); ctx.roundRect(facing * 4 - 6, -10, 12, 22, 3); ctx.fill();
+        ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 2.2; ctx.stroke();
+      } else if (e.kind === "weaver") {
+        // Venomous Purple Web Spider (8 legs + glowing eyes)
+        ctx.strokeStyle = "#581c87"; ctx.lineWidth = 2;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath(); ctx.moveTo(-6, i * 3); ctx.lineTo(-16, i * 7 - 2);
+          ctx.moveTo(6, i * 3); ctx.lineTo(16, i * 7 - 2); ctx.stroke();
+        }
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, e.r * 0.85, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#f5d0fe"; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = "#fde047"; ctx.fillRect(-4, -3, 2, 2); ctx.fillRect(0, -4, 2, 2); ctx.fillRect(3, -3, 2, 2);
+      } else if (e.kind === "splitter" || e.kind === "mini_slime") {
+        // Translucent Abyssal Splitter Slime with Glowing Nucleus
+        const sq = Math.sin(t * 14 + e.x) * 2;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, 2, e.r + sq, e.r - sq * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fdf4ff"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#4a044e"; ctx.beginPath(); ctx.arc(0, 1, e.r * 0.42, 0, Math.PI * 2); ctx.fill();
+      } else if (e.kind === "bat") {
+        // Fast Swarm Fire Bat
+        const fl = Math.sin(t * 28 + e.x) * 6;
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-14, -7 + fl); ctx.lineTo(-7, 4); ctx.lineTo(0, 2); ctx.lineTo(7, 4); ctx.lineTo(14, -7 + fl); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fef08a"; ctx.fillRect(-3, -2, 2, 2); ctx.fillRect(1, -2, 2, 2);
+      } else if (e.kind === "necro") {
+        // Emerald Necromancer with Skull Staff
+        ctx.fillStyle = hit ? "#fff" : "#064e3b";
+        ctx.beginPath(); ctx.moveTo(0, -e.r - 8); ctx.lineTo(e.r, e.r); ctx.lineTo(-e.r, e.r); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.fillStyle = "#6ee7b7"; ctx.fillRect(-4, -5, 2.5, 2.5); ctx.fillRect(1.5, -5, 2.5, 2.5);
+        ctx.fillStyle = "#a7f3d0"; ctx.beginPath(); ctx.arc(facing * 15, -10, 4.5, 0, Math.PI * 2); ctx.fill();
       } else if (e.kind === "alpha") {
         // Pokebonk Wild Alpha Hero Encounter with Emerald Aura + Mini HP Bar!
         ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3;
@@ -2720,12 +2956,12 @@
       ctx.scale(camZoom, camZoom);
       ctx.translate(-p.x, -p.y);
 
-      // 1) Nano Banana Seamless Painted Floor Texture (Zoom-aware!)
+      // 1) Nano Banana Seamless Painted Floor Texture (Calmer dark tint for razor-sharp entity readability!)
       const pat = FLOOR_PATTERNS[G.zone.floor || G.zone.id];
       if (pat) {
         ctx.fillStyle = pat;
         ctx.fillRect(p.x - vw / 2 - 60, p.y - vh / 2 - 60, vw + 120, vh + 120);
-        ctx.fillStyle = "rgba(6, 9, 16, 0.36)";
+        ctx.fillStyle = "rgba(6, 9, 18, 0.56)";
         ctx.fillRect(p.x - vw / 2 - 60, p.y - vh / 2 - 60, vw + 120, vh + 120);
       } else {
         const tile = 84;
@@ -2808,33 +3044,29 @@
         ctx.restore();
       }
 
-      // 5) Weapon VFX Zones (Crescent Slash, Layered Lava, Jagged Lightning)
+      // 5) Weapon VFX Zones (Clean, Translucent & Zero Per-Frame Gradients for 60 FPS Clarity!)
       for (const z of G.zones) {
         const a = z.life / z.maxLife;
         ctx.save();
         if (z.kind === "fire") {
-          const fg = ctx.createRadialGradient(z.x, z.y, 4, z.x, z.y, z.r);
-          fg.addColorStop(0, `rgba(254,215,170,${0.42 * a})`); fg.addColorStop(0.6, `rgba(249,115,22,${0.32 * a})`); fg.addColorStop(1, "rgba(220,38,38,0)");
-          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(234, 88, 12, ${0.22 * a})`;
+          ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = `rgba(251, 146, 60, ${0.55 * a})`; ctx.lineWidth = 2; ctx.stroke();
         } else if (z.kind === "blade") {
-          ctx.strokeStyle = z.col; ctx.globalAlpha = a * 0.92; ctx.lineWidth = 14 * a;
+          ctx.strokeStyle = z.col; ctx.globalAlpha = a * 0.78; ctx.lineWidth = 10 * a;
           ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke();
-          ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(z.x, z.y, z.r - 4, 0, Math.PI * 2); ctx.stroke();
         } else if (z.kind === "bolt") {
-          ctx.strokeStyle = "#e0f2fe"; ctx.globalAlpha = a; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(z.x, z.y - 260); ctx.lineTo(z.x + 14, z.y - 150); ctx.lineTo(z.x - 12, z.y - 70); ctx.lineTo(z.x, z.y); ctx.stroke();
-          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#e0f2fe"; ctx.globalAlpha = a; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(z.x, z.y - 240); ctx.lineTo(z.x + 12, z.y - 130); ctx.lineTo(z.x - 10, z.y - 60); ctx.lineTo(z.x, z.y); ctx.stroke();
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (1.2 - a * 0.4), 0, Math.PI * 2); ctx.stroke();
         } else if (z.kind === "frost") {
-          const fr = ctx.createRadialGradient(z.x, z.y, 10, z.x, z.y, z.r);
-          fr.addColorStop(0, `rgba(186,230,253,${0.12 * a})`); fr.addColorStop(1, `rgba(56,189,248,${0.48 * a})`);
-          ctx.fillStyle = fr; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (1.1 - a * 0.25), 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "#e0f2fe"; ctx.globalAlpha = a; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = `rgba(56, 189, 248, ${0.18 * a})`;
+          ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (1.1 - a * 0.25), 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#bae6fd"; ctx.globalAlpha = a * 0.85; ctx.lineWidth = 2.5; ctx.stroke();
         } else if (z.kind === "aegis") {
-          ctx.strokeStyle = z.col; ctx.globalAlpha = a * 0.9; ctx.lineWidth = 10 * a;
+          ctx.strokeStyle = z.col; ctx.globalAlpha = a * 0.82; ctx.lineWidth = 8 * a;
           ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (1.15 - a * 0.35), 0, Math.PI * 2); ctx.stroke();
-          ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke();
         }
         ctx.restore();
       }
@@ -2922,36 +3154,32 @@
         ctx.restore();
       }
 
-      // 11) Glowing Bullet-Hell Enemy Projectiles
+      // 11) High-Contrast Unmistakable Enemy Projectiles (Dark Outline + Neon Core + Bright Center!)
       for (const eb of G.eBullets) {
-        ctx.fillStyle = eb.col; ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r * 1.7, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 1; ctx.fillStyle = eb.col; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r * 0.48, 0, Math.PI * 2); ctx.fill();
+        if (Math.abs(eb.x - p.x) > cullX || Math.abs(eb.y - p.y) > cullY) continue;
+        ctx.fillStyle = "#090d16"; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r + 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = eb.col; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r * 0.48, 0, Math.PI * 2); ctx.fill();
       }
 
       // 12) Impact & Explosion Particles
       for (const pt of G.particles) {
-        ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
         ctx.fillStyle = pt.col; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
       }
 
-      // 13) Damage Numbers
+      // 13) Fast, Clean Damage Numbers (No slow strokeText!)
       ctx.font = "900 13px sans-serif"; ctx.textAlign = "center";
       for (const dn of G.dmgNums) {
-        ctx.fillStyle = dn.col; ctx.globalAlpha = Math.max(0, dn.life * 1.8);
-        ctx.strokeStyle = "#000"; ctx.lineWidth = 2.5; ctx.strokeText(dn.text, dn.x, dn.y);
-        ctx.fillText(dn.text, dn.x, dn.y);
+        ctx.globalAlpha = Math.max(0, dn.life * 1.8);
+        ctx.fillStyle = "#000"; ctx.fillText(dn.text, dn.x + 1.2, dn.y + 1.2);
+        ctx.fillStyle = dn.col; ctx.fillText(dn.text, dn.x, dn.y);
       }
       ctx.globalAlpha = 1;
       ctx.restore();
 
-      // 14) Atmospheric Torchlight Radial Vignette (Screen Space!)
-      const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.24, W / 2, H / 2, Math.max(W, H) * 0.72);
-      vig.addColorStop(0, "rgba(245, 180, 90, 0.04)");
-      vig.addColorStop(0.65, "rgba(5, 8, 15, 0.16)");
-      vig.addColorStop(1, "rgba(3, 5, 10, 0.68)");
-      ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+      // 14) Cached Atmospheric Vignette (Zero per-frame gradient allocations!)
+      ctx.drawImage(vigCanvas, 0, 0);
 
       // 15) Directional Arrow to Open Extraction Portal
       if (G.portal) {
@@ -2972,12 +3200,20 @@
 
     let lastTs = performance.now();
     function loop(ts) {
+      requestAnimationFrame(loop);
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
-      update(dt);
-      draw();
-      requestAnimationFrame(loop);
+      try {
+        update(dt);
+        draw();
+      } catch (err) {
+        console.error("Loop error recovered:", err);
+      }
     }
+    // Blur all buttons on click so Spacebar (Dash) never accidentally re-triggers HUD buttons!
+    document.addEventListener("click", (e) => {
+      if (e.target && e.target.closest && e.target.closest("button")) e.target.closest("button").blur();
+    });
 
     document.getElementById("btnStartRun").onclick = startRaid;
     document.getElementById("btnReturnTitle").onclick = () => {
