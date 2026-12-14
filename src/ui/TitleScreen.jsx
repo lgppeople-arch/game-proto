@@ -128,10 +128,10 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
           </a>
 
           <a className="aaa-menu-btn" href="./survivors.html" style={{ textDecoration: "none" }}>
-            <span className="aaa-menu-ic">⚡</span>
+            <span className="aaa-menu-ic">🌀</span>
             <span className="aaa-menu-copy">
-              <b>신작 액션 · 심연의 생존자 (Abyss Survivors)</b>
-              <small>6종족 뱀서라이크 × 보스 탄막 회피 액션</small>
+              <b>신작 액션 · 심연 탈출 (뱀서 × 타르코프)</b>
+              <small>배낭 파밍 · 보안 파우치 · 8초 탈출 포탈 수성전</small>
             </span>
             <ChevronRight size={16} className="aaa-menu-arrow" />
           </a>
