@@ -250,6 +250,28 @@
       border-radius: 10px; padding: 10px; font-size: 11.5px; line-height: 1.45;
     }
     .codex-card.unlocked { border-color: #fde047; background: rgba(66,42,10,0.45); }
+
+    /* TACTICAL MINIMAP & ZOOM CONTROLS */
+    .minimap-wrap {
+      position: fixed; bottom: 12px; right: 12px; z-index: 24;
+      display: none; flex-direction: column; align-items: flex-end; gap: 5px;
+    }
+    .minimap-canvas {
+      width: 156px; height: 156px; border-radius: 12px;
+      background: rgba(8, 12, 22, 0.9);
+      border: 1.5px solid rgba(229, 185, 92, 0.55);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.72);
+    }
+    .zoom-bar {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(10, 14, 24, 0.9); border: 1px solid var(--border);
+      border-radius: 8px; padding: 3px 6px; font-size: 10.5px; font-weight: 800; color: var(--gold2);
+    }
+    .zoom-bar button {
+      background: #1e293b; border: 1px solid rgba(255,255,255,0.18); color: #fff;
+      border-radius: 5px; padding: 1px 7px; font-size: 11px; font-weight: 900; cursor: pointer;
+    }
+    .zoom-bar button:hover { border-color: var(--gold); color: var(--gold2); }
   </style>
 </head>
 <body>
@@ -307,12 +329,24 @@
     <button class="cons-btn" id="btnUseFlash">[3] 💣섬광 <b id="cntFlash">0</b></button>
   </div>
   <div class="weapons-bar" id="weaponsBar"></div>
-  <div class="bag-hud" id="bagHud" style="display:none">
+  <div class="bag-hud" id="bagHud" style="display:none;right:178px">
     <div class="bag-hud-head">
       <span id="bagCapText">🎒 배낭 0/6 (🔒파우치 1)</span>
       <span id="bagWeightText" style="color:var(--muted)">무게 -0%</span>
     </div>
     <div class="bag-pills" id="bagPills"></div>
+  </div>
+
+  <!-- TACTICAL MINIMAP & ZOOM CONTROLS -->
+  <div class="minimap-wrap" id="minimapWrap">
+    <canvas class="minimap-canvas" id="minimapCanvas" width="156" height="156"></canvas>
+    <div class="zoom-bar">
+      <span>🔍</span>
+      <button id="btnZoomOut" title="축소 (-)">−</button>
+      <span id="zoomTxt" style="min-width:34px;text-align:center">100%</span>
+      <button id="btnZoomIn" title="확대 (+)">+</button>
+      <button id="btnZoomReset" title="기본 배율">1x</button>
+    </div>
   </div>
 
   <!-- HIDEOUT / STASH / ZONE SELECT OVERLAY -->
@@ -482,9 +516,12 @@
     // 1. AUDIO, TOAST & PERSISTENT HIDEOUT STASH
     // =========================================================================
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let actx = null, muted = false;
+    let actx = null, muted = false, lastSfxAt = 0;
     function sfx(freq, dur = 0.06, type = "triangle", vol = 0.06) {
       if (muted) return;
+      const now = performance.now();
+      if (now - lastSfxAt < 35) return; // Throttle WebAudio to prevent node-flood stutter!
+      lastSfxAt = now;
       try {
         if (!actx) actx = new AudioCtx();
         const o = actx.createOscillator(), g = actx.createGain();
@@ -1002,10 +1039,26 @@
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
+    const miniCanvas = document.getElementById("minimapCanvas");
+    const mctx = miniCanvas.getContext("2d");
     let W = window.innerWidth, H = window.innerHeight;
     function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; }
     window.addEventListener("resize", resize);
     resize();
+
+    let camZoom = 1.0, targetZoom = 1.0;
+    function setZoom(z) {
+      targetZoom = Math.max(0.55, Math.min(1.65, z));
+      document.getElementById("zoomTxt").textContent = `${Math.round(targetZoom * 100)}%`;
+    }
+    canvas.addEventListener("wheel", (e) => {
+      if (!G || !G.running) return;
+      e.preventDefault();
+      setZoom(targetZoom + (e.deltaY < 0 ? 0.1 : -0.1));
+    }, { passive: false });
+    document.getElementById("btnZoomIn").onclick = () => setZoom(targetZoom + 0.15);
+    document.getElementById("btnZoomOut").onclick = () => setZoom(targetZoom - 0.15);
+    document.getElementById("btnZoomReset").onclick = () => setZoom(1.0);
 
     const keys = {};
     let pointerMove = null;
@@ -1015,6 +1068,8 @@
       if (e.code === "Digit1" && G && G.running && !G.paused) useConsumable("pot");
       if (e.code === "Digit2" && G && G.running && !G.paused) useConsumable("fury");
       if (e.code === "Digit3" && G && G.running && !G.paused) useConsumable("flash");
+      if ((e.code === "Equal" || e.code === "NumpadAdd") && G && G.running) setZoom(targetZoom + 0.12);
+      if ((e.code === "Minus" || e.code === "NumpadSubtract") && G && G.running) setZoom(targetZoom - 0.12);
       if (e.code === "Escape" && G && G.running) togglePause();
     });
     window.addEventListener("keyup", (e) => { keys[e.code] = false; });
@@ -1099,8 +1154,10 @@
       document.getElementById("extractBanner").classList.remove("show");
       document.getElementById("feverBorder").classList.remove("active");
       document.getElementById("comboHud").style.display = "flex";
+      document.getElementById("minimapWrap").style.display = "flex";
       document.getElementById("bagHud").style.display = "block";
       document.getElementById("consBar").style.display = "flex";
+      G.hudTimer = 0;
       updateConsBar();
       updateWeaponsBar();
       updateSynBar();
@@ -1279,7 +1336,8 @@
 
     function spawnEnemy(rushPortal = false) {
       const ang = Math.random() * Math.PI * 2;
-      const dist = Math.hypot(W, H) * 0.54 + 35;
+      const viewR = Math.hypot(W / camZoom, H / camZoom) * 0.54 + 45;
+      const dist = Math.max(420, Math.min(920, viewR));
       const x = G.p.x + Math.cos(ang) * dist;
       const y = G.p.y + Math.sin(ang) * dist;
       const scale = (1 + (G.t / 60) * 0.52) * G.zone.diff * (1 + G.riskTier * 0.28) * (1 + (G.depth - 1) * 0.55);
@@ -1321,8 +1379,9 @@
     }
 
     function spawnBurst(x, y, col, count = 7, spd = 140) {
-      if (!G || G.particles.length > 260) return;
-      for (let i = 0; i < count; i++) {
+      if (!G || G.particles.length > 130) return;
+      const n = Math.min(count, 140 - G.particles.length);
+      for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2;
         const v = spd * (0.4 + Math.random() * 0.8);
         G.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + Math.random() * 3, col, life: 0.35 + Math.random() * 0.25, maxLife: 0.6 });
@@ -1340,12 +1399,14 @@
       }
       e.hp -= dmg; e.hit = 0.12;
       if (!e.isBoss) { e.x += kbX; e.y += kbY; }
-      spawnBurst(e.x, e.y, executed ? "#ef4444" : isCrit ? "#fde047" : e.color, executed ? 8 : 3, 95);
-      G.dmgNums.push({
-        x: e.x + (Math.random() - 0.5) * 14, y: e.y - e.r,
-        text: executed ? "☠️처형!" : isCrit ? `${Math.round(dmg)}!` : Math.round(dmg),
-        life: 0.55, col: executed ? "#f43f5e" : isCrit ? "#fde047" : dmg >= 45 ? "#fbbf24" : "#fff"
-      });
+      spawnBurst(e.x, e.y, executed ? "#ef4444" : isCrit ? "#fde047" : e.color, executed ? 6 : 2, 95);
+      if (G.dmgNums.length < 55) {
+        G.dmgNums.push({
+          x: e.x + (Math.random() - 0.5) * 14, y: e.y - e.r,
+          text: executed ? "☠️처형!" : isCrit ? `${Math.round(dmg)}!` : Math.round(dmg),
+          life: 0.5, col: executed ? "#f43f5e" : isCrit ? "#fde047" : dmg >= 45 ? "#fbbf24" : "#fff"
+        });
+      }
       if (e.hp <= 0 && !e.dead) {
         e.dead = true; G.kills += 1;
         // BONK COMBO & FEVER GAUGE!
@@ -1607,6 +1668,7 @@
       document.getElementById("extractBanner").classList.remove("show");
       document.getElementById("feverBorder").classList.remove("active");
       document.getElementById("comboHud").style.display = "none";
+      document.getElementById("minimapWrap").style.display = "none";
       document.getElementById("synBar").innerHTML = "";
       document.getElementById("bagHud").style.display = "none";
       document.getElementById("consBar").style.display = "none";
@@ -2150,24 +2212,32 @@
 
       fireWeapons(dt);
 
-      // Bullets, Zones, Enemies, Gems
+      // Smooth Camera Zoom Interpolation
+      camZoom += (targetZoom - camZoom) * Math.min(1, dt * 10);
+
+      // Bullets, Zones, Enemies, Gems (with per-enemy pierce cooldown & strict pool caps!)
+      if (G.pBullets.length > 150) G.pBullets.splice(0, G.pBullets.length - 150);
+      if (G.eBullets.length > 180) G.eBullets.splice(0, G.eBullets.length - 180);
+      if (G.zones.length > 42) G.zones.splice(0, G.zones.length - 42);
+
       for (const b of G.pBullets) {
         if (b.kind === "rang") {
-          // Boomerang curves back toward the player!
           const toP = Math.atan2(p.y - b.y, p.x - b.x);
           b.vx += Math.cos(toP) * 920 * dt;
           b.vy += Math.sin(toP) * 920 * dt;
         }
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+        if (!b.hitMap) b.hitMap = new Map();
         for (const e of G.enemies) {
           if (!e.dead && b.pierce > 0 && Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r) {
-            if (b.kind === "rang" && e.rangHit && G.t - e.rangHit < 0.18) continue;
-            if (b.kind === "rang") e.rangHit = G.t;
+            const lastHit = b.hitMap.get(e);
+            if (lastHit !== undefined && G.t - lastHit < 0.22) continue;
+            b.hitMap.set(e, G.t);
             b.pierce -= 1; damageEnemy(e, b.dmg, b.vx * 0.02, b.vy * 0.02);
-            if (b.explode) {
+            if (b.explode && G.zones.length < 36) {
               G.zones.push({ kind: "fire", x: b.x, y: b.y, r: 62, life: 0.45, maxLife: 0.45, dmg: b.dmg * 0.65, tick: 0 });
             }
-            if (b.pierce <= 0) b.life = 0;
+            if (b.pierce <= 0) { b.life = 0; break; }
           }
         }
       }
@@ -2191,8 +2261,13 @@
         if (e.freeze > 0) e.freeze = Math.max(0, e.freeze - dt);
         const spdMult = e.freeze > 0 ? 0.25 : 1;
         const ang = Math.atan2(p.y - e.y, p.x - e.x), dist = Math.hypot(p.x - e.x, p.y - e.y);
+        // Recycle very far regular mobs so they don't clog the cap or CPU!
+        if (dist > 1550 && !e.isBoss && e.kind !== "goblin" && e.kind !== "alpha") {
+          const ra = Math.random() * Math.PI * 2;
+          e.x = p.x + Math.cos(ra) * 620; e.y = p.y + Math.sin(ra) * 620;
+          continue;
+        }
         if (e.kind === "goblin") {
-          // Treasure Goblin flees away from the player and disappears if not caught!
           e.life -= dt;
           if (e.life <= 0) { e.dead = true; showToast("💨 황금 고블린이 어둠 속으로 도망쳤습니다!"); continue; }
           e.x -= Math.cos(ang) * e.spd * spdMult * dt;
@@ -2202,7 +2277,10 @@
         if (e.kind !== "cultist" || dist > 200) { e.x += Math.cos(ang) * e.spd * spdMult * dt; e.y += Math.sin(ang) * e.spd * spdMult * dt; }
         if (e.kind === "cultist") {
           e.shootCd -= dt * spdMult;
-          if (e.shootCd <= 0 && dist < 440) { e.shootCd = 2.3; G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195, r: 5.5, dmg: Math.round(10 * G.zone.diff), col: "#e879f9", life: 3.2 }); }
+          if (e.shootCd <= 0 && dist < 460 && G.eBullets.length < 170) {
+            e.shootCd = 2.3;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195, r: 5.5, dmg: Math.round(10 * G.zone.diff), col: "#e879f9", life: 3.2 });
+          }
         }
         if (e.isBoss) fireBossBullets(e, dt);
         if (dist < e.r + p.r - 2) damagePlayer(e.dmg);
@@ -2215,14 +2293,29 @@
       }
       G.eBullets = G.eBullets.filter((b) => b.life > 0);
 
+      // Auto-merge excess gems to keep 60 FPS locked!
+      if (G.gems.length > 150) {
+        let xpPool = 0;
+        G.gems = G.gems.filter((g, idx) => {
+          if (idx < 60 && g.kind === "xp") { xpPool += g.val; return false; }
+          return true;
+        });
+        if (xpPool > 0) G.gems.push({ kind: "xp", x: p.x + (Math.random() - 0.5) * 240, y: p.y + (Math.random() - 0.5) * 240, val: xpPool, col: "#fde047" });
+      }
+
+      let leveledThisFrame = false;
       for (const g of G.gems) {
         const d = Math.hypot(p.x - g.x, p.y - g.y);
-        if (d < p.magnet) { const a = Math.atan2(p.y - g.y, p.x - g.x); g.x += Math.cos(a) * 440 * dt; g.y += Math.sin(a) * 440 * dt; }
+        if (d < p.magnet) { const a = Math.atan2(p.y - g.y, p.x - g.x); g.x += Math.cos(a) * 460 * dt; g.y += Math.sin(a) * 460 * dt; }
         if (d < p.r + 12) {
           g.picked = true;
           if (g.kind === "xp") {
             G.xp += g.val;
-            if (G.xp >= G.xpNext) { G.xp -= G.xpNext; G.lv += 1; G.xpNext = Math.round(G.xpNext * 1.32 + 12); triggerLevelUp(); }
+            if (!leveledThisFrame && G.xp >= G.xpNext) {
+              leveledThisFrame = true;
+              G.xp -= G.xpNext; G.lv += 1; G.xpNext = Math.round(G.xpNext * 1.32 + 12);
+              triggerLevelUp();
+            }
           } else if (g.kind === "gold") { G.gold += g.val; sfx(920, 0.04, "triangle", 0.03); }
           else { p.hp = Math.min(p.maxHp, p.hp + g.val); sfx(620, 0.08, "sine", 0.06); }
         }
@@ -2234,32 +2327,106 @@
       G.particles = G.particles.filter((pt) => pt.life > 0);
       for (const gh of G.ghosts) { gh.life -= dt; }
       G.ghosts = G.ghosts.filter((gh) => gh.life > 0);
-      if (G.portal && Math.random() < dt * 10) {
+      if (G.portal && G.particles.length < 120 && Math.random() < dt * 8) {
         const a = Math.random() * Math.PI * 2;
         G.particles.push({ x: G.portal.x + Math.cos(a) * G.portal.r, y: G.portal.y + Math.sin(a) * G.portal.r, vx: 0, vy: -48, r: 2.8, col: "#4ade80", life: 0.65, maxLife: 0.65 });
       }
 
-      // Sync HUD
-      document.getElementById("xpFill").style.width = `${Math.min(100, (G.xp / G.xpNext) * 100)}%`;
-      document.getElementById("hudLv").textContent = `LV.${G.lv}`;
-      document.getElementById("hpFill").style.width = `${(p.hp / p.maxHp) * 100}%`;
-      document.getElementById("hudHpText").textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
-      document.getElementById("dashFill").style.width = `${Math.max(0, 1 - p.dashCd / p.dashMaxCd) * 100}%`;
-      const mm = String(Math.floor(G.t / 60)).padStart(2, "0"), ss = String(Math.floor(G.t % 60)).padStart(2, "0");
-      document.getElementById("hudTimer").textContent = `${mm}:${ss}`;
-      document.getElementById("hudExtractState").textContent = G.portal
-        ? `🌀 탈출구 개방 중! (남은 시간 ${Math.ceil(G.portal.life)}초)`
-        : `탈출구 개방까지 ${Math.max(0, Math.ceil(G.nextPortalAt - G.t))}초`;
-      document.getElementById("hudKills").textContent = G.kills;
-      document.getElementById("hudGold").textContent = G.gold;
-      const cNum = document.getElementById("comboNum");
-      cNum.textContent = G.feverTimer > 0 ? `🔥 FEVER!! ${G.combo} HIT` : `${G.combo} HIT`;
-      cNum.classList.toggle("fever", G.feverTimer > 0);
-      document.getElementById("feverFill").style.width = `${Math.min(100, G.fever)}%`;
-      document.getElementById("feverLabel").textContent = G.feverTimer > 0
-        ? `⚡ BONK FEVER ${G.feverTimer.toFixed(1)}초!`
-        : `🔥 BONK FEVER ${Math.floor(G.fever)}%`;
-      if (G.boss) document.getElementById("bossHpFill").style.width = `${Math.max(0, (G.boss.hp / G.boss.maxHp) * 100)}%`;
+      // Throttled HUD DOM Sync (~12Hz instead of 60Hz for buttery smooth frames!)
+      G.hudTimer = (G.hudTimer || 0) - dt;
+      if (G.hudTimer <= 0) {
+        G.hudTimer = 0.08;
+        document.getElementById("xpFill").style.width = `${Math.min(100, (G.xp / G.xpNext) * 100)}%`;
+        document.getElementById("hudLv").textContent = `LV.${G.lv}`;
+        document.getElementById("hpFill").style.width = `${(p.hp / p.maxHp) * 100}%`;
+        document.getElementById("hudHpText").textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+        document.getElementById("dashFill").style.width = `${Math.max(0, 1 - p.dashCd / p.dashMaxCd) * 100}%`;
+        const mm = String(Math.floor(G.t / 60)).padStart(2, "0"), ss = String(Math.floor(G.t % 60)).padStart(2, "0");
+        document.getElementById("hudTimer").textContent = `${mm}:${ss}`;
+        document.getElementById("hudExtractState").textContent = G.portal
+          ? `🌀 탈출구 개방 중! (남은 시간 ${Math.ceil(G.portal.life)}초)`
+          : `탈출구 개방까지 ${Math.max(0, Math.ceil(G.nextPortalAt - G.t))}초`;
+        document.getElementById("hudKills").textContent = G.kills;
+        document.getElementById("hudGold").textContent = G.gold;
+        const cNum = document.getElementById("comboNum");
+        cNum.textContent = G.feverTimer > 0 ? `🔥 FEVER!! ${G.combo} HIT` : `${G.combo} HIT`;
+        cNum.classList.toggle("fever", G.feverTimer > 0);
+        document.getElementById("feverFill").style.width = `${Math.min(100, G.fever)}%`;
+        document.getElementById("feverLabel").textContent = G.feverTimer > 0
+          ? `⚡ BONK FEVER ${G.feverTimer.toFixed(1)}초!`
+          : `🔥 BONK FEVER ${Math.floor(G.fever)}%`;
+        if (G.boss) document.getElementById("bossHpFill").style.width = `${Math.max(0, (G.boss.hp / G.boss.maxHp) * 100)}%`;
+        drawMinimap();
+      }
+    }
+
+    function drawMinimap() {
+      if (!G) return;
+      const mw = 156, mh = 156, cx = mw / 2, cy = mh / 2, scale = 0.062; // ~1250px radar radius
+      mctx.clearRect(0, 0, mw, mh);
+      mctx.fillStyle = "rgba(8, 12, 22, 0.92)";
+      mctx.fillRect(0, 0, mw, mh);
+      // Radar rings & crosshairs
+      mctx.strokeStyle = "rgba(229, 185, 92, 0.14)"; mctx.lineWidth = 1;
+      mctx.beginPath(); mctx.arc(cx, cy, 34, 0, Math.PI * 2); mctx.arc(cx, cy, 68, 0, Math.PI * 2); mctx.stroke();
+      mctx.beginPath(); mctx.moveTo(cx, 0); mctx.lineTo(cx, mh); mctx.moveTo(0, cy); mctx.lineTo(mw, cy); mctx.stroke();
+
+      const p = G.p;
+      const toM = (wx, wy) => {
+        const dx = (wx - p.x) * scale, dy = (wy - p.y) * scale;
+        const d = Math.hypot(dx, dy), maxD = 71;
+        const clamped = d > maxD ? maxD / d : 1;
+        return { x: cx + dx * clamped, y: cy + dy * clamped, out: d > maxD };
+      };
+
+      // Enemies (subtle red dots, special stars for Boss/Goblin/Alpha)
+      for (const e of G.enemies) {
+        const m = toM(e.x, e.y);
+        if (e.isBoss) {
+          mctx.fillStyle = "#ef4444"; mctx.beginPath(); mctx.arc(m.x, m.y, 5, 0, Math.PI * 2); mctx.fill();
+          mctx.strokeStyle = "#fde047"; mctx.lineWidth = 1.5; mctx.stroke();
+        } else if (e.kind === "goblin") {
+          mctx.fillStyle = "#fde047"; mctx.beginPath(); mctx.arc(m.x, m.y, 4, 0, Math.PI * 2); mctx.fill();
+        } else if (e.kind === "alpha") {
+          mctx.fillStyle = "#4ade80"; mctx.beginPath(); mctx.arc(m.x, m.y, 4.2, 0, Math.PI * 2); mctx.fill();
+        } else if (!m.out) {
+          mctx.fillStyle = "rgba(248, 113, 113, 0.55)"; mctx.fillRect(m.x - 1, m.y - 1, 2, 2);
+        }
+      }
+
+      // Loot Chests (gold squares) & Field Objects (altar cyan, totem orange, shrine red)
+      for (const ch of G.chests) {
+        const m = toM(ch.x, ch.y);
+        mctx.fillStyle = "#fbbf24"; mctx.fillRect(m.x - 2.5, m.y - 2.5, 5, 5);
+      }
+      for (const ob of G.objects) {
+        const m = toM(ob.x, ob.y);
+        mctx.fillStyle = ob.kind === "altar" ? "#38bdf8" : ob.kind === "totem" ? "#fb923c" : "#f43f5e";
+        mctx.beginPath(); mctx.arc(m.x, m.y, 3.5, 0, Math.PI * 2); mctx.fill();
+      }
+      for (const ld of G.lootDrops) {
+        const m = toM(ld.x, ld.y);
+        mctx.fillStyle = RARITY[ld.item.rar].color;
+        mctx.beginPath(); mctx.arc(m.x, m.y, 3, 0, Math.PI * 2); mctx.fill();
+      }
+
+      // Extraction Portal (bright pulsing emerald ring!)
+      if (G.portal) {
+        const m = toM(G.portal.x, G.portal.y);
+        mctx.strokeStyle = "#4ade80"; mctx.lineWidth = 2.2;
+        mctx.beginPath(); mctx.arc(m.x, m.y, 6 + Math.sin(G.t * 8) * 1.5, 0, Math.PI * 2); mctx.stroke();
+        mctx.fillStyle = "#bbf7d0"; mctx.beginPath(); mctx.arc(m.x, m.y, 2.5, 0, Math.PI * 2); mctx.fill();
+      }
+
+      // Player Arrow in Center
+      mctx.save(); mctx.translate(cx, cy); mctx.rotate(Math.atan2(p.faceY, p.faceX));
+      mctx.fillStyle = "#fff";
+      mctx.beginPath(); mctx.moveTo(6, 0); mctx.lineTo(-4, -3.5); mctx.lineTo(-2, 0); mctx.lineTo(-4, 3.5); mctx.closePath(); mctx.fill();
+      mctx.restore();
+
+      // Depth / Zone tiny label
+      mctx.fillStyle = "rgba(250,226,163,0.8)"; mctx.font = "900 9.5px sans-serif"; mctx.textAlign = "left";
+      mctx.fillText(`B${G.depth}F · RADAR`, 6, 13);
     }
 
     // Preload Nano Banana Seamless Zone Floor Textures as 60 FPS CanvasPatterns!
@@ -2364,86 +2531,178 @@
     }
 
     function drawEnemySprite(e, t) {
-      const bob = Math.abs(Math.sin(t * 9 + e.x * 0.05)) * 2.5;
+      const phase = t * 10 + (e.x + e.y) * 0.02;
+      const bob = Math.abs(Math.sin(phase)) * 2.8;
+      const tilt = Math.sin(phase) * 0.08;
+      const facing = G.p.x < e.x ? -1 : 1;
       ctx.save();
       ctx.translate(e.x, e.y);
-      // Drop shadow
-      ctx.fillStyle = "rgba(0,0,0,0.4)";
-      ctx.beginPath(); ctx.ellipse(0, e.r * 0.85, e.r * 0.9, e.r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Ground contact shadow
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
+      ctx.beginPath(); ctx.ellipse(0, e.r * 0.9, e.r * 0.95, e.r * 0.38, 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.translate(0, -bob);
-      const col = e.hit > 0 ? "#ffffff" : e.freeze > 0 ? "#7dd3fc" : e.color;
+      ctx.rotate(tilt);
+      const hit = e.hit > 0;
+      const frozen = e.freeze > 0;
+      const col = hit ? "#ffffff" : frozen ? "#7dd3fc" : e.color;
 
       if (e.isBoss) {
-        // Pulsing Boss Danger Ring on ground
-        ctx.strokeStyle = "rgba(239,68,68,0.45)"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(0, bob, e.r + 12 + Math.sin(t * 6) * 4, 0, Math.PI * 2); ctx.stroke();
-        // Boss Armored Torso + Spiked Crown
-        ctx.fillStyle = e.hit > 0 ? "#fff" : "#1f1218";
-        ctx.beginPath(); ctx.roundRect(-e.r * 0.85, -e.r * 0.5, e.r * 1.7, e.r * 1.35, 10); ctx.fill();
+        // Dread Lord Boss: Pulsing Rune Aura + Flowing Crimson Cape + Plate Armor + Crown + Greatsword!
+        ctx.save(); ctx.rotate(-tilt);
+        ctx.strokeStyle = "rgba(239,68,68,0.55)"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, bob, e.r + 14 + Math.sin(t * 6) * 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        // Tattered Boss Cloak
+        ctx.fillStyle = hit ? "#fff" : "#3b0712";
+        ctx.beginPath(); ctx.moveTo(-e.r * 1.15, e.r * 0.9); ctx.quadraticCurveTo(-e.r * 1.25, -e.r * 0.2, 0, -e.r * 0.7);
+        ctx.quadraticCurveTo(e.r * 1.25, -e.r * 0.2, e.r * 1.15, e.r * 0.9); ctx.closePath(); ctx.fill();
+
+        // Heavy Spiked Pauldrons & Cuirass
+        ctx.fillStyle = hit ? "#fff" : "#18181b";
+        ctx.beginPath(); ctx.roundRect(-e.r * 0.85, -e.r * 0.45, e.r * 1.7, e.r * 1.25, 10); ctx.fill();
         ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
-        // Crown / Horns
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath(); ctx.moveTo(-e.r * 0.7, -e.r * 0.5); ctx.lineTo(-e.r * 0.9, -e.r * 1.15); ctx.lineTo(-e.r * 0.25, -e.r * 0.65); ctx.lineTo(0, -e.r * 1.25); ctx.lineTo(e.r * 0.25, -e.r * 0.65); ctx.lineTo(e.r * 0.9, -e.r * 1.15); ctx.lineTo(e.r * 0.7, -e.r * 0.5); ctx.closePath(); ctx.fill();
-        // Glowing Boss Eyes
+        // Glowing Abyss Core on Chest
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(8, 10); ctx.lineTo(0, 20); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill();
+
+        // Crowned Dread Helm + Curved Horns
+        ctx.fillStyle = hit ? "#fff" : "#27272a";
+        ctx.beginPath(); ctx.arc(0, -e.r * 0.52, e.r * 0.48, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(-e.r * 0.4, -e.r * 0.7); ctx.quadraticCurveTo(-e.r * 1.1, -e.r * 1.25, -e.r * 0.65, -e.r * 1.45);
+        ctx.moveTo(e.r * 0.4, -e.r * 0.7); ctx.quadraticCurveTo(e.r * 1.1, -e.r * 1.25, e.r * 0.65, -e.r * 1.45); ctx.stroke();
+
+        // Blazing Boss Eyes
         ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.arc(-9, -4, 4, 0, Math.PI * 2); ctx.arc(9, -4, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-10, -e.r * 0.56); ctx.lineTo(-3, -e.r * 0.46); ctx.lineTo(-9, -e.r * 0.42); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(10, -e.r * 0.56); ctx.lineTo(3, -e.r * 0.46); ctx.lineTo(9, -e.r * 0.42); ctx.closePath(); ctx.fill();
+
+        // Boss Runeblade
+        ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 5; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(facing * e.r * 0.85, 6); ctx.lineTo(facing * (e.r * 1.45), -e.r * 0.75); ctx.stroke();
       } else if (e.kind === "imp") {
-        // Winged Crimson Imp
-        const flap = Math.sin(t * 22 + e.x) * 6;
-        ctx.fillStyle = e.hit > 0 ? "#fff" : "#7c2d12";
-        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-18, -8 + flap); ctx.lineTo(-13, 6); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(18, -8 + flap); ctx.lineTo(13, 6); ctx.closePath(); ctx.fill();
+        // Bat-Winged Abyssal Imp with Horned Head & Barbed Tail
+        const flap = Math.sin(t * 24 + e.x) * 7;
+        ctx.fillStyle = hit ? "#fff" : "#7c2d12";
+        ctx.beginPath(); ctx.moveTo(-5, -1); ctx.lineTo(-19, -11 + flap); ctx.lineTo(-15, 2 + flap * 0.4); ctx.lineTo(-10, 6); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(5, -1); ctx.lineTo(19, -11 + flap); ctx.lineTo(15, 2 + flap * 0.4); ctx.lineTo(10, 6); ctx.closePath(); ctx.fill();
+        // Body & Horns
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fde047"; ctx.fillRect(-4, -3, 2.5, 2.5); ctx.fillRect(2, -3, 2.5, 2.5);
+        ctx.strokeStyle = "#290e05"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.moveTo(-5, -e.r + 1); ctx.lineTo(-9, -e.r - 7); ctx.lineTo(-2, -e.r + 1); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(5, -e.r + 1); ctx.lineTo(9, -e.r - 7); ctx.lineTo(2, -e.r + 1); ctx.fill();
+        // Glowing Slanted Eyes + Fangs
+        ctx.fillStyle = "#fde047"; ctx.fillRect(-5, -3, 3.2, 2.4); ctx.fillRect(2, -3, 3.2, 2.4);
+        ctx.fillStyle = "#fff"; ctx.fillRect(-3, 3, 2, 2.5); ctx.fillRect(1.5, 3, 2, 2.5);
       } else if (e.kind === "cultist") {
-        // Hooded Arcane Cultist + Glowing Staff
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.moveTo(0, -e.r - 4); ctx.lineTo(e.r, e.r); ctx.lineTo(-e.r, e.r); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = "#f0abfc"; ctx.beginPath(); ctx.arc(e.r + 3, -4, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.fillRect(-3, -4, 2, 2); ctx.fillRect(2, -4, 2, 2);
+        // Occult Blood/Arcane Cultist with Pointed Hood, Gold Trim & Charging Amethyst Staff
+        ctx.fillStyle = hit ? "#fff" : "#2e1065";
+        ctx.beginPath(); ctx.moveTo(0, -e.r - 8); ctx.lineTo(e.r * 0.95, e.r); ctx.lineTo(-e.r * 0.95, e.r); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke();
+        // Dark Face Void under Hood + Glowing Purple Eyes
+        ctx.fillStyle = "#090414"; ctx.beginPath(); ctx.arc(0, -4, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f0abfc"; ctx.fillRect(-4, -5.5, 2.6, 2.4); ctx.fillRect(1.5, -5.5, 2.6, 2.4);
+        // Arcane Staff with pulsing orb (brightens before shooting!)
+        const charge = e.shootCd < 0.5 ? 6.2 : 4.2;
+        ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(facing * (e.r + 2), 11); ctx.lineTo(facing * (e.r + 4), -11); ctx.stroke();
+        ctx.fillStyle = e.shootCd < 0.5 ? "#fde047" : "#e879f9";
+        ctx.beginPath(); ctx.arc(facing * (e.r + 4), -12, charge, 0, Math.PI * 2); ctx.fill();
       } else if (e.kind === "golem") {
-        // Hulking Armored Plague Golem
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.roundRect(-e.r, -e.r * 0.85, e.r * 2, e.r * 1.75, 7); ctx.fill();
-        ctx.strokeStyle = "#14532d"; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = "#bef264"; ctx.fillRect(-7, -6, 5, 4); ctx.fillRect(3, -6, 5, 4);
+        // Massive Cracked Stone/Plague Juggernaut with Shoulder Boulders & Toxic Cracks
+        ctx.fillStyle = hit ? "#fff" : "#1e293b";
+        ctx.beginPath(); ctx.roundRect(-e.r, -e.r * 0.7, e.r * 2, e.r * 1.6, 8); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+        // Asymmetric Shoulder Boulders
+        ctx.fillStyle = hit ? "#fff" : "#334155";
+        ctx.beginPath(); ctx.arc(-e.r * 0.85, -e.r * 0.45, 9, 0, Math.PI * 2); ctx.arc(e.r * 0.85, -e.r * 0.45, 9, 0, Math.PI * 2); ctx.fill();
+        // Glowing Toxic Core Crack
+        ctx.strokeStyle = "#bef264"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(2, 6); ctx.lineTo(-2, 13); ctx.stroke();
+        // Visor Eyes
+        ctx.fillStyle = "#bef264"; ctx.fillRect(-8, -11, 6, 3.5); ctx.fillRect(2, -11, 6, 3.5);
       } else if (e.kind === "goblin") {
-        // Golden Treasure Goblin + Glowing Loot Sack!
-        ctx.strokeStyle = "rgba(250,204,21,0.55)"; ctx.lineWidth = 2.5;
+        // Grinning Treasure Goblin with Oversized Overflowing Gold Sack!
+        ctx.strokeStyle = "rgba(250,204,21,0.65)"; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.arc(0, 0, e.r + 6 + Math.sin(t * 12) * 2, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = "#ca8a04"; ctx.beginPath(); ctx.arc(-6, -4, 11, 0, Math.PI * 2); ctx.fill(); // loot sack
-        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(4, 2, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.stroke();
+        // Oversized Gold Sack on Back
+        ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.arc(-facing * 7, -4, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(-facing * 9, -11, 3.5, 0, Math.PI * 2); ctx.arc(-facing * 4, -12, 3, 0, Math.PI * 2); ctx.fill();
+        // Goblin Head + Pointy Ears
+        ctx.fillStyle = hit ? "#fff" : "#22c55e";
+        ctx.beginPath(); ctx.arc(facing * 5, 1, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(facing * 5, -2); ctx.lineTo(facing * 17, -7); ctx.lineTo(facing * 9, 3); ctx.fill();
+        ctx.fillStyle = "#fef08a"; ctx.fillRect(facing * 5, -1, 3, 2.5);
         ctx.fillStyle = "#fef08a"; ctx.font = "900 10px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("💎 고블린!", 0, -18);
+        ctx.fillText("💎 황금 고블린!", 0, -20);
       } else if (e.kind === "bomber") {
-        // Bloated Toxic Plague Bomber
-        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, e.r + Math.sin(t * 16) * 2, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#365314"; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(-4, -3, 2.5, 0, Math.PI * 2); ctx.arc(4, -3, 2.5, 0, Math.PI * 2); ctx.fill();
+        // Bloated Toxic Pustule Crawler with Skittering Legs & Pulsing Sac
+        const pulse = Math.sin(t * 18) * 2.5;
+        ctx.strokeStyle = "#365314"; ctx.lineWidth = 2.2;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath(); ctx.moveTo(-e.r * 0.6, i * 4); ctx.lineTo(-e.r - 5, i * 7 + 4);
+          ctx.moveTo(e.r * 0.6, i * 4); ctx.lineTo(e.r + 5, i * 7 + 4); ctx.stroke();
+        }
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, -1, e.r + pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#1a2e05"; ctx.lineWidth = 2.2; ctx.stroke();
+        // Translucent Toxic Pustules
+        ctx.fillStyle = "#ecfccb"; ctx.beginPath(); ctx.arc(-4, -5, 3.5, 0, Math.PI * 2); ctx.arc(5, -2, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ef4444"; ctx.fillRect(-4, 2, 2.5, 2.5); ctx.fillRect(2, 2, 2.5, 2.5);
       } else if (e.kind === "charger") {
-        // Horned Bull Charger
-        ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-e.r, -e.r * 0.75, e.r * 2, e.r * 1.5, 6); ctx.fill();
-        ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(-18, -18); ctx.moveTo(10, -10); ctx.lineTo(18, -18); ctx.stroke();
-        ctx.fillStyle = "#fde047"; ctx.fillRect(-6, -4, 4, 3); ctx.fillRect(2, -4, 4, 3);
+        // Abyssal Minotaur / Horned Bull-Knight with Ivory Horns & Battle Cleaver
+        ctx.fillStyle = hit ? "#fff" : "#450a0a";
+        ctx.beginPath(); ctx.roundRect(-e.r, -e.r * 0.65, e.r * 2, e.r * 1.45, 7); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
+        // Curved Ivory Bull Horns
+        ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-9, -8); ctx.quadraticCurveTo(-20, -14, -15, -23);
+        ctx.moveTo(9, -8); ctx.quadraticCurveTo(20, -14, 15, -23); ctx.stroke();
+        // Snout Ring & Blazing Eyes
+        ctx.fillStyle = "#fde047"; ctx.fillRect(-6, -5, 4, 3); ctx.fillRect(2, -5, 4, 3);
+        ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 4, 3.5, 0, Math.PI * 2); ctx.stroke();
       } else if (e.kind === "alpha") {
-        // Pokebonk Wild Alpha Companion Encounter!
+        // Pokebonk Wild Alpha Hero Encounter with Emerald Aura + Mini HP Bar!
         ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(0, 0, e.r + 8 + Math.sin(t * 10) * 3, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.roundRect(-12, -2, 24, 16, 6); ctx.fill();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, -7, 11, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = "#bbf7d0"; ctx.font = "900 10.5px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`🤝 알파 ${e.allyDef?.name || "동료"}`, 0, -24);
+        ctx.fillStyle = "#fff"; ctx.font = "900 12px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(e.allyDef?.icon || "⚔️", 0, -3);
+        ctx.fillStyle = "#bbf7d0"; ctx.font = "900 10.5px sans-serif";
+        ctx.fillText(`🤝 알파 ${e.allyDef?.name || "동료"}`, 0, -25);
       } else {
-        // Skeleton Soldier (Skull + Cloak)
-        ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.roundRect(-9, 1, 18, 12, 4); ctx.fill();
-        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, -4, 9, 0, Math.PI * 2); ctx.fill();
+        // Undead Skeleton Warrior: Tattered Cloak + Cracked Skull + Sword & Shield!
+        ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.roundRect(-9, 0, 18, 13, 4); ctx.fill();
+        // Rib stripes
+        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(-5, 3, 10, 1.8); ctx.fillRect(-4, 7, 8, 1.8);
+        // Skull
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, -5, 8.5, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#090d16"; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = "#090d16"; ctx.fillRect(-4, -6, 2.5, 3); ctx.fillRect(2, -6, 2.5, 3);
+        // Hollow Glowing Eyes
+        ctx.fillStyle = "#090d16"; ctx.fillRect(-4.5, -7, 3, 3.2); ctx.fillRect(1.5, -7, 3, 3.2);
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(-3.6, -6, 1.4, 1.4); ctx.fillRect(2.4, -6, 1.4, 1.4);
+        // Notched Iron Sword & Wooden Shield
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(facing * 10, 4); ctx.lineTo(facing * 17, -8); ctx.stroke();
+        ctx.fillStyle = "#78350f"; ctx.beginPath(); ctx.arc(-facing * 10, 4, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.4; ctx.stroke();
       }
+
+      // Mini HP Bar for Damaged Elites / Alphas / Goblins
+      if (!e.isBoss && e.hp < e.maxHp && (e.kind === "golem" || e.kind === "charger" || e.kind === "goblin" || e.kind === "alpha")) {
+        ctx.rotate(-tilt);
+        const bw = e.r * 2.1;
+        ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(-bw / 2, e.r + 6, bw, 4);
+        ctx.fillStyle = e.kind === "alpha" ? "#4ade80" : "#ef4444";
+        ctx.fillRect(-bw / 2, e.r + 6, bw * Math.max(0, e.hp / e.maxHp), 4);
+      }
+
       ctx.restore();
     }
 
@@ -2453,20 +2712,25 @@
       if (!G) return;
       const p = G.p;
       const sx = G.shake ? (Math.random() - 0.5) * G.shake : 0, sy = G.shake ? (Math.random() - 0.5) * G.shake : 0;
-      ctx.save(); ctx.translate(W / 2 - p.x + sx, H / 2 - p.y + sy);
+      const vw = W / camZoom, vh = H / camZoom;
+      const cullX = vw * 0.56 + 80, cullY = vh * 0.56 + 80;
 
-      // 1) Nano Banana Seamless Painted Floor Texture (with procedural fallback!)
+      ctx.save();
+      ctx.translate(W / 2 + sx, H / 2 + sy);
+      ctx.scale(camZoom, camZoom);
+      ctx.translate(-p.x, -p.y);
+
+      // 1) Nano Banana Seamless Painted Floor Texture (Zoom-aware!)
       const pat = FLOOR_PATTERNS[G.zone.floor || G.zone.id];
       if (pat) {
         ctx.fillStyle = pat;
-        ctx.fillRect(p.x - W / 2 - 40, p.y - H / 2 - 40, W + 80, H + 80);
-        // Subtle dark atmospheric wash so characters, loot beams & bullets POP!
+        ctx.fillRect(p.x - vw / 2 - 60, p.y - vh / 2 - 60, vw + 120, vh + 120);
         ctx.fillStyle = "rgba(6, 9, 16, 0.36)";
-        ctx.fillRect(p.x - W / 2 - 40, p.y - H / 2 - 40, W + 80, H + 80);
+        ctx.fillRect(p.x - vw / 2 - 60, p.y - vh / 2 - 60, vw + 120, vh + 120);
       } else {
         const tile = 84;
-        const tx0 = Math.floor((p.x - W / 2) / tile) - 1, tx1 = Math.ceil((p.x + W / 2) / tile) + 1;
-        const ty0 = Math.floor((p.y - H / 2) / tile) - 1, ty1 = Math.ceil((p.y + H / 2) / tile) + 1;
+        const tx0 = Math.floor((p.x - vw / 2) / tile) - 1, tx1 = Math.ceil((p.x + vw / 2) / tile) + 1;
+        const ty0 = Math.floor((p.y - vh / 2) / tile) - 1, ty1 = Math.ceil((p.y + vh / 2) / tile) + 1;
         for (let tx = tx0; tx <= tx1; tx++) {
           for (let ty = ty0; ty <= ty1; ty++) {
             const h = tileHash(tx, ty);
@@ -2575,8 +2839,9 @@
         ctx.restore();
       }
 
-      // 6) XP Gems, Coins, Meat
+      // 6) XP Gems, Coins, Meat (with Frustum Culling!)
       for (const g of G.gems) {
+        if (Math.abs(g.x - p.x) > cullX || Math.abs(g.y - p.y) > cullY) continue;
         if (g.kind === "xp") {
           ctx.fillStyle = g.col; ctx.beginPath(); ctx.moveTo(g.x, g.y - 7); ctx.lineTo(g.x + 5, g.y); ctx.lineTo(g.x, g.y + 7); ctx.lineTo(g.x - 5, g.y); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.fillRect(g.x - 1, g.y - 3, 2, 2);
@@ -2629,8 +2894,11 @@
         ctx.restore();
       }
 
-      // 9) Enemies & Hero Sprites
-      for (const e of G.enemies) drawEnemySprite(e, G.t);
+      // 9) Enemies & Hero Sprites (with Frustum Culling!)
+      for (const e of G.enemies) {
+        if (Math.abs(e.x - p.x) > cullX || Math.abs(e.y - p.y) > cullY) continue;
+        drawEnemySprite(e, G.t);
+      }
       drawHeroSprite(p, G.hero, G.t);
 
       // 10) Player Projectiles (Feathered Arrows & Spinning Axes)
