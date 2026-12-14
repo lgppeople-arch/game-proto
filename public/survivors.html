@@ -182,10 +182,79 @@
     }
     .cons-btn:hover { border-color: var(--good); }
     .cons-btn.empty { opacity: 0.38; }
+
+    /* BONK COMBO & FEVER JUICE */
+    .fever-border {
+      position: fixed; inset: 0; pointer-events: none; z-index: 15;
+      box-shadow: inset 0 0 0 0 rgba(251,191,36,0);
+      transition: box-shadow 0.25s ease;
+    }
+    .fever-border.active {
+      box-shadow: inset 0 0 70px 10px rgba(249,115,22,0.52), inset 0 0 18px 4px rgba(253,224,71,0.75);
+      animation: feverPulse 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes feverPulse { from { opacity: 0.72; } to { opacity: 1; } }
+
+    .combo-hud {
+      position: fixed; top: 62px; right: 14px; z-index: 22;
+      display: none; flex-direction: column; align-items: flex-end; gap: 4px;
+      pointer-events: none;
+    }
+    .combo-num {
+      font-size: 26px; font-weight: 900; color: #fde047;
+      text-shadow: 0 2px 12px rgba(249,115,22,0.85), 0 0 2px #000;
+      letter-spacing: -0.5px; line-height: 1;
+    }
+    .combo-num.fever { color: #fb923c; font-size: 30px; }
+    .fever-track {
+      width: 146px; height: 9px; border-radius: 99px;
+      background: rgba(10,14,24,0.9); border: 1px solid rgba(251,191,36,0.55); overflow: hidden;
+    }
+    .fever-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444, #fde047);
+      transition: width 0.08s;
+    }
+    .syn-bar {
+      position: fixed; bottom: 92px; left: 12px; z-index: 22;
+      display: flex; gap: 6px; flex-wrap: wrap; max-width: 440px; pointer-events: none;
+    }
+    .syn-pill {
+      background: rgba(24, 14, 38, 0.92); border: 1px solid #c084fc;
+      color: #f0abfc; border-radius: 99px; padding: 3px 9px; font-size: 10.5px; font-weight: 900;
+      box-shadow: 0 2px 10px rgba(192,132,252,0.3);
+    }
+    .syn-pill.ally { border-color: #4ade80; color: #bbf7d0; background: rgba(6,36,24,0.92); }
+    .syn-pill.risk { border-color: #ef4444; color: #fca5a5; background: rgba(45,10,14,0.92); }
+
+    /* RARITY & FUSION LEVEL-UP CARDS */
+    .up-card.rar-rare { border-color: #38bdf8; background: linear-gradient(180deg, rgba(14,48,74,0.96), rgba(10,20,34,0.96)); }
+    .up-card.rar-epic { border-color: #c084fc; background: linear-gradient(180deg, rgba(46,18,74,0.96), rgba(16,12,30,0.96)); box-shadow: 0 0 18px rgba(192,132,252,0.28); }
+    .up-card.rar-legendary { border-color: #f59e0b; background: linear-gradient(180deg, rgba(66,38,8,0.96), rgba(22,14,8,0.96)); box-shadow: 0 0 24px rgba(245,158,11,0.42); }
+    .up-card.fusion {
+      border: 2px solid #fde047;
+      background: linear-gradient(135deg, rgba(88,28,135,0.96), rgba(154,52,18,0.95));
+      box-shadow: 0 0 30px rgba(250,204,21,0.55);
+    }
+    .up-card.branch {
+      border: 2px solid #38bdf8;
+      background: linear-gradient(135deg, rgba(12,48,78,0.96), rgba(30,27,75,0.96));
+      box-shadow: 0 0 22px rgba(56,189,248,0.4);
+    }
+    .codex-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px; margin-top: 10px; max-height: 360px; overflow-y: auto;
+    }
+    .codex-card {
+      background: rgba(15, 21, 34, 0.92); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; font-size: 11.5px; line-height: 1.45;
+    }
+    .codex-card.unlocked { border-color: #fde047; background: rgba(66,42,10,0.45); }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
+  <div class="fever-border" id="feverBorder"></div>
 
   <!-- LIVE RAID HUD -->
   <div class="hud-top">
@@ -207,10 +276,18 @@
       <div class="hud-pill">
         <span>💀 <b id="hudKills" style="color:#fca5a5">0</b></span>
         <span>🪙 <b id="hudGold" style="color:var(--gold2)">0</b></span>
+        <button class="btn" id="btnCodexHud" style="padding:3px 8px;font-size:11px">📖융합</button>
         <button class="btn" id="btnPause" style="padding:3px 8px;font-size:11px">⏸️</button>
         <button class="btn" id="btnMute" style="padding:3px 8px;font-size:11px">🔊</button>
       </div>
     </div>
+  </div>
+
+  <!-- BONK COMBO & FEVER HUD -->
+  <div class="combo-hud" id="comboHud">
+    <div class="combo-num" id="comboNum">0 HIT</div>
+    <div class="fever-track"><div class="fever-fill" id="feverFill"></div></div>
+    <div style="font-size:10.5px;font-weight:900;color:#fed7aa" id="feverLabel">🔥 BONK FEVER 0%</div>
   </div>
 
   <!-- BOSS BAR -->
@@ -222,7 +299,8 @@
   <!-- EXTRACTION HOLD BANNER -->
   <div class="extract-banner" id="extractBanner">🌀 탈출 포탈 수성 중... 8.0초 남음!</div>
 
-  <!-- WEAPONS, CONSUMABLES & LIVE BACKPACK -->
+  <!-- WEAPONS, SYNERGIES, CONSUMABLES & LIVE BACKPACK -->
+  <div class="syn-bar" id="synBar"></div>
   <div class="cons-bar" id="consBar">
     <button class="cons-btn" id="btnUsePot">[1] 🧪물약 <b id="cntPot">0</b></button>
     <button class="cons-btn" id="btnUseFury">[2] ⚡광폭 <b id="cntFury">0</b></button>
@@ -242,8 +320,8 @@
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div>
-          <h1 style="margin:0;font-size:21px;color:var(--gold2)">🌀 심연 탈출 2.0 (Abyss Extraction) — 풀 컨텐츠 에디션</h1>
-          <div style="font-size:12px;color:var(--muted)">5개 구역 · 10무기+진화 · 상인 퀘스트 12종 · 암시장 · 대장간 +5강화 · 소모품[1~3] · 황금 고블린 & 제단!</div>
+          <h1 style="margin:0;font-size:21px;color:var(--gold2)">🌀 심연 탈출 3.0 — 매직 서바이버 × 봉크 에디션</h1>
+          <div style="font-size:12px;color:var(--muted)">Lv.5 분기 진화(A/B 택1) · 2종 마법 융합 6대 비술 · 유물 시너지 · 등급 카드+리롤 · BONK 피버 · 알파 동료 영입 · 심층 강하!</div>
         </div>
         <div class="nav-links">
           <a href="./basketball.html">🏀 ABL 농구</a>
@@ -332,20 +410,52 @@
 
       <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <button class="btn primary" id="btnStartRun" style="flex:1;padding:13px;font-size:15px">🔥 선택한 구역으로 레이드 출격! (WASD 이동 · Space 무적 대시)</button>
+        <button class="btn" id="btnOpenCodexTitle" style="padding:13px">📖 마법 융합 & 시너지 도감</button>
         <button class="btn" id="btnResetMeta" style="padding:13px">초기화</button>
       </div>
     </div>
   </div>
 
-  <!-- LEVEL UP MODAL -->
+  <!-- LEVEL UP MODAL (RARITY CARDS + BRANCH EVO + MAGIC FUSION + REROLL) -->
   <div class="overlay" id="levelOverlay">
-    <div class="box" style="max-width:680px">
+    <div class="box" style="max-width:740px">
       <div style="text-align:center">
-        <div style="font-size:12px;color:var(--gold);font-weight:800">LEVEL UP!</div>
+        <div style="font-size:12px;color:var(--gold);font-weight:900" id="lvlBadge">LEVEL UP!</div>
         <h2 style="margin:4px 0 2px;color:var(--gold2)" id="lvlTitle">레벨 업!</h2>
-        <div style="font-size:12px;color:var(--muted)">무기 Lv.5 달성 시 초월 진화 무기로 각성합니다!</div>
+        <div style="font-size:12px;color:var(--muted)" id="lvlSub">무기 Lv.5 분기 진화(A/B 택1) · 무기 2종 Lv.3+ 달성 시 ✨ 마법 융합 출현!</div>
       </div>
       <div class="up-grid" id="upGrid"></div>
+      <div style="margin-top:12px;display:flex;justify-content:center;gap:10px">
+        <button class="btn" id="btnReroll" style="padding:8px 16px;font-weight:900;border-color:var(--gold);color:var(--gold2)">🎲 리롤 (25G)</button>
+        <button class="btn" id="btnCodexLvl" style="padding:8px 14px">📖 융합 레시피 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUSION & SYNERGY CODEX MODAL -->
+  <div class="overlay" id="codexOverlay">
+    <div class="box" style="max-width:760px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0;color:var(--gold2);font-size:18px">📖 마법 융합 & 유물 시너지 도감 (매직 서바이버 스타일)</h2>
+        <button class="btn" id="btnCloseCodex">✖ 닫기</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">재료 무기 2종이 모두 <b>Lv.3 이상</b>이 되면 레벨업 시 황금 <b>[✨ 마법 융합]</b> 카드가 등장합니다!</div>
+      <div class="codex-grid" id="codexFusionGrid"></div>
+      <div style="font-size:13px;font-weight:900;color:#f0abfc;margin-top:12px">🔮 유물 시너지 세트 (해당 패시브 2종 획득 시 자동 발동!)</div>
+      <div class="codex-grid" id="codexSynGrid" style="max-height:160px"></div>
+    </div>
+  </div>
+
+  <!-- PORTAL EXTRACT vs DEEP DIVE MODAL (PUSH YOUR LUCK!) -->
+  <div class="overlay" id="portalChoiceOverlay">
+    <div class="box" style="max-width:560px;text-align:center">
+      <div style="font-size:12px;font-weight:900;color:var(--good)">🌀 8초 포탈 수성 완료!</div>
+      <h2 style="margin:6px 0 8px;color:var(--gold2)" id="portalChoiceTitle">지금 탈출할까요, 더 깊이 내려갈까요?</h2>
+      <p style="font-size:12.5px;color:#cbd5e1;line-height:1.55;margin:0 0 14px" id="portalChoiceDesc"></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn primary" id="btnPortalExtract" style="padding:14px;font-size:14px">🚁 지금 안전하게 탈출<br><small style="font-weight:700">배낭 전리품 100% 확보</small></button>
+        <button class="btn" id="btnPortalDescend" style="padding:14px;font-size:14px;background:linear-gradient(135deg,#7c2d12,#991b1b);border-color:#fbbf24;color:#fef08a;font-weight:900">⬇️ 심층으로 강하!<br><small style="font-weight:700" id="portalDescendSub">보상 +80% · HP 50% 회복</small></button>
+      </div>
     </div>
   </div>
 
@@ -525,6 +635,109 @@
       crit:   { id: "crit",   name: "매의 눈 단안경", icon: "🎯", desc: "치명타 확률 +14% (2배 피해!)" },
       luck:   { id: "luck",   name: "행운의 주사위", icon: "🎲", desc: "골드 +25% & 상자/희귀 드랍↑" },
     };
+
+    // MAGIC SURVIVAL STYLE: Branching Lv.5 Evolution Forms (Choose Form A or Form B!)
+    const EVO_BRANCHES = {
+      blade:  { A: { name: "☀️ 태양의 대검",     desc: "초거대 360도 참격(범위 1.9배) + 강력한 넉백 폭발" },
+                B: { name: "⚡ 쾌속 발도술",     desc: "쿨타임 0.42배 초고속 난무 + 치명타 2배 연참" } },
+      arrow:  { A: { name: "🌠 유성우 산탄",     desc: "부채꼴 10발 관통 화살 일제사격!" },
+                B: { name: "🎯 심판의 관통창",   desc: "초고속 무한 관통 저격창 + 피해 2.4배" } },
+      axe:    { A: { name: "🌪️ 회오리 쌍도끼",   desc: "초대형 톱날 도끼 5연발 광역 분쇄" },
+                B: { name: "💥 유성 철퇴",       desc: "거대 철퇴 투척 + 적중 시 화염 충격파 폭발" } },
+      orb:    { A: { name: "🌌 초신성 성좌",     desc: "초고속 공전 구체 9개 궤도 방벽!" },
+                B: { name: "🟣 거대 플라즈마",   desc: "초대형 고화력 3구체(피해 2.3배) + 광역 감전" } },
+      fire:   { A: { name: "🌋 지옥불 대지",     desc: "초광역 용암 장판(범위 1.8배 · 지속 2배)" },
+                B: { name: "☄️ 유성 폭격",       desc: "쿨타임 반감 + 5곳 동시 고화력 메테오 낙하" } },
+      bolt:   { A: { name: "⚡ 연쇄 뇌전 폭풍",  desc: "동시 11회 연쇄 낙뢰로 화면 초토화!" },
+                B: { name: "🌩️ 천벌의 기둥",     desc: "거대 번개 기둥 3개 + 반경 110 광역 감전" } },
+      rang:   { A: { name: "🌙 쌍월 차크람",     desc: "거대 초승달 차크람 6연발 왕복 관통" },
+                B: { name: "🕳️ 암흑 블랙홀 링",  desc: "느리게 돌아오며 주변 적을 갈아버리는 다단히트" } },
+      frost:  { A: { name: "🧊 절대영도 빙하",   desc: "화면급 초대형 서리 파동 + 4.5초 완전 빙결" },
+                B: { name: "❄️ 만년설 가시",     desc: "서리 폭발과 동시에 10방향 관통 얼음 창 발사" } },
+      dagger: { A: { name: "🌸 백화요란",        desc: "360도 전방위 14단검 탄막 난사!" },
+                B: { name: "🩸 암살자의 표식",   desc: "가장 가까운 적 극속 집중 6연사 + 피해 2배" } },
+      aegis:  { A: { name: "🪽 불멸의 성역",     desc: "초광역 탄막 소거 + 발동 시 HP +12 회복" },
+                B: { name: "🔨 심판의 파동",     desc: "쿨타임 0.55배 + 초강력 황금 충격파(피해 2.2배)" } },
+    };
+
+    // MAGIC SURVIVAL STYLE: 2-Weapon Magic Fusions (Requires both weapons Lv.3+)
+    const FUSIONS = [
+      { id: "solar_blade",     a: "blade",  b: "fire",  icon: "☀️", name: "잿빛 태양참",    cd: 1.05, dmg: 78,  desc: "초거대 태양 검기 + 주변 6곳 용암 폭발 동시 발동!" },
+      { id: "zero_storm",      a: "frost",  b: "bolt",  icon: "🌩️", name: "절대영도 뇌전",  cd: 1.55, dmg: 72,  desc: "초광역 빙결 파동 + 빙결된 모든 적에게 동시 낙뢰!" },
+      { id: "gale_barrage",    a: "arrow",  b: "rang",  icon: "🌪️", name: "폭풍 탄막",      cd: 0.78, dmg: 52,  desc: "사방으로 12발 회전 부메랑 화살 폭풍 난사!" },
+      { id: "celestial_orbit", a: "orb",    b: "aegis", icon: "🌌", name: "천상의 성좌",    cd: 0.1,  dmg: 42,  desc: "적 탄막을 닿는 즉시 소멸시키는 8성좌 황금 궤도!" },
+      { id: "blood_moon",      a: "dagger", b: "axe",   icon: "🩸", name: "혈월의 단죄",    cd: 0.92, dmg: 64,  desc: "초거대 혈도끼 4연발 + 10방향 단검 폭발 + 흡혈!" },
+      { id: "abyss_meteor",    a: "fire",   b: "bolt",  icon: "☄️", name: "심연의 종말",    cd: 1.45, dmg: 110, desc: "화면 전역에 메테오+낙뢰 6연속 융단 폭격!" },
+    ];
+
+    // MAGIC SURVIVAL STYLE: Artifact Synergies (Auto-activates when owning both passives!)
+    const SYNERGY_DEFS = [
+      { id: "reaper",    req: ["vamp", "crit"],   icon: "🩸", name: "혈월의 사신",   desc: "체력 22% 이하 일반 적 즉시 처형 (EXECUTE!)" },
+      { id: "bonk_dash", req: ["haste", "boots"], icon: "💥", name: "광속의 봉크",   desc: "대시 쿨 -35% + 대시 시 초강력 충격파 폭발!" },
+      { id: "greed_king",req: ["luck", "magnet"], icon: "👑", name: "탐욕의 군주",   desc: "골드 획득 2배 + 치명타 처치 시 골드 폭발!" },
+      { id: "archangel", req: ["regen", "power"], icon: "🪽", name: "대천사의 가호", desc: "치명상 시 1회 기적의 부활 (HP 70% + 무적 3초)!" },
+    ];
+
+    // POKEBONK STYLE: Wild Alpha Companion Encounters!
+    const ALLY_DEFS = [
+      { id: "paladin", name: "성기사 가렌",   icon: "🛡️", color: "#60a5fa", cd: 1.1, dmg: 26, style: "nova",  desc: "주변 적 넉백 성광 파동" },
+      { id: "ranger",  name: "엘프 명사수",   icon: "🏹", color: "#34d399", cd: 0.65,dmg: 22, style: "shot",  desc: "고속 관통 화살 지원 사격" },
+      { id: "pyro",    name: "화염 마도사",   icon: "🔥", color: "#fb923c", cd: 1.45,dmg: 38, style: "fire",  desc: "적 발밑 폭발 화염구 투하" },
+      { id: "storm",   name: "뇌전 용기사",   icon: "⚡", color: "#c084fc", cd: 1.25,dmg: 34, style: "bolt",  desc: "랜덤 적 연쇄 낙뢰 지원" },
+    ];
+
+    const LVL_RARITY = [
+      { key: "common",    label: "일반", color: "#94a3b8", mult: 1.0,  lvBonus: 1, w: 50 },
+      { key: "rare",      label: "희귀", color: "#38bdf8", mult: 1.35, lvBonus: 1, w: 30 },
+      { key: "epic",      label: "영웅", color: "#c084fc", mult: 1.75, lvBonus: 2, w: 14 },
+      { key: "legendary", label: "전설", color: "#f59e0b", mult: 2.35, lvBonus: 2, w: 6  },
+    ];
+    function rollLvlRarity() {
+      const luckBoost = (G?.p?.luckLv || 0) * 3;
+      const total = LVL_RARITY.reduce((s, r) => s + r.w + (r.key !== "common" ? luckBoost : 0), 0);
+      let roll = Math.random() * total;
+      for (const r of LVL_RARITY) {
+        roll -= r.w + (r.key !== "common" ? luckBoost : 0);
+        if (roll <= 0) return r;
+      }
+      return LVL_RARITY[0];
+    }
+
+    function openCodex() {
+      const wasPaused = G ? G.paused : false;
+      if (G && G.running) G.paused = true;
+      document.getElementById("codexFusionGrid").innerHTML = FUSIONS.map((f) => {
+        const wa = WEAPONS[f.a], wb = WEAPONS[f.b];
+        const owned = G && G.fusions && G.fusions[f.id];
+        const ready = G && G.weapons && G.weapons[f.a]?.lv >= 3 && G.weapons[f.b]?.lv >= 3;
+        return `<div class="codex-card ${owned ? "unlocked" : ""}">
+          <div style="font-weight:900;color:${owned ? "#fde047" : ready ? "#4ade80" : "var(--gold2)"};font-size:13px">${f.icon} ${f.name} ${owned ? "✅발동됨" : ready ? "✨융합가능!" : ""}</div>
+          <div style="font-size:11px;color:#93c5fd;margin:3px 0">${wa.icon} ${wa.name}(Lv.3+) + ${wb.icon} ${wb.name}(Lv.3+)</div>
+          <div style="color:#cbd5e1">${f.desc}</div>
+        </div>`;
+      }).join("");
+      document.getElementById("codexSynGrid").innerHTML = SYNERGY_DEFS.map((s) => {
+        const active = G && G.synergies && G.synergies.has(s.id);
+        const p1 = PASSIVES[s.req[0]], p2 = PASSIVES[s.req[1]];
+        return `<div class="codex-card ${active ? "unlocked" : ""}">
+          <div style="font-weight:900;color:${active ? "#f0abfc" : "#e2e8f0"}">${s.icon} ${s.name} ${active ? "✅활성" : ""}</div>
+          <div style="font-size:11px;color:#a5b4fc;margin:2px 0">${p1.icon}${p1.name} + ${p2.icon}${p2.name}</div>
+          <div style="color:#cbd5e1">${s.desc}</div>
+        </div>`;
+      }).join("");
+      document.getElementById("codexOverlay").dataset.prevPaused = wasPaused ? "1" : "0";
+      document.getElementById("codexOverlay").classList.add("show");
+    }
+    function closeCodex() {
+      document.getElementById("codexOverlay").classList.remove("show");
+      if (G && G.running && !document.getElementById("levelOverlay").classList.contains("show") && !document.getElementById("portalChoiceOverlay").classList.contains("show")) {
+        G.paused = document.getElementById("codexOverlay").dataset.prevPaused === "1";
+      }
+    }
+    document.getElementById("btnOpenCodexTitle").onclick = openCodex;
+    document.getElementById("btnCodexHud").onclick = openCodex;
+    document.getElementById("btnCodexLvl").onclick = openCodex;
+    document.getElementById("btnCloseCodex").onclick = closeCodex;
 
     let selectedHeroId = "human";
     let selectedZoneId = "bridge";
@@ -851,12 +1064,19 @@
           dashTimer: 0, dashVx: 0, dashVy: 0,
           invuln: 0, furyTimer: 0, critChance: 0.05, vampLv: 0, luckLv: 0, faceX: 1, faceY: 0,
         },
-        weapons: { [hero.startWeapon]: { lv: 1, cd: 0, evo: false } },
+        weapons: { [hero.startWeapon]: { lv: 1, cd: 0, evo: false, branch: null } },
+        fusions: {}, // 2-weapon Magic Survival Fusions!
         passives: {},
+        synergies: new Set(),
+        revived: false,
+        // Bonk Combo, Fever, Hitstop, Risk Tier, Deep Dive & Pokebonk Allies!
+        combo: 0, comboTimer: 0, fever: 0, feverTimer: 0, hitstop: 0,
+        riskTier: 0, depth: 1, rerollCost: 25,
+        allies: [], allyTimer: 36,
         enemies: [], boss: null, spawnedBossMarks: new Set(),
         pBullets: [], eBullets: [], zones: [], gems: [],
         chests: [], lootDrops: [], dmgNums: [],
-        objects: [], // Altars & Cursed Shrines!
+        objects: [], // Altars, Cursed Shrines & Challenge Totems!
         particles: [], ghosts: [],
         // Quest Progress Trackers
         chestsOpened: 0, goblinsKilled: 0, bossesKilled: 0, shrinesCleared: 0,
@@ -866,21 +1086,68 @@
         spawnTimer: 0, chestTimer: 12, objTimer: 22, goblinTimer: 32, orbAngle: 0,
       };
 
-      // Spawn 2 initial Loot Chests + 1 Ancient Altar!
+      // Spawn 2 initial Loot Chests + 1 Ancient Altar + 1 Challenge Totem!
       for (let i = 0; i < 2; i++) spawnLootChest();
       spawnFieldObject("altar");
+      spawnFieldObject("totem");
 
       document.getElementById("titleOverlay").classList.remove("show");
       document.getElementById("endOverlay").classList.remove("show");
       document.getElementById("levelOverlay").classList.remove("show");
+      document.getElementById("portalChoiceOverlay").classList.remove("show");
       document.getElementById("bossBar").classList.remove("show");
       document.getElementById("extractBanner").classList.remove("show");
+      document.getElementById("feverBorder").classList.remove("active");
+      document.getElementById("comboHud").style.display = "flex";
       document.getElementById("bagHud").style.display = "block";
       document.getElementById("consBar").style.display = "flex";
       updateConsBar();
       updateWeaponsBar();
+      updateSynBar();
       updateBagHud();
       sfx(460, 0.14, "sine", 0.08);
+    }
+
+    function updateSynBar() {
+      if (!G) return;
+      const pills = [];
+      if (G.depth > 1) pills.push(`<div class="syn-pill risk">⬇️ 심층 ${G.depth}층 (보상 x${(1 + (G.depth - 1) * 0.8).toFixed(1)})</div>`);
+      if (G.riskTier > 0) pills.push(`<div class="syn-pill risk">🔥 도전 +${G.riskTier} (드랍↑)</div>`);
+      G.synergies.forEach((id) => {
+        const s = SYNERGY_DEFS.find((x) => x.id === id);
+        if (s) pills.push(`<div class="syn-pill">${s.icon} ${s.name}</div>`);
+      });
+      G.allies.forEach((a) => pills.push(`<div class="syn-pill ally">🤝 ${a.icon} ${a.name}</div>`));
+      document.getElementById("synBar").innerHTML = pills.join("");
+    }
+
+    function checkSynergies() {
+      if (!G) return;
+      SYNERGY_DEFS.forEach((s) => {
+        if (!G.synergies.has(s.id) && s.req.every((k) => (G.passives[k] || 0) > 0)) {
+          G.synergies.add(s.id);
+          if (s.id === "bonk_dash") G.p.dashMaxCd = Math.max(0.65, G.p.dashMaxCd * 0.65);
+          G.shake = 10; sfx(880, 0.25, "sine", 0.11);
+          showToast(`🔮 유물 시너지 각성!! [${s.icon} ${s.name}] — ${s.desc}`);
+          updateSynBar();
+        }
+      });
+    }
+
+    function spawnAlphaAllyEncounter() {
+      if (!G || G.allies.length >= 2) return;
+      const pool = ALLY_DEFS.filter((a) => !G.allies.some((x) => x.id === a.id));
+      if (!pool.length) return;
+      const def = pool[Math.floor(Math.random() * pool.length)];
+      const ang = Math.random() * Math.PI * 2, dist = 330;
+      G.enemies.push({
+        kind: "alpha", allyDef: def,
+        x: G.p.x + Math.cos(ang) * dist, y: G.p.y + Math.sin(ang) * dist,
+        r: 18, hp: 180 * G.zone.diff * (1 + (G.depth - 1) * 0.4), maxHp: 180 * G.zone.diff * (1 + (G.depth - 1) * 0.4),
+        spd: 112, dmg: 12 * G.zone.diff, color: def.color, xp: 35, hit: 0,
+      });
+      sfx(760, 0.2, "triangle", 0.1);
+      showToast(`🤝 야생 알파 영웅 [${def.icon} ${def.name}] 출현! 제압하면 동료로 합류합니다!`);
     }
 
     function updateConsBar() {
@@ -976,6 +1243,17 @@
       p.dashVx = (dx / len) * 680; p.dashVy = (dy / len) * 680;
       p.dashTimer = 0.18; p.invuln = Math.max(p.invuln, 0.34); p.dashCd = p.dashMaxCd;
       G.shake = 5; sfx(520, 0.08, "triangle", 0.07);
+      // BONK DASH SLAM (from Synergy or BONK FEVER!)
+      if (G.synergies.has("bonk_dash") || G.feverTimer > 0) {
+        G.zones.push({ kind: "aegis", x: p.x, y: p.y, r: 125, life: 0.28, maxLife: 0.28, col: "#fb923c" });
+        for (const e of G.enemies) {
+          if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 125 + e.r) {
+            const a = Math.atan2(e.y - p.y, e.x - p.x);
+            damageEnemy(e, 48 * p.might, Math.cos(a) * 32, Math.sin(a) * 32);
+          }
+        }
+        G.shake = 10; sfx(210, 0.12, "sawtooth", 0.09);
+      }
     }
 
     function togglePause() {
@@ -987,10 +1265,16 @@
 
     function updateWeaponsBar() {
       if (!G) return;
-      document.getElementById("weaponsBar").innerHTML = Object.entries(G.weapons).map(([id, st]) => {
+      const wHtml = Object.entries(G.weapons).map(([id, st]) => {
         const w = WEAPONS[id];
-        return `<div class="w-slot ${st.evo ? "evo" : ""}">${w.icon} ${st.evo ? w.evoName : `${w.name} Lv.${st.lv}`}</div>`;
-      }).join("");
+        const bName = st.evo && st.branch && EVO_BRANCHES[id] ? EVO_BRANCHES[id][st.branch].name : w.evoName;
+        return `<div class="w-slot ${st.evo ? "evo" : ""}">${w.icon} ${st.evo ? bName : `${w.name} Lv.${st.lv}`}</div>`;
+      });
+      const fHtml = Object.keys(G.fusions || {}).map((fid) => {
+        const f = FUSIONS.find((x) => x.id === fid);
+        return f ? `<div class="w-slot evo" style="border-color:#fde047;background:rgba(88,28,135,0.92);color:#fef08a">✨ ${f.icon} ${f.name}</div>` : "";
+      });
+      document.getElementById("weaponsBar").innerHTML = [...fHtml, ...wHtml].join("");
     }
 
     function spawnEnemy(rushPortal = false) {
@@ -998,7 +1282,7 @@
       const dist = Math.hypot(W, H) * 0.54 + 35;
       const x = G.p.x + Math.cos(ang) * dist;
       const y = G.p.y + Math.sin(ang) * dist;
-      const scale = (1 + (G.t / 60) * 0.52) * G.zone.diff;
+      const scale = (1 + (G.t / 60) * 0.52) * G.zone.diff * (1 + G.riskTier * 0.28) * (1 + (G.depth - 1) * 0.55);
       const roll = Math.random();
       if (roll < 0.18 || (G.zone.id === "spire" && roll < 0.35)) {
         G.enemies.push({ kind: "cultist", x, y, r: 14, hp: 28 * scale, maxHp: 28 * scale, spd: 86, dmg: 11 * G.zone.diff, color: "#c084fc", xp: 6, hit: 0, shootCd: 1.7 });
@@ -1046,20 +1330,52 @@
     }
 
     function damageEnemy(e, rawDmg, kbX = 0, kbY = 0) {
-      const isCrit = Math.random() < (G.p.critChance || 0.05);
-      const dmg = isCrit ? rawDmg * 2 : rawDmg;
+      const isFever = G.feverTimer > 0;
+      const isCrit = isFever || Math.random() < (G.p.critChance || 0.05);
+      let dmg = isCrit ? rawDmg * 2 : rawDmg;
+      // Magic Survival Synergy: Reaper Execute!
+      let executed = false;
+      if (!e.isBoss && G.synergies.has("reaper") && e.hp / e.maxHp <= 0.22) {
+        dmg = e.hp + 99; executed = true;
+      }
       e.hp -= dmg; e.hit = 0.12;
       if (!e.isBoss) { e.x += kbX; e.y += kbY; }
-      spawnBurst(e.x, e.y, isCrit ? "#fde047" : e.color, 3, 95);
-      G.dmgNums.push({ x: e.x + (Math.random() - 0.5) * 14, y: e.y - e.r, text: isCrit ? `${Math.round(dmg)}!` : Math.round(dmg), life: 0.55, col: isCrit ? "#fde047" : dmg >= 45 ? "#fbbf24" : "#fff" });
+      spawnBurst(e.x, e.y, executed ? "#ef4444" : isCrit ? "#fde047" : e.color, executed ? 8 : 3, 95);
+      G.dmgNums.push({
+        x: e.x + (Math.random() - 0.5) * 14, y: e.y - e.r,
+        text: executed ? "☠️처형!" : isCrit ? `${Math.round(dmg)}!` : Math.round(dmg),
+        life: 0.55, col: executed ? "#f43f5e" : isCrit ? "#fde047" : dmg >= 45 ? "#fbbf24" : "#fff"
+      });
       if (e.hp <= 0 && !e.dead) {
         e.dead = true; G.kills += 1;
+        // BONK COMBO & FEVER GAUGE!
+        G.combo += 1; G.comboTimer = 3.2;
+        if (G.feverTimer <= 0) {
+          G.fever = Math.min(100, G.fever + (e.isBoss ? 40 : 4.2));
+          if (G.fever >= 100) {
+            G.fever = 100; G.feverTimer = 8.5; G.hitstop = 0.06; G.shake = 14;
+            document.getElementById("feverBorder").classList.add("active");
+            sfx(880, 0.28, "sawtooth", 0.12);
+            showToast("🔥 BONK FEVER 발동!! 8.5초간 치명타 100% · 공속 1.8배 · 대시 충격파!!");
+          }
+        }
         if (G.p.vampLv > 0 && Math.random() < 0.12 * G.p.vampLv) G.p.hp = Math.min(G.p.maxHp, G.p.hp + 3);
         spawnBurst(e.x, e.y, e.isBoss ? "#fbbf24" : e.color, e.isBoss ? 28 : 9, e.isBoss ? 260 : 150);
         G.gems.push({ kind: "xp", x: e.x, y: e.y, val: e.xp, col: e.xp >= 10 ? "#c084fc" : "#38bdf8" });
-        const goldMult = 1 + (G.p.luckLv || 0) * 0.25;
-        if (Math.random() < 0.22 || e.isBoss || e.kind === "goblin") G.gems.push({ kind: "gold", x: e.x + 8, y: e.y, val: Math.round((e.isBoss ? 90 : e.kind === "goblin" ? 65 : 6) * G.zone.diff * goldMult) });
+        const riskMult = (1 + G.riskTier * 0.35) * (1 + (G.depth - 1) * 0.8);
+        const greedMult = G.synergies.has("greed_king") ? 2 : 1;
+        const goldMult = (1 + (G.p.luckLv || 0) * 0.25) * riskMult * greedMult;
+        if (Math.random() < 0.24 || e.isBoss || e.kind === "goblin" || (isCrit && G.synergies.has("greed_king"))) {
+          G.gems.push({ kind: "gold", x: e.x + 8, y: e.y, val: Math.round((e.isBoss ? 90 : e.kind === "goblin" ? 65 : 6) * G.zone.diff * goldMult) });
+        }
         if (Math.random() < 0.035 || e.isBoss) G.gems.push({ kind: "heal", x: e.x - 8, y: e.y, val: 28 });
+        // Pokebonk Alpha Companion Recruitment!
+        if (e.kind === "alpha" && e.allyDef) {
+          G.allies.push({ ...e.allyDef, x: e.x, y: e.y, cdTimer: 0.4, angle: Math.random() * Math.PI * 2 });
+          G.hitstop = 0.06; G.shake = 12; sfx(940, 0.26, "sine", 0.11);
+          showToast(`🤝 [${e.allyDef.icon} ${e.allyDef.name}] 영입 성공!! 전투 동료로 합류했습니다!`);
+          updateSynBar();
+        }
         // Bomber death splits into 4 dodgeable poison bullets!
         if (e.kind === "bomber") {
           for (let i = 0; i < 4; i++) {
@@ -1068,15 +1384,16 @@
           }
         }
         // Goblin / Elite / Boss drop Tarkov Loot Bags!
+        const lootDiff = G.zone.diff + (G.p.luckLv || 0) * 0.2 + G.riskTier * 0.25 + (G.depth - 1) * 0.5;
         if (e.isBoss || e.kind === "goblin" || (e.kind === "golem" && Math.random() < 0.28 + (G.p.luckLv || 0) * 0.08)) {
-          const item = generateLootItem(G.zone.diff + (G.p.luckLv || 0) * 0.2, e.isBoss || e.kind === "goblin");
+          const item = generateLootItem(lootDiff, e.isBoss || e.kind === "goblin");
           G.lootDrops.push({ x: e.x, y: e.y, item });
         }
-        if (e.kind === "goblin") { G.goblinsKilled++; showToast("💎 황금 고블린 처치! 고급 전리품 폭발!"); }
+        if (e.kind === "goblin") { G.goblinsKilled++; G.hitstop = 0.05; showToast("💎 황금 고블린 처치! 고급 전리품 폭발!"); }
         if (e.isBoss) {
-          G.boss = null; G.bossesKilled++;
+          G.boss = null; G.bossesKilled++; G.hitstop = 0.08;
           document.getElementById("bossBar").classList.remove("show");
-          G.shake = 14; sfx(680, 0.3, "sine", 0.11);
+          G.shake = 16; sfx(680, 0.3, "sine", 0.11);
           showToast("💎 보스 격파! 고급 전리품이 드랍되었습니다!");
         }
       }
@@ -1090,49 +1407,164 @@
       p.invuln = 0.55; G.shake = 9;
       sfx(150, 0.14, "sawtooth", 0.1);
       G.dmgNums.push({ x: p.x, y: p.y - 20, text: `-${Math.round(dmg)}`, life: 0.7, col: "#f87171" });
-      if (p.hp <= 0) finishRaid(false);
+      if (p.hp <= 0) {
+        if (G.synergies.has("archangel") && !G.revived) {
+          G.revived = true;
+          p.hp = Math.round(p.maxHp * 0.7);
+          p.invuln = 3.0; G.eBullets = []; G.shake = 18;
+          G.zones.push({ kind: "aegis", x: p.x, y: p.y, r: 260, life: 0.6, maxLife: 0.6, col: "#fde047" });
+          G.enemies.forEach((e) => { if (!e.isBoss) damageEnemy(e, 140 * p.might); });
+          sfx(980, 0.35, "sine", 0.12);
+          showToast("🪽 대천사의 가호 발동!! 기적의 부활 (HP 70% + 무적 3초)!");
+          return;
+        }
+        finishRaid(false);
+      }
     }
 
-    function triggerLevelUp() {
-      G.paused = true; sfx(720, 0.18, "sine", 0.09);
-      const pool = [];
-      Object.values(WEAPONS).forEach((w) => {
-        const cur = G.weapons[w.id];
-        if (!cur && Object.keys(G.weapons).length < 5) pool.push({ type: "weapon", id: w.id, title: `${w.icon} 신규: ${w.name}`, desc: w.desc, badge: "NEW" });
-        else if (cur && !cur.evo && cur.lv < 5) pool.push({ type: "weapon", id: w.id, title: `${w.icon} ${w.name} Lv.${cur.lv + 1}`, desc: "피해 +24% · 투사체/범위 강화", badge: `LV.${cur.lv + 1}` });
-        else if (cur && !cur.evo && cur.lv >= 5) pool.push({ type: "evo", id: w.id, title: `${w.evoName}`, desc: "초월 진화! 압도적인 위력으로 각성!", badge: "✨ 진화", isEvo: true });
-      });
-      Object.values(PASSIVES).forEach((ps) => {
-        const lv = G.passives[ps.id] || 0;
-        if (lv < 5) pool.push({ type: "passive", id: ps.id, title: `${ps.icon} ${ps.name} Lv.${lv + 1}`, desc: ps.desc, badge: "유물" });
-      });
-      const choices = pool.sort(() => Math.random() - 0.5).slice(0, 3);
-      if (!choices.length) choices.push({ type: "heal", title: "🍖 성채 만찬", desc: "HP 50 회복 + 골드 +40G", badge: "보너스" });
+    function triggerLevelUp(isReroll = false) {
+      G.paused = true;
+      if (!isReroll) { G.rerollCost = 25; sfx(720, 0.18, "sine", 0.09); }
 
-      document.getElementById("lvlTitle").textContent = `LEVEL ${G.lv} 달성!`;
+      // 1) Check if any weapon reached Lv.5 -> Magic Survival BRANCHING EVOLUTION (Form A vs Form B)!
+      const branchWeaponId = Object.keys(G.weapons).find((id) => G.weapons[id].lv >= 5 && !G.weapons[id].evo);
+      let choices = [];
+      let isBranchModal = false;
+
+      if (branchWeaponId && !isReroll) {
+        isBranchModal = true;
+        const w = WEAPONS[branchWeaponId];
+        const br = EVO_BRANCHES[branchWeaponId];
+        choices = [
+          { type: "branch", id: branchWeaponId, branch: "A", title: br.A.name, desc: br.A.desc, badge: "✨ 진화 형태 A", cardClass: "branch" },
+          { type: "branch", id: branchWeaponId, branch: "B", title: br.B.name, desc: br.B.desc, badge: "🔥 진화 형태 B", cardClass: "branch" },
+        ];
+        document.getElementById("lvlBadge").textContent = `🌟 ${w.icon} ${w.name} Lv.5 초월 각성!!`;
+        document.getElementById("lvlTitle").textContent = "진화 형태를 선택하세요 (A vs B)";
+        document.getElementById("lvlSub").textContent = "매직 서바이버 스타일 — 두 가지 상반된 진화 특성 중 하나를 선택합니다!";
+      } else {
+        // 2) Check available 2-Weapon MAGIC FUSIONS (both materials Lv.3+)
+        const readyFusion = FUSIONS.find((f) => !G.fusions[f.id] && G.weapons[f.a]?.lv >= 3 && G.weapons[f.b]?.lv >= 3);
+        if (readyFusion) {
+          choices.push({
+            type: "fusion", fusion: readyFusion,
+            title: `${readyFusion.icon} [융합] ${readyFusion.name}`,
+            desc: `${WEAPONS[readyFusion.a].name} + ${WEAPONS[readyFusion.b].name} 결합 → ${readyFusion.desc}`,
+            badge: "✨ 초월 마법 융합", cardClass: "fusion",
+          });
+        }
+
+        // 3) Roll remaining cards with Megabonk Rarity!
+        const pool = [];
+        Object.values(WEAPONS).forEach((w) => {
+          const cur = G.weapons[w.id];
+          if (!cur && Object.keys(G.weapons).length < 5) {
+            pool.push({ type: "weapon", id: w.id, baseTitle: `${w.icon} 신규: ${w.name}`, baseDesc: w.desc, isNew: true });
+          } else if (cur && !cur.evo && cur.lv < 5) {
+            pool.push({ type: "weapon", id: w.id, baseTitle: `${w.icon} ${w.name}`, baseDesc: "피해 대폭 강화 · 투사체/범위 증가" });
+          }
+        });
+        Object.values(PASSIVES).forEach((ps) => {
+          const lv = G.passives[ps.id] || 0;
+          if (lv < 5) pool.push({ type: "passive", id: ps.id, baseTitle: `${ps.icon} ${ps.name}`, baseDesc: ps.desc });
+        });
+        const shuffled = pool.sort(() => Math.random() - 0.5);
+        while (choices.length < 3 && shuffled.length) {
+          const item = shuffled.shift();
+          const rar = rollLvlRarity();
+          if (item.type === "weapon") {
+            const cur = G.weapons[item.id];
+            const gain = item.isNew ? 1 : Math.min(5 - cur.lv, rar.lvBonus);
+            choices.push({
+              type: "weapon", id: item.id, rar, gain,
+              title: item.isNew ? item.baseTitle : `${item.baseTitle} Lv.${cur.lv} → ${cur.lv + gain}`,
+              desc: `${item.baseDesc}${rar.mult > 1 ? ` · 등급 보너스 피해 +${Math.round((rar.mult - 1) * 18)}%` : ""}`,
+              badge: `[${rar.label}] ${item.isNew ? "NEW" : `+${gain} LV`}`,
+              cardClass: rar.key !== "common" ? `rar-${rar.key}` : "",
+            });
+          } else if (ob.kind === "totem") {
+            G.riskTier += 1;
+            for (let i = 0; i < 5; i++) spawnEnemy(true);
+            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
+            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
+            updateSynBar();
+            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
+          } else {
+            const lv = G.passives[item.id] || 0;
+            choices.push({
+              type: "passive", id: item.id, rar,
+              title: `${item.baseTitle} Lv.${lv + 1}`,
+              desc: `${item.baseDesc} (등급 배율 x${rar.mult.toFixed(2)})`,
+              badge: `[${rar.label}] 유물`,
+              cardClass: rar.key !== "common" ? `rar-${rar.key}` : "",
+            });
+          }
+        }
+        if (!choices.length) choices.push({ type: "heal", title: "🍖 성채 만찬", desc: "HP 50 회복 + 골드 +60G", badge: "보너스", cardClass: "" });
+
+        document.getElementById("lvlBadge").textContent = `LEVEL ${G.lv} UP!`;
+        document.getElementById("lvlTitle").textContent = readyFusion ? "✨ 마법 융합이 준비되었습니다!!" : `LEVEL ${G.lv} 달성!`;
+        document.getElementById("lvlSub").textContent = "등급이 높을수록(희귀/영웅/전설) 능력치가 폭발합니다! · 골드로 리롤 가능";
+      }
+
+      const btnReroll = document.getElementById("btnReroll");
+      btnReroll.style.display = isBranchModal ? "none" : "inline-block";
+      btnReroll.textContent = `🎲 리롤 (${G.rerollCost}G · 보유 ${G.gold}G)`;
+      btnReroll.onclick = () => {
+        if (G.gold < G.rerollCost) return showToast(`레이드 골드가 부족합니다! (${G.rerollCost}G 필요)`);
+        G.gold -= G.rerollCost; G.rerollCost += 15;
+        sfx(580, 0.08, "triangle", 0.08);
+        triggerLevelUp(true);
+      };
+
       document.getElementById("upGrid").innerHTML = choices.map((c, i) => `
-        <div class="up-card ${c.isEvo ? "evo" : ""}" data-pick="${i}">
-          <div style="font-size:10.5px;font-weight:900;color:${c.isEvo ? "#fbbf24" : "var(--good)"}">${c.badge}</div>
+        <div class="up-card ${c.cardClass || ""}" data-pick="${i}">
+          <div style="font-size:11px;font-weight:900;color:${c.rar ? c.rar.color : "#fde047"}">${c.badge}</div>
           <div style="font-size:15px;font-weight:900;color:var(--gold2)">${c.title}</div>
-          <div style="font-size:12px;color:#cbd5e1">${c.desc}</div>
+          <div style="font-size:12px;color:#cbd5e1;line-height:1.45">${c.desc}</div>
         </div>
       `).join("");
+
       document.querySelectorAll("[data-pick]").forEach((el) => {
         el.onclick = () => {
           const c = choices[Number(el.dataset.pick)];
-          if (c.type === "weapon") { if (!G.weapons[c.id]) G.weapons[c.id] = { lv: 1, cd: 0, evo: false }; else G.weapons[c.id].lv += 1; }
-          else if (c.type === "evo") { G.weapons[c.id].evo = true; G.weapons[c.id].lv = 6; }
-          else if (c.type === "passive") {
+          if (c.type === "branch") {
+            G.weapons[c.id].evo = true; G.weapons[c.id].branch = c.branch; G.weapons[c.id].lv = 6;
+            G.shake = 12; sfx(880, 0.25, "sine", 0.11);
+            showToast(`🌟 초월 진화 완료: ${c.title}!`);
+          } else if (c.type === "fusion") {
+            const f = c.fusion;
+            G.fusions[f.id] = { cd: 0 };
+            // Consume catalyst weapon b to free up a weapon slot (Magic Survival style!)
+            delete G.weapons[f.b];
+            G.shake = 16; sfx(960, 0.3, "sawtooth", 0.11);
+            showToast(`✨ 초월 마법 융합 완성!! [${f.icon} ${f.name}] (무기 슬롯 1칸 확보!)`);
+          } else if (c.type === "weapon") {
+            if (!G.weapons[c.id]) G.weapons[c.id] = { lv: 1, cd: 0, evo: false, branch: null, bonusMult: c.rar ? 1 + (c.rar.mult - 1) * 0.18 : 1 };
+            else {
+              G.weapons[c.id].lv = Math.min(5, G.weapons[c.id].lv + (c.gain || 1));
+              G.weapons[c.id].bonusMult = (G.weapons[c.id].bonusMult || 1) * (c.rar ? 1 + (c.rar.mult - 1) * 0.12 : 1);
+            }
+          } else if (c.type === "passive") {
+            const m = c.rar ? c.rar.mult : 1;
             G.passives[c.id] = (G.passives[c.id] || 0) + 1;
-            if (c.id === "power") G.p.might *= 1.18;
-            if (c.id === "haste") G.p.haste *= 0.88;
-            if (c.id === "boots") { G.p.baseSpd *= 1.14; G.p.dashMaxCd = Math.max(0.8, G.p.dashMaxCd * 0.9); }
-            if (c.id === "magnet") G.p.magnet *= 1.45;
-            if (c.id === "regen") { G.p.maxHp += 25; G.p.hp = Math.min(G.p.maxHp, G.p.hp + 25); G.p.regen += 1.5; }
+            if (c.id === "power") G.p.might *= (1 + 0.18 * m);
+            if (c.id === "haste") G.p.haste *= Math.max(0.72, 1 - 0.12 * m);
+            if (c.id === "boots") { G.p.baseSpd *= (1 + 0.12 * m); G.p.dashMaxCd = Math.max(0.7, G.p.dashMaxCd * 0.9); }
+            if (c.id === "magnet") G.p.magnet *= (1 + 0.4 * m);
+            if (c.id === "regen") { const hAdd = Math.round(25 * m); G.p.maxHp += hAdd; G.p.hp = Math.min(G.p.maxHp, G.p.hp + hAdd); G.p.regen += 1.5 * m; }
             if (c.id === "vamp") G.p.vampLv += 1;
-            if (c.id === "crit") G.p.critChance += 0.14;
+            if (c.id === "crit") G.p.critChance += 0.14 * m;
             if (c.id === "luck") G.p.luckLv += 1;
-          } else { G.p.hp = Math.min(G.p.maxHp, G.p.hp + 50); G.gold += 40; }
+            checkSynergies();
+          } else if (ob.kind === "totem") {
+            G.riskTier += 1;
+            for (let i = 0; i < 5; i++) spawnEnemy(true);
+            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
+            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
+            updateSynBar();
+            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
+          } else { G.p.hp = Math.min(G.p.maxHp, G.p.hp + 50); G.gold += 60; }
           updateWeaponsBar();
           document.getElementById("levelOverlay").classList.remove("show");
           G.paused = false; sfx(560, 0.1, "triangle", 0.08);
@@ -1141,9 +1573,41 @@
       document.getElementById("levelOverlay").classList.add("show");
     }
 
+    function openPortalChoice() {
+      G.paused = true;
+      document.getElementById("extractBanner").classList.remove("show");
+      document.getElementById("portalChoiceTitle").textContent = `심층 ${G.depth}층 포탈 개방 완료!`;
+      document.getElementById("portalChoiceDesc").textContent =
+        `현재 배낭에 전리품 ${G.bag.length}개와 골드 ${G.gold}G를 확보했습니다. 지금 탈출하면 100% 안전하게 귀환합니다. 반대로 심층 ${G.depth + 1}층으로 강하하면 적이 강해지지만 모든 보상·전리품 등급이 폭발적으로 올라갑니다!`;
+      document.getElementById("portalDescendSub").textContent = `심층 ${G.depth + 1}층 강하 · 보상 +80% · HP 50% 회복`;
+      document.getElementById("portalChoiceOverlay").classList.add("show");
+    }
+    document.getElementById("btnPortalExtract").onclick = () => {
+      document.getElementById("portalChoiceOverlay").classList.remove("show");
+      finishRaid(true);
+    };
+    document.getElementById("btnPortalDescend").onclick = () => {
+      document.getElementById("portalChoiceOverlay").classList.remove("show");
+      G.depth += 1;
+      G.portal = null;
+      G.nextPortalAt = G.t + 55;
+      G.p.hp = Math.min(G.p.maxHp, G.p.hp + Math.round(G.p.maxHp * 0.5));
+      G.eBullets = [];
+      G.enemies = [];
+      for (let i = 0; i < 3; i++) spawnLootChest();
+      spawnFieldObject("totem");
+      G.paused = false;
+      G.shake = 14; sfx(320, 0.3, "sawtooth", 0.11);
+      updateSynBar();
+      showToast(`⬇️ 심층 ${G.depth}층 진입!! 보상 +80% · 고급 상자 3개 출현!`);
+    };
+
     function finishRaid(extracted) {
       G.running = false;
       document.getElementById("extractBanner").classList.remove("show");
+      document.getElementById("feverBorder").classList.remove("active");
+      document.getElementById("comboHud").style.display = "none";
+      document.getElementById("synBar").innerHTML = "";
       document.getElementById("bagHud").style.display = "none";
       document.getElementById("consBar").style.display = "none";
 
@@ -1180,6 +1644,13 @@
           if (META.stash.length < 24) {
             META.stash.push(it);
             lines.push(`<div style="color:${RARITY[it.rar].color}">✅ 생환 획득: [${RARITY[it.rar].label}] ${it.icon} ${it.name} (${it.statTxt})</div>`);
+          } else if (ob.kind === "totem") {
+            G.riskTier += 1;
+            for (let i = 0; i < 5; i++) spawnEnemy(true);
+            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
+            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
+            updateSynBar();
+            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
           } else {
             META.gold += it.val; earnedGold += it.val;
             lines.push(`<div style="color:var(--gold2)">🪙 창고 가득 → 자동 판매: ${it.name} (+${it.val}G)</div>`);
@@ -1199,6 +1670,13 @@
             if (META.stash.length < 24) META.stash.push(it);
             else META.gold += it.val;
             lines.push(`<div style="color:#38bdf8">🔒 보안 파우치 보호 성공: [${RARITY[it.rar].label}] ${it.icon} ${it.name}</div>`);
+          } else if (ob.kind === "totem") {
+            G.riskTier += 1;
+            for (let i = 0; i < 5; i++) spawnEnemy(true);
+            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
+            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
+            updateSynBar();
+            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
           } else {
             lines.push(`<div style="color:#f87171">💀 손실됨: [${RARITY[it.rar].label}] ${it.icon} ${it.name}</div>`);
           }
@@ -1210,6 +1688,13 @@
           if (!eq) return;
           if (G.insured && Math.random() < 0.7) {
             lines.push(`<div style="color:var(--good)">🛡️ 보험 회수 성공: ${eq.icon} ${eq.name}</div>`);
+          } else if (ob.kind === "totem") {
+            G.riskTier += 1;
+            for (let i = 0; i < 5; i++) spawnEnemy(true);
+            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
+            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
+            updateSynBar();
+            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
           } else {
             META.loadout[slot] = null;
             lines.push(`<div style="color:#ef4444;font-weight:800">💥 장착 장비 영구 손실: ${eq.icon} ${eq.name}</div>`);
@@ -1242,97 +1727,216 @@
 
     function fireWeapons(dt) {
       const p = G.p;
-      G.orbAngle += dt * (G.weapons.orb?.evo ? 5.2 : 3.2);
+      const feverMult = G.feverTimer > 0 ? 0.55 : 1;
+      const furyMult = (p.furyTimer > 0 ? 0.5 : 1) * feverMult;
+      G.orbAngle += dt * (G.weapons.orb?.evo ? (G.weapons.orb.branch === "A" ? 6.8 : 2.6) : 3.2);
+
+      // 1) Base & Branched Evolved Weapons
       for (const [id, st] of Object.entries(G.weapons)) {
         const w = WEAPONS[id];
-        const dmg = w.dmg * (1 + (st.lv - 1) * 0.24) * (st.evo ? 1.55 : 1) * p.might;
+        const br = st.evo ? st.branch : null;
+        const dmg = w.dmg * (1 + (st.lv - 1) * 0.24) * (st.bonusMult || 1) * (st.evo ? 1.65 : 1) * p.might;
         if (id === "orb") {
-          const count = st.lv + p.extraProj + (st.evo ? 3 : 1), rad = st.evo ? 115 : 78 + st.lv * 6;
+          const count = br === "A" ? 9 : br === "B" ? 3 : st.lv + p.extraProj + 1;
+          const rad = br === "A" ? 128 : br === "B" ? 96 : 78 + st.lv * 6;
+          const orbR = br === "B" ? 26 : st.evo ? 16 : 11;
+          const orbDmg = br === "B" ? dmg * 2.1 : dmg;
           for (let i = 0; i < count; i++) {
             const ang = G.orbAngle + (Math.PI * 2 * i) / count;
             const ox = p.x + Math.cos(ang) * rad, oy = p.y + Math.sin(ang) * rad;
             for (const e of G.enemies) {
-              if (!e.dead && Math.hypot(e.x - ox, e.y - oy) < e.r + (st.evo ? 16 : 11) && (!e.orbHit || G.t - e.orbHit > 0.22)) {
-                e.orbHit = G.t; damageEnemy(e, dmg, Math.cos(ang) * 8, Math.sin(ang) * 8);
+              if (!e.dead && Math.hypot(e.x - ox, e.y - oy) < e.r + orbR && (!e.orbHit || G.t - e.orbHit > 0.2)) {
+                e.orbHit = G.t; damageEnemy(e, orbDmg, Math.cos(ang) * 9, Math.sin(ang) * 9);
               }
             }
           }
           continue;
         }
         st.cd -= dt; if (st.cd > 0) continue;
-        const furyMult = p.furyTimer > 0 ? 0.5 : 1;
-        st.cd = w.cd * p.haste * furyMult * (st.evo ? 0.65 : 1);
+        const branchCd = (id === "blade" && br === "B") ? 0.42 : (id === "fire" && br === "B") ? 0.5 : (id === "aegis" && br === "B") ? 0.55 : (st.evo ? 0.68 : 1);
+        st.cd = w.cd * p.haste * furyMult * branchCd;
         if (id === "blade") {
-          const rad = st.evo ? 155 : 88 + st.lv * 12;
-          G.zones.push({ kind: "blade", x: p.x, y: p.y, r: rad, life: 0.24, maxLife: 0.24, col: st.evo ? "#fbbf24" : "#93c5fd" });
+          const rad = br === "A" ? 205 : br === "B" ? 130 : 88 + st.lv * 12;
+          G.zones.push({ kind: "blade", x: p.x, y: p.y, r: rad, life: 0.24, maxLife: 0.24, col: br === "A" ? "#fb923c" : br === "B" ? "#38bdf8" : "#93c5fd" });
           sfx(290, 0.05, "triangle", 0.04);
-          for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < rad + e.r) { const a = Math.atan2(e.y - p.y, e.x - p.x); damageEnemy(e, dmg, Math.cos(a) * 18, Math.sin(a) * 18); }
+          for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < rad + e.r) {
+            const a = Math.atan2(e.y - p.y, e.x - p.x);
+            damageEnemy(e, br === "B" ? dmg * 1.45 : dmg * (br === "A" ? 1.35 : 1), Math.cos(a) * (br === "A" ? 32 : 18), Math.sin(a) * (br === "A" ? 32 : 18));
+          }
         } else if (id === "arrow") {
-          const count = Math.min(6, 1 + Math.floor(st.lv / 2) + p.extraProj + (st.evo ? 2 : 0));
+          const count = br === "A" ? 10 : br === "B" ? 2 + p.extraProj : Math.min(6, 1 + Math.floor(st.lv / 2) + p.extraProj);
           const target = nearestEnemy(), baseAng = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.faceY, p.faceX);
           for (let i = 0; i < count; i++) {
-            const a = baseAng + (i - (count - 1) / 2) * 0.16;
-            G.pBullets.push({ kind: "arrow", x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: st.evo ? 7 : 5, dmg, pierce: st.evo ? 3 : 1, life: 1.5, col: st.evo ? "#fae2a3" : "#4ade80" });
+            const a = baseAng + (i - (count - 1) / 2) * (br === "A" ? 0.13 : 0.16);
+            G.pBullets.push({ kind: "arrow", x: p.x, y: p.y, vx: Math.cos(a) * (br === "B" ? 860 : 580), vy: Math.sin(a) * (br === "B" ? 860 : 580), r: br === "B" ? 8 : 5, dmg: br === "B" ? dmg * 2.3 : dmg, pierce: br === "B" ? 99 : br === "A" ? 3 : 1, life: 1.5, col: br === "B" ? "#fde047" : br === "A" ? "#fb923c" : "#4ade80" });
           }
         } else if (id === "axe") {
-          const count = 1 + Math.floor(st.lv / 2) + p.extraProj + (st.evo ? 2 : 0);
+          const count = br === "A" ? 5 + p.extraProj : 1 + Math.floor(st.lv / 2) + p.extraProj + (st.evo ? 2 : 0);
           for (let i = 0; i < count; i++) {
             const a = Math.random() * Math.PI * 2;
-            G.pBullets.push({ kind: "axe", x: p.x, y: p.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, r: st.evo ? 18 : 13, dmg, pierce: 99, life: 1.1, col: st.evo ? "#f59e0b" : "#cbd5e1" });
+            G.pBullets.push({ kind: "axe", x: p.x, y: p.y, vx: Math.cos(a) * 330, vy: Math.sin(a) * 330, r: br === "A" ? 24 : st.evo ? 18 : 13, dmg: br === "B" ? dmg * 1.5 : dmg, pierce: 99, life: 1.15, col: br === "B" ? "#ef4444" : st.evo ? "#f59e0b" : "#cbd5e1", explode: br === "B" });
           }
         } else if (id === "fire") {
-          const count = 1 + Math.floor(st.lv / 2) + (st.evo ? 2 : 0);
+          const count = br === "B" ? 5 : 1 + Math.floor(st.lv / 2) + (st.evo ? 2 : 0);
           for (let i = 0; i < count; i++) {
             const target = G.enemies.length ? G.enemies[Math.floor(Math.random() * G.enemies.length)] : null;
-            const fx = target ? target.x : p.x + (Math.random() - 0.5) * 260, fy = target ? target.y : p.y + (Math.random() - 0.5) * 260;
-            G.zones.push({ kind: "fire", x: fx, y: fy, r: st.evo ? 96 : 56 + st.lv * 6, life: 1.6, maxLife: 1.6, dmg, tick: 0 });
+            const fx = target ? target.x : p.x + (Math.random() - 0.5) * 280, fy = target ? target.y : p.y + (Math.random() - 0.5) * 280;
+            G.zones.push({ kind: "fire", x: fx, y: fy, r: br === "A" ? 132 : st.evo ? 96 : 56 + st.lv * 6, life: br === "A" ? 3.0 : 1.6, maxLife: br === "A" ? 3.0 : 1.6, dmg: br === "B" ? dmg * 1.6 : dmg, tick: 0 });
           }
         } else if (id === "bolt") {
-          const count = 1 + st.lv + p.extraProj + (st.evo ? 3 : 0);
+          const count = br === "A" ? 11 : br === "B" ? 3 : 1 + st.lv + p.extraProj;
           for (let i = 0; i < count && G.enemies.length; i++) {
             const e = G.enemies[Math.floor(Math.random() * G.enemies.length)];
-            if (e && !e.dead) { damageEnemy(e, dmg); G.zones.push({ kind: "bolt", x: e.x, y: e.y, r: st.evo ? 42 : 24, life: 0.25, maxLife: 0.25 }); }
+            if (e && !e.dead) {
+              damageEnemy(e, br === "B" ? dmg * 2.1 : dmg);
+              G.zones.push({ kind: "bolt", x: e.x, y: e.y, r: br === "B" ? 110 : st.evo ? 46 : 24, life: 0.28, maxLife: 0.28 });
+              if (br === "B") {
+                for (const oe of G.enemies) if (!oe.dead && oe !== e && Math.hypot(oe.x - e.x, oe.y - e.y) < 110) damageEnemy(oe, dmg * 0.9);
+              }
+            }
           }
         } else if (id === "rang") {
-          const count = 1 + Math.floor(st.lv / 2) + p.extraProj + (st.evo ? 2 : 0);
+          const count = br === "A" ? 6 : 1 + Math.floor(st.lv / 2) + p.extraProj + (st.evo ? 2 : 0);
           const target = nearestEnemy(), baseAng = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.faceY, p.faceX);
           for (let i = 0; i < count; i++) {
-            const a = baseAng + (i - (count - 1) / 2) * 0.28;
-            G.pBullets.push({ kind: "rang", x: p.x, y: p.y, vx: Math.cos(a) * 440, vy: Math.sin(a) * 440, r: st.evo ? 15 : 11, dmg, pierce: 99, life: 1.85, maxLife: 1.85, col: st.evo ? "#fde047" : "#38bdf8" });
+            const a = baseAng + (i - (count - 1) / 2) * (br === "A" ? 0.35 : 0.28);
+            G.pBullets.push({ kind: "rang", x: p.x, y: p.y, vx: Math.cos(a) * (br === "B" ? 290 : 450), vy: Math.sin(a) * (br === "B" ? 290 : 450), r: br === "B" ? 22 : st.evo ? 16 : 11, dmg: br === "B" ? dmg * 1.4 : dmg, pierce: 99, life: br === "B" ? 2.5 : 1.85, maxLife: 2.5, col: br === "B" ? "#c084fc" : st.evo ? "#fde047" : "#38bdf8" });
           }
           sfx(410, 0.06, "triangle", 0.05);
         } else if (id === "frost") {
-          const rad = st.evo ? 195 : 120 + st.lv * 14;
-          G.zones.push({ kind: "frost", x: p.x, y: p.y, r: rad, life: 0.42, maxLife: 0.42, col: st.evo ? "#bae6fd" : "#38bdf8" });
+          const rad = br === "A" ? 260 : st.evo ? 180 : 120 + st.lv * 14;
+          G.zones.push({ kind: "frost", x: p.x, y: p.y, r: rad, life: 0.45, maxLife: 0.45, col: st.evo ? "#bae6fd" : "#38bdf8" });
           sfx(640, 0.08, "sine", 0.05);
           for (const e of G.enemies) {
             if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < rad + e.r) {
-              e.freeze = Math.max(e.freeze || 0, st.evo ? 3.5 : 2.5);
+              e.freeze = Math.max(e.freeze || 0, br === "A" ? 4.5 : 2.8);
               damageEnemy(e, dmg);
             }
           }
+          if (br === "B") {
+            for (let i = 0; i < 10; i++) {
+              const a = (Math.PI * 2 * i) / 10;
+              G.pBullets.push({ kind: "arrow", x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 6, dmg: dmg * 1.1, pierce: 4, life: 1.0, col: "#bae6fd" });
+            }
+          }
         } else if (id === "dagger") {
-          const count = Math.min(7, 3 + Math.floor(st.lv / 2) + p.extraProj + (st.evo ? 2 : 0));
-          const baseAng = Math.atan2(p.faceY, p.faceX);
+          const count = br === "A" ? 14 : br === "B" ? 6 : Math.min(7, 3 + Math.floor(st.lv / 2) + p.extraProj);
+          const target = br === "B" ? nearestEnemy() : null;
+          const baseAng = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.faceY, p.faceX);
           for (let i = 0; i < count; i++) {
-            const a = baseAng + (i - (count - 1) / 2) * 0.14;
-            G.pBullets.push({ kind: "dagger", x: p.x, y: p.y, vx: Math.cos(a) * 660, vy: Math.sin(a) * 660, r: st.evo ? 6 : 4.5, dmg, pierce: st.evo ? 3 : 1, life: 0.9, col: st.evo ? "#f43f5e" : "#e2e8f0" });
+            const a = br === "A" ? (Math.PI * 2 * i) / count : baseAng + (i - (count - 1) / 2) * (br === "B" ? 0.06 : 0.14);
+            G.pBullets.push({ kind: "dagger", x: p.x, y: p.y, vx: Math.cos(a) * 700, vy: Math.sin(a) * 700, r: st.evo ? 6 : 4.5, dmg: br === "B" ? dmg * 1.9 : dmg, pierce: st.evo ? 3 : 1, life: 0.9, col: br === "B" ? "#f43f5e" : br === "A" ? "#f0abfc" : "#e2e8f0" });
           }
           sfx(720, 0.04, "triangle", 0.04);
         } else if (id === "aegis") {
-          const rad = st.evo ? 175 : 110 + st.lv * 12;
-          G.zones.push({ kind: "aegis", x: p.x, y: p.y, r: rad, life: 0.35, maxLife: 0.35, col: st.evo ? "#fde047" : "#fbbf24" });
+          const rad = br === "A" ? 235 : st.evo ? 180 : 110 + st.lv * 12;
+          G.zones.push({ kind: "aegis", x: p.x, y: p.y, r: rad, life: 0.38, maxLife: 0.38, col: br === "B" ? "#fb923c" : "#fde047" });
           sfx(480, 0.09, "sine", 0.06);
+          if (br === "A") p.hp = Math.min(p.maxHp, p.hp + 12);
           for (const e of G.enemies) {
             if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < rad + e.r) {
               const a = Math.atan2(e.y - p.y, e.x - p.x);
-              damageEnemy(e, dmg, Math.cos(a) * 26, Math.sin(a) * 26);
+              damageEnemy(e, br === "B" ? dmg * 2.2 : dmg, Math.cos(a) * 30, Math.sin(a) * 30);
             }
           }
-          // Holy Aegis erases enemy bullets inside the shockwave!
           G.eBullets = G.eBullets.filter((eb) => Math.hypot(eb.x - p.x, eb.y - p.y) > rad);
         }
       }
+
+      // 2) MAGIC SURVIVAL 2-WEAPON FUSIONS (Screen-Clearing Super Skills!)
+      for (const [fid, fst] of Object.entries(G.fusions || {})) {
+        const f = FUSIONS.find((x) => x.id === fid);
+        if (!f) continue;
+        const fdmg = f.dmg * p.might;
+        if (fid === "celestial_orbit") {
+          const rad = 148;
+          for (let i = 0; i < 8; i++) {
+            const ang = -G.orbAngle * 1.3 + (Math.PI * 2 * i) / 8;
+            const ox = p.x + Math.cos(ang) * rad, oy = p.y + Math.sin(ang) * rad;
+            for (const e of G.enemies) {
+              if (!e.dead && Math.hypot(e.x - ox, e.y - oy) < e.r + 22 && (!e.celHit || G.t - e.celHit > 0.16)) {
+                e.celHit = G.t; damageEnemy(e, fdmg, Math.cos(ang) * 14, Math.sin(ang) * 14);
+              }
+            }
+            G.eBullets = G.eBullets.filter((eb) => Math.hypot(eb.x - ox, eb.y - oy) > 28);
+          }
+          continue;
+        }
+        fst.cd -= dt; if (fst.cd > 0) continue;
+        fst.cd = f.cd * p.haste * furyMult;
+        if (fid === "solar_blade") {
+          G.zones.push({ kind: "blade", x: p.x, y: p.y, r: 225, life: 0.32, maxLife: 0.32, col: "#f97316" });
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI * 2 * i) / 6 + G.t;
+            G.zones.push({ kind: "fire", x: p.x + Math.cos(a) * 145, y: p.y + Math.sin(a) * 145, r: 78, life: 1.6, maxLife: 1.6, dmg: fdmg * 0.7, tick: 0 });
+          }
+          for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 225 + e.r) damageEnemy(e, fdmg);
+        } else if (fid === "zero_storm") {
+          G.zones.push({ kind: "frost", x: p.x, y: p.y, r: 260, life: 0.45, maxLife: 0.45, col: "#bae6fd" });
+          let hits = 0;
+          for (const e of G.enemies) {
+            if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 280) {
+              e.freeze = 4.0; damageEnemy(e, fdmg);
+              if (hits < 12) { hits++; G.zones.push({ kind: "bolt", x: e.x, y: e.y, r: 38, life: 0.28, maxLife: 0.28 }); }
+            }
+          }
+        } else if (fid === "gale_barrage") {
+          for (let i = 0; i < 12; i++) {
+            const a = G.t * 2 + (Math.PI * 2 * i) / 12;
+            G.pBullets.push({ kind: "rang", x: p.x, y: p.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, r: 14, dmg: fdmg, pierce: 99, life: 1.5, maxLife: 1.5, col: "#4ade80" });
+          }
+        } else if (fid === "blood_moon") {
+          for (let i = 0; i < 4; i++) {
+            const a = G.t + (Math.PI * 2 * i) / 4;
+            G.pBullets.push({ kind: "axe", x: p.x, y: p.y, vx: Math.cos(a) * 360, vy: Math.sin(a) * 360, r: 22, dmg: fdmg, pierce: 99, life: 1.1, col: "#f43f5e" });
+          }
+          for (let i = 0; i < 10; i++) {
+            const a = (Math.PI * 2 * i) / 10;
+            G.pBullets.push({ kind: "dagger", x: p.x, y: p.y, vx: Math.cos(a) * 680, vy: Math.sin(a) * 680, r: 6, dmg: fdmg * 0.6, pierce: 3, life: 0.85, col: "#fda4af" });
+          }
+          p.hp = Math.min(p.maxHp, p.hp + 4);
+        } else if (fid === "abyss_meteor") {
+          for (let i = 0; i < 6; i++) {
+            const target = G.enemies.length ? G.enemies[Math.floor(Math.random() * G.enemies.length)] : null;
+            const mx = target ? target.x : p.x + (Math.random() - 0.5) * 360;
+            const my = target ? target.y : p.y + (Math.random() - 0.5) * 360;
+            G.zones.push({ kind: "fire", x: mx, y: my, r: 105, life: 1.8, maxLife: 1.8, dmg: fdmg * 0.75, tick: 0 });
+            G.zones.push({ kind: "bolt", x: mx, y: my, r: 65, life: 0.3, maxLife: 0.3 });
+            for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - mx, e.y - my) < 105) damageEnemy(e, fdmg);
+          }
+          G.shake = Math.max(G.shake, 9);
+        }
+      }
+
+      // 3) POKEBONK RECRUITED SUPPORT ALLIES!
+      G.allies.forEach((al, idx) => {
+        al.angle += dt * 1.9;
+        const tx = p.x + Math.cos(al.angle + idx * Math.PI) * 58;
+        const ty = p.y + Math.sin(al.angle + idx * Math.PI) * 58;
+        al.x += (tx - al.x) * Math.min(1, dt * 8);
+        al.y += (ty - al.y) * Math.min(1, dt * 8);
+        al.cdTimer -= dt;
+        if (al.cdTimer <= 0 && G.enemies.length) {
+          al.cdTimer = al.cd * furyMult;
+          const admg = al.dmg * p.might;
+          if (al.style === "nova") {
+            G.zones.push({ kind: "aegis", x: al.x, y: al.y, r: 95, life: 0.25, maxLife: 0.25, col: al.color });
+            for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - al.x, e.y - al.y) < 95 + e.r) damageEnemy(e, admg);
+          } else if (al.style === "shot") {
+            const tE = nearestEnemy();
+            if (tE) {
+              const a = Math.atan2(tE.y - al.y, tE.x - al.x);
+              G.pBullets.push({ kind: "arrow", x: al.x, y: al.y, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620, r: 6, dmg: admg, pierce: 2, life: 1.2, col: al.color });
+            }
+          } else if (al.style === "fire") {
+            const tE = G.enemies[Math.floor(Math.random() * G.enemies.length)];
+            if (tE) G.zones.push({ kind: "fire", x: tE.x, y: tE.y, r: 72, life: 1.4, maxLife: 1.4, dmg: admg, tick: 0 });
+          } else if (al.style === "bolt") {
+            const tE = G.enemies[Math.floor(Math.random() * G.enemies.length)];
+            if (tE && !tE.dead) { damageEnemy(tE, admg); G.zones.push({ kind: "bolt", x: tE.x, y: tE.y, r: 30, life: 0.22, maxLife: 0.22 }); }
+          }
+        }
+      });
     }
 
     function fireBossBullets(b, dt) {
@@ -1365,8 +1969,19 @@
 
     function update(dt) {
       if (!G || !G.running || G.paused) return;
+      if (G.hitstop > 0) { G.hitstop -= dt; return; }
       G.t += dt;
       if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 28);
+
+      // BONK COMBO & FEVER LIFECYCLE!
+      if (G.comboTimer > 0) { G.comboTimer -= dt; if (G.comboTimer <= 0) G.combo = 0; }
+      if (G.feverTimer > 0) {
+        G.feverTimer -= dt;
+        G.fever = Math.max(0, (G.feverTimer / 8.5) * 100);
+        if (G.feverTimer <= 0) document.getElementById("feverBorder").classList.remove("active");
+      } else if (G.fever > 0) {
+        G.fever = Math.max(0, G.fever - dt * 1.4);
+      }
 
       const p = G.p;
       p.hp = Math.min(p.maxHp, p.hp + p.regen * dt);
@@ -1374,9 +1989,9 @@
       if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
       if (p.furyTimer > 0) p.furyTimer = Math.max(0, p.furyTimer - dt);
 
-      // Weight Penalty from Tarkov Backpack (+30% speed while Fury Serum is active!)
+      // Weight Penalty from Tarkov Backpack (+speed during Fury or BONK FEVER!)
       const weightMult = Math.max(0.82, 1 - G.bag.length * 0.022);
-      const curSpd = p.baseSpd * weightMult * (p.furyTimer > 0 ? 1.3 : 1);
+      const curSpd = p.baseSpd * weightMult * (p.furyTimer > 0 ? 1.3 : 1) * (G.feverTimer > 0 ? 1.25 : 1);
 
       if (p.dashTimer > 0) {
         p.dashTimer -= dt; p.x += p.dashVx * dt; p.y += p.dashVy * dt;
@@ -1407,7 +2022,7 @@
           exBanner.textContent = `🌀 탈출 포탈 수성 중!! ${Math.max(0, G.portal.holdReq - G.portal.hold).toFixed(1)}초 남음!`;
           // Frenzy rush while holding extraction!
           if (Math.random() < dt * 2.2 && G.enemies.length < 130) spawnEnemy(true);
-          if (G.portal.hold >= G.portal.holdReq) { finishRaid(true); return; }
+          if (G.portal.hold >= G.portal.holdReq) { openPortalChoice(); return; }
         } else {
           G.portal.hold = Math.max(0, G.portal.hold - dt * 0.8);
           exBanner.classList.remove("show");
@@ -1425,14 +2040,20 @@
       G.chestTimer -= dt;
       if (G.chestTimer <= 0 && G.chests.length < 4) { G.chestTimer = 18; spawnLootChest(); }
       G.objTimer -= dt;
-      if (G.objTimer <= 0 && G.objects.length < 3) {
-        G.objTimer = 26;
-        spawnFieldObject(Math.random() < 0.5 ? "altar" : "shrine");
+      if (G.objTimer <= 0 && G.objects.length < 4) {
+        G.objTimer = 24;
+        const r = Math.random();
+        spawnFieldObject(r < 0.34 ? "altar" : r < 0.67 ? "shrine" : "totem");
       }
       G.goblinTimer -= dt;
       if (G.goblinTimer <= 0) {
         G.goblinTimer = 42;
         spawnTreasureGoblin();
+      }
+      G.allyTimer -= dt;
+      if (G.allyTimer <= 0) {
+        G.allyTimer = 48;
+        spawnAlphaAllyEncounter();
       }
 
       // Open Loot Chests on touch!
@@ -1456,12 +2077,26 @@
             if (Math.random() < 0.5) {
               p.might *= 1.18;
               showToast("⛩️ 고대 제단의 축복! 공격력 +18% 영구 증가!");
-            } else {
+            } else if (ob.kind === "totem") {
+            G.riskTier += 1;
+            for (let i = 0; i < 5; i++) spawnEnemy(true);
+            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
+            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
+            updateSynBar();
+            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
+          } else {
               p.hp = p.maxHp;
               showToast("⛩️ 고대 제단의 축복! 체력 100% 완전 회복!");
             }
             spawnBurst(ob.x, ob.y, "#38bdf8", 22, 220);
             sfx(760, 0.2, "sine", 0.09);
+          } else if (ob.kind === "totem") {
+            G.riskTier += 1;
+            for (let i = 0; i < 5; i++) spawnEnemy(true);
+            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
+            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
+            updateSynBar();
+            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
           } else {
             G.shrinesCleared += 1;
             const item = generateLootItem(G.zone.diff + 0.5, true);
@@ -1484,6 +2119,13 @@
             sfx(780, 0.09, "triangle", 0.08);
             showToast(`🎒 획득: [${RARITY[ld.item.rar].label}] ${ld.item.icon} ${ld.item.name}`);
             updateBagHud();
+          } else if (ob.kind === "totem") {
+            G.riskTier += 1;
+            for (let i = 0; i < 5; i++) spawnEnemy(true);
+            spawnBurst(ob.x, ob.y, "#f97316", 26, 250);
+            G.shake = 12; sfx(220, 0.24, "sawtooth", 0.11);
+            updateSynBar();
+            showToast(`🔥 도전 토템 활성화!! 위험도 +${G.riskTier} (골드·전리품 보상 +${G.riskTier * 35}%!)`);
           } else {
             // Auto-swap if dropped item is worth MORE than cheapest non-secure item!
             const minIdx = G.bag.reduce((mi, x, i, arr) => x.val < arr[mi].val ? i : mi, 0);
@@ -1522,6 +2164,9 @@
             if (b.kind === "rang" && e.rangHit && G.t - e.rangHit < 0.18) continue;
             if (b.kind === "rang") e.rangHit = G.t;
             b.pierce -= 1; damageEnemy(e, b.dmg, b.vx * 0.02, b.vy * 0.02);
+            if (b.explode) {
+              G.zones.push({ kind: "fire", x: b.x, y: b.y, r: 62, life: 0.45, maxLife: 0.45, dmg: b.dmg * 0.65, tick: 0 });
+            }
             if (b.pierce <= 0) b.life = 0;
           }
         }
@@ -1607,6 +2252,13 @@
         : `탈출구 개방까지 ${Math.max(0, Math.ceil(G.nextPortalAt - G.t))}초`;
       document.getElementById("hudKills").textContent = G.kills;
       document.getElementById("hudGold").textContent = G.gold;
+      const cNum = document.getElementById("comboNum");
+      cNum.textContent = G.feverTimer > 0 ? `🔥 FEVER!! ${G.combo} HIT` : `${G.combo} HIT`;
+      cNum.classList.toggle("fever", G.feverTimer > 0);
+      document.getElementById("feverFill").style.width = `${Math.min(100, G.fever)}%`;
+      document.getElementById("feverLabel").textContent = G.feverTimer > 0
+        ? `⚡ BONK FEVER ${G.feverTimer.toFixed(1)}초!`
+        : `🔥 BONK FEVER ${Math.floor(G.fever)}%`;
       if (G.boss) document.getElementById("bossHpFill").style.width = `${Math.max(0, (G.boss.hp / G.boss.maxHp) * 100)}%`;
     }
 
@@ -1777,6 +2429,14 @@
         ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(-18, -18); ctx.moveTo(10, -10); ctx.lineTo(18, -18); ctx.stroke();
         ctx.fillStyle = "#fde047"; ctx.fillRect(-6, -4, 4, 3); ctx.fillRect(2, -4, 4, 3);
+      } else if (e.kind === "alpha") {
+        // Pokebonk Wild Alpha Companion Encounter!
+        ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, e.r + 8 + Math.sin(t * 10) * 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#bbf7d0"; ctx.font = "900 10.5px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`🤝 알파 ${e.allyDef?.name || "동료"}`, 0, -24);
       } else {
         // Skeleton Soldier (Skull + Cloak)
         ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.roundRect(-9, 1, 18, 12, 4); ctx.fill();
@@ -1851,16 +2511,16 @@
         ctx.restore();
       }
       for (const ob of G.objects) {
-        const isAltar = ob.kind === "altar";
+        const isAltar = ob.kind === "altar", isTotem = ob.kind === "totem";
         ctx.save();
-        ctx.fillStyle = isAltar ? "rgba(56,189,248,0.2)" : "rgba(239,68,68,0.22)";
+        ctx.fillStyle = isAltar ? "rgba(56,189,248,0.2)" : isTotem ? "rgba(249,115,22,0.22)" : "rgba(239,68,68,0.22)";
         ctx.beginPath(); ctx.arc(ob.x, ob.y, 30 + Math.sin(G.t * 6) * 4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = isAltar ? "#0c4a6e" : "#450a0a";
+        ctx.fillStyle = isAltar ? "#0c4a6e" : isTotem ? "#7c2d12" : "#450a0a";
         ctx.beginPath(); ctx.roundRect(ob.x - 12, ob.y - 18, 24, 34, 4); ctx.fill();
-        ctx.strokeStyle = isAltar ? "#38bdf8" : "#ef4444"; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = isAltar ? "#bae6fd" : "#fca5a5";
+        ctx.strokeStyle = isAltar ? "#38bdf8" : isTotem ? "#fb923c" : "#ef4444"; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = isAltar ? "#bae6fd" : isTotem ? "#fed7aa" : "#fca5a5";
         ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(isAltar ? "⛩️ 고대 제단 (축복)" : "☠️ 저주 석상 (매복+고급드랍)", ob.x, ob.y - 24);
+        ctx.fillText(isAltar ? "⛩️ 고대 제단 (축복)" : isTotem ? "🔥 도전 토템 (위험↑보상+35%)" : "☠️ 저주 석상 (매복+고급드랍)", ob.x, ob.y - 24);
         ctx.restore();
       }
 
@@ -1929,17 +2589,37 @@
         }
       }
 
-      // 7) Orbiting Arcane Stars
+      // 7) Orbiting Arcane Stars & Celestial Orbit Fusion
       if (G.weapons.orb) {
-        const st = G.weapons.orb, count = st.lv + p.extraProj + (st.evo ? 3 : 1), rad = st.evo ? 115 : 78 + st.lv * 6;
+        const st = G.weapons.orb, br = st.evo ? st.branch : null;
+        const count = br === "A" ? 9 : br === "B" ? 3 : st.lv + p.extraProj + 1;
+        const rad = br === "A" ? 128 : br === "B" ? 96 : 78 + st.lv * 6;
         for (let i = 0; i < count; i++) {
           const ang = G.orbAngle + (Math.PI * 2 * i) / count;
           const ox = p.x + Math.cos(ang) * rad, oy = p.y + Math.sin(ang) * rad;
-          ctx.fillStyle = st.evo ? "rgba(245,158,11,0.3)" : "rgba(56,189,248,0.28)";
-          ctx.beginPath(); ctx.arc(ox, oy, st.evo ? 18 : 13, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = st.evo ? "#fbbf24" : "#7dd3fc";
-          ctx.beginPath(); ctx.arc(ox, oy, st.evo ? 10 : 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = br === "B" ? "rgba(192,132,252,0.35)" : st.evo ? "rgba(245,158,11,0.3)" : "rgba(56,189,248,0.28)";
+          ctx.beginPath(); ctx.arc(ox, oy, br === "B" ? 28 : st.evo ? 18 : 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = br === "B" ? "#e879f9" : st.evo ? "#fbbf24" : "#7dd3fc";
+          ctx.beginPath(); ctx.arc(ox, oy, br === "B" ? 16 : st.evo ? 10 : 7.5, 0, Math.PI * 2); ctx.fill();
         }
+      }
+      if (G.fusions && G.fusions.celestial_orbit) {
+        for (let i = 0; i < 8; i++) {
+          const ang = -G.orbAngle * 1.3 + (Math.PI * 2 * i) / 8;
+          const ox = p.x + Math.cos(ang) * 148, oy = p.y + Math.sin(ang) * 148;
+          ctx.fillStyle = "rgba(253,224,71,0.35)"; ctx.beginPath(); ctx.arc(ox, oy, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(ox, oy, 11, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // 7.5) Recruited Pokebonk Support Allies!
+      for (const al of G.allies) {
+        ctx.save(); ctx.translate(al.x, al.y);
+        ctx.fillStyle = "rgba(74,222,128,0.24)"; ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = al.color; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.font = "900 10px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(al.icon, 0, 4);
+        ctx.restore();
       }
 
       // 8) Dash Afterimage Ghosts
