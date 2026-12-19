@@ -49,6 +49,27 @@
 
     #ambientCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.72; }
     .ico { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .gi {
+      width: 16px; height: 16px; display: inline-block; vertical-align: -3px; flex-shrink: 0;
+      background-color: currentColor;
+      -webkit-mask-image: var(--ic); mask-image: var(--ic);
+      -webkit-mask-size: contain; mask-size: contain;
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-position: center; mask-position: center;
+      margin-right: 5px;
+    }
+    .gi-lg { width: 20px; height: 20px; vertical-align: -4px; }
+    .kenney-banner {
+      background: url("./assets/kenney-adventure/banner_classic_curtain.png") center/100% 100% no-repeat;
+      padding: 14px 28px 18px;
+      margin: 4px auto 8px;
+      max-width: 440px;
+      color: #2c1707;
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 18px;
+      text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
+    }
     .app { position: relative; z-index: 2; max-width: 1340px; margin: 0 auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 13px; }
 
     .topbar {
@@ -94,13 +115,16 @@
     .card {
       position: relative;
       background: var(--panel);
-      border: 1px solid var(--border);
-      box-shadow: inset 0 0 0 1px rgba(255, 234, 185, 0.08), inset 0 0 0 4px rgba(10, 7, 18, 0.55), 0 14px 36px rgba(0, 0, 0, 0.55);
-      border-radius: 12px; padding: 14px;
+      border: 14px solid transparent;
+      border-image: url("./assets/kenney-adventure/panel_border_brown_detail.png") 36 stretch;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      border-radius: 6px; padding: 12px;
     }
     .card::before {
-      content: ""; position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px;
-      border: 1px solid rgba(218, 178, 102, 0.14); border-radius: 8px; pointer-events: none;
+      content: ""; position: absolute; inset: -14px; pointer-events: none;
+      border: 14px solid transparent;
+      border-image: url("./assets/kenney-borders/panel-border-015.png") 32 stretch;
+      opacity: 0.55; filter: sepia(1) saturate(2.8) hue-rotate(8deg) brightness(0.95);
     }
     .sec-title {
       font-family: var(--serif); font-size: 13.5px; font-weight: 700; color: var(--gold2);
@@ -209,9 +233,10 @@
       position: relative;
       width: min(760px, 100%);
       background: linear-gradient(180deg, #1b142c, #110c1e);
-      border: 1.5px solid var(--gold);
-      box-shadow: inset 0 0 0 4px rgba(10, 7, 18, 0.6), 0 28px 72px rgba(0, 0, 0, 0.9);
-      border-radius: 14px; padding: 20px;
+      border: 16px solid transparent;
+      border-image: url("./assets/kenney-adventure/panel_border_brown_detail.png") 36 stretch;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.92);
+      border-radius: 8px; padding: 18px;
       max-height: 92vh; overflow-y: auto;
     }
     .modal h2 { font-family: var(--serif); letter-spacing: 0.3px; }
@@ -355,9 +380,9 @@
   <div class="overlay show" id="startOverlay">
     <div class="modal" style="max-width:600px">
       <div style="text-align:center">
-        <img src="./ui/pm-crest.jpg" alt="왕국 문장" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--gold2);box-shadow:0 0 22px rgba(212,160,69,0.5);margin-bottom:6px" />
-        <div style="font-family:var(--display);font-size:11.5px;color:var(--gold);font-weight:800;letter-spacing:1.6px">ARCADIA PRINCESS MAKER · 1차 구마족 대침공 외전</div>
-        <h2 style="margin:6px 0;color:var(--gold2);font-size:21px">아르카디아의 딸 — 구국 영웅의 육성</h2>
+        <img src="./ui/pm-crest.jpg" alt="왕국 문장" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--gold2);box-shadow:0 0 22px rgba(212,160,69,0.5);margin-bottom:4px" />
+        <div style="font-family:var(--display);font-size:11px;color:var(--gold);font-weight:800;letter-spacing:1.6px">ARCADIA PRINCESS MAKER · 1차 구마족 대침공 외전</div>
+        <div class="kenney-banner">아르카디아의 딸 — 구국 영웅의 육성</div>
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.55;margin:0 0 12px">
           <b>1차 구마족(舊魔族) 대침공</b>을 막아낸 전설의 구국 영웅인 당신.<br />
           전쟁의 폐허에서 거둔 신비로운 10세 소녀를 18세 성인이 될 때까지 8년간 키워내세요.<br />
@@ -516,57 +541,60 @@
     };
 
     const STAT_DEFS = [
-      { k: "str",    name: "💪 체력",   col: "#f97316" },
-      { k: "intel",  name: "📘 지력",   col: "#38bdf8" },
-      { k: "grace",  name: "👑 기품",   col: "#eab308" },
-      { k: "charm",  name: "🌹 매력",   col: "#f472b6" },
-      { k: "moral",  name: "⚖️ 도덕",   col: "#4ade80" },
-      { k: "faith",  name: "✝️ 신앙",   col: "#fde047" },
-      { k: "sin",    name: "🖤 업보",   col: "#a855f7" },
-      { k: "combat", name: "⚔️ 무력",   col: "#ef4444" },
-      { k: "magic",  name: "🔮 마력",   col: "#6366f1" },
-      { k: "art",    name: "🎨 감수성", col: "#ec4899" },
+      { k: "str",    ic: "muscular-torso", name: "체력",   col: "#f97316" },
+      { k: "intel",  ic: "brain",          name: "지력",   col: "#38bdf8" },
+      { k: "grace",  ic: "crown",          name: "기품",   col: "#eab308" },
+      { k: "charm",  ic: "rose",           name: "매력",   col: "#f472b6" },
+      { k: "moral",  ic: "scales",         name: "도덕",   col: "#4ade80" },
+      { k: "faith",  ic: "prayer",         name: "신앙",   col: "#fde047" },
+      { k: "sin",    ic: "devil-mask",     name: "업보",   col: "#a855f7" },
+      { k: "combat", ic: "broadsword",     name: "무력",   col: "#ef4444" },
+      { k: "magic",  ic: "crystal-wand",   name: "마력",   col: "#6366f1" },
+      { k: "art",    ic: "palette",        name: "감수성", col: "#ec4899" },
     ];
+    function gi(iconName, color = "", lg = false) {
+      return `<span class="gi${lg ? " gi-lg" : ""}" style="--ic:url('./assets/icons/${iconName}.svg')${color ? `;color:${color}` : ""}"></span>`;
+    }
 
     const ACTIVITIES = {
       edu: [
-        { id: "sword",  name: "⚔️ 검술 도장",   cost: -55, stress: 11, eff: { combat: 13, str: 8, grace: -2 }, desc: "무력+13 · 체력+8" },
-        { id: "magic",  name: "🔮 마법 학원",   cost: -65, stress: 12, eff: { magic: 14, intel: 9 }, desc: "마력+14 · 지력+9" },
-        { id: "etiquette", name: "👑 예절·제왕학", cost: -70, stress: 10, eff: { grace: 13, charm: 7, intel: 6 }, desc: "기품+13 · 매력+7 · 지력+6" },
-        { id: "theo",   name: "✝️ 신학·치유",   cost: -50, stress: 8,  eff: { faith: 14, moral: 10, sin: -6 }, desc: "신앙+14 · 도덕+10 · 업보-6" },
-        { id: "art",    name: "🎨 예술·음악",   cost: -55, stress: 7,  eff: { art: 15, charm: 8, grace: 5 }, desc: "감수성+15 · 매력+8 · 기품+5" },
-        { id: "craft",  name: "🔨 칸돌 공학",   cost: -60, stress: 10, eff: { intel: 11, str: 9, combat: 5 }, desc: "지력+11 · 체력+9 · 무력+5" },
+        { id: "sword",  ic: "crossed-swords", name: "검술 도장",   cost: -55, stress: 11, eff: { combat: 13, str: 8, grace: -2 }, desc: "무력+13 · 체력+8" },
+        { id: "magic",  ic: "spell-book",     name: "마법 학원",   cost: -65, stress: 12, eff: { magic: 14, intel: 9 }, desc: "마력+14 · 지력+9" },
+        { id: "etiquette", ic: "tiara",       name: "예절·제왕학", cost: -70, stress: 10, eff: { grace: 13, charm: 7, intel: 6 }, desc: "기품+13 · 매력+7 · 지력+6" },
+        { id: "theo",   ic: "holy-grail",     name: "신학·치유",   cost: -50, stress: 8,  eff: { faith: 14, moral: 10, sin: -6 }, desc: "신앙+14 · 도덕+10 · 업보-6" },
+        { id: "art",    ic: "harp",           name: "예술·음악",   cost: -55, stress: 7,  eff: { art: 15, charm: 8, grace: 5 }, desc: "감수성+15 · 매력+8 · 기품+5" },
+        { id: "craft",  ic: "anvil-impact",   name: "칸돌 공학",   cost: -60, stress: 10, eff: { intel: 11, str: 9, combat: 5 }, desc: "지력+11 · 체력+9 · 무력+5" },
       ],
       job: [
-        { id: "inn",    name: "🍺 여관 서빙",   cost: 55,  stress: 10, eff: { str: 5, charm: 5, grace: -1 }, desc: "+55G · 체력+5 · 매력+5" },
-        { id: "church", name: "⛪ 성당 봉사",   cost: 35,  stress: 7,  eff: { faith: 8, moral: 8, sin: -5 }, desc: "+35G · 신앙+8 · 도덕+8" },
-        { id: "farm",   name: "🌾 농장 일손",   cost: 65,  stress: 12, eff: { str: 10, grace: -2 }, desc: "+65G · 체력+10 · 기품-2" },
-        { id: "trade",  name: "📜 상단 회계",   cost: 75,  stress: 12, eff: { intel: 7, charm: 4, moral: -2 }, desc: "+75G · 지력+7 · 매력+4" },
-        { id: "merc",   name: "🛡️ 용병 의뢰",   cost: 105, stress: 16, eff: { combat: 8, str: 5, sin: 4, grace: -3 }, desc: "+105G · 무력+8 · 업보+4" },
-        { id: "palace", name: "🏰 왕궁 시녀",   cost: 85,  stress: 13, eff: { grace: 8, charm: 6, moral: 3 }, desc: "+85G · 기품+8 · 매력+6", req: (s) => s.grace >= 60 },
+        { id: "inn",    ic: "beer-stein",     name: "여관 서빙",   cost: 55,  stress: 10, eff: { str: 5, charm: 5, grace: -1 }, desc: "+55G · 체력+5 · 매력+5" },
+        { id: "church", ic: "church",         name: "성당 봉사",   cost: 35,  stress: 7,  eff: { faith: 8, moral: 8, sin: -5 }, desc: "+35G · 신앙+8 · 도덕+8" },
+        { id: "farm",   ic: "wheat",          name: "농장 일손",   cost: 65,  stress: 12, eff: { str: 10, grace: -2 }, desc: "+65G · 체력+10 · 기품-2" },
+        { id: "trade",  ic: "scroll-unfurled",name: "상단 회계",   cost: 75,  stress: 12, eff: { intel: 7, charm: 4, moral: -2 }, desc: "+75G · 지력+7 · 매력+4" },
+        { id: "merc",   ic: "shield",         name: "용병 의뢰",   cost: 105, stress: 16, eff: { combat: 8, str: 5, sin: 4, grace: -3 }, desc: "+105G · 무력+8 · 업보+4" },
+        { id: "palace", ic: "castle",         name: "왕궁 시녀",   cost: 85,  stress: 13, eff: { grace: 8, charm: 6, moral: 3 }, desc: "+85G · 기품+8 · 매력+6", req: (s) => s.grace >= 60 },
       ],
       rest: [
-        { id: "home",   name: "🛏️ 집에서 휴식", cost: 0,   stress: -24, eff: { str: 2 }, desc: "무료 · 스트레스 -24" },
-        { id: "forest", name: "🌲 실바렌 피크닉", cost: -45, stress: -38, eff: { art: 5, faith: 4, charm: 3 }, desc: "스트레스 -38 · 감수성+5" },
-        { id: "beach",  name: "🏖️ 해안 바캉스", cost: -110, stress: -60, eff: { charm: 8, grace: 5, str: 4 }, desc: "스트레스 -60 · 매력+8 · 기품+5" },
+        { id: "home",   ic: "campfire",       name: "집에서 휴식", cost: 0,   stress: -24, eff: { str: 2 }, desc: "무료 · 스트레스 -24" },
+        { id: "forest", ic: "pine-tree",      name: "실바렌 피크닉", cost: -45, stress: -38, eff: { art: 5, faith: 4, charm: 3 }, desc: "스트레스 -38 · 감수성+5" },
+        { id: "beach",  ic: "island",         name: "해안 바캉스", cost: -110, stress: -60, eff: { charm: 8, grace: 5, str: 4 }, desc: "스트레스 -60 · 매력+8 · 기품+5" },
       ],
       adv: [
-        { id: "adv_forest", name: "🌲 동부 요정의 숲", cost: -20, stress: 14, diff: 1, desc: "초급 무사수행 · 전투/보물/요정 조우!" },
-        { id: "adv_ruins",  name: "🏛️ 북부 고대 유적", cost: -40, stress: 18, diff: 2, desc: "중급 무사수행 · 고대 유물 & 강적 전투!" },
-        { id: "adv_abyss",  name: "🔥 심연의 관문",   cost: -60, stress: 22, diff: 3, desc: "상급 무사수행 · 마족 조우 · 업보/명성 폭증!" },
+        { id: "adv_forest", ic: "pine-tree",    name: "동부 요정의 숲", cost: -20, stress: 14, diff: 1, desc: "초급 무사수행 · 전투/보물/요정 조우!" },
+        { id: "adv_ruins",  ic: "castle-ruins", name: "북부 고대 유적", cost: -40, stress: 18, diff: 2, desc: "중급 무사수행 · 고대 유물 & 강적 전투!" },
+        { id: "adv_abyss",  ic: "flame",        name: "심연의 관문",   cost: -60, stress: 22, diff: 3, desc: "상급 무사수행 · 마족 조우 · 업보/명성 폭증!" },
       ],
     };
 
     const SHOP_ITEMS = [
-      { id: "dress_silk", type: "outfit", name: "👗 실크 이브닝 드레스", price: 240, bonus: { grace: 25, charm: 25 }, desc: "착용 시 기품+25 · 매력+25" },
-      { id: "armor_holy", type: "outfit", name: "🛡️ 여명 성기사 갑옷", price: 280, bonus: { combat: 30, str: 20 }, desc: "착용 시 무력+30 · 체력+20" },
-      { id: "robe_star",  type: "outfit", name: "🔮 별빛 대마도 로브", price: 280, bonus: { magic: 30, intel: 20 }, desc: "착용 시 마력+30 · 지력+20" },
-      { id: "cloak_dark", type: "outfit", name: "🖤 그림자 암살 망토", price: 260, bonus: { combat: 20, sin: 15, charm: 15 }, desc: "착용 시 무력+20 · 매력+15 · 업보+15" },
-      { id: "gown_royal", type: "outfit", name: "👑 아르카디아 황실 예복", price: 520, bonus: { grace: 55, charm: 45, moral: 20 }, desc: "착용 시 기품+55 · 매력+45 · 도덕+20" },
-      { id: "book_tact",  type: "consumable", name: "📘 제왕학 고서", price: 140, eff: { intel: 22, grace: 15 }, desc: "즉시 지력+22 · 기품+15" },
-      { id: "elixir_str", type: "consumable", name: "🧪 용의 비약", price: 160, eff: { combat: 20, magic: 20, str: 15 }, desc: "즉시 무력+20 · 마력+20 · 체력+15" },
-      { id: "holy_water", type: "consumable", name: "✨ 여명의 성수", price: 130, eff: { faith: 25, moral: 20, sin: -25 }, desc: "즉시 신앙+25 · 도덕+20 · 업보-25" },
-      { id: "cake_royal", type: "consumable", name: "🍰 왕실 딸기 케이크", price: 85, stress: -45, bond: 12, desc: "스트레스 -45 · 신뢰도 +12" },
+      { id: "dress_silk", ic: "dress",       type: "outfit", name: "실크 이브닝 드레스", price: 240, bonus: { grace: 25, charm: 25 }, desc: "착용 시 기품+25 · 매력+25" },
+      { id: "armor_holy", ic: "breastplate", type: "outfit", name: "여명 성기사 갑옷", price: 280, bonus: { combat: 30, str: 20 }, desc: "착용 시 무력+30 · 체력+20" },
+      { id: "robe_star",  ic: "robe",        type: "outfit", name: "별빛 대마도 로브", price: 280, bonus: { magic: 30, intel: 20 }, desc: "착용 시 마력+30 · 지력+20" },
+      { id: "cloak_dark", ic: "cloak",       type: "outfit", name: "그림자 암살 망토", price: 260, bonus: { combat: 20, sin: 15, charm: 15 }, desc: "착용 시 무력+20 · 매력+15 · 업보+15" },
+      { id: "gown_royal", ic: "crown",       type: "outfit", name: "아르카디아 황실 예복", price: 520, bonus: { grace: 55, charm: 45, moral: 20 }, desc: "착용 시 기품+55 · 매력+45 · 도덕+20" },
+      { id: "book_tact",  ic: "book-cover",  type: "consumable", name: "제왕학 고서", price: 140, eff: { intel: 22, grace: 15 }, desc: "즉시 지력+22 · 기품+15" },
+      { id: "elixir_str", ic: "vial",        type: "consumable", name: "용의 비약", price: 160, eff: { combat: 20, magic: 20, str: 15 }, desc: "즉시 무력+20 · 마력+20 · 체력+15" },
+      { id: "holy_water", ic: "holy-grail",  type: "consumable", name: "여명의 성수", price: 130, eff: { faith: 25, moral: 20, sin: -25 }, desc: "즉시 신앙+25 · 도덕+20 · 업보-25" },
+      { id: "cake_royal", ic: "cake-slice",  type: "consumable", name: "왕실 딸기 케이크", price: 85, stress: -45, bond: 12, desc: "스트레스 -45 · 신뢰도 +12" },
     ];
 
     const ENDINGS = [
@@ -755,7 +783,7 @@
         const pct = Math.min(100, (val / 320) * 100);
         return `
           <div class="stat-item">
-            <div class="bar-row"><span>${sd.name}</span><span style="color:${sd.col}">${val}</span></div>
+            <div class="bar-row"><span>${gi(sd.ic, sd.col)}${sd.name}</span><span style="color:${sd.col}">${val}</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${sd.col}"></div></div>
           </div>
         `;
@@ -774,7 +802,7 @@
         return `
           <div class="slot-box ${act ? "filled" : ""}" data-slot="${i}">
             <small style="color:var(--muted)">${labels[i]}</small>
-            <b style="color:${act ? "var(--gold2)" : "#94a3b8"};font-size:12.5px">${act ? act.name : "비어 있음"}</b>
+            <b style="color:${act ? "var(--gold2)" : "#94a3b8"};font-size:12.5px">${act ? `${gi(act.ic || "star-formation", "var(--gold2)")}${act.name}` : "비어 있음"}</b>
             <small style="color:${adj && adj.cost < 0 ? "#fca5a5" : "#4ade80"}">${adj ? (adj.cost === 0 ? "무료" : `${adj.cost > 0 ? "+" : ""}${adj.cost}G`) : "아래에서 선택"}</small>
           </div>
         `;
@@ -799,7 +827,7 @@
         return `
           <button class="act-btn" data-act="${a.id}" ${locked ? "disabled" : ""} style="opacity:${locked ? 0.45 : 1}">
             <div class="act-name">
-              <span>${a.name}</span>
+              <span>${gi(a.ic || "star-formation", "var(--gold)")}${a.name}</span>
               <span class="act-cost" style="color:${adj.cost < 0 ? "#fca5a5" : adj.cost > 0 ? "#4ade80" : "#94a3b8"}">${adj.cost === 0 ? "무료" : `${adj.cost > 0 ? "+" : ""}${adj.cost}G`}</span>
             </div>
             <div class="act-eff">${locked ? "🔒 기품 60 이상 필요" : a.desc}</div>
@@ -1281,10 +1309,10 @@
         const equipped = S.outfit === it.id;
         return `
           <div class="end-card ${equipped ? "unlocked" : ""}">
-            <div style="font-weight:900;color:var(--gold2);font-size:13px">${it.name}</div>
+            <div style="font-weight:900;color:var(--gold2);font-size:13px">${gi(it.ic || "chest", "var(--gold2)")}${it.name}</div>
             <div style="color:#cbd5e1;margin:4px 0;min-height:30px">${it.desc}</div>
             <button class="btn ${owned ? "" : "primary"}" data-shop="${it.id}" ${!owned && S.gold < it.price ? "disabled" : ""} style="width:100%;margin-top:4px">
-              ${equipped ? "✅ 착용 중" : owned ? "👗 갈아입기" : `구매 ${it.price}G`}
+              ${equipped ? "착용 중" : owned ? "갈아입기" : `구매 ${it.price}G`}
             </button>
           </div>
         `;
