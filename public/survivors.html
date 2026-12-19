@@ -570,6 +570,18 @@
     </div>
   </div>
 
+  <!-- MAGIC SURVIVAL ARTIFACT CHEST 3-CHOICE MODAL -->
+  <div class="overlay" id="artifactOverlay">
+    <div class="box" style="max-width:720px">
+      <div style="text-align:center">
+        <div style="font-size:12px;color:#fbbf24;font-weight:900">🏺 MAGIC SURVIVAL ARTIFACT CHEST</div>
+        <h2 style="margin:4px 0 4px;color:var(--gold2)">고대 유물 상자 — 3종 중 1개 선택!</h2>
+        <div style="font-size:12px;color:var(--muted)">선택한 유물은 이번 레이드 내내 영구 적용되어 빌드를 폭증시킵니다!</div>
+      </div>
+      <div class="up-grid" id="artChoices"></div>
+    </div>
+  </div>
+
   <!-- FUSION & SYNERGY CODEX MODAL -->
   <div class="overlay" id="codexOverlay">
     <div class="box" style="max-width:760px">
@@ -900,6 +912,31 @@
       { id: "energy_shield", icon: "🛡️", name: "비전 보호막",      desc: "10초마다 피격 1회를 완전 무효화하는 보호막 자동 충전!" },
       { id: "giant_slayer",  icon: "🎯", name: "거인 학살자",      desc: "보스·골렘·방패병·돌격병 대상 피해 +40%!" },
       { id: "midas_xp",      icon: "💰", name: "미다스의 손길",    desc: "경험치 보석 흡수 시 골드 +2G & 자석 범위 +25%!" },
+    ];
+
+    // MAGIC SURVIVAL ARTIFACTS (12 Iconic Artifacts from 3-Choice Artifact Chests!)
+    const MS_ARTIFACTS = [
+      { id: "akashic",     rar: "legendary", icon: "📖", name: "아카식 레코드",     desc: "모든 마법 피해 +22% · 즉시 레벨 +1 보너스!" },
+      { id: "accelerator", rar: "legendary", icon: "⏳", name: "가속기",            desc: "이동속도 +15% & 쿨타임 -18% 영구 가속!" },
+      { id: "reaper_s",    rar: "legendary", icon: "🗡️", name: "사신의 낫",         desc: "새로 등장하는 모든 적의 최대 체력 -18%!" },
+      { id: "titan",       rar: "legendary", icon: "👑", name: "타이탄의 힘",       desc: "현재 공격력 총합을 1.32배로 증폭!" },
+      { id: "phil_stone",  rar: "epic",      icon: "💎", name: "마법사의 돌",       desc: "경험치 획득 +40% & 자석 흡수 범위 +45%!" },
+      { id: "frost_heart", rar: "epic",      icon: "🧊", name: "서리 심장",         desc: "모든 공격 적중 시 16% 확률로 적 1.8초 빙결!" },
+      { id: "tesla",       rar: "epic",      icon: "⚡", name: "테슬라 코일",       desc: "2.8초마다 화면 랜덤 적 3마리 즉발 낙뢰 감전!" },
+      { id: "chalice",     rar: "rare",      icon: "🩸", name: "피의 성배",         desc: "적 25마리 처치할 때마다 HP +18 회복!" },
+      { id: "clover",      rar: "epic",      icon: "🍀", name: "네잎클로버",        desc: "치명타 확률 +20% · 치명타 피해 2.4배!" },
+      { id: "aegis_art",   rar: "rare",      icon: "🛡️", name: "성녀의 방패",       desc: "받는 피해 -25% & 방어력 +4!" },
+      { id: "dragon_h",    rar: "epic",      icon: "🔥", name: "용의 심장",         desc: "공격력 +20% & [Q] 비룡 화염 브레스 피해 +50%!" },
+      { id: "dim_clock",   rar: "epic",      icon: "🌀", name: "차원의 시계",       desc: "맵 전체 적 이동속도 -18% 영구 둔화!" },
+    ];
+
+    // MAGIC SURVIVAL SPECIAL MAGICS (Rare Red-Bordered Passives in Level-Up!)
+    const SPECIAL_MAGICS = [
+      { id: "armageddon",   icon: "☄️", name: "아마겟돈 (Armageddon)",   desc: "22초마다 화면 전체 섬광 대폭발 — 일반 적 전부 즉사!" },
+      { id: "overmind",     icon: "🧠", name: "오버마인드 (Overmind)",   desc: "보유 무기 레벨 총합당 공격력 +5% & 쿨감 +1.2% 폭증!" },
+      { id: "perpetual",    icon: "🌟", name: "영구 기관 (Perpetual)",   desc: "마법진(공격+40%·쿨감-25%)을 100% 상시 유지!" },
+      { id: "executioner",  icon: "💀", name: "처형인의 검",             desc: "체력 28% 이하 일반 적 즉시 처형 (EXEC!)!" },
+      { id: "clairvoyance", icon: "👁️", name: "천리안",                  desc: "자석 범위 +80% · 상자/상인/균열 스폰 속도 1.4배!" },
     ];
 
     // POKEBONK STYLE: Wild Alpha Companion Encounters!
@@ -1446,9 +1483,15 @@
         fusions: {}, // 2-weapon Magic Survival Fusions!
         passives: {},
         perks: new Set(),
+        artifacts: new Set(),
+        specials: new Set(),
         synergies: new Set(),
         revived: false,
         shieldReady: false, shieldCd: 0, slowTimer: 0,
+        // Magic Survival: Magic Circle, Armageddon, Tesla & Chalice!
+        magicCircleTimer: 5.0, magicCircleCd: 14.0,
+        armageddonCd: 16.0, armageddonFlash: 0,
+        teslaCd: 2.8, chaliceKills: 0,
         // Bonk Combo, Fever, Risk Tier, Deep Dive & Pokebonk Allies!
         combo: 0, comboTimer: 0, fever: 0, feverTimer: 0, hitstop: 0,
         riskTier: 0, depth: 1, rerollCost: 25,
@@ -1506,6 +1549,11 @@
         const s = SYNERGY_DEFS.find((x) => x.id === id);
         if (s) pills.push(`<div class="syn-pill">${s.icon} ${s.name}</div>`);
       });
+      if (G.specials) G.specials.forEach((id) => {
+        const sp = SPECIAL_MAGICS.find((x) => x.id === id);
+        if (sp) pills.push(`<div class="syn-pill risk">🔴 ${sp.icon} ${sp.name.split(" ")[0]}</div>`);
+      });
+      if (G.artifacts && G.artifacts.size) pills.push(`<div class="syn-pill" style="border-color:#fbbf24;color:#fde047">🏺 유물 ${G.artifacts.size}종</div>`);
       G.allies.forEach((a) => pills.push(`<div class="syn-pill ally">🤝 ${a.icon} ${a.name}</div>`));
       document.getElementById("synBar").innerHTML = pills.join("");
     }
@@ -1713,7 +1761,8 @@
       const y = G.p.y + Math.sin(ang) * dist;
       const mins = G.t / 60;
       const dm = G.diffMult || 1.65;
-      const scale = (1 + mins * 0.95 + Math.pow(mins, 1.45) * 0.38) * G.zone.diff * dm * (1 + G.riskTier * 0.32) * (1 + (G.depth - 1) * 0.65);
+      const reaperCut = G.artifacts && G.artifacts.has("reaper_s") ? 0.82 : 1.0;
+      const scale = (1 + mins * 0.95 + Math.pow(mins, 1.45) * 0.38) * G.zone.diff * dm * (1 + G.riskTier * 0.32) * (1 + (G.depth - 1) * 0.65) * reaperCut;
       const dmgScale = G.zone.diff * (1 + (dm - 1) * 0.65) * (1 + mins * 0.28);
       const spdBoost = 1.18 + Math.min(0.35, mins * 0.08);
       const roll = Math.random();
@@ -1786,12 +1835,22 @@
     function damageEnemy(e, rawDmg, kbX = 0, kbY = 0, fromBoom = false) {
       const isFever = G.feverTimer > 0;
       const isCrit = isFever || Math.random() < (G.p.critChance || 0.05);
-      let dmg = isCrit ? rawDmg * 2 : rawDmg;
+      const critMult = G.artifacts && G.artifacts.has("clover") ? 2.4 : 2.0;
+      const mcMult = G.magicCircleTimer > 0 ? 1.4 : 1.0;
+      let omMult = 1.0;
+      if (G.specials && G.specials.has("overmind")) {
+        const totLv = Object.values(G.weapons).reduce((s, w) => s + (w.lv || 1), 0) + Object.keys(G.fusions || {}).length * 5;
+        omMult = 1 + totLv * 0.05;
+      }
+      let dmg = (isCrit ? rawDmg * critMult : rawDmg) * mcMult * omMult;
       if (e.kind === "shielder") dmg *= 0.6;
       if (G.perks.has("giant_slayer") && (e.isBoss || e.kind === "golem" || e.kind === "shielder" || e.kind === "charger")) dmg *= 1.4;
-      // Magic Survival Synergy: Reaper Execute!
+      // Artifact: Frost Heart (16% chance to freeze on any hit!)
+      if (G.artifacts && G.artifacts.has("frost_heart") && Math.random() < 0.16) e.freeze = Math.max(e.freeze || 0, 1.8);
+      // Magic Survival Synergy & Special Magic: Reaper / Executioner Execute!
       let executed = false;
-      if (!e.isBoss && G.synergies.has("reaper") && e.hp / e.maxHp <= 0.22) {
+      const execThresh = (G.specials && G.specials.has("executioner")) ? 0.28 : G.synergies.has("reaper") ? 0.22 : 0;
+      if (!e.isBoss && execThresh > 0 && e.hp / e.maxHp <= execThresh) {
         dmg = e.hp + 99; executed = true;
       }
       e.hp -= dmg; e.hit = 0.12;
@@ -1806,6 +1865,11 @@
       }
       if (e.hp <= 0 && !e.dead) {
         e.dead = true; G.kills += 1;
+        // Artifact: Blood Chalice (+18 HP every 25 kills!)
+        if (G.artifacts && G.artifacts.has("chalice")) {
+          G.chaliceKills += 1;
+          if (G.chaliceKills >= 25) { G.chaliceKills = 0; G.p.hp = Math.min(G.p.maxHp, G.p.hp + 18); }
+        }
         // BONK COMBO & FEVER GAUGE!
         G.combo += 1; G.comboTimer = 3.2;
         if (G.feverTimer <= 0) {
@@ -1866,10 +1930,11 @@
           G.shake = 14; sfx(680, 0.3, "sine", 0.11);
           if (hasPermPerk("boss_vacuum")) {
             G.gems.forEach((gm) => { gm.x = G.p.x; gm.y = G.p.y; });
-            showToast("🧲 보스 격파 + 전역 자석 폭풍! 맵 전체 보석 즉시 흡수!!");
+            showToast("🧲 보스 격파 + 전역 자석 폭풍! 고대 유물 상자 출현!!");
           } else {
-            showToast("💎 보스 격파! 고급 전리품이 드랍되었습니다!");
+            showToast("💎 보스 격파! 고대 유물 3지선다 상자가 열립니다!");
           }
+          setTimeout(() => { if (G && G.running && !G.paused) openArtifactChest(); }, 350);
         }
       }
     }
@@ -1883,7 +1948,8 @@
         sfx(780, 0.14, "sine", 0.09); showToast("🛡️ 비전 보호막이 피해를 완전 무효화했습니다!");
         return;
       }
-      const dmg = Math.max(2, rawDmg - p.armor);
+      const dmgRed = G.artifacts && G.artifacts.has("aegis_art") ? 0.75 : 1.0;
+      const dmg = Math.max(2, (rawDmg - p.armor) * dmgRed);
       p.hp = Math.max(0, p.hp - dmg);
       p.invuln = 0.55; G.shake = 9;
       sfx(150, 0.14, "sawtooth", 0.1);
@@ -1958,9 +2024,12 @@
           const lv = G.passives[ps.id] || 0;
           if (lv < 5) pool.push({ type: "passive", id: ps.id, baseTitle: `${ps.icon} ${ps.name}`, baseDesc: ps.desc });
         });
-        // Add Tactical Perks & Special Bonk Gamble/Utility Cards!
+        // Add Tactical Perks, Red Special Magics (Magic Survival!) & Special Bonk Gamble/Utility Cards!
         TACTICAL_PERKS.forEach((pk) => {
           if (!G.perks.has(pk.id)) pool.push({ type: "perk", perk: pk });
+        });
+        SPECIAL_MAGICS.forEach((sp) => {
+          if (!G.specials.has(sp.id) && Math.random() < 0.38) pool.push({ type: "special", special: sp });
         });
         if (Math.random() < 0.45) pool.push({ type: "gamble_box" });
         if (Math.random() < 0.35) pool.push({ type: "blood_pact" });
@@ -1979,6 +2048,13 @@
               desc: `${item.baseDesc}${rar.mult > 1 ? ` · 등급 보너스 피해 +${Math.round((rar.mult - 1) * 18)}%` : ""}`,
               badge: `[${rar.label}] ${item.isNew ? "NEW" : `+${gain} LV`}`,
               cardClass: rar.key !== "common" ? `rar-${rar.key}` : "",
+            });
+          } else if (item.type === "special") {
+            choices.push({
+              type: "special", special: item.special,
+              title: `🔴 [특수 마법] ${item.special.icon} ${item.special.name}`,
+              desc: item.special.desc,
+              badge: "🔴 매직 서바이버 특수 마법", cardClass: "rar-mythic",
             });
           } else if (item.type === "perk") {
             choices.push({
@@ -2076,6 +2152,13 @@
             if (c.id === "crit") G.p.critChance += 0.14 * m;
             if (c.id === "luck") G.p.luckLv += 1;
             checkSynergies();
+          } else if (c.type === "special") {
+            G.specials.add(c.special.id);
+            if (c.special.id === "perpetual") G.magicCircleTimer = 9999;
+            if (c.special.id === "clairvoyance") G.p.magnet *= 1.8;
+            G.shake = 12; sfx(920, 0.25, "sawtooth", 0.11);
+            showToast(`🔴 특수 마법 각성!! [${c.special.icon} ${c.special.name}]`);
+            updateSynBar();
           } else if (c.type === "perk") {
             G.perks.add(c.perk.id);
             if (c.perk.id === "energy_shield") G.shieldReady = true;
@@ -2241,6 +2324,40 @@
       sfx(520, 0.18, "sine", 0.09);
       document.getElementById("eventOverlay").classList.add("show");
     }
+
+    function openArtifactChest() {
+      if (!G || !G.running) return;
+      const avail = MS_ARTIFACTS.filter((a) => !G.artifacts.has(a.id));
+      if (!avail.length) return;
+      G.paused = true;
+      const picks = avail.sort(() => Math.random() - 0.5).slice(0, 3);
+      document.getElementById("artChoices").innerHTML = picks.map((a, i) => `
+        <div class="up-card rar-${a.rar}" data-artpick="${i}">
+          <div style="font-size:11px;font-weight:900;color:${RARITY[a.rar].color}">[${RARITY[a.rar].label}] 고대 유물</div>
+          <div style="font-size:15px;font-weight:900;color:var(--gold2)">${a.icon} ${a.name}</div>
+          <div style="font-size:12px;color:#cbd5e1;line-height:1.45">${a.desc}</div>
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-artpick]").forEach((el) => {
+        el.onclick = () => {
+          const a = picks[Number(el.dataset.artpick)];
+          G.artifacts.add(a.id);
+          if (a.id === "akashic") { G.p.might *= 1.22; G.lv += 1; setTimeout(() => { if (G && G.running) triggerLevelUp(); }, 90); }
+          if (a.id === "accelerator") { G.p.baseSpd *= 1.15; G.p.haste *= 0.82; }
+          if (a.id === "titan") G.p.might *= 1.32;
+          if (a.id === "phil_stone") G.p.magnet *= 1.45;
+          if (a.id === "clover") G.p.critChance += 0.20;
+          if (a.id === "aegis_art") G.p.armor += 4;
+          if (a.id === "dragon_h") G.p.might *= 1.20;
+          document.getElementById("artifactOverlay").classList.remove("show");
+          G.paused = false; sfx(860, 0.2, "sine", 0.1);
+          showToast(`🏺 유물 획득: [${a.icon} ${a.name}]!`);
+          updateSynBar();
+        };
+      });
+      sfx(740, 0.2, "triangle", 0.1);
+      document.getElementById("artifactOverlay").classList.add("show");
+    }
     document.getElementById("btnPortalExtract").onclick = () => {
       document.getElementById("portalChoiceOverlay").classList.remove("show");
       finishRaid(true);
@@ -2367,7 +2484,8 @@
     function fireWeapons(dt) {
       const p = G.p;
       const feverMult = G.feverTimer > 0 ? 0.55 : 1;
-      const furyMult = (p.furyTimer > 0 ? 0.5 : 1) * feverMult;
+      const mcCdMult = G.magicCircleTimer > 0 ? 0.75 : 1;
+      const furyMult = (p.furyTimer > 0 ? 0.5 : 1) * feverMult * mcCdMult;
       G.orbAngle += dt * (G.weapons.orb?.evo ? (G.weapons.orb.branch === "A" ? 6.8 : 2.6) : 3.2);
 
       // 1) Base & Branched Evolved Weapons
@@ -2639,6 +2757,41 @@
       if (p.fortCd > 0) p.fortCd = Math.max(0, p.fortCd - dt);
       if (G.slowTimer > 0) G.slowTimer = Math.max(0, G.slowTimer - dt);
 
+      // MAGIC SURVIVAL: Magic Circle, Armageddon & Tesla Coil!
+      if (G.specials.has("perpetual")) {
+        G.magicCircleTimer = 9999;
+      } else if (G.magicCircleTimer > 0) {
+        G.magicCircleTimer -= dt;
+      } else {
+        G.magicCircleCd -= dt;
+        if (G.magicCircleCd <= 0) {
+          G.magicCircleTimer = 6.0; G.magicCircleCd = 14.0;
+          sfx(680, 0.16, "sine", 0.07);
+          showToast("🔮 마법진 전개!! 6초간 공격력 +40% · 쿨타임 -25%!");
+        }
+      }
+      if (G.armageddonFlash > 0) G.armageddonFlash = Math.max(0, G.armageddonFlash - dt * 2.2);
+      if (G.specials.has("armageddon")) {
+        G.armageddonCd -= dt;
+        if (G.armageddonCd <= 0) {
+          G.armageddonCd = 22.0; G.armageddonFlash = 1.0; G.shake = 18;
+          sfx(110, 0.45, "sawtooth", 0.12);
+          G.eBullets = [];
+          G.enemies.forEach((e) => { if (!e.dead && !e.isBoss) damageEnemy(e, e.maxHp + 999); else if (e.isBoss) damageEnemy(e, 320 * p.might); });
+          showToast("☄️ 아마겟돈 발동!! 화면 전체 적 섬멸!!");
+        }
+      }
+      if (G.artifacts.has("tesla") && G.enemies.length) {
+        G.teslaCd -= dt;
+        if (G.teslaCd <= 0) {
+          G.teslaCd = 2.8;
+          for (let i = 0; i < 3; i++) {
+            const e = G.enemies[Math.floor(Math.random() * G.enemies.length)];
+            if (e && !e.dead) { damageEnemy(e, 48 * p.might); G.zones.push({ kind: "bolt", x: e.x, y: e.y, r: 28, life: 0.24, maxLife: 0.24 }); }
+          }
+        }
+      }
+
       // [Q] DRAGON FLIGHT & AERIAL FIRE BREATH!
       if (p.dragonTimer > 0) {
         p.dragonTimer = Math.max(0, p.dragonTimer - dt);
@@ -2804,6 +2957,7 @@
           G.lootDrops.push({ x: ch.x, y: ch.y, item });
           sfx(640, 0.1, "sine", 0.08);
           showToast(`📦 보물 상자 개봉! [${RARITY[item.rar].label}] ${item.name}`);
+          if (Math.random() < 0.35 && G.artifacts.size < MS_ARTIFACTS.length) openArtifactChest();
         }
       }
       G.chests = G.chests.filter((c) => !c.opened);
@@ -2928,7 +3082,7 @@
         if (e.dead) continue;
         if (e.hit > 0) e.hit -= dt;
         if (e.freeze > 0) e.freeze = Math.max(0, e.freeze - dt);
-        const spdMult = e.freeze > 0 ? 0.25 : 1;
+        const spdMult = (e.freeze > 0 ? 0.25 : 1) * (G.artifacts && G.artifacts.has("dim_clock") ? 0.82 : 1);
         const ang = Math.atan2(p.y - e.y, p.x - e.x), dist = Math.hypot(p.x - e.x, p.y - e.y);
         // Recycle very far regular mobs so they don't clog the cap or CPU!
         if (dist > 1550 && !e.isBoss && e.kind !== "goblin" && e.kind !== "alpha") {
@@ -3040,7 +3194,8 @@
         if (d < p.r + 12) {
           g.picked = true;
           if (g.kind === "xp") {
-            G.xp += g.val;
+            const xpGain = G.artifacts && G.artifacts.has("phil_stone") ? Math.round(g.val * 1.4) : g.val;
+            G.xp += xpGain;
             if (G.perks.has("midas_xp")) G.gold += 2;
             if (!leveledThisFrame && G.xp >= G.xpNext) {
               leveledThisFrame = true;
@@ -3254,6 +3409,22 @@
       // High-Visibility Hero Locator Ring (Always spot yourself instantly!)
       ctx.strokeStyle = "rgba(253, 224, 71, 0.55)"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(0, 14, 18, 8, 0, 0, Math.PI * 2); ctx.stroke();
+      // Magic Survival: Rotating Arcane Magic Circle Aura!
+      if (G.magicCircleTimer > 0) {
+        ctx.save(); ctx.rotate(t * 1.2);
+        ctx.strokeStyle = "rgba(192, 132, 252, 0.65)"; ctx.lineWidth = 2.4; ctx.setLineDash([10, 6]);
+        ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.55)"; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI * 2 * i) / 6;
+          if (i === 0) ctx.moveTo(Math.cos(a) * 52, Math.sin(a) * 52);
+          else ctx.lineTo(Math.cos(a) * 52, Math.sin(a) * 52);
+        }
+        ctx.closePath(); ctx.stroke();
+        ctx.restore();
+      }
       // Permanent Frost Aura Ring
       if (G.perks.has("frost_aura")) {
         ctx.strokeStyle = "rgba(56, 189, 248, 0.25)"; ctx.lineWidth = 2;
@@ -3930,6 +4101,12 @@
       }
       ctx.globalAlpha = 1;
       ctx.restore();
+
+      // Armageddon Screen-Wipe Flash!
+      if (G.armageddonFlash > 0) {
+        ctx.fillStyle = `rgba(254, 240, 138, ${G.armageddonFlash * 0.55})`;
+        ctx.fillRect(0, 0, W, H);
+      }
 
       // 15) Directional Arrow to Open Extraction Portal (Vignette is now zero-cost CSS!)
       if (G.portal) {
