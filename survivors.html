@@ -45,6 +45,24 @@
       flex-shrink: 0;
     }
 
+    .gi {
+      width: 15px;
+      height: 15px;
+      display: inline-block;
+      vertical-align: -3px;
+      flex-shrink: 0;
+      background-color: currentColor;
+      -webkit-mask-image: var(--ic);
+      mask-image: var(--ic);
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      margin-right: 4px;
+    }
+
     html,
     body {
       margin: 0;
@@ -327,10 +345,11 @@
       width: 100%;
       max-width: 1120px;
       background: var(--panel);
-      border: 1.5px solid var(--gold);
-      border-radius: 15px;
-      padding: 18px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+      border: 14px solid transparent;
+      border-image: url("./assets/kenney-adventure/panel_border_grey_detail.png") 36 stretch;
+      border-radius: 6px;
+      padding: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
       margin: auto;
     }
 
@@ -913,12 +932,12 @@
   <!-- WEAPONS, SYNERGIES, CONSUMABLES & LIVE BACKPACK -->
   <div class="syn-bar" id="synBar"></div>
   <div class="cons-bar" id="consBar">
-    <button class="skill-btn" id="btnSkillDragon">[Q] 비룡 <b id="cdDragon">READY</b></button>
-    <button class="skill-btn" id="btnSkillFort">[E] 요새 <b id="cdFort">READY</b></button>
-    <button class="skill-btn" id="btnSkillChrono" style="border-color:#38bdf8;color:#bae6fd">[R] 시간정지 <b id="cdChrono">READY</b></button>
-    <button class="cons-btn" id="btnUsePot">[1] 물약 <b id="cntPot">0</b></button>
-    <button class="cons-btn" id="btnUseFury">[2] 광폭 <b id="cntFury">0</b></button>
-    <button class="cons-btn" id="btnUseFlash">[3] 섬광 <b id="cntFlash">0</b></button>
+    <button class="skill-btn" id="btnSkillDragon"><span class="gi" style="--ic:url('./assets/icons/dragon-head.svg')"></span>[Q] 비룡 <b id="cdDragon">READY</b></button>
+    <button class="skill-btn" id="btnSkillFort"><span class="gi" style="--ic:url('./assets/icons/castle.svg')"></span>[E] 요새 <b id="cdFort">READY</b></button>
+    <button class="skill-btn" id="btnSkillChrono" style="border-color:#38bdf8;color:#bae6fd"><span class="gi" style="--ic:url('./assets/icons/hourglass.svg')"></span>[R] 시간정지 <b id="cdChrono">READY</b></button>
+    <button class="cons-btn" id="btnUsePot"><span class="gi" style="--ic:url('./assets/icons/health-potion.svg')"></span>[1] 물약 <b id="cntPot">0</b></button>
+    <button class="cons-btn" id="btnUseFury"><span class="gi" style="--ic:url('./assets/icons/lightning-trio.svg')"></span>[2] 광폭 <b id="cntFury">0</b></button>
+    <button class="cons-btn" id="btnUseFlash"><span class="gi" style="--ic:url('./assets/icons/sun.svg')"></span>[3] 섬광 <b id="cntFlash">0</b></button>
   </div>
   <div class="weapons-bar" id="weaponsBar"></div>
   <div class="bag-hud" id="bagHud" style="display:none;right:178px">
@@ -4299,9 +4318,40 @@
     }
 
     // =========================================================================
-    // 60 FPS OFFSCREEN MONSTER SPRITE ATLAS (Renders each mob type ONCE!)
+    // 60 FPS OFFSCREEN MONSTER SPRITE ATLAS (Game-icons.net Vector Sprites!)
     // =========================================================================
+    const MOB_ICON_MAP = {
+      imp: "imp",
+      cultist: "grim-reaper",
+      pyromancer: "grim-reaper",
+      necro: "grim-reaper",
+      golem: "golem-head",
+      frost_giant: "golem-head",
+      beholder: "evil-minion",
+      bomber: "oni",
+      charger: "minotaur",
+      wraith: "spectre",
+      shielder: "visored-helm",
+      weaver: "spider-face",
+      splitter: "slime",
+      mini_slime: "slime",
+      bat: "bat-wing",
+    };
+    const MOB_SVG_IMGS = {};
     const MONSTER_CACHE = {};
+    (function preloadMobIcons() {
+      const names = Array.from(new Set([...Object.values(MOB_ICON_MAP), "horned-skull"]));
+      names.forEach((nm) => {
+        const im = new Image();
+        im.onload = () => {
+          MOB_SVG_IMGS[nm] = im;
+          // Invalidate cache entries so newly loaded crisp vector sprites bake immediately!
+          Object.keys(MONSTER_CACHE).forEach((k) => { delete MONSTER_CACHE[k]; });
+        };
+        im.src = `./assets/icons/${nm}.svg`;
+      });
+    })();
+
     function getMonsterSprite(kind, col, r) {
       const key = `${kind}_${col}`;
       if (MONSTER_CACHE[key]) return MONSTER_CACHE[key];
@@ -4310,8 +4360,33 @@
       const g = c.getContext("2d");
       g.translate(half, half);
       // Ground shadow baked in!
-      g.fillStyle = "rgba(0,0,0,0.44)";
-      g.beginPath(); g.ellipse(0, r * 0.85, r * 0.92, r * 0.36, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(0,0,0,0.48)";
+      g.beginPath(); g.ellipse(0, r * 0.88, r * 0.96, r * 0.38, 0, 0, Math.PI * 2); g.fill();
+
+      const iconName = MOB_ICON_MAP[kind] || "horned-skull";
+      const svgImg = MOB_SVG_IMGS[iconName];
+      if (svgImg && svgImg.complete && svgImg.naturalWidth > 0) {
+        // Dark gothic obsidian emblem base with colored rim
+        const rad = Math.max(13, Math.min(28, r * 1.15));
+        g.fillStyle = "#0d1018";
+        g.beginPath(); g.arc(0, 0, rad, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = col; g.lineWidth = 2.6; g.stroke();
+        // Tint the Game-icons.net monster sprite using an offscreen mask
+        const t = document.createElement("canvas"); t.width = sz; t.height = sz;
+        const tg = t.getContext("2d");
+        const isz = rad * 1.65;
+        tg.drawImage(svgImg, half - isz / 2, half - isz / 2, isz, isz);
+        tg.globalCompositeOperation = "source-in";
+        const grd = tg.createLinearGradient(0, half - isz / 2, 0, half + isz / 2);
+        grd.addColorStop(0, "#ffffff");
+        grd.addColorStop(0.42, col);
+        grd.addColorStop(1, "#1e1b2e");
+        tg.fillStyle = grd;
+        tg.fillRect(0, 0, sz, sz);
+        g.drawImage(t, -half, -half);
+        MONSTER_CACHE[key] = c;
+        return c;
+      }
 
       if (kind === "imp") {
         g.fillStyle = "#7c2d12";
