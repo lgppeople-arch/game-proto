@@ -29,7 +29,7 @@
     html, body {
       margin: 0; padding: 0; min-height: 100%;
       background:
-        radial-gradient(ellipse at 50% 18%, rgba(44, 30, 62, 0.42), rgba(9, 7, 16, 0.93) 78%),
+        radial-gradient(ellipse at 50% 25%, rgba(42, 24, 14, 0.18), rgba(20, 11, 8, 0.62) 85%),
         url("./ui/pm-room-bg.jpg") center/cover no-repeat fixed;
       color: var(--text);
       font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -74,10 +74,11 @@
 
     .topbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255, 232, 179, 0.22), inset 0 0 0 3px rgba(10, 7, 18, 0.55), 0 10px 30px rgba(0, 0, 0, 0.55);
-      border-radius: 12px; padding: 10px 16px;
+      background: transparent;
+      border: 18px solid transparent;
+      border-image: url("./assets/kenney-adventure/panel_brown_dark_corners_a.png") 36 fill / 18px stretch;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      padding: 4px 10px;
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand-crest {
@@ -114,17 +115,17 @@
 
     .card {
       position: relative;
-      background: var(--panel);
-      border: 14px solid transparent;
-      border-image: url("./assets/kenney-adventure/panel_border_brown_detail.png") 36 stretch;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-      border-radius: 6px; padding: 12px;
+      background: transparent;
+      border: 22px solid transparent;
+      border-image: url("./assets/kenney-adventure/panel_brown_dark_corners_a.png") 36 fill / 22px stretch;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.58));
+      padding: 4px 6px;
     }
     .card::before {
-      content: ""; position: absolute; inset: -14px; pointer-events: none;
-      border: 14px solid transparent;
+      content: ""; position: absolute; inset: -16px; pointer-events: none;
+      border: 18px solid transparent;
       border-image: url("./assets/kenney-borders/panel-border-015.png") 32 stretch;
-      opacity: 0.55; filter: sepia(1) saturate(2.8) hue-rotate(8deg) brightness(0.95);
+      opacity: 0.72; filter: sepia(1) saturate(3) hue-rotate(8deg) brightness(1.05);
     }
     .sec-title {
       font-family: var(--serif); font-size: 13.5px; font-weight: 700; color: var(--gold2);
@@ -200,12 +201,13 @@
 
     .act-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
     .act-btn {
-      background: linear-gradient(180deg, rgba(35, 27, 54, 0.92), rgba(22, 16, 36, 0.95));
-      border: 1px solid rgba(218, 178, 102, 0.24);
-      border-radius: 9px; padding: 10px; text-align: left; color: var(--text); cursor: pointer;
+      background: linear-gradient(180deg, rgba(64, 41, 27, 0.92), rgba(40, 24, 16, 0.96));
+      border: 1.5px solid rgba(235, 192, 112, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 180, 0.2), 0 4px 10px rgba(0, 0, 0, 0.35);
+      border-radius: 8px; padding: 9px 10px; text-align: left; color: var(--text); cursor: pointer;
       display: flex; flex-direction: column; gap: 4px; transition: border-color 0.14s, transform 0.12s, box-shadow 0.14s;
     }
-    .act-btn:hover:not(:disabled) { border-color: var(--gold2); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .act-btn:hover:not(:disabled) { border-color: var(--gold2); transform: translateY(-2px); background: linear-gradient(180deg, rgba(92, 58, 34, 0.96), rgba(56, 34, 20, 0.98)); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
     .act-name { font-size: 12.5px; font-weight: 800; color: var(--gold2); display: flex; justify-content: space-between; gap: 4px; }
     .act-eff { font-size: 10.5px; color: #d6cde3; line-height: 1.4; }
     .act-cost { font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -232,11 +234,11 @@
     .modal {
       position: relative;
       width: min(760px, 100%);
-      background: linear-gradient(180deg, #1b142c, #110c1e);
-      border: 16px solid transparent;
-      border-image: url("./assets/kenney-adventure/panel_border_brown_detail.png") 36 stretch;
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.92);
-      border-radius: 8px; padding: 18px;
+      background: transparent;
+      border: 22px solid transparent;
+      border-image: url("./assets/kenney-adventure/panel_brown_dark_corners_a.png") 36 fill / 22px stretch;
+      filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.92));
+      padding: 8px 12px;
       max-height: 92vh; overflow-y: auto;
     }
     .modal h2 { font-family: var(--serif); letter-spacing: 0.3px; }
