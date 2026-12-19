@@ -35,7 +35,7 @@
     .hud-pill {
       pointer-events: auto; background: rgba(10, 14, 24, 0.88); border: 1px solid var(--border);
       border-radius: 10px; padding: 6px 10px; font-size: 12px;
-      display: flex; align-items: center; gap: 9px; backdrop-filter: blur(6px);
+      display: flex; align-items: center; gap: 9px;
     }
     .hud-timer { font-size: 19px; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; }
     .hp-bar-wrap { width: 130px; height: 12px; background: #1e293b; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); }
@@ -93,7 +93,6 @@
     .overlay {
       position: fixed; inset: 0; z-index: 50;
       background: radial-gradient(circle at 50% 30%, rgba(20, 18, 34, 0.94), rgba(5, 7, 13, 0.98));
-      backdrop-filter: blur(6px);
       display: none; align-items: flex-start; justify-content: center;
       padding: 18px 14px; overflow-y: auto;
     }
@@ -196,15 +195,18 @@
     .cons-btn:hover { border-color: var(--good); }
     .cons-btn.empty { opacity: 0.38; }
 
-    /* BONK COMBO & FEVER JUICE */
+    /* BONK COMBO & FEVER JUICE (GPU-friendly border, zero 70px blur repaint!) */
     .fever-border {
       position: fixed; inset: 0; pointer-events: none; z-index: 15;
-      box-shadow: inset 0 0 0 0 rgba(251,191,36,0);
-      transition: box-shadow 0.25s ease;
+      border: 0px solid transparent;
     }
     .fever-border.active {
-      box-shadow: inset 0 0 70px 10px rgba(249,115,22,0.52), inset 0 0 18px 4px rgba(253,224,71,0.75);
+      border: 5px solid rgba(251, 146, 60, 0.88);
       animation: feverPulse 0.45s ease-in-out infinite alternate;
+    }
+    .vignette-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10;
+      background: radial-gradient(circle at center, rgba(0,0,0,0) 48%, rgba(2,4,10,0.52) 100%);
     }
     @keyframes feverPulse { from { opacity: 0.72; } to { opacity: 1; } }
 
@@ -289,6 +291,7 @@
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
+  <div class="vignette-layer"></div>
   <div class="fever-border" id="feverBorder"></div>
 
   <!-- LIVE RAID HUD -->
@@ -310,6 +313,7 @@
 
       <div class="hud-pill">
         <span style="font-size:10.5px;color:#4ade80;font-weight:900" id="hudFps">60 FPS</span>
+        <button class="btn" id="btnPerfMode" style="padding:3px 7px;font-size:10.5px" title="저사양 초고속 모드 전환">⚡고속</button>
         <span>💀 <b id="hudKills" style="color:#fca5a5">0</b></span>
         <span>🪙 <b id="hudGold" style="color:var(--gold2)">0</b></span>
         <button class="btn" id="btnCodexHud" style="padding:3px 8px;font-size:11px">📖융합</button>
@@ -1233,22 +1237,18 @@
     // 2. RAID ENGINE (VAMPIRE SURVIVORS + BACKPACK LOOT + 8s EXTRACTION PORTAL)
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
     const miniCanvas = document.getElementById("minimapCanvas");
-    const mctx = miniCanvas.getContext("2d");
+    const mctx = miniCanvas.getContext("2d", { alpha: false });
     let W = window.innerWidth, H = window.innerHeight;
-    const vigCanvas = document.createElement("canvas");
-    const vctx = vigCanvas.getContext("2d");
-    function rebuildVignette() {
-      vigCanvas.width = W; vigCanvas.height = H;
-      const vig = vctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.max(W, H) * 0.72);
-      vig.addColorStop(0, "rgba(0, 0, 0, 0)");
-      vig.addColorStop(0.7, "rgba(4, 7, 14, 0.16)");
-      vig.addColorStop(1, "rgba(2, 4, 10, 0.58)");
-      vctx.clearRect(0, 0, W, H);
-      vctx.fillStyle = vig; vctx.fillRect(0, 0, W, H);
-    }
-    function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; rebuildVignette(); }
+    let perfMode = false;
+    document.getElementById("btnPerfMode").onclick = (e) => {
+      perfMode = !perfMode;
+      e.target.textContent = perfMode ? "⚡초고속ON" : "⚡고속";
+      e.target.style.borderColor = perfMode ? "#4ade80" : "";
+      showToast(perfMode ? "⚡ 초고속 모드 ON (이펙트 최소화 · 최고 프레임)" : "🎨 일반 그래픽 모드");
+    };
+    function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; }
     window.addEventListener("resize", resize);
     resize();
 
@@ -1674,8 +1674,8 @@
     }
 
     function spawnBurst(x, y, col, count = 7, spd = 140) {
-      if (!G || G.particles.length > 130) return;
-      const n = Math.min(count, 140 - G.particles.length);
+      if (perfMode || !G || G.particles.length > 65) return;
+      const n = Math.min(count, 70 - G.particles.length);
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2;
         const v = spd * (0.4 + Math.random() * 0.8);
@@ -1697,11 +1697,11 @@
       e.hp -= dmg; e.hit = 0.12;
       if (!e.isBoss) { e.x += kbX; e.y += kbY; }
       spawnBurst(e.x, e.y, executed ? "#ef4444" : isCrit ? "#fde047" : e.color, executed ? 6 : 2, 95);
-      if (G.dmgNums.length < 55) {
+      if (!perfMode && G.dmgNums.length < 28) {
         G.dmgNums.push({
           x: e.x + (Math.random() - 0.5) * 14, y: e.y - e.r,
-          text: executed ? "☠️처형!" : isCrit ? `${Math.round(dmg)}!` : Math.round(dmg),
-          life: 0.5, col: executed ? "#f43f5e" : isCrit ? "#fde047" : dmg >= 45 ? "#fbbf24" : "#fff"
+          text: executed ? "EXEC!" : isCrit ? `${Math.round(dmg)}!` : `${Math.round(dmg)}`,
+          life: 0.45, col: executed ? "#f43f5e" : isCrit ? "#fde047" : dmg >= 45 ? "#fbbf24" : "#fff"
         });
       }
       if (e.hp <= 0 && !e.dead) {
@@ -2968,7 +2968,16 @@
     };
     Object.entries(FLOOR_URLS).forEach(([k, url]) => {
       const img = new Image();
-      img.onload = () => { FLOOR_PATTERNS[k] = ctx.createPattern(img, "repeat"); };
+      img.onload = () => {
+        // Pre-bake dark atmospheric wash ONCE into the tile so draw() needs ZERO extra full-screen alpha pass!
+        const tc = document.createElement("canvas");
+        tc.width = img.width; tc.height = img.height;
+        const tctx = tc.getContext("2d");
+        tctx.drawImage(img, 0, 0);
+        tctx.fillStyle = "rgba(6, 9, 18, 0.56)";
+        tctx.fillRect(0, 0, tc.width, tc.height);
+        FLOOR_PATTERNS[k] = ctx.createPattern(tc, "repeat");
+      };
       img.src = url;
     });
 
@@ -3427,27 +3436,21 @@
       ctx.scale(camZoom, camZoom);
       ctx.translate(-p.x, -p.y);
 
-      // 1) Nano Banana Seamless Painted Floor Texture (Calmer dark tint for razor-sharp entity readability!)
-      const pat = FLOOR_PATTERNS[G.zone.floor || G.zone.id];
+      // 1) Pre-darkened Seamless Floor Texture (Single fillRect, ZERO extra full-screen alpha wash!)
+      const pat = !perfMode ? FLOOR_PATTERNS[G.zone.floor || G.zone.id] : null;
       if (pat) {
         ctx.fillStyle = pat;
         ctx.fillRect(p.x - vw / 2 - 60, p.y - vh / 2 - 60, vw + 120, vh + 120);
-        ctx.fillStyle = "rgba(6, 9, 18, 0.56)";
-        ctx.fillRect(p.x - vw / 2 - 60, p.y - vh / 2 - 60, vw + 120, vh + 120);
       } else {
-        const tile = 84;
-        const tx0 = Math.floor((p.x - vw / 2) / tile) - 1, tx1 = Math.ceil((p.x + vw / 2) / tile) + 1;
-        const ty0 = Math.floor((p.y - vh / 2) / tile) - 1, ty1 = Math.ceil((p.y + vh / 2) / tile) + 1;
-        for (let tx = tx0; tx <= tx1; tx++) {
-          for (let ty = ty0; ty <= ty1; ty++) {
-            const h = tileHash(tx, ty);
-            const x = tx * tile, y = ty * tile;
-            if (h > 0.35) {
-              ctx.fillStyle = `rgba(30, 40, 58, ${0.18 + h * 0.14})`;
-              ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);
-            }
-          }
-        }
+        // Ultra-fast subtle grid in Performance Mode
+        const tile = 96;
+        const tx0 = Math.floor((p.x - vw / 2) / tile) * tile, tx1 = p.x + vw / 2 + tile;
+        const ty0 = Math.floor((p.y - vh / 2) / tile) * tile, ty1 = p.y + vh / 2 + tile;
+        ctx.strokeStyle = "rgba(255,255,255,0.04)"; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = tx0; x <= tx1; x += tile) { ctx.moveTo(x, ty0); ctx.lineTo(x, ty1); }
+        for (let y = ty0; y <= ty1; y += tile) { ctx.moveTo(tx0, y); ctx.lineTo(tx1, y); }
+        ctx.stroke();
       }
 
       // 2) Extraction Portal Circle (Glowing Emerald Rune Ring!)
@@ -3465,7 +3468,7 @@
           ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r - 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pt.hold / pt.holdReq)); ctx.stroke();
         }
         ctx.fillStyle = "#a7f3d0"; ctx.font = "900 13px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("🌀 탈출 포탈 (8초 수성)", pt.x, pt.y - pt.r - 10);
+        ctx.fillText("[탈출 포탈 - 8초 수성]", pt.x, pt.y - pt.r - 10);
         ctx.restore();
       }
 
@@ -3485,7 +3488,7 @@
           ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2; ctx.strokeRect(ft.x + side * 46 - 10, ft.y - 34, 20, 20);
         }
         ctx.fillStyle = "#fef08a"; ctx.font = "900 12px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`🏯 아르카디아 요새 (${Math.ceil(ft.life)}초)`, ft.x, ft.y - ft.r - 12);
+        ctx.fillText(`[아르카디아 요새 ${Math.ceil(ft.life)}s]`, ft.x, ft.y - ft.r - 12);
         ctx.restore();
       }
       for (const tg of G.telegraphs) {
@@ -3496,30 +3499,26 @@
         ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2); ctx.stroke();
       }
 
-      // 3) Ornate Brass-Banded Loot Chests & Interactive Field Objects
+      // 3) Ornate Brass-Banded Loot Chests & Interactive Field Objects (No Color Emoji in Canvas fillText!)
+      ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
       for (const ch of G.chests) {
-        ctx.save();
-        ctx.fillStyle = "rgba(245,158,11,0.18)"; ctx.beginPath(); ctx.arc(ch.x, ch.y, 26 + Math.sin(G.t * 5) * 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(245,158,11,0.18)"; ctx.beginPath(); ctx.arc(ch.x, ch.y, 26, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#78350f"; ctx.fillRect(ch.x - 14, ch.y - 10, 28, 20);
         ctx.fillStyle = "#b45309"; ctx.fillRect(ch.x - 14, ch.y - 10, 28, 8);
         ctx.strokeStyle = "#fae2a3"; ctx.lineWidth = 2.2; ctx.strokeRect(ch.x - 14, ch.y - 10, 28, 20);
         ctx.fillStyle = "#fbbf24"; ctx.fillRect(ch.x - 3, ch.y - 4, 6, 7);
-        ctx.fillStyle = "#fae2a3"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("📦 보물 상자", ch.x, ch.y - 16);
-        ctx.restore();
+        ctx.fillStyle = "#fae2a3";
+        ctx.fillText("[보물 상자]", ch.x, ch.y - 16);
       }
       for (const ob of G.objects) {
         const isAltar = ob.kind === "altar", isTotem = ob.kind === "totem";
-        ctx.save();
         ctx.fillStyle = isAltar ? "rgba(56,189,248,0.2)" : isTotem ? "rgba(249,115,22,0.22)" : "rgba(239,68,68,0.22)";
-        ctx.beginPath(); ctx.arc(ob.x, ob.y, 30 + Math.sin(G.t * 6) * 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ob.x, ob.y, 30, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = isAltar ? "#0c4a6e" : isTotem ? "#7c2d12" : "#450a0a";
         ctx.beginPath(); ctx.roundRect(ob.x - 12, ob.y - 18, 24, 34, 4); ctx.fill();
         ctx.strokeStyle = isAltar ? "#38bdf8" : isTotem ? "#fb923c" : "#ef4444"; ctx.lineWidth = 2.5; ctx.stroke();
         ctx.fillStyle = isAltar ? "#bae6fd" : isTotem ? "#fed7aa" : "#fca5a5";
-        ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(isAltar ? "⛩️ 고대 제단 (축복)" : isTotem ? "🔥 도전 토템 (위험↑보상+35%)" : "☠️ 저주 석상 (매복+고급드랍)", ob.x, ob.y - 24);
-        ctx.restore();
+        ctx.fillText(isAltar ? "[고대 제단]" : isTotem ? "[도전 토템 +35%]" : "[저주 석상]", ob.x, ob.y - 24);
       }
 
       // 4) Diablo-Style Loot Beams & Bags!
@@ -3666,20 +3665,18 @@
         ctx.fillStyle = pt.col; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 13) Fast, Clean Damage Numbers (No slow strokeText!)
-      ctx.font = "900 13px sans-serif"; ctx.textAlign = "center";
-      for (const dn of G.dmgNums) {
-        ctx.globalAlpha = Math.max(0, dn.life * 1.8);
-        ctx.fillStyle = "#000"; ctx.fillText(dn.text, dn.x + 1.2, dn.y + 1.2);
-        ctx.fillStyle = dn.col; ctx.fillText(dn.text, dn.x, dn.y);
+      // 13) Fast Single-Pass Damage Numbers (Zero double-text or strokeText overhead!)
+      if (!perfMode && G.dmgNums.length) {
+        ctx.font = "900 13px sans-serif"; ctx.textAlign = "center";
+        for (const dn of G.dmgNums) {
+          ctx.globalAlpha = Math.max(0, dn.life * 2);
+          ctx.fillStyle = dn.col; ctx.fillText(dn.text, dn.x, dn.y);
+        }
       }
       ctx.globalAlpha = 1;
       ctx.restore();
 
-      // 14) Cached Atmospheric Vignette (Zero per-frame gradient allocations!)
-      ctx.drawImage(vigCanvas, 0, 0);
-
-      // 15) Directional Arrow to Open Extraction Portal
+      // 15) Directional Arrow to Open Extraction Portal (Vignette is now zero-cost CSS!)
       if (G.portal) {
         const dx = G.portal.x - p.x, dy = G.portal.y - p.y, dist = Math.hypot(dx, dy);
         if (dist > 140) {
@@ -3690,7 +3687,7 @@
           ctx.fillStyle = "rgba(6, 32, 22, 0.92)"; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(ax - 54, ay - 14, 108, 28, 14); ctx.fill(); ctx.stroke();
           ctx.fillStyle = "#a7f3d0"; ctx.font = "900 11.5px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(`🌀 탈출구 ${Math.round(dist / 10)}m`, ax, ay + 4);
+          ctx.fillText(`탈출구 ${Math.round(dist / 10)}m`, ax, ay + 4);
           ctx.restore();
         }
       }
