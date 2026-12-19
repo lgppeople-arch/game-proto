@@ -389,6 +389,7 @@
         <button class="ho-tab active" data-hotab="deploy">🔥 출격 · 6슬롯 · 60창고</button>
         <button class="ho-tab" data-hotab="custom">🎨 캐릭터 커마</button>
         <button class="ho-tab" data-hotab="base">🏗️ 기지 건설 (용·요새)</button>
+        <button class="ho-tab" data-hotab="perks">🌟 영구 퍽 (<span id="perkCountBadge">0/8</span>)</button>
         <button class="ho-tab" data-hotab="quests">📜 상인 의뢰 (<span id="questCountBadge">0/12</span>)</button>
         <button class="ho-tab" data-hotab="market">🏪 암시장 & 🔨 대장간</button>
       </div>
@@ -465,6 +466,17 @@
         </div>
       </div>
 
+      <!-- PANE PERKS: PERMANENT ACCOUNT PERKS -->
+      <div class="ho-pane" id="hopane-perks">
+        <div class="sub-panel">
+          <div class="sub-title">
+            <span>🌟 영구 계정 퍽 (한 번 해금하면 모든 레이드에 영구 적용되는 특수 패시브!)</span>
+            <span style="color:var(--gold2)">🪙 <b id="perkGoldTxt">0</b>G · ⚙️<b id="perkScrapTxt">0</b></span>
+          </div>
+          <div class="stash-grid" id="permPerksGrid" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr));max-height:360px"></div>
+        </div>
+      </div>
+
       <!-- PANE 2: TRADERS & QUESTS -->
       <div class="ho-pane" id="hopane-quests">
         <div class="sub-panel">
@@ -523,6 +535,38 @@
         <button class="btn" id="btnReroll" style="padding:8px 16px;font-weight:900;border-color:var(--gold);color:var(--gold2)">🎲 리롤 (25G)</button>
         <button class="btn" id="btnCodexLvl" style="padding:8px 14px">📖 융합 레시피 보기</button>
       </div>
+    </div>
+  </div>
+
+  <!-- INSTANT FIELD SHOP MODAL (WANDERING GOBLIN MERCHANT!) -->
+  <div class="overlay" id="raidShopOverlay">
+    <div class="box" style="max-width:720px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:11.5px;color:#38bdf8;font-weight:900">🛒 WANDERING BLACK MARKET</div>
+          <h2 style="margin:2px 0;color:var(--gold2)">방랑 고블린 인스턴트 상점</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:14px;font-weight:900;color:var(--gold2)">보유 레이드 골드: 🪙 <b id="rshopGold">0</b>G</span>
+          <button class="btn primary" id="btnCloseRaidShop">전투 복귀 →</button>
+        </div>
+      </div>
+      <div class="up-grid" id="rshopGrid" style="grid-template-columns:repeat(auto-fill,minmax(195px,1fr))"></div>
+      <div style="margin-top:12px;display:flex;justify-content:center;gap:10px">
+        <button class="btn" id="btnRerollRaidShop" style="border-color:var(--gold);color:var(--gold2);font-weight:900">🎲 상점 물품 리롤 (20G)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTANT RANDOM EVENT MODAL (3-CHOICE ROGUELIKE ENCOUNTER!) -->
+  <div class="overlay" id="eventOverlay">
+    <div class="box" style="max-width:680px">
+      <div style="text-align:center">
+        <div style="font-size:12px;color:#f0abfc;font-weight:900" id="evBadge">🎲 돌발 운명의 균열!</div>
+        <h2 style="margin:4px 0 6px;color:var(--gold2)" id="evTitle">이벤트 제목</h2>
+        <p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin:0 0 10px" id="evDesc"></p>
+      </div>
+      <div class="up-grid" id="evChoices"></div>
     </div>
   </div>
 
@@ -703,6 +747,7 @@
         completedQuests: [],
         shopItems: [generateLootItem(1.1, false), generateLootItem(1.5, false), generateLootItem(2.0, true), generateLootItem(1.4, false)],
         upgrades: { bag: 0, pouch: 0, might: 0, hp: 0, haste: 0, dragon: 1, fortress: 1 },
+        permPerks: [],
         custom: { name: "아르카디아 용병", helm: "knight", color: "blue", weapon: "blade" },
         loadout: { weapon: null, armor: null, helm: null, boots: null, ring: null, relic: null },
         stash: [
@@ -716,6 +761,19 @@
     if (!META.consumables) META.consumables = { pot: 1, fury: 1, flash: 1 };
     if (typeof META.scrap !== "number") META.scrap = 3;
     if (!Array.isArray(META.completedQuests)) META.completedQuests = [];
+    if (!Array.isArray(META.permPerks)) META.permPerks = [];
+    function hasPermPerk(id) { return META.permPerks.includes(id); }
+
+    const PERM_PERK_DEFS = [
+      { id: "free_reroll",     icon: "🔄", name: "운명의 주사위 (무료 리롤)",   costG: 220, costS: 3, desc: "매 레벨업마다 첫 번째 카드 리롤이 영구 무료!" },
+      { id: "head_start",      icon: "⚡", name: "선제 출격 (시작 Lv+1)",       costG: 300, costS: 4, desc: "레이드 시작 즉시 레벨업 카드 1장을 뽑고 출격!" },
+      { id: "boss_vacuum",     icon: "🧲", name: "전역 자석 폭풍",              costG: 260, costS: 4, desc: "보스 격파 시 맵 전체의 모든 경험치·골드 보석을 즉시 흡수!" },
+      { id: "second_wind",     icon: "🛡️", name: "불굴의 의지 (1회 생존)",      costG: 420, costS: 6, desc: "매 레이드 치명상 1회 방어! (HP 35% 생존 + 무적 2.5초)" },
+      { id: "treasure_hunter", icon: "💎", name: "보물 감별사",                 costG: 320, costS: 5, desc: "보물 상자·황금 고블린 등장 주기 -25% & 상자마다 골드 폭발!" },
+      { id: "dragonborn",      icon: "🐉", name: "용기사의 혈통",               costG: 480, costS: 7, desc: "[Q] 비룡 비행 & [E] 요새 소환 쿨타임 -20% · 화력 +25%!" },
+      { id: "vip_merchant",    icon: "🛒", name: "암시장 VIP 단골",             costG: 280, costS: 4, desc: "필드 인스턴트 상점 전 품목 30% 할인 + 상인 조기 등장!" },
+      { id: "fever_master",    icon: "🔥", name: "피버 오버드라이브",           costG: 360, costS: 5, desc: "BONK FEVER 게이지 충전 +40% & 피버 지속시간 +2.5초!" },
+    ];
     if (!META.custom) META.custom = { name: "아르카디아 용병", helm: "knight", color: "blue", weapon: "blade" };
     if (!META.upgrades) META.upgrades = { bag: 0, pouch: 0, might: 0, hp: 0, haste: 0, dragon: 1, fortress: 1 };
     if (typeof META.upgrades.dragon !== "number") META.upgrades.dragon = 1;
@@ -914,7 +972,37 @@
       document.getElementById("forgeScrapTxt").textContent = META.scrap;
       const bg = document.getElementById("baseGoldTxt"); if (bg) bg.textContent = META.gold.toLocaleString();
       const bs = document.getElementById("baseScrapTxt"); if (bs) bs.textContent = META.scrap;
+      const pg = document.getElementById("perkGoldTxt"); if (pg) pg.textContent = META.gold.toLocaleString();
+      const ps = document.getElementById("perkScrapTxt"); if (ps) ps.textContent = META.scrap;
+      document.getElementById("perkCountBadge").textContent = `${META.permPerks.length}/${PERM_PERK_DEFS.length}`;
       document.getElementById("questCountBadge").textContent = `${META.completedQuests.length}/${QUEST_DEFS.length}`;
+
+      // Permanent Perks Pane
+      document.getElementById("permPerksGrid").innerHTML = PERM_PERK_DEFS.map((pk) => {
+        const owned = hasPermPerk(pk.id);
+        const canBuy = !owned && META.gold >= pk.costG && META.scrap >= pk.costS;
+        return `
+          <div class="item-card ${owned ? "rar-legendary" : ""}" style="padding:10px">
+            <div>
+              <div style="font-weight:900;font-size:13px;color:${owned ? "#4ade80" : "var(--gold2)"}">${pk.icon} ${pk.name} ${owned ? "✅해금됨" : ""}</div>
+              <div style="color:#cbd5e1;font-size:11px;margin-top:4px;line-height:1.4">${pk.desc}</div>
+            </div>
+            <button class="btn ${owned ? "" : "primary"}" data-buy-perk="${pk.id}" ${owned || !canBuy ? "disabled" : ""} style="margin-top:6px;padding:6px;font-size:11px">
+              ${owned ? "🌟 영구 적용 중" : `해금 (${pk.costG}G + ⚙️${pk.costS})`}
+            </button>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-buy-perk]").forEach((b) => {
+        b.onclick = () => {
+          const pk = PERM_PERK_DEFS.find((x) => x.id === b.dataset.buyPerk);
+          if (!pk || hasPermPerk(pk.id) || META.gold < pk.costG || META.scrap < pk.costS) return;
+          META.gold -= pk.costG; META.scrap -= pk.costS; META.permPerks.push(pk.id);
+          saveMeta(); sfx(880, 0.22, "sine", 0.11);
+          showToast(`🌟 영구 퍽 해금!! [${pk.icon} ${pk.name}]`);
+          renderHideoutUI();
+        };
+      });
 
       // Customizer Pane
       const cName = document.getElementById("customNameInput");
@@ -1330,6 +1418,10 @@
         lv: 1, xp: 0, xpNext: 22, shake: 0,
         bagCap, pouchCap, bag: [],
         eliteWaveTimer: 32,
+        merchantTimer: hasPermPerk("vip_merchant") ? 18 : 30,
+        riftTimer: 38,
+        secondWindUsed: false,
+        freeRerollUsed: false,
         p: {
           x: 0, y: 0, r: 14, hp: maxHp, maxHp,
           baseSpd: hero.spd * (1 + gearSpd),
@@ -1374,15 +1466,18 @@
         spawnTimer: 0, chestTimer: 12, objTimer: 22, goblinTimer: 32, orbAngle: 0,
       };
 
-      // Spawn 2 initial Loot Chests + 1 Ancient Altar + 1 Challenge Totem!
+      // Spawn 2 initial Loot Chests + 1 Ancient Altar + 1 Challenge Totem + 1 Wandering Merchant!
       for (let i = 0; i < 2; i++) spawnLootChest();
       spawnFieldObject("altar");
       spawnFieldObject("totem");
+      spawnFieldObject("merchant");
 
       document.getElementById("titleOverlay").classList.remove("show");
       document.getElementById("endOverlay").classList.remove("show");
       document.getElementById("levelOverlay").classList.remove("show");
       document.getElementById("portalChoiceOverlay").classList.remove("show");
+      document.getElementById("raidShopOverlay").classList.remove("show");
+      document.getElementById("eventOverlay").classList.remove("show");
       document.getElementById("bossBar").classList.remove("show");
       document.getElementById("extractBanner").classList.remove("show");
       document.getElementById("feverBorder").classList.remove("active");
@@ -1396,6 +1491,10 @@
       updateSynBar();
       updateBagHud();
       sfx(460, 0.14, "sine", 0.08);
+      // Permanent Perk: Head Start (instant Level-Up choice at raid start!)
+      if (hasPermPerk("head_start")) {
+        setTimeout(() => { if (G && G.running) triggerLevelUp(); }, 250);
+      }
     }
 
     function updateSynBar() {
@@ -1478,7 +1577,7 @@
       if (G.p.dragonTimer > 0) return;
       if (G.p.dragonCd > 0) return showToast(`🐉 비룡 비행 재충전 중 (${Math.ceil(G.p.dragonCd)}초 남음)`);
       G.p.dragonTimer = 5.5 + dlv * 1.4;
-      G.p.dragonCd = 42;
+      G.p.dragonCd = hasPermPerk("dragonborn") ? 33.6 : 42;
       G.shake = 12; sfx(260, 0.35, "sawtooth", 0.11);
       spawnBurst(G.p.x, G.p.y, "#f97316", 20, 220);
       showToast(`🐉 고대 비룡 탑승!! ${G.p.dragonTimer.toFixed(1)}초간 공중 비행 + 화염 브레스!!`);
@@ -1487,12 +1586,13 @@
       if (!G || !G.running || G.paused) return;
       const flv = META.upgrades.fortress || 1;
       if (G.p.fortCd > 0) return showToast(`🏯 요새 소환 재충전 중 (${Math.ceil(G.p.fortCd)}초 남음)`);
+      const dbMult = hasPermPerk("dragonborn") ? 1.25 : 1;
       G.fortress = {
         x: G.p.x, y: G.p.y, r: 96,
         life: 10 + flv * 2, maxLife: 10 + flv * 2,
-        turretCd: 0, dmg: (26 + flv * 11) * G.p.might,
+        turretCd: 0, dmg: (26 + flv * 11) * G.p.might * dbMult,
       };
-      G.p.fortCd = 44;
+      G.p.fortCd = hasPermPerk("dragonborn") ? 35.2 : 44;
       G.shake = 14; sfx(180, 0.3, "triangle", 0.11);
       spawnBurst(G.p.x, G.p.y, "#fbbf24", 22, 200);
       showToast(`🏯 아르카디아 요새 소환!! 성벽 방어 + 자동 발리스타 포탑 + 체력 회복!!`);
@@ -1709,12 +1809,13 @@
         // BONK COMBO & FEVER GAUGE!
         G.combo += 1; G.comboTimer = 3.2;
         if (G.feverTimer <= 0) {
-          G.fever = Math.min(100, G.fever + (e.isBoss ? 40 : 4.2));
+          const fGain = (e.isBoss ? 40 : 4.2) * (hasPermPerk("fever_master") ? 1.4 : 1);
+          G.fever = Math.min(100, G.fever + fGain);
           if (G.fever >= 100) {
-            G.fever = 100; G.feverTimer = 8.5; G.shake = 12;
+            G.fever = 100; G.feverTimer = hasPermPerk("fever_master") ? 11.0 : 8.5; G.shake = 12;
             document.getElementById("feverBorder").classList.add("active");
             sfx(880, 0.28, "sawtooth", 0.12);
-            showToast("🔥 BONK FEVER 발동!! 8.5초간 치명타 100% · 공속 1.8배 · 대시 충격파!!");
+            showToast(`🔥 BONK FEVER 발동!! ${G.feverTimer.toFixed(1)}초간 치명타 100% · 공속 1.8배!!`);
           }
         }
         if (G.p.vampLv > 0 && Math.random() < 0.12 * G.p.vampLv) G.p.hp = Math.min(G.p.maxHp, G.p.hp + 3);
@@ -1763,7 +1864,12 @@
           G.boss = null; G.bossesKilled++;
           document.getElementById("bossBar").classList.remove("show");
           G.shake = 14; sfx(680, 0.3, "sine", 0.11);
-          showToast("💎 보스 격파! 고급 전리품이 드랍되었습니다!");
+          if (hasPermPerk("boss_vacuum")) {
+            G.gems.forEach((gm) => { gm.x = G.p.x; gm.y = G.p.y; });
+            showToast("🧲 보스 격파 + 전역 자석 폭풍! 맵 전체 보석 즉시 흡수!!");
+          } else {
+            showToast("💎 보스 격파! 고급 전리품이 드랍되었습니다!");
+          }
         }
       }
     }
@@ -1783,6 +1889,15 @@
       sfx(150, 0.14, "sawtooth", 0.1);
       G.dmgNums.push({ x: p.x, y: p.y - 20, text: `-${Math.round(dmg)}`, life: 0.7, col: "#f87171" });
       if (p.hp <= 0) {
+        if (hasPermPerk("second_wind") && !G.secondWindUsed) {
+          G.secondWindUsed = true;
+          p.hp = Math.round(p.maxHp * 0.35);
+          p.invuln = 2.5; G.eBullets = []; G.shake = 14;
+          G.zones.push({ kind: "aegis", x: p.x, y: p.y, r: 200, life: 0.45, maxLife: 0.45, col: "#38bdf8" });
+          sfx(840, 0.25, "sine", 0.11);
+          showToast("🛡️ 불굴의 의지 발동!! HP 35% 생존 + 무적 2.5초!");
+          return;
+        }
         if (G.synergies.has("archangel") && !G.revived) {
           G.revived = true;
           p.hp = Math.round(p.maxHp * 0.7);
@@ -1799,7 +1914,7 @@
 
     function triggerLevelUp(isReroll = false) {
       G.paused = true;
-      if (!isReroll) { G.rerollCost = 25; sfx(720, 0.18, "sine", 0.09); }
+      if (!isReroll) { G.rerollCost = hasPermPerk("free_reroll") ? 0 : 25; sfx(720, 0.18, "sine", 0.09); }
 
       // 1) Check if any weapon reached Lv.5 -> Magic Survival BRANCHING EVOLUTION (Form A vs Form B)!
       const branchWeaponId = Object.keys(G.weapons).find((id) => G.weapons[id].lv >= 5 && !G.weapons[id].evo);
@@ -1916,7 +2031,7 @@
       btnReroll.textContent = `🎲 리롤 (${G.rerollCost}G · 보유 ${G.gold}G)`;
       btnReroll.onclick = () => {
         if (G.gold < G.rerollCost) return showToast(`레이드 골드가 부족합니다! (${G.rerollCost}G 필요)`);
-        G.gold -= G.rerollCost; G.rerollCost += 15;
+        G.gold -= G.rerollCost; G.rerollCost = G.rerollCost === 0 ? 25 : G.rerollCost + 15;
         sfx(580, 0.08, "triangle", 0.08);
         triggerLevelUp(true);
       };
@@ -2002,6 +2117,129 @@
         `현재 배낭에 전리품 ${G.bag.length}개와 골드 ${G.gold}G를 확보했습니다. 지금 탈출하면 100% 안전하게 귀환합니다. 반대로 심층 ${G.depth + 1}층으로 강하하면 적이 강해지지만 모든 보상·전리품 등급이 폭발적으로 올라갑니다!`;
       document.getElementById("portalDescendSub").textContent = `심층 ${G.depth + 1}층 강하 · 보상 +80% · HP 50% 회복`;
       document.getElementById("portalChoiceOverlay").classList.add("show");
+    }
+
+    // =========================================================================
+    // INSTANT FIELD SHOP (WANDERING GOBLIN) & 6 ROGUELIKE CHOICE EVENTS!
+    // =========================================================================
+    function buildRaidShopOffers() {
+      const disc = hasPermPerk("vip_merchant") ? 0.7 : 1.0;
+      const pr = (v) => Math.max(15, Math.round(v * disc));
+      const ownedWeps = Object.keys(G.weapons).filter((k) => !G.weapons[k].evo && G.weapons[k].lv < 5);
+      const randWepId = ownedWeps.length ? ownedWeps[Math.floor(Math.random() * ownedWeps.length)] : Object.keys(WEAPONS)[Math.floor(Math.random() * Object.keys(WEAPONS).length)];
+      const randWep = WEAPONS[randWepId];
+      const pool = [
+        { icon: "🍖", title: "성채 풀회복 + 무적 3초", desc: "HP 100% 회복 + 3초 무적 보호막", cost: pr(45), buy: () => { G.p.hp = G.p.maxHp; G.p.invuln = 3.0; showToast("🍖 HP 100% 회복 + 무적 3초!"); } },
+        { icon: "🔥", title: "즉시 BONK FEVER!!", desc: "피버 게이지 100% 즉발 발동!", cost: pr(65), buy: () => { G.fever = 100; G.feverTimer = hasPermPerk("fever_master") ? 11.0 : 8.5; document.getElementById("feverBorder").classList.add("active"); showToast("🔥 인스턴트 BONK FEVER 발동!!"); } },
+        { icon: "🐉", title: "비룡 & 요새 쿨 초기화", desc: "[Q]비룡 비행 · [E]요새 소환 즉시 사용 가능!", cost: pr(55), buy: () => { G.p.dragonCd = 0; G.p.fortCd = 0; showToast("🐉 [Q]비룡 & [E]요새 쿨타임 완전 초기화!"); } },
+        { icon: randWep.icon, title: `${randWep.name} 강화`, desc: "해당 무기 즉시 Lv +1 (또는 신규 획득)!", cost: pr(75), buy: () => { if (!G.weapons[randWepId]) G.weapons[randWepId] = { lv: 1, cd: 0, evo: false, branch: null }; else G.weapons[randWepId].lv = Math.min(5, G.weapons[randWepId].lv + 1); updateWeaponsBar(); showToast(`${randWep.icon} ${randWep.name} 강화 완료!`); } },
+        { icon: "⚔️", title: "암시장 연마석", desc: "이번 레이드 공격력 +18% & 치명타 +10%", cost: pr(70), buy: () => { G.p.might *= 1.18; G.p.critChance += 0.1; showToast("⚔️ 공격력 +18% · 치명타 +10%!"); } },
+        { icon: "🎁", title: "밀수 고등급 유물 상자", desc: "희귀~신화 등급 전리품 1개 배낭 지급!", cost: pr(90), buy: () => { const it = generateLootItem(G.zone.diff + 0.6, true); if (G.bag.length < G.bagCap) { G.bag.push(it); updateBagHud(); showToast(`🎁 획득: [${RARITY[it.rar].label}] ${it.name}`); } else { G.gold += it.val; showToast(`🎁 배낭 가득 → ${it.val}G 환급!`); } } },
+        { icon: "⚙️", title: "칸돌 고철 꾸러미", desc: "영구 대장간 재료 고철 ⚙️+4 즉시 획득!", cost: pr(60), buy: () => { META.scrap += 4; saveMeta(); showToast("⚙️ 고철 +4 획득!"); } },
+      ];
+      return pool.sort(() => Math.random() - 0.5).slice(0, 4);
+    }
+
+    let currentRaidShopOffers = [];
+    function openRaidShop(isReroll = false) {
+      G.paused = true;
+      if (!isReroll) { currentRaidShopOffers = buildRaidShopOffers(); sfx(780, 0.16, "triangle", 0.09); }
+      document.getElementById("rshopGold").textContent = G.gold;
+      document.getElementById("rshopGrid").innerHTML = currentRaidShopOffers.map((o, i) => `
+        <div class="up-card ${o.bought ? "" : "rar-rare"}" data-rshop="${i}" style="opacity:${o.bought ? 0.4 : 1}">
+          <div style="font-size:11px;font-weight:900;color:${o.bought ? "var(--muted)" : "var(--gold2)"}">${o.bought ? "✅ 구매 완료" : `🪙 ${o.cost}G`}</div>
+          <div style="font-size:14px;font-weight:900;color:#fff">${o.icon} ${o.title}</div>
+          <div style="font-size:11.5px;color:#cbd5e1">${o.desc}</div>
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-rshop]").forEach((el) => {
+        el.onclick = () => {
+          const o = currentRaidShopOffers[Number(el.dataset.rshop)];
+          if (!o || o.bought) return;
+          if (G.gold < o.cost) return showToast(`레이드 골드가 부족합니다! (${o.cost}G 필요)`);
+          G.gold -= o.cost; o.bought = true; o.buy();
+          sfx(840, 0.1, "sine", 0.09);
+          openRaidShop(true);
+        };
+      });
+      document.getElementById("btnRerollRaidShop").onclick = () => {
+        if (G.gold < 20) return showToast("리롤 골드 20G가 부족합니다!");
+        G.gold -= 20; currentRaidShopOffers = buildRaidShopOffers();
+        sfx(560, 0.08, "triangle", 0.07); openRaidShop(true);
+      };
+      document.getElementById("raidShopOverlay").classList.add("show");
+    }
+    document.getElementById("btnCloseRaidShop").onclick = () => {
+      document.getElementById("raidShopOverlay").classList.remove("show");
+      G.paused = false;
+    };
+
+    const RAID_EVENTS = [
+      {
+        title: "🩸 피의 제단", desc: "심연 한가운데 붉게 맥동하는 고대 제단이 나타났습니다. 무엇을 바치시겠습니까?",
+        choices: [
+          { badge: "하이리스크", title: "체력 30% 봉헌", desc: "현재 HP 30% 소모 → 공격력 +35% 영구 증가!", cls: "rar-legendary", fn: () => { G.p.hp = Math.max(15, Math.round(G.p.hp * 0.7)); G.p.might *= 1.35; showToast("🩸 피의 계약! 공격력 +35%!"); } },
+          { badge: "안정", title: "골드 70G 봉헌", desc: "레이드 골드 70G 소모 → 최대 HP +55 & 완전 회복!", cls: "rar-rare", fn: () => { G.gold = Math.max(0, G.gold - 70); G.p.maxHp += 55; G.p.hp = G.p.maxHp; showToast("❤️ 최대 HP +55 & 완전 회복!"); } },
+          { badge: "전투", title: "제단 파괴!", desc: "정예 4마리 출현 + 고급 전리품 즉시 드랍!", cls: "rar-epic", fn: () => { for (let i = 0; i < 4; i++) spawnEnemy(true); G.lootDrops.push({ x: G.p.x + 35, y: G.p.y, item: generateLootItem(G.zone.diff + 0.6, true) }); showToast("💥 제단 파괴! 고급 전리품 드랍!"); } },
+        ],
+      },
+      {
+        title: "🎲 고블린의 황금 주사위", desc: "교활한 황금 고블린이 모닥불 옆에서 도박판을 열었습니다!",
+        choices: [
+          { badge: "도박!", title: "레이드 골드 50% 베팅", desc: "55% 확률로 3배 대박 잭팟! (실패 시 베팅금 손실)", cls: "rar-legendary", fn: () => { const bet = Math.max(20, Math.round(G.gold * 0.5)); if (Math.random() < 0.55) { G.gold += bet * 2; showToast(`🎰 잭팟 대성공!! +${bet * 2}G!!`); } else { G.gold = Math.max(0, G.gold - bet); showToast(`💸 꽝... -${bet}G`); } } },
+          { badge: "확정", title: "보물 상자 2개 소환", desc: "주변에 보물 상자 2개를 즉시 생성합니다.", cls: "rar-rare", fn: () => { spawnLootChest(); spawnLootChest(); showToast("📦 주변에 보물 상자 2개 출현!"); } },
+          { badge: "사냥", title: "고블린 습격!", desc: "황금 고블린 1마리 즉시 출현!", cls: "rar-epic", fn: () => { spawnTreasureGoblin(); } },
+        ],
+      },
+      {
+        title: "🐉 고대 비룡의 성소", desc: "하늘에서 비룡의 포효가 울려 퍼지며 불꽃의 축복이 내려옵니다!",
+        choices: [
+          { badge: "비룡", title: "즉시 비룡 비행 각성", desc: "[Q] 비룡 비행 쿨 초기화 + 지금 바로 비행 개시!", cls: "rar-legendary", fn: () => { G.p.dragonCd = 0; triggerDragonFlight(); } },
+          { badge: "화력", title: "용염의 가호", desc: "공격력 +22% · 쿨타임 -10% 영구 획득!", cls: "rar-epic", fn: () => { G.p.might *= 1.22; G.p.haste *= 0.9; showToast("🔥 용염의 가호! 공격 +22% · 쿨감 +10%!"); } },
+          { badge: "방어", title: "용비늘 피부", desc: "방어력 +3 & 최대 HP +45 영구 획득!", cls: "rar-rare", fn: () => { G.p.armor += 3; G.p.maxHp += 45; G.p.hp += 45; showToast("🛡️ 용비늘 피부! 방어 +3 · HP +45!"); } },
+        ],
+      },
+      {
+        title: "🔮 차원 대장장이의 모루", desc: "시공을 떠도는 드워프 대장장이가 특별한 거래를 제안합니다.",
+        choices: [
+          { badge: "안전칸+", title: "보안 파우치 +1칸 (이번 판)", desc: "사망해도 지키는 🔒안전칸이 이번 레이드 +1칸 증가!", cls: "rar-epic", fn: () => { G.pouchCap += 1; updateBagHud(); showToast("🔒 이번 레이드 보안 파우치 +1칸!"); } },
+          { badge: "재료", title: "고철 ⚙️+6 & 골드 +60G", desc: "기지 대장간/영구퍽 재료인 고철을 대량 확보!", cls: "rar-rare", fn: () => { META.scrap += 6; G.gold += 60; saveMeta(); showToast("⚙️ 고철 +6 & 레이드 골드 +60G!"); } },
+          { badge: "강화", title: "전 무기 피해 +20%", desc: "이번 레이드 공격력 +20% · 투사체 속도↑", cls: "rar-legendary", fn: () => { G.p.might *= 1.2; showToast("⚒️ 전 무기 피해 +20% 연마!"); } },
+        ],
+      },
+      {
+        title: "⏳ 시간의 균열", desc: "모래시계가 거꾸로 흐르며 시공간이 뒤틀립니다!",
+        choices: [
+          { badge: "속도", title: "시간 가속", desc: "쿨타임 -16% & 이동속도 +14% 영구 증가!", cls: "rar-epic", fn: () => { G.p.haste *= 0.84; G.p.baseSpd *= 1.14; showToast("⏳ 시간 가속! 쿨감 -16% · 이속 +14%!"); } },
+          { badge: "탈출", title: "탈출 포탈 즉시 개방!", desc: "기다릴 필요 없이 지금 즉시 탈출 포탈을 엽니다!", cls: "rar-rare", fn: () => { if (!G.portal) spawnExtractionPortal(); else { G.portal.life += 30; showToast("🌀 탈출 포탈 유지시간 +30초!"); } } },
+          { badge: "성장", title: "경험치 대폭발", desc: "즉시 레벨 +1 (카드 선택)!", cls: "rar-legendary", fn: () => { G.lv += 1; setTimeout(() => { if (G && G.running) triggerLevelUp(); }, 80); } },
+        ],
+      },
+    ];
+
+    function openRaidEvent() {
+      G.paused = true;
+      const ev = RAID_EVENTS[Math.floor(Math.random() * RAID_EVENTS.length)];
+      document.getElementById("evTitle").textContent = ev.title;
+      document.getElementById("evDesc").textContent = ev.desc;
+      document.getElementById("evChoices").innerHTML = ev.choices.map((c, i) => `
+        <div class="up-card ${c.cls || ""}" data-evpick="${i}">
+          <div style="font-size:11px;font-weight:900;color:#fde047">${c.badge}</div>
+          <div style="font-size:14.5px;font-weight:900;color:var(--gold2)">${c.title}</div>
+          <div style="font-size:12px;color:#cbd5e1;line-height:1.4">${c.desc}</div>
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-evpick]").forEach((el) => {
+        el.onclick = () => {
+          const c = ev.choices[Number(el.dataset.evpick)];
+          document.getElementById("eventOverlay").classList.remove("show");
+          G.paused = false;
+          sfx(640, 0.14, "triangle", 0.09);
+          c.fn();
+        };
+      });
+      sfx(520, 0.18, "sine", 0.09);
+      document.getElementById("eventOverlay").classList.add("show");
     }
     document.getElementById("btnPortalExtract").onclick = () => {
       document.getElementById("portalChoiceOverlay").classList.remove("show");
@@ -2526,16 +2764,28 @@
         showToast("⚠️ 정예 웨이브 습격!! 사방에서 강력한 적들이 몰려옵니다!");
       }
       G.chestTimer -= dt;
-      if (G.chestTimer <= 0 && G.chests.length < 4) { G.chestTimer = 18; spawnLootChest(); }
+      if (G.chestTimer <= 0 && G.chests.length < 4) { G.chestTimer = hasPermPerk("treasure_hunter") ? 13.5 : 18; spawnLootChest(); }
       G.objTimer -= dt;
-      if (G.objTimer <= 0 && G.objects.length < 4) {
+      if (G.objTimer <= 0 && G.objects.length < 5) {
         G.objTimer = 24;
         const r = Math.random();
         spawnFieldObject(r < 0.34 ? "altar" : r < 0.67 ? "shrine" : "totem");
       }
+      G.merchantTimer -= dt;
+      if (G.merchantTimer <= 0 && !G.objects.some((o) => o.kind === "merchant")) {
+        G.merchantTimer = hasPermPerk("vip_merchant") ? 42 : 55;
+        spawnFieldObject("merchant");
+        showToast("🛒 방랑 고블린 인스턴트 상인이 필드에 나타났습니다! (미니맵 노란-하늘 점)");
+      }
+      G.riftTimer -= dt;
+      if (G.riftTimer <= 0 && !G.objects.some((o) => o.kind === "rift")) {
+        G.riftTimer = 60;
+        spawnFieldObject("rift");
+        showToast("🎲 운명의 균열(돌발 선택지 이벤트)이 열렸습니다! (미니맵 보라 점)");
+      }
       G.goblinTimer -= dt;
       if (G.goblinTimer <= 0) {
-        G.goblinTimer = 42;
+        G.goblinTimer = hasPermPerk("treasure_hunter") ? 31 : 42;
         spawnTreasureGoblin();
       }
       G.allyTimer -= dt;
@@ -2549,6 +2799,7 @@
         if (Math.hypot(p.x - ch.x, p.y - ch.y) < ch.r + p.r + 8) {
           ch.opened = true;
           G.chestsOpened += 1;
+          if (hasPermPerk("treasure_hunter")) G.gold += Math.round(25 * G.zone.diff);
           const item = generateLootItem(G.zone.diff + (p.luckLv || 0) * 0.2, Math.random() < 0.28 + (p.luckLv || 0) * 0.06);
           G.lootDrops.push({ x: ch.x, y: ch.y, item });
           sfx(640, 0.1, "sine", 0.08);
@@ -2571,6 +2822,10 @@
             }
             spawnBurst(ob.x, ob.y, "#38bdf8", 22, 220);
             sfx(760, 0.2, "sine", 0.09);
+          } else if (ob.kind === "merchant") {
+            openRaidShop(false);
+          } else if (ob.kind === "rift") {
+            openRaidEvent();
           } else if (ob.kind === "totem") {
             G.riskTier += 1;
             for (let i = 0; i < 5; i++) spawnEnemy(true);
@@ -2931,8 +3186,8 @@
       }
       for (const ob of G.objects) {
         const m = toM(ob.x, ob.y);
-        mctx.fillStyle = ob.kind === "altar" ? "#38bdf8" : ob.kind === "totem" ? "#fb923c" : "#f43f5e";
-        mctx.beginPath(); mctx.arc(m.x, m.y, 3.5, 0, Math.PI * 2); mctx.fill();
+        mctx.fillStyle = ob.kind === "merchant" ? "#fde047" : ob.kind === "rift" ? "#e879f9" : ob.kind === "altar" ? "#38bdf8" : ob.kind === "totem" ? "#fb923c" : "#f43f5e";
+        mctx.beginPath(); mctx.arc(m.x, m.y, ob.kind === "merchant" || ob.kind === "rift" ? 4.5 : 3.5, 0, Math.PI * 2); mctx.fill();
       }
       for (const ld of G.lootDrops) {
         const m = toM(ld.x, ld.y);
@@ -3511,14 +3766,14 @@
         ctx.fillText("[보물 상자]", ch.x, ch.y - 16);
       }
       for (const ob of G.objects) {
-        const isAltar = ob.kind === "altar", isTotem = ob.kind === "totem";
-        ctx.fillStyle = isAltar ? "rgba(56,189,248,0.2)" : isTotem ? "rgba(249,115,22,0.22)" : "rgba(239,68,68,0.22)";
-        ctx.beginPath(); ctx.arc(ob.x, ob.y, 30, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = isAltar ? "#0c4a6e" : isTotem ? "#7c2d12" : "#450a0a";
-        ctx.beginPath(); ctx.roundRect(ob.x - 12, ob.y - 18, 24, 34, 4); ctx.fill();
-        ctx.strokeStyle = isAltar ? "#38bdf8" : isTotem ? "#fb923c" : "#ef4444"; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = isAltar ? "#bae6fd" : isTotem ? "#fed7aa" : "#fca5a5";
-        ctx.fillText(isAltar ? "[고대 제단]" : isTotem ? "[도전 토템 +35%]" : "[저주 석상]", ob.x, ob.y - 24);
+        const isAltar = ob.kind === "altar", isTotem = ob.kind === "totem", isShop = ob.kind === "merchant", isRift = ob.kind === "rift";
+        ctx.fillStyle = isShop ? "rgba(250,204,21,0.24)" : isRift ? "rgba(232,121,249,0.24)" : isAltar ? "rgba(56,189,248,0.2)" : isTotem ? "rgba(249,115,22,0.22)" : "rgba(239,68,68,0.22)";
+        ctx.beginPath(); ctx.arc(ob.x, ob.y, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isShop ? "#713f12" : isRift ? "#581c87" : isAltar ? "#0c4a6e" : isTotem ? "#7c2d12" : "#450a0a";
+        ctx.beginPath(); ctx.roundRect(ob.x - 13, ob.y - 18, 26, 34, 6); ctx.fill();
+        ctx.strokeStyle = isShop ? "#fde047" : isRift ? "#e879f9" : isAltar ? "#38bdf8" : isTotem ? "#fb923c" : "#ef4444"; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.fillStyle = isShop ? "#fef08a" : isRift ? "#f5d0fe" : isAltar ? "#bae6fd" : isTotem ? "#fed7aa" : "#fca5a5";
+        ctx.fillText(isShop ? "[인스턴트 상점 $]" : isRift ? "[운명의 균열 ?]" : isAltar ? "[고대 제단]" : isTotem ? "[도전 토템 +35%]" : "[저주 석상]", ob.x, ob.y - 24);
       }
 
       // 4) Diablo-Style Loot Beams & Bags!
