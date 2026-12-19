@@ -109,6 +109,15 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
             <ChevronRight size={16} className="aaa-menu-arrow" />
           </a>
 
+          <a className="aaa-menu-btn" href="./princess.html" style={{ textDecoration: "none" }}>
+            <span className="aaa-menu-ic"><CrownIcon size={17} /></span>
+            <span className="aaa-menu-copy">
+              <b>신작 인디 · 아르카디아의 딸</b>
+              <small>프린세스 메이커 스타일 8년 육성 · 20종 멀티 엔딩</small>
+            </span>
+            <ChevronRight size={16} className="aaa-menu-arrow" />
+          </a>
+
           <a className="aaa-menu-btn" href="./reigns.html" style={{ textDecoration: "none" }}>
             <span className="aaa-menu-ic"><CrownIcon size={17} /></span>
             <span className="aaa-menu-copy">
