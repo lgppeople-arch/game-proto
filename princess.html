@@ -3,190 +3,270 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>아르카디아의 딸 (Daughter of Arcadia) — 프린세스 메이커 육성 시뮬레이터</title>
+  <title>아르카디아의 딸 (Daughter of Arcadia) — 구국 영웅 육성 시뮬레이터</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f0c18;
-      --panel: rgba(20, 16, 30, 0.92);
-      --panel2: rgba(30, 24, 46, 0.92);
-      --border: rgba(235, 196, 120, 0.36);
-      --gold: #eab354;
-      --gold2: #fde6b0;
-      --rose: #f472b6;
-      --text: #f3effa;
-      --muted: #a69ec0;
-      --good: #4ade80;
+      --bg: #0c0914;
+      --panel: linear-gradient(180deg, rgba(25, 19, 38, 0.94), rgba(15, 11, 24, 0.96));
+      --panel2: rgba(34, 26, 52, 0.88);
+      --border: rgba(218, 178, 102, 0.44);
+      --border-dim: rgba(218, 178, 102, 0.2);
+      --gold: #d4a045;
+      --gold2: #f7dfa0;
+      --rose: #e879a9;
+      --text: #f5efe6;
+      --muted: #b0a4c2;
+      --good: #5eead4;
       --danger: #f87171;
-      --cyan: #38bdf8;
+      --cyan: #7dd3fc;
+      --serif: "Gowun Batang", "Cinzel", Georgia, serif;
+      --display: "Cinzel", "Gowun Batang", serif;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; min-height: 100%;
       background:
-        radial-gradient(circle at 50% 20%, rgba(28, 20, 44, 0.55), rgba(10, 8, 18, 0.94)),
+        radial-gradient(ellipse at 50% 18%, rgba(44, 30, 62, 0.42), rgba(9, 7, 16, 0.93) 78%),
         url("./ui/pm-room-bg.jpg") center/cover no-repeat fixed;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: filter 0.6s ease;
     }
-    .app { max-width: 1320px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    body.season-spring::before,
+    body.season-summer::before,
+    body.season-autumn::before,
+    body.season-winter::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      transition: background 0.8s ease;
+    }
+    body.season-spring::before { background: radial-gradient(circle at 20% 10%, rgba(251, 182, 206, 0.12), transparent 55%); }
+    body.season-summer::before { background: radial-gradient(circle at 80% 10%, rgba(250, 204, 21, 0.11), transparent 55%); }
+    body.season-autumn::before { background: radial-gradient(circle at 50% 0%, rgba(234, 88, 12, 0.13), transparent 58%); }
+    body.season-winter::before { background: radial-gradient(circle at 50% 0%, rgba(147, 197, 253, 0.13), transparent 58%); }
+
+    #ambientCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.72; }
+    .ico { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .app { position: relative; z-index: 2; max-width: 1340px; margin: 0 auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 13px; }
+
     .topbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 10px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 179, 0.22), inset 0 0 0 3px rgba(10, 7, 18, 0.55), 0 10px 30px rgba(0, 0, 0, 0.55);
+      border-radius: 12px; padding: 10px 16px;
     }
-    .brand h1 { margin: 0; font-size: 19px; color: var(--gold2); letter-spacing: -0.3px; }
-    .brand small { color: var(--muted); font-size: 11.5px; }
-    .top-stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-crest {
+      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--gold2); box-shadow: 0 0 14px rgba(212, 160, 69, 0.45);
+    }
+    .brand h1 { margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 700; color: var(--gold2); letter-spacing: 0.2px; text-shadow: 0 2px 10px rgba(212, 160, 69, 0.35); }
+    .brand small { color: var(--muted); font-size: 11px; letter-spacing: 0.2px; }
+    .top-stats { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .pill {
-      background: rgba(12, 10, 22, 0.85); border: 1px solid var(--border);
-      border-radius: 99px; padding: 5px 12px; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: linear-gradient(180deg, rgba(14, 10, 24, 0.94), rgba(24, 18, 38, 0.88));
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 235, 186, 0.14);
+      border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
     }
     .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
     .nav-links a, .btn {
-      background: rgba(34, 27, 52, 0.92); border: 1px solid var(--border);
-      color: var(--gold2); border-radius: 9px; padding: 7px 12px;
-      font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer;
-      transition: transform 0.12s, border-color 0.12s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      background: linear-gradient(180deg, rgba(44, 34, 66, 0.94), rgba(26, 20, 42, 0.96));
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 179, 0.18), 0 3px 10px rgba(0, 0, 0, 0.35);
+      color: var(--gold2); border-radius: 8px; padding: 7px 12px;
+      font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
     }
-    .btn:hover:not(:disabled), .nav-links a:hover { border-color: var(--gold2); transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn.primary { background: linear-gradient(135deg, #d97706, #eab308); color: #1a1104; border-color: #fef08a; font-weight: 900; }
-    .btn.rose { background: linear-gradient(135deg, #be185d, #ec4899); color: #fff; border-color: #fbcfe8; font-weight: 900; }
+    .btn:hover:not(:disabled), .nav-links a:hover { border-color: var(--gold2); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.35), 0 6px 16px rgba(212, 160, 69, 0.22); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.primary { background: linear-gradient(180deg, #f0c264, #b7791f); color: #1b1103; border-color: #fef3c7; font-weight: 900; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+    .btn.rose { background: linear-gradient(180deg, #db2777, #9d174d); color: #fff5f8; border-color: #fbcfe8; font-weight: 800; }
 
-    .main-grid { display: grid; grid-template-columns: 310px 1fr 290px; gap: 12px; align-items: start; }
+    .main-grid { display: grid; grid-template-columns: 320px 1fr 295px; gap: 13px; align-items: start; }
     @media (max-width: 1040px) { .main-grid { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px;
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 0 0 1px rgba(255, 234, 185, 0.08), inset 0 0 0 4px rgba(10, 7, 18, 0.55), 0 14px 36px rgba(0, 0, 0, 0.55);
+      border-radius: 12px; padding: 14px;
+    }
+    .card::before {
+      content: ""; position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px;
+      border: 1px solid rgba(218, 178, 102, 0.14); border-radius: 8px; pointer-events: none;
     }
     .sec-title {
-      font-size: 12.5px; font-weight: 900; color: var(--gold2);
+      font-family: var(--serif); font-size: 13.5px; font-weight: 700; color: var(--gold2);
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid rgba(235,196,120,0.2); padding-bottom: 7px; margin-bottom: 10px;
+      border-bottom: 1px solid rgba(218, 178, 102, 0.28); padding-bottom: 8px; margin-bottom: 11px;
     }
 
     /* Portrait Panel */
-    .portrait-wrap {
-      position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 12px; overflow: hidden;
-      border: 2px solid var(--gold); background: #161124; margin-bottom: 10px;
+    @keyframes girlBreathe {
+      0%, 100% { transform: scale(1.0) translateY(0px); }
+      50% { transform: scale(1.018) translateY(-2px); }
     }
-    .portrait-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.3s; }
-    .portrait-wrap.sick img { filter: saturate(0.45) brightness(0.8); }
+    .portrait-wrap {
+      position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.8), 0 12px 28px rgba(0,0,0,0.65), inset 0 0 36px rgba(0,0,0,0.45);
+      background: #140f20; margin-bottom: 10px;
+    }
+    .portrait-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: filter 0.35s; animation: girlBreathe 6.5s ease-in-out infinite;
+    }
+    .portrait-wrap::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(12,8,20,0.28) 0%, transparent 25%, transparent 68%, rgba(10,7,18,0.88) 100%);
+    }
+    .portrait-wrap.sick img { filter: saturate(0.35) brightness(0.76); animation: none; }
     .portrait-badge {
-      position: absolute; top: 8px; left: 8px;
-      background: rgba(12, 10, 22, 0.88); border: 1px solid var(--gold);
-      color: var(--gold2); border-radius: 99px; padding: 3px 10px; font-size: 11px; font-weight: 900;
+      position: absolute; top: 9px; left: 9px; z-index: 2;
+      background: rgba(12, 9, 22, 0.88); border: 1px solid var(--gold);
+      color: var(--gold2); border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 700;
+      font-family: var(--serif);
     }
     .portrait-outfit {
-      position: absolute; bottom: 8px; left: 8px; right: 8px;
-      background: rgba(12, 10, 22, 0.86); border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 9px; padding: 5px 9px; font-size: 11px; display: flex; justify-content: space-between;
+      position: absolute; bottom: 9px; left: 9px; right: 9px; z-index: 2;
+      background: rgba(12, 9, 22, 0.88); border: 1px solid rgba(218, 178, 102, 0.35);
+      border-radius: 7px; padding: 6px 10px; font-size: 11px; display: flex; justify-content: space-between; align-items: center;
     }
     .speech-box {
-      background: rgba(34, 26, 52, 0.94); border: 1.5px solid rgba(244, 114, 182, 0.45);
-      border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5;
-      color: #fdf2f8; min-height: 62px; margin-bottom: 10px;
+      position: relative;
+      background: linear-gradient(180deg, rgba(36, 26, 54, 0.95), rgba(22, 16, 36, 0.96));
+      border: 1px solid rgba(232, 121, 169, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 228, 240, 0.14);
+      border-radius: 10px; padding: 11px 13px; font-size: 13px; line-height: 1.62;
+      font-family: var(--serif);
+      color: #fdf2f8; min-height: 68px; margin-bottom: 10px;
     }
     .stress-wrap { margin-top: 6px; }
-    .bar-row { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; margin-bottom: 3px; }
-    .bar-track { width: 100%; height: 9px; background: rgba(10, 8, 18, 0.9); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); }
-    .bar-fill { height: 100%; transition: width 0.25s; }
+    .bar-row { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .bar-track { width: 100%; height: 8px; background: rgba(8, 6, 14, 0.95); border-radius: 99px; overflow: hidden; border: 1px solid rgba(218, 178, 102, 0.25); }
+    .bar-fill { height: 100%; transition: width 0.3s ease; box-shadow: 0 0 8px currentColor; }
 
     /* Center Schedule Planner */
     .slots-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .slot-box {
-      background: var(--panel2); border: 1.5px dashed var(--border); border-radius: 11px;
-      padding: 10px; text-align: center; min-height: 76px; cursor: pointer;
+      background: linear-gradient(180deg, rgba(28, 21, 44, 0.9), rgba(18, 13, 30, 0.94));
+      border: 1.5px dashed var(--border); border-radius: 10px;
+      padding: 10px; text-align: center; min-height: 78px; cursor: pointer;
       display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .slot-box.filled { border-style: solid; border-color: var(--gold); background: rgba(234, 179, 84, 0.14); }
-    .slot-box.running { border-color: var(--good); box-shadow: 0 0 14px rgba(74, 222, 128, 0.4); }
+    .slot-box.filled { border-style: solid; border-color: var(--gold); background: linear-gradient(180deg, rgba(212, 160, 69, 0.2), rgba(120, 74, 22, 0.12)); }
+    .slot-box.running { border-color: var(--good); box-shadow: 0 0 16px rgba(94, 234, 212, 0.45); }
 
     .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
     .cat-tab {
-      background: rgba(16, 13, 28, 0.9); border: 1px solid var(--border); color: var(--muted);
-      border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(15, 11, 26, 0.92); border: 1px solid var(--border-dim); color: var(--muted);
+      border-radius: 7px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all 0.14s;
     }
-    .cat-tab.active { background: rgba(234, 179, 84, 0.22); color: var(--gold2); border-color: var(--gold2); }
+    .cat-tab.active { background: linear-gradient(180deg, rgba(212, 160, 69, 0.28), rgba(154, 102, 24, 0.16)); color: var(--gold2); border-color: var(--gold2); }
 
-    .act-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 7px; }
+    .act-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
     .act-btn {
-      background: var(--panel2); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px; padding: 9px; text-align: left; color: var(--text); cursor: pointer;
-      display: flex; flex-direction: column; gap: 3px; transition: border-color 0.12s, transform 0.1s;
+      background: linear-gradient(180deg, rgba(35, 27, 54, 0.92), rgba(22, 16, 36, 0.95));
+      border: 1px solid rgba(218, 178, 102, 0.24);
+      border-radius: 9px; padding: 10px; text-align: left; color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; gap: 4px; transition: border-color 0.14s, transform 0.12s, box-shadow 0.14s;
     }
-    .act-btn:hover { border-color: var(--gold2); transform: translateY(-1px); }
-    .act-name { font-size: 12.5px; font-weight: 900; color: var(--gold2); display: flex; justify-content: space-between; }
-    .act-eff { font-size: 10.5px; color: #cbd5e1; line-height: 1.35; }
-    .act-cost { font-size: 10.5px; font-weight: 800; }
+    .act-btn:hover:not(:disabled) { border-color: var(--gold2); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .act-name { font-size: 12.5px; font-weight: 800; color: var(--gold2); display: flex; justify-content: space-between; gap: 4px; }
+    .act-eff { font-size: 10.5px; color: #d6cde3; line-height: 1.4; }
+    .act-cost { font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
     .log-box {
-      margin-top: 10px; background: rgba(10, 8, 18, 0.85); border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px; padding: 10px; max-height: 175px; overflow-y: auto;
-      font-size: 12px; line-height: 1.55; color: #e2e8f0;
+      margin-top: 10px; background: rgba(10, 7, 18, 0.88); border: 1px solid var(--border-dim);
+      border-radius: 9px; padding: 10px 12px; max-height: 175px; overflow-y: auto;
+      font-size: 12px; line-height: 1.6; color: #e6dff0;
     }
-    .log-line { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .log-line { padding: 3px 0; border-bottom: 1px solid rgba(218, 178, 102, 0.1); }
 
     /* Stats Column */
-    .stat-list { display: flex; flex-direction: column; gap: 7px; }
+    .stat-list { display: flex; flex-direction: column; gap: 8px; }
     .stat-item { display: flex; flex-direction: column; gap: 2px; }
 
     /* Modals */
     .overlay {
       position: fixed; inset: 0; z-index: 60;
-      background: rgba(8, 6, 16, 0.88);
+      background: rgba(7, 5, 14, 0.88);
       display: none; align-items: center; justify-content: center;
       padding: 16px; overflow-y: auto;
     }
     .overlay.show { display: flex; }
     .modal {
-      width: min(760px, 100%); background: #161124; border: 1.5px solid var(--gold);
-      border-radius: 16px; padding: 18px; box-shadow: 0 24px 64px rgba(0,0,0,0.85);
-      max-height: 90vh; overflow-y: auto;
+      position: relative;
+      width: min(760px, 100%);
+      background: linear-gradient(180deg, #1b142c, #110c1e);
+      border: 1.5px solid var(--gold);
+      box-shadow: inset 0 0 0 4px rgba(10, 7, 18, 0.6), 0 28px 72px rgba(0, 0, 0, 0.9);
+      border-radius: 14px; padding: 20px;
+      max-height: 92vh; overflow-y: auto;
     }
-    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 9px; margin-top: 12px; }
+    .modal h2 { font-family: var(--serif); letter-spacing: 0.3px; }
+    .modal-banner {
+      width: 100%; height: 138px; object-fit: cover; border-radius: 9px;
+      border: 1px solid var(--border); margin-bottom: 12px; display: none;
+    }
+    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 9px; margin-top: 13px; }
     .choice-card {
-      background: #211a36; border: 1.5px solid var(--border); border-radius: 11px;
+      background: linear-gradient(180deg, #271e3f, #1a132c); border: 1px solid var(--border); border-radius: 10px;
       padding: 12px; cursor: pointer; text-align: left; color: var(--text);
-      transition: border-color 0.14s, transform 0.12s;
+      transition: border-color 0.14s, transform 0.12s, background 0.14s;
     }
-    .choice-card:hover { border-color: var(--gold2); transform: translateY(-2px); background: rgba(234,179,84,0.15); }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 8px; margin-top: 10px; }
-    .end-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+    .choice-card:hover { border-color: var(--gold2); transform: translateY(-2px); background: linear-gradient(180deg, rgba(212,160,69,0.24), rgba(39,30,63,0.95)); }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 9px; margin-top: 10px; }
+    .end-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 9px; margin-top: 10px; }
     .end-card {
-      background: #1f1933; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px;
-      padding: 9px; font-size: 11.5px;
+      background: linear-gradient(180deg, #241b3a, #171126); border: 1px solid var(--border-dim); border-radius: 9px;
+      padding: 10px; font-size: 11.5px;
     }
-    .end-card.unlocked { border-color: var(--gold); background: rgba(234, 179, 84, 0.14); }
+    .end-card.unlocked { border-color: var(--gold); background: linear-gradient(180deg, rgba(212, 160, 69, 0.2), rgba(28, 20, 44, 0.95)); }
     .toast {
       position: fixed; top: 68px; right: 18px; z-index: 90;
       background: #1b142c; border: 1.5px solid var(--gold); color: var(--gold2);
-      padding: 9px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
+      padding: 9px 15px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
       opacity: 0; pointer-events: none; transition: opacity 0.2s;
     }
     .toast.show { opacity: 1; }
   </style>
 </head>
-<body>
+<body class="season-spring">
+  <canvas id="ambientCanvas"></canvas>
   <div class="app">
     <div class="topbar">
       <div class="brand">
-        <h1>👑 아르카디아의 딸 (Daughter of Arcadia)</h1>
-        <small>1차 구마족 대침공을 막은 구국 영웅의 8년 육성 시뮬레이터 · 22종 멀티 엔딩</small>
+        <img class="brand-crest" src="./ui/pm-crest.jpg" alt="아르카디아 왕국 문장" />
+        <div>
+          <h1>아르카디아의 딸 <span style="font-family:var(--display);font-size:13px;color:var(--gold);letter-spacing:1.2px">DAUGHTER OF ARCADIA</span></h1>
+          <small>1차 구마족 대침공 구국 영웅의 8년 육성 시뮬레이터 · 22종 멀티 엔딩</small>
+        </div>
       </div>
       <div class="top-stats">
         <span class="pill" id="topDate">10세 · 1년차 봄 4월</span>
-        <span class="pill" style="color:var(--gold2)">🪙 <b id="topGold">500</b>G</span>
-        <span class="pill" style="color:#f0abfc">⭐ 명성 <b id="topFame">0</b></span>
-        <span class="pill" style="color:#f472b6">💗 신뢰 <b id="topBond">50</b></span>
+        <span class="pill" style="color:var(--gold2)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></svg><b id="topGold">500</b>G</span>
+        <span class="pill" style="color:#f0abfc"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.2 5.8 21 7.5 14 2 9.5 9 9"/></svg>명성 <b id="topFame">0</b></span>
+        <span class="pill" style="color:#f472b6"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12c-2.5 4.5-9.5 9-9.5 9z"/></svg>신뢰 <b id="topBond">50</b></span>
       </div>
       <div class="nav-links">
-        <button class="btn" id="btnOpenShop">👗 의상·상점</button>
-        <button class="btn" id="btnOpenGallery">👑 엔딩 도감 (<span id="endCountTxt">0/22</span>)</button>
-        <button class="btn" id="btnNewGame">🔄 새 게임</button>
-        <a href="./survivors.html">🌀 심연 탈출</a>
-        <a href="./basketball.html">🏀 ABL 농구</a>
-        <a href="./index.html">⚔️ 본편</a>
+        <button class="btn" id="btnOpenShop"><svg class="ico" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>의상·상점</button>
+        <button class="btn" id="btnOpenGallery"><svg class="ico" viewBox="0 0 24 24"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/></svg>엔딩 도감 (<span id="endCountTxt">0/22</span>)</button>
+        <button class="btn" id="btnNewGame"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><polyline points="21 3 21 8 16 8"/></svg>새 게임</button>
+        <a href="./survivors.html">심연 탈출</a>
+        <a href="./basketball.html">ABL 농구</a>
+        <a href="./index.html">본편</a>
       </div>
     </div>
 
@@ -216,8 +296,8 @@
           <div class="bar-track"><div class="bar-fill" id="stressFill" style="width:0%;background:#4ade80"></div></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
-          <button class="btn rose" id="btnTalk">💬 대화하기 (월1회)</button>
-          <button class="btn" id="btnGift">🎁 간식 선물 (30G)</button>
+          <button class="btn rose" id="btnTalk"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>대화하기 (월1회)</button>
+          <button class="btn" id="btnGift"><svg class="ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>간식 선물 (30G)</button>
         </div>
         <div id="parentProfileBox" style="margin-top:10px;padding:9px 10px;border-radius:10px;background:rgba(234,179,84,0.08);border:1px solid var(--border);font-size:11px;line-height:1.45;color:#cbd5e1">
           <div style="font-weight:900;color:var(--gold2)" id="parentTitleTxt">👨 아버지 · ⚔️ 선봉 성기사</div>
@@ -246,10 +326,10 @@
         </div>
 
         <div class="cat-tabs">
-          <button class="cat-tab active" data-cat="edu">📚 교육 (스탯↑)</button>
-          <button class="cat-tab" data-cat="job">💼 아르바이트 (골드↑)</button>
-          <button class="cat-tab" data-cat="rest">🌿 휴식·바캉스 (스트레스↓)</button>
-          <button class="cat-tab" data-cat="adv">⚔️ 무사수행 (전투·보물!)</button>
+          <button class="cat-tab active" data-cat="edu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>교육 (스탯↑)</button>
+          <button class="cat-tab" data-cat="job"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>아르바이트 (골드↑)</button>
+          <button class="cat-tab" data-cat="rest"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22c4-4 7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 3 8 7 12z"/></svg>휴식·바캉스 (스트레스↓)</button>
+          <button class="cat-tab" data-cat="adv"><svg class="ico" viewBox="0 0 24 24"><polygon points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/></svg>무사수행 (전투·보물)</button>
         </div>
         <div class="act-grid" id="actGrid"></div>
 
@@ -275,8 +355,9 @@
   <div class="overlay show" id="startOverlay">
     <div class="modal" style="max-width:600px">
       <div style="text-align:center">
-        <div style="font-size:12px;color:var(--gold);font-weight:900">👑 ARCADIA PRINCESS MAKER · 1차 구마족 대침공 외전</div>
-        <h2 style="margin:6px 0;color:var(--gold2)">아르카디아의 딸 — 구국 영웅의 육성</h2>
+        <img src="./ui/pm-crest.jpg" alt="왕국 문장" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--gold2);box-shadow:0 0 22px rgba(212,160,69,0.5);margin-bottom:6px" />
+        <div style="font-family:var(--display);font-size:11.5px;color:var(--gold);font-weight:800;letter-spacing:1.6px">ARCADIA PRINCESS MAKER · 1차 구마족 대침공 외전</div>
+        <h2 style="margin:6px 0;color:var(--gold2);font-size:21px">아르카디아의 딸 — 구국 영웅의 육성</h2>
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.55;margin:0 0 12px">
           <b>1차 구마족(舊魔族) 대침공</b>을 막아낸 전설의 구국 영웅인 당신.<br />
           전쟁의 폐허에서 거둔 신비로운 10세 소녀를 18세 성인이 될 때까지 8년간 키워내세요.<br />
@@ -343,9 +424,10 @@
   <!-- EVENT / FESTIVAL / ADVENTURE BATTLE MODAL -->
   <div class="overlay" id="modalOverlay">
     <div class="modal" style="max-width:620px">
-      <div style="font-size:11.5px;color:var(--rose);font-weight:900" id="mTag">이벤트</div>
+      <img class="modal-banner" id="mBanner" src="./ui/pm-festival-bg.jpg" alt="이벤트 배경" />
+      <div style="font-size:11.5px;color:var(--rose);font-weight:800;letter-spacing:0.6px" id="mTag">이벤트</div>
       <h2 style="margin:4px 0 8px;color:var(--gold2)" id="mTitle">제목</h2>
-      <div style="font-size:13px;color:#e2e8f0;line-height:1.6" id="mDesc"></div>
+      <div style="font-size:13px;color:#e8e1f2;line-height:1.68" id="mDesc"></div>
       <div class="choice-grid" id="mChoices"></div>
     </div>
   </div>
@@ -624,6 +706,8 @@
       const d = getAgeAndDate();
       const st = effectiveStats();
       document.getElementById("topDate").textContent = `${d.age}세 · ${d.year}년차 ${d.season} ${d.month}월`;
+      const seasonClass = d.season === "봄" ? "season-spring" : d.season === "여름" ? "season-summer" : d.season === "가을" ? "season-autumn" : "season-winter";
+      document.body.className = seasonClass;
       document.getElementById("topGold").textContent = S.gold.toLocaleString();
       document.getElementById("topFame").textContent = S.fame;
       document.getElementById("topBond").textContent = S.bond;
@@ -780,8 +864,13 @@
     };
 
     // Execute Monthly 3-Slot Schedule!
-    function openModal(tag, title, desc, choices) {
+    function openModal(tag, title, desc, choices, bannerSrc = null) {
       return new Promise((resolve) => {
+        const banner = document.getElementById("mBanner");
+        if (banner) {
+          if (bannerSrc) { banner.src = bannerSrc; banner.style.display = "block"; }
+          else { banner.style.display = "none"; }
+        }
         document.getElementById("mTag").textContent = tag;
         document.getElementById("mTitle").textContent = title;
         document.getElementById("mDesc").innerHTML = desc;
@@ -872,7 +961,8 @@
           { id: "magic",  title: "🔮 마법 경연 대회", desc: `예상 점수: ${Math.round((st.magic + st.intel * 0.5) * scoreMult)}` },
           { id: "art",    title: "🎨 왕실 예술제",   desc: `예상 점수: ${Math.round((st.art + st.charm * 0.5) * scoreMult)}` },
           { id: "beauty", title: "👑 왕궁 무도회",   desc: `예상 점수: ${Math.round((st.grace + st.charm * 0.6) * scoreMult)}` },
-        ]
+        ],
+        "./ui/pm-festival-bg.jpg"
       );
       const baseScore = pick.id === "combat" ? st.combat + st.str * 0.5
         : pick.id === "magic" ? st.magic + st.intel * 0.5
@@ -1268,6 +1358,45 @@
         renderAll();
       };
     }
+
+    // Ambient sunlit floating motes (lightweight 28-particle storybook atmosphere)
+    (function initAmbientMotes() {
+      const cv = document.getElementById("ambientCanvas");
+      if (!cv) return;
+      const c = cv.getContext("2d");
+      let w = 0, h = 0;
+      const resize = () => { w = cv.width = window.innerWidth; h = cv.height = window.innerHeight; };
+      resize();
+      window.addEventListener("resize", resize);
+      const motes = Array.from({ length: 28 }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: 1.1 + Math.random() * 2.2,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.14 - Math.random() * 0.28,
+        a: 0.2 + Math.random() * 0.45,
+        p: Math.random() * Math.PI * 2,
+      }));
+      let lastTs = 0;
+      function tick(ts) {
+        window.requestAnimationFrame(tick);
+        if (ts - lastTs < 33) return;
+        lastTs = ts;
+        c.clearRect(0, 0, w, h);
+        for (const m of motes) {
+          m.x += m.vx + Math.sin(ts * 0.0008 + m.p) * 0.14;
+          m.y += m.vy;
+          if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+          if (m.x < -10) m.x = w + 10;
+          if (m.x > w + 10) m.x = -10;
+          const alpha = m.a * (0.65 + 0.35 * Math.sin(ts * 0.002 + m.p));
+          c.fillStyle = `rgba(247, 223, 160, ${alpha.toFixed(3)})`;
+          c.beginPath();
+          c.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+      window.requestAnimationFrame(tick);
+    })();
   </script>
 </body>
 </html>

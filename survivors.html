@@ -4,27 +4,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>심연 탈출 (Abyss Extraction) — 아르카디아 뱀서라이크 × 타르코프 익스트랙션</title>
+  <title>심연 탈출 (ABYSS EXTRACTION) — 다크 판타지 익스트랙션 서바이버</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07090f;
-      --panel: rgba(14, 18, 30, 0.95);
-      --panel2: #141c2d;
-      --border: rgba(229, 185, 92, 0.34);
-      --gold: #e5b95c;
+      --bg: #05060a;
+      --panel: linear-gradient(180deg, #141722, #0a0c12);
+      --panel2: #121622;
+      --border: rgba(212, 168, 88, 0.42);
+      --gold: #d4a858;
       --gold2: #fae2a3;
-      --text: #eef3fb;
-      --muted: #94a3b8;
+      --text: #f1efe9;
+      --muted: #98a2b3;
       --good: #4ade80;
-      --danger: #f87171;
+      --danger: #ef4444;
       --cyan: #38bdf8;
       --purple: #c084fc;
+      --display: "Cinzel", serif;
+      --tech: "Rajdhani", sans-serif;
     }
 
     * {
       box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    .sico {
+      width: 13px;
+      height: 13px;
+      display: inline-block;
+      vertical-align: -2px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
     }
 
     html,
@@ -36,7 +54,7 @@
       overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     canvas#gameCanvas {
@@ -58,15 +76,15 @@
 
     .xp-track {
       width: 100%;
-      height: 8px;
-      background: rgba(6, 9, 16, 0.9);
-      border-bottom: 1px solid rgba(229, 185, 92, 0.3);
+      height: 7px;
+      background: #06080d;
+      border-bottom: 1px solid rgba(212, 168, 88, 0.42);
     }
 
     .xp-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #3b82f6, #a855f7, #f59e0b);
+      background: linear-gradient(90deg, #b45309, #eab308, #fef08a);
       transition: width 0.12s;
     }
 
@@ -81,10 +99,11 @@
 
     .hud-pill {
       pointer-events: auto;
-      background: rgba(10, 14, 24, 0.88);
+      background: linear-gradient(180deg, rgba(18, 21, 32, 0.95), rgba(9, 11, 18, 0.96));
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 10px;
+      box-shadow: inset 0 1px 0 rgba(250, 226, 163, 0.16), 0 6px 18px rgba(0, 0, 0, 0.65);
+      border-radius: 7px;
+      padding: 6px 11px;
       font-size: 12px;
       display: flex;
       align-items: center;
@@ -92,73 +111,99 @@
     }
 
     .hud-timer {
-      font-size: 19px;
-      font-weight: 900;
+      font-family: var(--tech);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
       color: var(--gold2);
       font-variant-numeric: tabular-nums;
+      line-height: 1;
     }
 
     .hp-bar-wrap {
-      width: 130px;
-      height: 12px;
-      background: #1e293b;
-      border-radius: 999px;
+      width: 136px;
+      height: 11px;
+      background: #140d12;
+      border-radius: 4px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.45);
     }
 
     .hp-fill {
       height: 100%;
-      background: linear-gradient(90deg, #ef4444, #f87171);
+      background: linear-gradient(90deg, #991b1b, #ef4444, #f87171);
       transition: width 0.12s;
     }
 
     .dash-bar-wrap {
       width: 64px;
-      height: 8px;
-      background: #1e293b;
-      border-radius: 999px;
+      height: 7px;
+      background: #0d1624;
+      border-radius: 3px;
       overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
     .dash-fill {
       height: 100%;
-      background: #38bdf8;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
     }
 
     .boss-bar-wrap {
       position: fixed;
-      top: 64px;
+      top: 66px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(440px, 86vw);
+      width: min(470px, 88vw);
       z-index: 22;
       display: none;
-      background: rgba(14, 10, 18, 0.92);
-      border: 1.5px solid #ef4444;
-      border-radius: 10px;
-      padding: 6px 10px;
-      text-align: center;
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.45);
+      background: linear-gradient(180deg, rgba(24, 10, 14, 0.96), rgba(10, 5, 8, 0.98));
+      border: 1.5px solid #dc2626;
+      border-radius: 8px;
+      padding: 7px 11px;
+      box-shadow: 0 0 28px rgba(220, 38, 38, 0.55), inset 0 0 0 1px rgba(250, 226, 163, 0.14);
     }
 
     .boss-bar-wrap.show {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .boss-portrait {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1.5px solid #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+      flex-shrink: 0;
     }
 
     .boss-hp-track {
       width: 100%;
-      height: 9px;
-      background: #1f1218;
-      border-radius: 999px;
+      height: 10px;
+      background: #1a0b0e;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 4px;
       overflow: hidden;
-      margin-top: 4px;
+      margin-top: 5px;
     }
 
     .boss-hp-fill {
       height: 100%;
-      background: linear-gradient(90deg, #dc2626, #f97316);
+      background: linear-gradient(90deg, #991b1b, #dc2626, #f97316);
       transition: width 0.1s;
+    }
+
+    .hero-emblem-portrait {
+      width: 56px;
+      height: 56px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1.5px solid var(--gold2);
+      box-shadow: 0 0 18px rgba(212, 168, 88, 0.4);
+      flex-shrink: 0;
     }
 
     /* Extraction Status Banner */
@@ -831,13 +876,13 @@
       </div>
 
       <div class="hud-pill">
-        <span style="font-size:10.5px;color:#4ade80;font-weight:900" id="hudFps">60 FPS</span>
-        <button class="btn" id="btnPerfMode" style="padding:3px 7px;font-size:10.5px" title="저사양 초고속 모드 전환">⚡고속</button>
-        <span>💀 <b id="hudKills" style="color:#fca5a5">0</b></span>
-        <span>🪙 <b id="hudGold" style="color:var(--gold2)">0</b></span>
-        <button class="btn" id="btnCodexHud" style="padding:3px 8px;font-size:11px">📖융합</button>
-        <button class="btn" id="btnPause" style="padding:3px 8px;font-size:11px">⏸️</button>
-        <button class="btn" id="btnMute" style="padding:3px 8px;font-size:11px">🔊</button>
+        <span style="font-size:11px;color:#4ade80;font-weight:700;font-family:var(--tech)" id="hudFps">60 FPS</span>
+        <button class="btn" id="btnPerfMode" style="padding:3px 7px;font-size:10.5px" title="저사양 초고속 모드 전환">고속</button>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--tech);font-size:14px"><svg class="sico" style="color:#f87171" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M9 17v3h6v-3"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="9.5" r="1"/></svg><b id="hudKills" style="color:#fca5a5">0</b></span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--tech);font-size:14px"><svg class="sico" style="color:var(--gold)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></svg><b id="hudGold" style="color:var(--gold2)">0</b></span>
+        <button class="btn" id="btnCodexHud" style="padding:3px 8px;font-size:11px">융합도감</button>
+        <button class="btn" id="btnPause" style="padding:3px 8px;font-size:11px">II</button>
+        <button class="btn" id="btnMute" style="padding:3px 8px;font-size:11px">SFX</button>
       </div>
     </div>
   </div>
@@ -848,34 +893,37 @@
     <div class="fever-track">
       <div class="fever-fill" id="feverFill"></div>
     </div>
-    <div style="font-size:10.5px;font-weight:900;color:#fed7aa" id="feverLabel">🔥 BONK FEVER 0%</div>
+    <div style="font-size:10.5px;font-weight:900;color:#fed7aa;letter-spacing:0.6px" id="feverLabel">BONK FEVER 0%</div>
   </div>
 
   <!-- BOSS BAR -->
   <div class="boss-bar-wrap" id="bossBar">
-    <div style="font-size:12.5px;font-weight:900;color:#fca5a5" id="bossName">보스 출현!</div>
-    <div class="boss-hp-track">
-      <div class="boss-hp-fill" id="bossHpFill" style="width:100%"></div>
+    <img class="boss-portrait" src="./ui/ext-boss-portrait.jpg" alt="심연 보스" />
+    <div style="flex:1;text-align:left">
+      <div style="font-family:var(--display);font-size:13px;font-weight:900;color:#fca5a5;letter-spacing:0.6px" id="bossName">보스 출현!</div>
+      <div class="boss-hp-track">
+        <div class="boss-hp-fill" id="bossHpFill" style="width:100%"></div>
+      </div>
     </div>
   </div>
 
   <!-- EXTRACTION HOLD BANNER -->
-  <div class="extract-banner" id="extractBanner">🌀 탈출 포탈 수성 중... 8.0초 남음!</div>
+  <div class="extract-banner" id="extractBanner">탈출 포탈 수성 중... 8.0초 남음</div>
 
   <!-- WEAPONS, SYNERGIES, CONSUMABLES & LIVE BACKPACK -->
   <div class="syn-bar" id="synBar"></div>
   <div class="cons-bar" id="consBar">
-    <button class="skill-btn" id="btnSkillDragon">[Q] 🐉비룡 <b id="cdDragon">READY</b></button>
-    <button class="skill-btn" id="btnSkillFort">[E] 🏯요새 <b id="cdFort">READY</b></button>
-    <button class="skill-btn" id="btnSkillChrono" style="border-color:#38bdf8;color:#bae6fd">[R] ⏳시간정지 <b id="cdChrono">READY</b></button>
-    <button class="cons-btn" id="btnUsePot">[1] 🧪물약 <b id="cntPot">0</b></button>
-    <button class="cons-btn" id="btnUseFury">[2] ⚡광폭 <b id="cntFury">0</b></button>
-    <button class="cons-btn" id="btnUseFlash">[3] 💣섬광 <b id="cntFlash">0</b></button>
+    <button class="skill-btn" id="btnSkillDragon">[Q] 비룡 <b id="cdDragon">READY</b></button>
+    <button class="skill-btn" id="btnSkillFort">[E] 요새 <b id="cdFort">READY</b></button>
+    <button class="skill-btn" id="btnSkillChrono" style="border-color:#38bdf8;color:#bae6fd">[R] 시간정지 <b id="cdChrono">READY</b></button>
+    <button class="cons-btn" id="btnUsePot">[1] 물약 <b id="cntPot">0</b></button>
+    <button class="cons-btn" id="btnUseFury">[2] 광폭 <b id="cntFury">0</b></button>
+    <button class="cons-btn" id="btnUseFlash">[3] 섬광 <b id="cntFlash">0</b></button>
   </div>
   <div class="weapons-bar" id="weaponsBar"></div>
   <div class="bag-hud" id="bagHud" style="display:none;right:178px">
     <div class="bag-hud-head">
-      <span id="bagCapText">🎒 배낭 0/6 (🔒파우치 1)</span>
+      <span id="bagCapText">배낭 0/6 (보안파우치 1)</span>
       <span id="bagWeightText" style="color:var(--muted)">무게 -0%</span>
     </div>
     <div class="bag-pills" id="bagPills"></div>
@@ -885,9 +933,9 @@
   <div class="minimap-wrap" id="minimapWrap">
     <canvas class="minimap-canvas" id="minimapCanvas" width="156" height="156"></canvas>
     <div class="zoom-bar">
-      <span>🔍</span>
+      <span style="font-size:10px;color:var(--muted)">ZOOM</span>
       <button id="btnZoomOut" title="축소 (-)">−</button>
-      <span id="zoomTxt" style="min-width:34px;text-align:center">100%</span>
+      <span id="zoomTxt" style="min-width:34px;text-align:center;font-family:var(--tech)">100%</span>
       <button id="btnZoomIn" title="확대 (+)">+</button>
       <button id="btnZoomReset" title="기본 배율">1x</button>
     </div>
@@ -896,27 +944,30 @@
   <!-- HIDEOUT / STASH / ZONE SELECT OVERLAY -->
   <div class="overlay show" id="titleOverlay">
     <div class="box">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <div>
-          <h1 style="margin:0;font-size:21px;color:var(--gold2)">🌀 심연 탈출 4.0 — 용비행 · 요새소환 · 기지건설 · 커마 에디션</h1>
-          <div style="font-size:12px;color:var(--muted)">60 FPS 스프라이트 엔진 · 6슬롯 장비 & 60칸 창고 · 신화(0.2%) 드랍 · 캐릭터 커마 · 기지
-            건설 · [Q]비룡 비행 · [E]요새 소환!</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:10px;border-bottom:1px solid rgba(212,168,88,0.28)">
+        <div style="display:flex;align-items:center;gap:12px">
+          <img class="hero-emblem-portrait" src="./ui/ext-hero-portrait.jpg" alt="심연 사냥꾼" />
+          <div>
+            <div style="font-family:var(--display);font-size:10.5px;letter-spacing:2px;color:var(--gold);font-weight:700">ARCADIA DARK EXTRACTION SURVIVOR</div>
+            <h1 style="margin:2px 0 0;font-family:var(--display);font-size:21px;color:var(--gold2);letter-spacing:0.4px">심연 탈출 · ABYSS EXTRACTION</h1>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px">60 FPS 스프라이트 엔진 · 14종 무기 & 8종 마법 융합 · 6슬롯 장비 & 60칸 창고 · 기지 건설 · [Q]비룡 · [E]요새 · [R]시간정지</div>
+          </div>
         </div>
         <div class="nav-links">
-          <a href="./basketball.html">🏀 ABL 농구</a>
-          <a href="./reigns.html">🃏 카드 통치</a>
-          <a href="./wiki.html">📚 1만 년 위키</a>
-          <a href="./index.html">⚔️ 본편 게임</a>
+          <a href="./princess.html">아르카디아의 딸</a>
+          <a href="./basketball.html">ABL 농구</a>
+          <a href="./reigns.html">카드 통치</a>
+          <a href="./index.html">본편 게임</a>
         </div>
       </div>
 
       <div class="ho-tabs">
-        <button class="ho-tab active" data-hotab="deploy">🔥 출격 · 6슬롯 · 60창고</button>
-        <button class="ho-tab" data-hotab="custom">🎨 캐릭터 커마</button>
-        <button class="ho-tab" data-hotab="base">🏗️ 기지 건설 (용·요새)</button>
-        <button class="ho-tab" data-hotab="perks">🌟 영구 퍽 (<span id="perkCountBadge">0/12</span>)</button>
-        <button class="ho-tab" data-hotab="quests">📜 상인 의뢰 (<span id="questCountBadge">0/12</span>)</button>
-        <button class="ho-tab" data-hotab="market">🏪 암시장 & 🔨 대장간</button>
+        <button class="ho-tab active" data-hotab="deploy">출격 · 6슬롯 · 60창고</button>
+        <button class="ho-tab" data-hotab="custom">캐릭터 커마</button>
+        <button class="ho-tab" data-hotab="base">기지 건설 (용·요새)</button>
+        <button class="ho-tab" data-hotab="perks">영구 퍽 (<span id="perkCountBadge">0/12</span>)</button>
+        <button class="ho-tab" data-hotab="quests">상인 의뢰 (<span id="questCountBadge">0/12</span>)</button>
+        <button class="ho-tab" data-hotab="market">암시장 & 대장간</button>
       </div>
 
       <!-- PANE 1: DEPLOY & STASH -->
