@@ -172,7 +172,7 @@
     <div class="topbar">
       <div class="brand">
         <h1>👑 아르카디아의 딸 (Daughter of Arcadia)</h1>
-        <small>프린세스 메이커 스타일 8년 육성 시뮬레이터 · 20종 멀티 엔딩 · 수확제 대회 · 무사수행</small>
+        <small>1차 구마족 대침공을 막은 구국 영웅의 8년 육성 시뮬레이터 · 22종 멀티 엔딩</small>
       </div>
       <div class="top-stats">
         <span class="pill" id="topDate">10세 · 1년차 봄 4월</span>
@@ -182,7 +182,7 @@
       </div>
       <div class="nav-links">
         <button class="btn" id="btnOpenShop">👗 의상·상점</button>
-        <button class="btn" id="btnOpenGallery">👑 엔딩 도감 (<span id="endCountTxt">0/20</span>)</button>
+        <button class="btn" id="btnOpenGallery">👑 엔딩 도감 (<span id="endCountTxt">0/22</span>)</button>
         <button class="btn" id="btnNewGame">🔄 새 게임</button>
         <a href="./survivors.html">🌀 심연 탈출</a>
         <a href="./basketball.html">🏀 ABL 농구</a>
@@ -218,6 +218,11 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
           <button class="btn rose" id="btnTalk">💬 대화하기 (월1회)</button>
           <button class="btn" id="btnGift">🎁 간식 선물 (30G)</button>
+        </div>
+        <div id="parentProfileBox" style="margin-top:10px;padding:9px 10px;border-radius:10px;background:rgba(234,179,84,0.08);border:1px solid var(--border);font-size:11px;line-height:1.45;color:#cbd5e1">
+          <div style="font-weight:900;color:var(--gold2)" id="parentTitleTxt">👨 아버지 · ⚔️ 선봉 성기사</div>
+          <div style="color:#f0abfc;margin-top:2px" id="parentTraitTxt">🔥 엄격한 스파르타 교관</div>
+          <div style="color:var(--muted);margin-top:2px" id="parentPassiveTxt">1차 구마족 대침공의 구국 영웅</div>
         </div>
       </div>
 
@@ -268,26 +273,49 @@
 
   <!-- START / SETUP MODAL -->
   <div class="overlay show" id="startOverlay">
-    <div class="modal" style="max-width:560px">
+    <div class="modal" style="max-width:600px">
       <div style="text-align:center">
-        <div style="font-size:12px;color:var(--gold);font-weight:900">👑 ARCADIA PRINCESS MAKER</div>
-        <h2 style="margin:6px 0;color:var(--gold2)">아르카디아의 딸 — 양육 시작</h2>
+        <div style="font-size:12px;color:var(--gold);font-weight:900">👑 ARCADIA PRINCESS MAKER · 1차 구마족 대침공 외전</div>
+        <h2 style="margin:6px 0;color:var(--gold2)">아르카디아의 딸 — 구국 영웅의 육성</h2>
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.55;margin:0 0 12px">
-          회색 다리 폐허에서 거둔 신비로운 10세 소녀를 18세 성인이 될 때까지 8년간 키워내세요.<br />
-          매달 3칸의 스케줄, 매년 가을 수확제, 무사수행과 의상, 그리고 <b>20가지 멀티 엔딩</b>이 기다립니다!
+          <b>1차 구마족(舊魔族) 대침공</b>을 막아낸 전설의 구국 영웅인 당신.<br />
+          전쟁의 폐허에서 거둔 신비로운 10세 소녀를 18세 성인이 될 때까지 8년간 키워내세요.<br />
+          <b>부모의 성별 · 침공 당시 영웅 직업 · 영웅 특성</b>에 따라 육성 효과, 전용 이벤트, <b>22종 멀티 엔딩</b>이 달라집니다!
         </p>
       </div>
-      <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label style="font-size:12px;font-weight:800;color:var(--gold2)">
+            딸의 이름
+            <input id="inpDaughterName" type="text" value="아리아" maxlength="10" style="width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:#0f0c18;color:#fff;font-weight:900" />
+          </label>
+          <label style="font-size:12px;font-weight:800;color:var(--gold2)">
+            부모(당신)의 성별
+            <select id="selParentGender" style="width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:#0f0c18;color:#fff;font-weight:800">
+              <option value="father">👨 아버지 ("아버지" 호칭 · 부성 이벤트)</option>
+              <option value="mother">👩 어머니 ("어머니" 호칭 · 모성 이벤트)</option>
+            </select>
+          </label>
+        </div>
         <label style="font-size:12px;font-weight:800;color:var(--gold2)">
-          딸의 이름
-          <input id="inpDaughterName" type="text" value="아리아" maxlength="10" style="width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:#0f0c18;color:#fff;font-weight:900" />
+          1차 구마족 대침공 당시 영웅 직업 (초기 스탯 · 육성 보너스 · 전용 이벤트)
+          <select id="selParentJob" style="width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:#0f0c18;color:#fff;font-weight:800">
+            <option value="vanguard">⚔️ 선봉 성기사 (550G · 무력+25·도덕+15 · 검술/무사수행 +20%)</option>
+            <option value="archmage">🔮 결계 대마도사 (620G · 마력+25·지력+20 · 마법/공학 비용-20%·성장+20%)</option>
+            <option value="commander">👑 연합군 총사령관 (780G · 기품+25·지력+15·명성+30 · 예절/왕궁 +25%·수확제↑)</option>
+            <option value="shadow">🗡️ 암흑 정찰대장 (680G · 무력+15·매력+15·업보+15 · 알바 수입+30%·무사수행 기습↑)</option>
+            <option value="saint_healer">✝️ 전장의 성직자 (560G · 신앙+25·도덕+20·감수성+15 · 휴식/대화 스트레스 해소+35%)</option>
+          </select>
         </label>
         <label style="font-size:12px;font-weight:800;color:var(--gold2)">
-          양아버지(당신)의 과거 직업
-          <select id="selFatherJob" style="width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:#0f0c18;color:#fff;font-weight:800">
-            <option value="merc">⚔️ 은퇴 용병단장 (초기 골드 550G · 무력+20 · 체력+20)</option>
-            <option value="mage">🔮 왕궁 전직 마도사 (초기 골드 600G · 마력+20 · 지력+20)</option>
-            <option value="merchant">🪙 로웬 대부호 상인 (초기 골드 1,100G · 매력+15 · 기품+15)</option>
+          영웅 특성 (상시 패시브 · 전용 월간 이벤트)
+          <select id="selParentTrait" style="width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:#0f0c18;color:#fff;font-weight:800">
+            <option value="warm">💗 다정한 딸바보 영웅 (대화/선물 신뢰 2배 · 스트레스 증가 -25%)</option>
+            <option value="strict">🔥 엄격한 스파르타 교관 (모든 교육 성장 +25% · 교육 스트레스 +20%)</option>
+            <option value="scarred">🩸 전쟁의 상흔 (무사수행 전투력 +25% · 명성 획득 +30%)</option>
+            <option value="wealthy">🪙 왕실 영웅 연금 (매달 공훈 연금 +45G 자동 지급)</option>
+            <option value="cursed_blood">😈 구마족의 저주 각인 (마력·무력 성장 +20% · 매달 업보 +2)</option>
+            <option value="charisma">🌟 대륙의 살아있는 전설 (시작 명성 +50 · 수확제/매력/기품 +20%)</option>
           </select>
         </label>
         <div style="display:flex;gap:8px;margin-top:6px">
@@ -326,7 +354,7 @@
   <div class="overlay" id="galleryOverlay">
     <div class="modal">
       <div class="sec-title">
-        <span>👑 아르카디아의 딸 — 20종 멀티 엔딩 도감</span>
+        <span>👑 아르카디아의 딸 — 22종 멀티 엔딩 도감</span>
         <button class="btn" id="btnCloseGallery">✖ 닫기</button>
       </div>
       <div class="end-grid" id="galleryGrid"></div>
@@ -338,6 +366,72 @@
   <script>
     const SAVE_KEY = "arcadia_princess_save_v1";
     const GALLERY_KEY = "arcadia_princess_endings_v1";
+
+    const PARENT_JOBS = {
+      vanguard: {
+        name: "⚔️ 선봉 성기사",
+        gold: 550, fame: 15,
+        init: { combat: 25, moral: 15 },
+        passive: "검술·무사수행 성장 +20% · 무사수행 전투력 +10%",
+      },
+      archmage: {
+        name: "🔮 결계 대마도사",
+        gold: 620, fame: 15,
+        init: { magic: 25, intel: 20 },
+        passive: "마법·공학 비용 -20% & 성장 +20%",
+      },
+      commander: {
+        name: "👑 연합군 총사령관",
+        gold: 780, fame: 30,
+        init: { grace: 25, intel: 15 },
+        passive: "예절·왕궁 성장 +25% · 수확제 점수 +15%",
+      },
+      shadow: {
+        name: "🗡️ 암흑 정찰대장",
+        gold: 680, fame: 10,
+        init: { combat: 15, charm: 15, sin: 15 },
+        passive: "알바 수입 +30% · 무사수행 기습 전투력/보상 +20%",
+      },
+      saint_healer: {
+        name: "✝️ 전장의 성직자",
+        gold: 560, fame: 20,
+        init: { faith: 25, moral: 20, art: 15 },
+        passive: "휴식·대화 스트레스 해소 +35%",
+      },
+    };
+
+    const PARENT_TRAITS = {
+      warm: {
+        name: "💗 다정한 딸바보 영웅",
+        fame: 0,
+        passive: "대화·선물 신뢰도 2배 · 스트레스 증가 -25%",
+      },
+      strict: {
+        name: "🔥 엄격한 스파르타 교관",
+        fame: 0,
+        passive: "모든 교육 성장 +25% · 교육 스트레스 +20%",
+      },
+      scarred: {
+        name: "🩸 전쟁의 상흔",
+        fame: 10,
+        passive: "무사수행 전투력 +25% · 명성 획득 +30%",
+      },
+      wealthy: {
+        name: "🪙 왕실 영웅 연금",
+        fame: 10,
+        passive: "매달 왕실 공훈 연금 +45G 자동 지급",
+      },
+      cursed_blood: {
+        name: "😈 구마족의 저주 각인",
+        fame: 0,
+        passive: "마력·무력 성장 +20% · 매달 업보 +2",
+      },
+      charisma: {
+        name: "🌟 대륙의 살아있는 전설",
+        fame: 50,
+        passive: "시작 명성 +50 · 수확제/매력/기품 성장 +20%",
+      },
+    };
 
     const STAT_DEFS = [
       { k: "str",    name: "💪 체력",   col: "#f97316" },
@@ -394,12 +488,14 @@
     ];
 
     const ENDINGS = [
+      { id: "hero_heir", icon: "⚔️", title: "구국 영웅의 후계자", desc: "1차 구마족 대침공을 막아낸 부모의 의지와 무용을 완벽히 이어받아, 차세대 대륙의 수호자가 되었습니다!", check: (s, st) => s.fame >= 180 && s.bond >= 85 && (st.combat + st.magic) >= 300 },
+      { id: "old_demon_queen", icon: "🌑", title: "구마족의 부활 여제", desc: "부모의 몸에 남았던 1차 구마족의 저주와 심연의 지식을 흡수해, 옛 마족의 왕좌를 되살린 여제가 되었습니다!", check: (s, st) => st.sin >= 160 && st.magic >= 220 },
       { id: "queen",     icon: "👑", title: "아르카디아의 여왕", desc: "뛰어난 기품과 지혜, 백성을 향한 덕망으로 제국의 새 여왕으로 즉위했습니다!", check: (s, st) => st.grace >= 260 && st.intel >= 220 && st.moral >= 180 && st.charm >= 200 && st.sin < 50 },
       { id: "archmage",  icon: "🔮", title: "유리곶의 대마도사", desc: "태고의 별빛 마법을 완벽히 깨우쳐 대륙 최고의 마도 탑주가 되었습니다!", check: (s, st) => st.magic >= 280 && st.intel >= 230 },
       { id: "paladin",   icon: "⚔️", title: "여명 성기사단장", desc: "압도적인 무력과 신앙심으로 여명 교단 최정예 기사단을 이끄는 영웅이 되었습니다!", check: (s, st) => st.combat >= 260 && st.faith >= 180 && st.moral >= 160 },
       { id: "saint",     icon: "✝️", title: "성도 아르센의 성녀", desc: "끝없는 자비와 신앙으로 역병과 절망에 빠진 대륙을 구원하는 성녀가 되었습니다!", check: (s, st) => st.faith >= 280 && st.moral >= 240 && st.sin < 30 },
       { id: "demonlord", icon: "😈", title: "심연의 새로운 마왕", desc: "감당할 수 없는 업보와 압도적인 힘으로 심연의 왕좌를 찬탈해 마왕이 되었습니다!", check: (s, st) => st.sin >= 140 && (st.combat + st.magic) >= 340 },
-      { id: "merc_king", icon: "🛡️", title: "전설의 용병단장", desc: "아버지의 뒤를 이어 대륙에서 가장 두려움 받는 최강 용병단을 창설했습니다!", check: (s, st) => st.combat >= 260 && st.str >= 200 },
+      { id: "merc_king", icon: "🛡️", title: "전설의 용병단장", desc: "구국 영웅의 뒤를 이어 대륙에서 가장 두려움 받는 최강 용병단을 창설했습니다!", check: (s, st) => st.combat >= 260 && st.str >= 200 },
       { id: "assassin",  icon: "🗡️", title: "암흑 길드 수장", desc: "어둠 속에서 왕국의 권력을 조종하는 그림자 길드의 지배자가 되었습니다!", check: (s, st) => st.sin >= 100 && st.combat >= 180 && st.charm >= 150 },
       { id: "diva",      icon: "🎵", title: "대륙 최고의 궁정 예술가", desc: "그녀의 노래와 그림은 제국 전역의 귀족과 서민 모두를 울리는 전설이 되었습니다!", check: (s, st) => st.art >= 270 && st.charm >= 200 },
       { id: "tycoon",    icon: "🪙", title: "로웬 대부호 상단주", desc: "명석한 두뇌와 막대한 자산으로 대륙의 무역을 손에 쥔 거상이 되었습니다!", check: (s, st) => s.gold >= 2200 && st.intel >= 180 },
@@ -412,7 +508,7 @@
       { id: "priestess", icon: "⛪", title: "대성당 사제", desc: "여명 교단의 존경받는 사제로 평온한 삶을 살아갑니다.", check: (s, st) => st.faith >= 180 },
       { id: "bard",      icon: "🎻", title: "방랑 음유시인", desc: "대륙 곳곳을 여행하며 아름다운 노래를 전하는 자유로운 음유시인이 되었습니다.", check: (s, st) => st.art >= 170 },
       { id: "adventurer",icon: "🗺️", title: "자유로운 모험가", desc: "미지의 유적과 숲을 누비는 당당한 아르카디아 모험가가 되었습니다.", check: (s, st) => s.adventures >= 6 },
-      { id: "innkeeper", icon: "🍺", title: "따뜻한 여관 주인", desc: "아버지와 함께 모험가들이 쉬어가는 아늑한 여관을 운영하며 행복하게 살았습니다.", check: (s, st) => s.bond >= 80 },
+      { id: "innkeeper", icon: "🍺", title: "따뜻한 여관 주인", desc: "부모님과 함께 모험가들이 쉬어가는 아늑한 여관을 운영하며 행복하게 살았습니다.", check: (s, st) => s.bond >= 80 },
       { id: "ordinary",  icon: "🌿", title: "평범하고 행복한 시민", desc: "거창한 영예는 없어도 소소하고 따뜻한 일상을 살아가는 평범한 어른이 되었습니다.", check: () => true },
     ];
 
@@ -453,17 +549,54 @@
       return res;
     }
 
-    function startNewGame(name, fatherJob) {
+    function pCall() {
+      return S && S.parentGender === "mother" ? "어머니" : "아버지";
+    }
+    function getActCategory(actId) {
+      for (const [cat, arr] of Object.entries(ACTIVITIES)) {
+        if (arr.some((a) => a.id === actId)) return cat;
+      }
+      return "edu";
+    }
+    function getActivityAdjusted(act) {
+      let cost = act.cost || 0;
+      let stress = act.stress || 0;
+      if (!S) return { cost, stress };
+      const cat = getActCategory(act.id);
+      if (S.parentJob === "archmage" && (act.id === "magic" || act.id === "craft") && cost < 0) {
+        cost = Math.round(cost * 0.8);
+      }
+      if (S.parentJob === "shadow" && cat === "job" && cost > 0) {
+        cost = Math.round(cost * 1.3);
+      }
+      if (S.parentJob === "saint_healer" && cat === "rest" && stress < 0) {
+        stress = Math.round(stress * 1.35);
+      }
+      if (S.parentTrait === "strict" && cat === "edu" && stress > 0) {
+        stress = Math.round(stress * 1.2);
+      }
+      if (S.parentTrait === "warm" && stress > 0) {
+        stress = Math.round(stress * 0.75);
+      }
+      return { cost, stress };
+    }
+
+    function startNewGame(name, parentGender, parentJob, parentTrait) {
       const base = { str: 25, intel: 25, grace: 25, charm: 25, moral: 30, faith: 20, sin: 0, combat: 20, magic: 20, art: 20 };
-      let gold = 550;
-      if (fatherJob === "merc") { base.combat += 20; base.str += 20; }
-      else if (fatherJob === "mage") { gold = 600; base.magic += 20; base.intel += 20; }
-      else { gold = 1100; base.charm += 15; base.grace += 15; }
+      const jobDef = PARENT_JOBS[parentJob] || PARENT_JOBS.vanguard;
+      const traitDef = PARENT_TRAITS[parentTrait] || PARENT_TRAITS.warm;
+      Object.entries(jobDef.init || {}).forEach(([k, v]) => { base[k] = (base[k] || 0) + v; });
 
       S = {
         name: name || "아리아",
+        parentGender: parentGender === "mother" ? "mother" : "father",
+        parentJob: PARENT_JOBS[parentJob] ? parentJob : "vanguard",
+        parentTrait: PARENT_TRAITS[parentTrait] ? parentTrait : "warm",
         monthIdx: 0, // 0..95 (8 years * 12 months! Age 10 -> 18)
-        gold, fame: 0, bond: 55, stress: 0,
+        gold: jobDef.gold,
+        fame: (jobDef.fame || 0) + (traitDef.fame || 0),
+        bond: parentTrait === "warm" ? 65 : 55,
+        stress: 0,
         talkedThisMonth: false,
         outfit: null,
         ownedOutfits: [],
@@ -473,7 +606,8 @@
       };
       slots = [null, null, null];
       document.getElementById("logBox").innerHTML = "";
-      addLog(`✨ <b>${S.name}</b>(10세)와의 8년간의 아르카디아 육성이 시작되었습니다!`);
+      document.getElementById("speechBox").textContent = `"${pCall()}! 1차 구마족 대침공을 막아내셨던 것처럼 저도 멋지게 자랄게요! 오늘은 어떤 공부를 할까요?"`;
+      addLog(`✨ 1차 구마족 대침공의 영웅 <b>[${jobDef.name} · ${pCall()}]</b>(특성: ${traitDef.name})과 <b>${S.name}</b>(10세)의 8년 육성이 시작되었습니다!`);
       document.getElementById("startOverlay").classList.remove("show");
       saveGame();
       renderAll();
@@ -523,6 +657,14 @@
       document.getElementById("btnTalk").disabled = S.talkedThisMonth || isRunningMonth;
       document.getElementById("btnGift").disabled = S.gold < 30 || isRunningMonth;
 
+      // Parent Hero Profile Box
+      const jDef = PARENT_JOBS[S.parentJob] || PARENT_JOBS.vanguard;
+      const tDef = PARENT_TRAITS[S.parentTrait] || PARENT_TRAITS.warm;
+      const gIcon = S.parentGender === "mother" ? "👩 어머니" : "👨 아버지";
+      document.getElementById("parentTitleTxt").textContent = `${gIcon} · ${jDef.name}`;
+      document.getElementById("parentTraitTxt").textContent = tDef.name;
+      document.getElementById("parentPassiveTxt").textContent = `${jDef.passive} / ${tDef.passive}`;
+
       // 10 Stats
       document.getElementById("statList").innerHTML = STAT_DEFS.map((sd) => {
         const val = st[sd.k] || 0;
@@ -541,18 +683,20 @@
 
     function renderSlots() {
       const labels = ["초순 (1~10일)", "중순 (11~20일)", "하순 (21~30일)"];
-      let netGold = 0;
+      let netGold = S && S.parentTrait === "wealthy" ? 45 : 0;
       document.getElementById("slotsRow").innerHTML = slots.map((act, i) => {
-        if (act) netGold += act.cost || 0;
+        const adj = act ? getActivityAdjusted(act) : null;
+        if (adj) netGold += adj.cost;
         return `
           <div class="slot-box ${act ? "filled" : ""}" data-slot="${i}">
             <small style="color:var(--muted)">${labels[i]}</small>
             <b style="color:${act ? "var(--gold2)" : "#94a3b8"};font-size:12.5px">${act ? act.name : "비어 있음"}</b>
-            <small style="color:${act && act.cost < 0 ? "#fca5a5" : "#4ade80"}">${act ? (act.cost === 0 ? "무료" : `${act.cost > 0 ? "+" : ""}${act.cost}G`) : "아래에서 선택"}</small>
+            <small style="color:${adj && adj.cost < 0 ? "#fca5a5" : "#4ade80"}">${adj ? (adj.cost === 0 ? "무료" : `${adj.cost > 0 ? "+" : ""}${adj.cost}G`) : "아래에서 선택"}</small>
           </div>
         `;
       }).join("");
-      document.getElementById("monthCostPreview").textContent = `예상 수지: ${netGold >= 0 ? "+" : ""}${netGold}G`;
+      const penTxt = S && S.parentTrait === "wealthy" ? " (연금+45G 포함)" : "";
+      document.getElementById("monthCostPreview").textContent = `예상 수지: ${netGold >= 0 ? "+" : ""}${netGold}G${penTxt}`;
       document.querySelectorAll("[data-slot]").forEach((el) => {
         el.onclick = () => {
           if (isRunningMonth) return;
@@ -567,14 +711,15 @@
       const list = ACTIVITIES[activeCat] || [];
       document.getElementById("actGrid").innerHTML = list.map((a) => {
         const locked = a.req && !a.req(st);
+        const adj = getActivityAdjusted(a);
         return `
           <button class="act-btn" data-act="${a.id}" ${locked ? "disabled" : ""} style="opacity:${locked ? 0.45 : 1}">
             <div class="act-name">
               <span>${a.name}</span>
-              <span class="act-cost" style="color:${a.cost < 0 ? "#fca5a5" : a.cost > 0 ? "#4ade80" : "#94a3b8"}">${a.cost === 0 ? "무료" : `${a.cost > 0 ? "+" : ""}${a.cost}G`}</span>
+              <span class="act-cost" style="color:${adj.cost < 0 ? "#fca5a5" : adj.cost > 0 ? "#4ade80" : "#94a3b8"}">${adj.cost === 0 ? "무료" : `${adj.cost > 0 ? "+" : ""}${adj.cost}G`}</span>
             </div>
             <div class="act-eff">${locked ? "🔒 기품 60 이상 필요" : a.desc}</div>
-            <div style="font-size:10px;color:${a.stress < 0 ? "#38bdf8" : "#fda4af"}">스트레스 ${a.stress > 0 ? `+${a.stress}` : a.stress}</div>
+            <div style="font-size:10px;color:${adj.stress < 0 ? "#38bdf8" : "#fda4af"}">스트레스 ${adj.stress > 0 ? `+${adj.stress}` : adj.stress}</div>
           </button>
         `;
       }).join("");
@@ -607,23 +752,30 @@
     document.getElementById("btnTalk").onclick = () => {
       if (!S || S.talkedThisMonth) return;
       S.talkedThisMonth = true;
-      S.bond = Math.min(100, S.bond + 5);
-      S.stress = Math.max(0, S.stress - 8);
+      const bondGain = S.parentTrait === "warm" ? 10 : 5;
+      let stressDrop = 8;
+      if (S.parentJob === "saint_healer") stressDrop = Math.round(stressDrop * 1.35);
+      if (S.parentTrait === "warm") stressDrop = Math.round(stressDrop * 1.25);
+      S.bond = Math.min(100, S.bond + bondGain);
+      S.stress = Math.max(0, S.stress - stressDrop);
+      const call = pCall();
       const lines = [
-        `"아버지, 저 요즘 실력이 조금씩 늘고 있는 것 같아요! 더 열심히 할게요!"`,
-        `"오늘 저녁은 제가 스튜를 끓여드릴까요? 저번보다 훨씬 맛있을 거예요!"`,
-        `"아르카디아의 영웅들 이야기를 들려주세요. 저도 멋진 어른이 되고 싶어요."`,
-        `"아버지와 함께 보내는 시간이 제일 좋아요. 걱정 마세요, 저 튼튼하답니다!"`,
+        `"${call}, 저 요즘 실력이 조금씩 늘고 있는 것 같아요! 더 열심히 할게요!"`,
+        `"오늘 저녁은 제가 스튜를 끓여드릴까요? ${call}께서 좋아하시는 허브를 듬뿍 넣을게요!"`,
+        `"${call}께서 1차 구마족 대침공을 막아내셨던 이야기 또 들려주세요. 저도 멋진 어른이 되고 싶어요!"`,
+        `"${call}와(과) 함께 보내는 시간이 제일 좋아요. 걱정 마세요, 저 튼튼하답니다!"`,
       ];
       document.getElementById("speechBox").textContent = lines[Math.floor(Math.random() * lines.length)];
-      addLog(`💬 <b>${S.name}</b>와 다정히 대화했습니다. (신뢰 +5 · 스트레스 -8)`);
+      addLog(`💬 <b>${S.name}</b>와 다정히 대화했습니다. (신뢰 +${bondGain} · 스트레스 -${stressDrop})`);
       saveGame(); renderAll();
     };
     document.getElementById("btnGift").onclick = () => {
       if (!S || S.gold < 30) return showToast("골드가 부족합니다!");
-      S.gold -= 30; S.stress = Math.max(0, S.stress - 16); S.bond = Math.min(100, S.bond + 4);
-      document.getElementById("speechBox").textContent = `"와아! 달콤한 벌꿀 과자예요! 아버지 최고!!"`;
-      addLog(`🎁 <b>${S.name}</b>에게 벌꿀 간식을 선물했습니다. (-30G · 스트레스 -16 · 신뢰 +4)`);
+      const bondGain = S.parentTrait === "warm" ? 8 : 4;
+      const stressDrop = S.parentTrait === "warm" ? 20 : 16;
+      S.gold -= 30; S.stress = Math.max(0, S.stress - stressDrop); S.bond = Math.min(100, S.bond + bondGain);
+      document.getElementById("speechBox").textContent = `"와아! 달콤한 벌꿀 과자예요! ${pCall()} 최고!!"`;
+      addLog(`🎁 <b>${S.name}</b>에게 벌꿀 간식을 선물했습니다. (-30G · 스트레스 -${stressDrop} · 신뢰 +${bondGain})`);
       saveGame(); renderAll();
     };
 
@@ -653,10 +805,17 @@
     async function runAdventure(act) {
       S.adventures += 1;
       const st = effectiveStats();
-      const power = st.combat * 0.65 + st.magic * 0.65 + st.str * 0.35;
+      let powerMult = 1.0;
+      if (S.parentJob === "vanguard") powerMult *= 1.1;
+      if (S.parentJob === "shadow") powerMult *= 1.2;
+      if (S.parentTrait === "scarred") powerMult *= 1.25;
+      const power = (st.combat * 0.65 + st.magic * 0.65 + st.str * 0.35) * powerMult;
       const enemyPower = act.diff === 1 ? 75 : act.diff === 2 ? 175 : 295;
-      const foes = act.diff === 1 ? ["숲 고블린", "야생 늑대", "길 잃은 요정"] : act.diff === 2 ? ["고대 유적 골렘", "도굴꾼 두목", "해골 기사"] : ["심연의 악마 척후", "타락한 성기사", "화염 비룡 새끼"];
+      const foes = act.diff === 1 ? ["숲 고블린", "야생 늑대", "길 잃은 요정"] : act.diff === 2 ? ["고대 유적 골렘", "도굴꾼 두목", "해골 기사"] : ["구마족 잔당 척후", "타락한 성기사", "화염 비룡 새끼"];
       const foe = foes[Math.floor(Math.random() * foes.length)];
+      const fameMult = S.parentTrait === "scarred" ? 1.3 : 1.0;
+      const lootMult = S.parentJob === "shadow" ? 1.2 : 1.0;
+      const growMult = S.parentJob === "vanguard" ? 1.2 : 1.0;
 
       const pick = await openModal(
         `⚔️ 무사수행 — ${act.name}`,
@@ -670,20 +829,24 @@
       );
       if (pick.id === "talk") {
         if (st.charm + st.moral >= enemyPower * 0.9) {
-          const g = 70 * act.diff; S.gold += g; S.fame += 12 * act.diff; S.stats.charm += 8; S.stats.moral += 6;
-          addLog(`🕊️ [${foe}]를 평화롭게 설득해 보답을 받았습니다! (+${g}G · 명성+${12 * act.diff})`);
+          const g = Math.round(70 * act.diff * lootMult);
+          const f = Math.round(12 * act.diff * fameMult);
+          S.gold += g; S.fame += f; S.stats.charm += 8; S.stats.moral += 6;
+          addLog(`🕊️ [${foe}]를 평화롭게 설득해 보답을 받았습니다! (+${g}G · 명성+${f})`);
         } else {
           S.stress = Math.min(100, S.stress + 12);
           addLog(`💦 [${foe}] 설득 실패! 겨우 도망쳤습니다. (스트레스 +12)`);
         }
       } else {
-        const atk = pick.id === "magic" ? (st.magic * 1.15 + st.intel * 0.55) : power;
+        const atk = pick.id === "magic" ? (st.magic * 1.15 + st.intel * 0.55) * powerMult : power;
         if (atk + Math.random() * 45 >= enemyPower) {
-          const g = 95 * act.diff; S.gold += g; S.fame += 18 * act.diff;
-          if (pick.id === "magic") { S.stats.magic += 12 * act.diff; S.stats.intel += 6; }
-          else { S.stats.combat += 12 * act.diff; S.stats.str += 6; }
+          const g = Math.round(95 * act.diff * lootMult);
+          const f = Math.round(18 * act.diff * fameMult);
+          S.gold += g; S.fame += f;
+          if (pick.id === "magic") { S.stats.magic += Math.round(12 * act.diff * growMult); S.stats.intel += 6; }
+          else { S.stats.combat += Math.round(12 * act.diff * growMult); S.stats.str += 6; }
           if (act.diff === 3) S.stats.sin += 8;
-          addLog(`🏆 [${foe}] 격파 성공!! (+${g}G · 명성+${18 * act.diff} · 전투 스탯 대폭 상승!)`);
+          addLog(`🏆 [${foe}] 격파 성공!! (+${g}G · 명성+${f} · 전투 스탯 대폭 상승!)`);
         } else {
           S.stress = Math.min(100, S.stress + 18); S.stats.str += 4;
           addLog(`💥 [${foe}]에게 고전해 후퇴했습니다... (스트레스 +18 · 체력 +4)`);
@@ -694,31 +857,40 @@
     async function runHarvestFestival() {
       const st = effectiveStats();
       const d = getAgeAndDate();
+      let scoreMult = 1.0;
+      if (S.parentJob === "commander") scoreMult *= 1.15;
+      if (S.parentTrait === "charisma") scoreMult *= 1.15;
+      const fameMult = S.parentTrait === "scarred" ? 1.3 : 1.0;
+      const bonusNote = scoreMult > 1 ? ` <span style="color:#4ade80">(영웅 보너스 +${Math.round((scoreMult - 1) * 100)}% 적용!)</span>` : "";
+
       const pick = await openModal(
         `🏆 ${d.year}년차 가을 수확제 대회!`,
         "아르카디아 왕국 수확제가 열렸습니다!",
-        `매년 10월 열리는 대륙 최대의 축제입니다. ${S.name}는 어느 부문에 출전할까요? (우승 시 막대한 상금과 명성!)`,
+        `매년 10월 열리는 대륙 최대의 축제입니다. ${S.name}는 어느 부문에 출전할까요?${bonusNote}`,
         [
-          { id: "combat", title: "⚔️ 왕국 무술 대회", desc: `현재 무력+체력 점수: ${st.combat + Math.round(st.str * 0.5)}` },
-          { id: "magic",  title: "🔮 마법 경연 대회", desc: `현재 마력+지력 점수: ${st.magic + Math.round(st.intel * 0.5)}` },
-          { id: "art",    title: "🎨 왕실 예술제",   desc: `현재 감수성+매력 점수: ${st.art + Math.round(st.charm * 0.5)}` },
-          { id: "beauty", title: "👑 왕궁 무도회",   desc: `현재 기품+매력 점수: ${st.grace + Math.round(st.charm * 0.6)}` },
+          { id: "combat", title: "⚔️ 왕국 무술 대회", desc: `예상 점수: ${Math.round((st.combat + st.str * 0.5) * scoreMult)}` },
+          { id: "magic",  title: "🔮 마법 경연 대회", desc: `예상 점수: ${Math.round((st.magic + st.intel * 0.5) * scoreMult)}` },
+          { id: "art",    title: "🎨 왕실 예술제",   desc: `예상 점수: ${Math.round((st.art + st.charm * 0.5) * scoreMult)}` },
+          { id: "beauty", title: "👑 왕궁 무도회",   desc: `예상 점수: ${Math.round((st.grace + st.charm * 0.6) * scoreMult)}` },
         ]
       );
-      const score = pick.id === "combat" ? st.combat + st.str * 0.5
+      const baseScore = pick.id === "combat" ? st.combat + st.str * 0.5
         : pick.id === "magic" ? st.magic + st.intel * 0.5
         : pick.id === "art" ? st.art + st.charm * 0.5
         : st.grace + st.charm * 0.6;
+      const score = baseScore * scoreMult;
       const req = 95 + d.year * 32;
       if (score >= req) {
         const prize = 220 + d.year * 60;
-        S.gold += prize; S.fame += 45; S.festWins += 1; S.stress = Math.max(0, S.stress - 15);
-        addLog(`🏆 <b>[수확제 우승!!]</b> ${pick.title}에서 당당히 1위를 차지했습니다! (+${prize}G · 명성 +45!)`);
-        document.getElementById("speechBox").textContent = `"아버지!! 저 우승했어요!! 모두가 제 이름을 불러주고 있어요!"`;
+        const fameGain = Math.round(45 * fameMult);
+        S.gold += prize; S.fame += fameGain; S.festWins += 1; S.stress = Math.max(0, S.stress - 15);
+        addLog(`🏆 <b>[수확제 우승!!]</b> ${pick.title}에서 당당히 1위를 차지했습니다! (+${prize}G · 명성 +${fameGain}!)`);
+        document.getElementById("speechBox").textContent = `"${pCall()}!! 저 우승했어요!! 모두가 구국 영웅의 딸이라며 환호하고 있어요!"`;
       } else if (score >= req * 0.72) {
         const prize = 90 + d.year * 25;
-        S.gold += prize; S.fame += 18;
-        addLog(`🥈 [수확제 준우승] ${pick.title}에서 훌륭하게 입상했습니다! (+${prize}G · 명성 +18)`);
+        const fameGain = Math.round(18 * fameMult);
+        S.gold += prize; S.fame += fameGain;
+        addLog(`🥈 [수확제 준우승] ${pick.title}에서 훌륭하게 입상했습니다! (+${prize}G · 명성 +${fameGain})`);
       } else {
         S.fame += 5; S.stress = Math.min(100, S.stress + 8);
         addLog(`🎖️ [수확제 참가] 아직은 경쟁자들이 강했습니다. 다음 해를 기약합니다! (명성 +5)`);
@@ -726,9 +898,11 @@
     }
 
     async function triggerRandomMonthlyEvent() {
-      if (Math.random() > 0.38) return;
-      const events = [
+      if (Math.random() > 0.48) return;
+      const call = pCall();
+      const generalEvents = [
         {
+          tag: "✨ 돌발 월간 이벤트",
           title: "🧙 떠돌이 유리곶 현자의 방문",
           desc: "수상한 로브를 쓴 현자가 딸의 재능을 보고 특별한 비법을 전수하겠다고 제안합니다.",
           choices: [
@@ -737,6 +911,7 @@
           ],
         },
         {
+          tag: "✨ 돌발 월간 이벤트",
           title: "🐕 비 오는 날 버려진 강아지",
           desc: `${S.name}가 빗속에서 떨고 있는 작은 강아지를 품에 안고 돌아왔습니다.`,
           choices: [
@@ -745,6 +920,7 @@
           ],
         },
         {
+          tag: "✨ 돌발 월간 이벤트",
           title: "🏀 평행세계 상인의 수상한 공",
           desc: "로웬 상인이 '아르카디아 농구(ABL)'라는 기묘한 가죽 공을 선물하며 연습해 보라고 합니다!",
           choices: [
@@ -753,8 +929,150 @@
           ],
         },
       ];
-      const ev = events[Math.floor(Math.random() * events.length)];
-      const pick = await openModal("✨ 돌발 월간 이벤트", ev.title, ev.desc, ev.choices);
+
+      const parentEvents = [];
+      // 1) Gender-specific event
+      if (S.parentGender === "mother") {
+        parentEvents.push({
+          tag: "👩 어머니 전용 이벤트",
+          title: "🫖 어머니의 은비녀와 비밀 다과회",
+          desc: `1차 구마족 대침공 당시 머리를 질끈 묶었던 은비녀를 ${S.name}의 머리에 꽂아 주었습니다. "${call}, 이 비녀는 정말 예뻐요! 전장에서도 이걸 꽂고 계셨나요?"`,
+          choices: [
+            { title: "단둘이 따뜻한 홍차를 마시며 옛 이야기를 들려준다", desc: "신뢰+10 · 기품+14 · 스트레스-15", fn: () => { S.bond = Math.min(100, S.bond + 10); S.stats.grace += 14; S.stress = Math.max(0, S.stress - 15); addLog("🫖 어머니와 딸의 비밀 다과회! 신뢰+10 · 기품+14 · 스트레스-15"); } },
+            { title: "호신용 단검처럼 다루는 비법을 몰래 가르쳐 준다", desc: "무력+14 · 매력+12 · 신뢰+6", fn: () => { S.stats.combat += 14; S.stats.charm += 12; S.bond = Math.min(100, S.bond + 6); addLog("🗡️ 은비녀 호신술 전수! 무력+14 · 매력+12 · 신뢰+6"); } },
+          ],
+        });
+      } else {
+        parentEvents.push({
+          tag: "👨 아버지 전용 이벤트",
+          title: "🎖️ 아버지의 빛바랜 구마족 토벌 훈장",
+          desc: `${S.name}가 서랍 깊숙이 숨겨둔 1차 구마족 대침공 무공 훈장을 발견했습니다. "우와, ${call}! 이 검붉은 상처 자국은 진짜 마왕군이랑 싸울 때 생긴 거예요?"`,
+          choices: [
+            { title: "영웅의 사명과 백성을 지키는 마음을 가르쳐 준다", desc: "도덕+15 · 명성+15 · 신뢰+8", fn: () => { S.stats.moral += 15; S.fame += 15; S.bond = Math.min(100, S.bond + 8); addLog("🎖️ 아버지의 영웅담! 도덕+15 · 명성+15 · 신뢰+8"); } },
+            { title: "전쟁의 참혹함을 솔직히 말하며 평범한 행복을 빌어준다", desc: "감수성+14 · 스트레스-16 · 신뢰+10", fn: () => { S.stats.art += 14; S.stress = Math.max(0, S.stress - 16); S.bond = Math.min(100, S.bond + 10); addLog("💗 아버지의 진심 어린 고백! 감수성+14 · 스트레스-16 · 신뢰+10"); } },
+          ],
+        });
+      }
+
+      // 2) Parent Job-specific event
+      if (S.parentJob === "vanguard") {
+        parentEvents.push({
+          tag: "⚔️ 선봉 성기사 전용 이벤트",
+          title: "🛡️ 옛 선봉 전우의 방문과 특별 대련",
+          desc: `1차 구마족 대침공 당시 당신의 등을 지키던 백전노장 성기사가 찾아와 ${S.name}의 검술 자세를 보고 감탄합니다.`,
+          choices: [
+            { title: "전우와 딸의 특별 모의 대련을 주선한다", desc: "무력+20 · 체력+12 · 명성+12", fn: () => { S.stats.combat += 20; S.stats.str += 12; S.fame += 12; addLog("⚔️ 구국 전우의 특별 대련! 무력+20 · 체력+12 · 명성+12"); } },
+            { title: "성기사단 명예 장학금을 정중히 받는다", desc: "골드 +150G · 신앙+10", fn: () => { S.gold += 150; S.stats.faith += 10; addLog("🪙 선봉 기사단의 격려금 +150G · 신앙+10"); } },
+          ],
+        });
+      } else if (S.parentJob === "archmage") {
+        parentEvents.push({
+          tag: "🔮 결계 대마도사 전용 이벤트",
+          title: "📖 지하실 구마족 마도서의 공명",
+          desc: `당신이 1차 침공 후 봉인해 둔 고대 구마족 마도서가 ${S.name}의 마력에 반응해 보랏빛으로 빛나기 시작했습니다!`,
+          choices: [
+            { title: "안전하게 결계를 치고 마력 구조만 해독시킨다", desc: "마력+22 · 지력+16", fn: () => { S.stats.magic += 22; S.stats.intel += 16; addLog("🔮 마도서 정밀 해독! 마력+22 · 지력+16"); } },
+            { title: "금단의 심연 주문을 일부 흡수하게 둔다", desc: "마력+32 · 업보+18 · 명성+10", fn: () => { S.stats.magic += 32; S.stats.sin += 18; S.fame += 10; addLog("🌑 금단의 심연 마력 흡수! 마력+32 · 업보+18"); } },
+          ],
+        });
+      } else if (S.parentJob === "commander") {
+        parentEvents.push({
+          tag: "👑 연합군 총사령관 전용 이벤트",
+          title: "🏰 왕실 귀족 연회 특별 초대장",
+          desc: `연합군 총사령관의 영애를 초청한다는 국왕 직속 시종장의 밀랍 인장 초대장이 도착했습니다.`,
+          choices: [
+            { title: "당당히 왕궁 연회에 참석해 사교계를 빛낸다", desc: "기품+20 · 매력+15 · 명성+22", fn: () => { S.stats.grace += 20; S.stats.charm += 15; S.fame += 22; addLog("👑 왕궁 연회 데뷔 성공! 기품+20 · 매력+15 · 명성+22"); } },
+            { title: "연회 대신 참모들과 대륙 전략을 토론한다", desc: "지력+20 · 명성+15 · 골드+100G", fn: () => { S.stats.intel += 20; S.fame += 15; S.gold += 100; addLog("📜 왕실 참모 회의 참석! 지력+20 · 명성+15 · +100G"); } },
+          ],
+        });
+      } else if (S.parentJob === "shadow") {
+        parentEvents.push({
+          tag: "🗡️ 암흑 정찰대장 전용 이벤트",
+          title: "🦇 어둠의 정보상 — 구마족 잔당 보물 지도",
+          desc: `옛 정찰대 부하가 한밤중에 찾아와 구마족 잔당이 숨겨 둔 비밀 자금 창고의 지도를 건넵니다.`,
+          choices: [
+            { title: "딸과 함께 야간 잠입으로 보물을 털어온다", desc: "골드 +240G · 무력+12 · 업보+10", fn: () => { S.gold += 240; S.stats.combat += 12; S.stats.sin += 10; addLog("🦇 비밀 창고 잠입 대성공! +240G · 무력+12 · 업보+10"); } },
+            { title: "왕국 기사단에 익명으로 제보해 공을 돌린다", desc: "명성+20 · 도덕+12 · 골드+90G", fn: () => { S.fame += 20; S.stats.moral += 12; S.gold += 90; addLog("⚖️ 익명 제보 포상! 명성+20 · 도덕+12 · +90G"); } },
+          ],
+        });
+      } else if (S.parentJob === "saint_healer") {
+        parentEvents.push({
+          tag: "✝️ 전장의 성직자 전용 이벤트",
+          title: "🕊️ 성도 아르센 대주교의 축복 방문",
+          desc: `1차 구마족 대침공 당시 수많은 병사를 살려낸 당신의 공로를 기려, 대주교가 직접 집을 찾아와 ${S.name}에게 축복을 내립니다.`,
+          choices: [
+            { title: "경건하게 성광의 축복 기도를 올린다", desc: "신앙+22 · 도덕+16 · 업보-15 · 스트레스-15", fn: () => { S.stats.faith += 22; S.stats.moral += 16; S.stats.sin = Math.max(0, S.stats.sin - 15); S.stress = Math.max(0, S.stress - 15); addLog("✝️ 대주교의 성광 축복! 신앙+22 · 도덕+16 · 업보-15"); } },
+            { title: "성당의 희귀 의학서와 약초를 선물받는다", desc: "지력+15 · 감수성+15 · 골드+110G", fn: () => { S.stats.intel += 15; S.stats.art += 15; S.gold += 110; addLog("🌿 성당 의학서 기증! 지력+15 · 감수성+15 · +110G"); } },
+          ],
+        });
+      }
+
+      // 3) Parent Trait-specific event
+      if (S.parentTrait === "strict") {
+        parentEvents.push({
+          tag: "🔥 스파르타 교관 전용 이벤트",
+          title: "💦 야간 특훈 중 눈시울을 붉힌 딸",
+          desc: `빡빡한 스파르타 교육 끝에 ${S.name}가 검을 놓치고 주저앉았습니다. "${call}... 저도 열심히 하고 있는데, 조금만 쉬면 안 될까요?"`,
+          choices: [
+            { title: "따뜻하게 안아 주며 오늘 밤은 푹 쉬게 한다", desc: "신뢰+12 · 스트레스-25 · 감수성+10", fn: () => { S.bond = Math.min(100, S.bond + 12); S.stress = Math.max(0, S.stress - 25); S.stats.art += 10; addLog("💗 스파르타 교관의 따뜻한 휴식! 신뢰+12 · 스트레스-25"); } },
+            { title: "구마족은 봐주지 않는다며 끝까지 버티게 한다", desc: "무력+15 · 마력+15 · 체력+12 · 스트레스+12", fn: () => { S.stats.combat += 15; S.stats.magic += 15; S.stats.str += 12; S.stress = Math.min(100, S.stress + 12); addLog("🔥 혹독한 한계 돌파 특훈! 무력+15 · 마력+15 · 체력+12"); } },
+          ],
+        });
+      } else if (S.parentTrait === "warm") {
+        parentEvents.push({
+          tag: "💗 딸바보 영웅 전용 이벤트",
+          title: "🍱 딸이 몰래 차린 첫 수제 저녁상",
+          desc: `"${call}께서 맨날 저만 챙겨주시니까, 오늘은 제가 직접 요리했어요!" 조금 탔지만 정성이 가득한 스튜입니다.`,
+          choices: [
+            { title: "세상에서 제일 맛있다며 한 그릇 뚝딱 비운다", desc: "신뢰+14 · 매력+12 · 스트레스-20", fn: () => { S.bond = Math.min(100, S.bond + 14); S.stats.charm += 12; S.stress = Math.max(0, S.stress - 20); addLog("🍱 딸의 수제 스튜에 감동! 신뢰+14 · 매력+12 · 스트레스-20"); } },
+            { title: "함께 부엌에서 디저트까지 마저 만든다", desc: "감수성+16 · 기품+10 · 신뢰+10", fn: () => { S.stats.art += 16; S.stats.grace += 10; S.bond = Math.min(100, S.bond + 10); addLog("🍰 함께 만든 디저트! 감수성+16 · 기품+10 · 신뢰+10"); } },
+          ],
+        });
+      } else if (S.parentTrait === "scarred") {
+        parentEvents.push({
+          tag: "🩸 전쟁의 상흔 전용 이벤트",
+          title: "🌙 구마족 침공의 악몽과 딸의 간호",
+          desc: `폭우가 치는 밤, 1차 구마족 대침공의 악몽에 식은땀을 흘리다 깨어나니 ${S.name}가 젖은 수건으로 당신의 이마를 닦아주고 있습니다. "${call}, 이제 제가 지켜드릴게요."`,
+          choices: [
+            { title: "딸의 손을 꼭 잡고 고맙다고 속삭인다", desc: "신뢰+15 · 도덕+14 · 스트레스-18", fn: () => { S.bond = Math.min(100, S.bond + 15); S.stats.moral += 14; S.stress = Math.max(0, S.stress - 18); addLog("🌙 악몽을 이겨낸 밤. 신뢰+15 · 도덕+14 · 스트레스-18"); } },
+            { title: "강해지겠다는 딸의 결의를 받아들여 비기를 전수한다", desc: "무력+18 · 마력+14 · 명성+15", fn: () => { S.stats.combat += 18; S.stats.magic += 14; S.fame += 15; addLog("⚔️ 구국 영웅의 비기 전수! 무력+18 · 마력+14 · 명성+15"); } },
+          ],
+        });
+      } else if (S.parentTrait === "wealthy") {
+        parentEvents.push({
+          tag: "🪙 왕실 연금 전용 이벤트",
+          title: "📜 왕실 재무관의 영웅 자녀 장학 후원",
+          desc: `왕실 연금 관리관이 구국 영웅의 딸을 위해 특별 장학금 또는 명문가 가정교사 초빙 중 하나를 제안했습니다.`,
+          choices: [
+            { title: "특별 장학금을 현금으로 수령한다", desc: "골드 +220G · 명성+10", fn: () => { S.gold += 220; S.fame += 10; addLog("🪙 왕실 특별 장학금 수령! +220G · 명성+10"); } },
+            { title: "왕립 아카데미 최고급 가정교사를 초빙한다", desc: "지력+18 · 기품+16 · 매력+10", fn: () => { S.stats.intel += 18; S.stats.grace += 16; S.stats.charm += 10; addLog("👑 왕립 가정교사 특강! 지력+18 · 기품+16 · 매력+10"); } },
+          ],
+        });
+      } else if (S.parentTrait === "cursed_blood") {
+        parentEvents.push({
+          tag: "😈 구마족의 저주 각인 전용 이벤트",
+          title: "🌑 어둠 속 구마족 잔당의 속삭임",
+          desc: `당신에게 각인된 1차 구마족의 저주 냄새를 맡고 숨어든 잔당 암살자가 ${S.name}에게 검은 마석을 건네며 시험합니다.`,
+          choices: [
+            { title: "검은 마석의 힘을 두려워하지 않고 흡수한다", desc: "마력+25 · 무력+15 · 업보+22", fn: () => { S.stats.magic += 25; S.stats.combat += 15; S.stats.sin += 22; addLog("😈 구마족 마석 흡수! 마력+25 · 무력+15 · 업보+22"); } },
+            { title: "부모와 합공해 잔당 암살자를 정화한다", desc: "명성+25 · 신앙+15 · 업보-12 · 무력+12", fn: () => { S.fame += 25; S.stats.faith += 15; S.stats.sin = Math.max(0, S.stats.sin - 12); S.stats.combat += 12; addLog("⚔️ 구마족 잔당 격퇴! 명성+25 · 신앙+15 · 업보-12"); } },
+          ],
+        });
+      } else if (S.parentTrait === "charisma") {
+        parentEvents.push({
+          tag: "🌟 대륙의 전설 전용 이벤트",
+          title: "🎻 궁정 음유시인의 영웅담 취재",
+          desc: `대륙 최고의 음유시인이 "1차 구마족을 막은 전설의 영웅과 그 딸"을 주제로 서사시를 짓고 싶다며 인터뷰를 청합니다.`,
+          choices: [
+            { title: "딸의 멋진 모습을 대륙 전역에 자랑한다", desc: "명성+30 · 매력+16 · 기품+14", fn: () => { S.fame += 30; S.stats.charm += 16; S.stats.grace += 14; addLog("🌟 대륙 전역에 울려 퍼진 영웅담! 명성+30 · 매력+16 · 기품+14"); } },
+            { title: "음유시인에게 딸의 노래와 악기를 봐달라고 부탁한다", desc: "감수성+22 · 매력+12 · 스트레스-12", fn: () => { S.stats.art += 22; S.stats.charm += 12; S.stress = Math.max(0, S.stress - 12); addLog("🎵 궁정 음유시인의 즉석 레슨! 감수성+22 · 매력+12"); } },
+          ],
+        });
+      }
+
+      const pool = Math.random() < 0.65 && parentEvents.length ? parentEvents : generalEvents;
+      const ev = pool[Math.floor(Math.random() * pool.length)];
+      const pick = await openModal(ev.tag || "✨ 돌발 월간 이벤트", ev.title, ev.desc, ev.choices);
       pick.fn();
     }
 
@@ -767,13 +1085,15 @@
       const periodNames = ["초순", "중순", "하순"];
       for (let i = 0; i < 3; i++) {
         const act = slots[i];
-        if (act.cost < 0 && S.gold + act.cost < 0) {
+        const cat = getActCategory(act.id);
+        const adj = getActivityAdjusted(act);
+        if (adj.cost < 0 && S.gold + adj.cost < 0) {
           addLog(`💸 [${periodNames[i]}] 골드가 부족해 <b>${act.name}</b> 대신 집에서 쉬었습니다.`);
           S.stress = Math.max(0, S.stress - 15);
           continue;
         }
-        S.gold += act.cost || 0;
-        S.stress = Math.max(0, Math.min(100, S.stress + (act.stress || 0)));
+        S.gold += adj.cost;
+        S.stress = Math.max(0, Math.min(100, S.stress + adj.stress));
 
         if (act.diff) {
           await runAdventure(act);
@@ -782,11 +1102,21 @@
           const failChance = S.stress >= 85 ? 0.55 : S.stress >= 65 ? 0.2 : 0.05;
           const greatChance = S.stress <= 25 ? 0.28 : 0.12;
           const roll = Math.random();
-          const mult = roll < failChance ? 0.45 : roll > 1 - greatChance ? 1.45 : 1.0;
+          let mult = roll < failChance ? 0.45 : roll > 1 - greatChance ? 1.45 : 1.0;
           const tag = mult > 1 ? "🌟 대성공!" : mult < 1 ? "💦 피로 실패..." : "✅ 완료";
+
+          // Parent Job & Trait Growth Multipliers
+          if (S.parentJob === "vanguard" && act.id === "sword") mult *= 1.2;
+          if (S.parentJob === "archmage" && (act.id === "magic" || act.id === "craft")) mult *= 1.2;
+          if (S.parentJob === "commander" && (act.id === "etiquette" || act.id === "palace")) mult *= 1.25;
+          if (S.parentTrait === "strict" && cat === "edu") mult *= 1.25;
+
           if (act.eff) {
             Object.entries(act.eff).forEach(([k, v]) => {
-              S.stats[k] = Math.max(0, (S.stats[k] || 0) + Math.round(v * mult));
+              let statMult = mult;
+              if (v > 0 && S.parentTrait === "cursed_blood" && (k === "combat" || k === "magic")) statMult *= 1.2;
+              if (v > 0 && S.parentTrait === "charisma" && (k === "charm" || k === "grace")) statMult *= 1.2;
+              S.stats[k] = Math.max(0, (S.stats[k] || 0) + Math.round(v * (v > 0 ? statMult : 1)));
             });
           }
           addLog(`${tag} [${periodNames[i]}] <b>${act.name}</b> (${act.desc})`);
@@ -794,11 +1124,21 @@
         renderAll();
       }
 
+      // Monthly Parent Trait Passive Ticks
+      if (S.parentTrait === "wealthy") {
+        S.gold += 45;
+        addLog(`🪙 <b>[왕실 영웅 연금]</b> 1차 구마족 대침공 공훈 연금 <b>+45G</b>가 지급되었습니다!`);
+      }
+      if (S.parentTrait === "cursed_blood") {
+        S.stats.sin += 2;
+        addLog(`😈 <b>[구마족의 저주 각인]</b> 잔존한 어둠의 기운이 스며듭니다... (업보 +2)`);
+      }
+
       // Check Exhaustion / Illness
       if (S.stress >= 95) {
         S.stress = 50; S.gold = Math.max(0, S.gold - 80); S.bond = Math.max(0, S.bond - 6);
         addLog(`🤒 <b>과로로 쓰러졌습니다!</b> 치료비 -80G, 스트레스 50으로 회복.`);
-        document.getElementById("speechBox").textContent = `"콜록... 죄송해요 아버지, 조금 무리했나 봐요..."`;
+        document.getElementById("speechBox").textContent = `"콜록... 죄송해요 ${pCall()}, 조금 무리했나 봐요..."`;
       }
 
       // Harvest Festival in October!
@@ -830,13 +1170,15 @@
       }
       localStorage.removeItem(SAVE_KEY);
       renderAll();
+      const jDef = PARENT_JOBS[S.parentJob] || PARENT_JOBS.vanguard;
+      const tDef = PARENT_TRAITS[S.parentTrait] || PARENT_TRAITS.warm;
       await openModal(
         "👑 18세 성인식 — 엔딩 달성!",
         `${end.icon} 엔딩: [${end.title}]`,
-        `<div style="font-size:14px;color:var(--gold2);margin-bottom:8px"><b>${S.name}</b>는 8년의 세월 끝에 새로운 길을 걸어갔습니다.</div>
+        `<div style="font-size:14px;color:var(--gold2);margin-bottom:8px">1차 구마족 대침공의 영웅 <b>${pCall()}(${jDef.name} · ${tDef.name})</b> 밑에서 자란 <b>${S.name}</b>는 8년의 세월 끝에 새로운 길을 걸어갔습니다.</div>
          ${end.desc}<br/><br/>
          <small style="color:var(--muted)">최종 명성: ${S.fame} · 수확제 우승: ${S.festWins}회 · 무사수행: ${S.adventures}회 · 엔딩 도감 ${unlocked.length}/${ENDINGS.length} 해금!</small>`,
-        [{ title: "✨ 새로운 딸 양육 시작하기", desc: "다른 루트로 20종 엔딩을 수집해 보세요!" }]
+        [{ title: "✨ 새로운 딸 양육 시작하기", desc: `다른 부모 조합으로 ${ENDINGS.length}종 엔딩을 수집해 보세요!` }]
       );
       document.getElementById("startOverlay").classList.add("show");
     }
@@ -901,7 +1243,12 @@
 
     // Start / Continue / New Game
     document.getElementById("btnConfirmStart").onclick = () => {
-      startNewGame(document.getElementById("inpDaughterName").value.trim() || "아리아", document.getElementById("selFatherJob").value);
+      startNewGame(
+        document.getElementById("inpDaughterName").value.trim() || "아리아",
+        document.getElementById("selParentGender").value,
+        document.getElementById("selParentJob").value,
+        document.getElementById("selParentTrait").value
+      );
     };
     document.getElementById("btnNewGame").onclick = () => document.getElementById("startOverlay").classList.add("show");
 
@@ -910,7 +1257,12 @@
       const btnCont = document.getElementById("btnContinueSave");
       btnCont.style.display = "inline-block";
       btnCont.onclick = () => {
-        S = saved;
+        S = {
+          ...saved,
+          parentGender: saved.parentGender === "mother" ? "mother" : "father",
+          parentJob: PARENT_JOBS[saved.parentJob] ? saved.parentJob : "vanguard",
+          parentTrait: PARENT_TRAITS[saved.parentTrait] ? saved.parentTrait : "warm",
+        };
         document.getElementById("startOverlay").classList.remove("show");
         addLog(`📂 저장된 <b>${S.name}</b>의 양육 기록을 불러왔습니다!`);
         renderAll();
