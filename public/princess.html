@@ -335,7 +335,7 @@
     .adv-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; align-items: start; }
     @media (max-width: 820px) { .adv-layout { grid-template-columns: 1fr; } }
     .adv-grid {
-      display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px;
+      display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px;
       background: #0c0912; padding: 6px; border-radius: 10px; border: 1.5px solid var(--gold);
     }
     .adv-tile {
@@ -438,7 +438,15 @@
         </div>
         <div class="status-strip">
           <span id="condBadge" style="font-weight:800;color:#4ade80">상태: 건강함</span>
-          <span style="color:#fca5a5">매월 생활비 -45G</span>
+          <span id="dietCostBadge" style="color:#fca5a5">매월 생활비 -45G</span>
+        </div>
+        <div style="margin-top:7px">
+          <select id="selDiet" style="width:100%;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:rgba(15,10,22,0.92);color:var(--gold2);font-size:11.5px;font-weight:700">
+            <option value="normal">식단 방침: 균형 가정식 (-45G/월)</option>
+            <option value="frugal">식단 방침: 검소한 절약 (-20G · 스트레스+6·체력-2)</option>
+            <option value="royal">식단 방침: 영웅 특선식 (-85G · 스트레스-10·체력+5·매력+3)</option>
+            <option value="diet">식단 방침: 귀족 미용식 (-55G · 매력+6·기품+4·체력-4)</option>
+          </select>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
           <button class="btn rose" id="btnTalk"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>대화하기 (월1회)</button>
@@ -638,8 +646,10 @@
             <div class="bar-row"><span id="advHeroName">아리아</span><span id="advHpTxt" style="color:#4ade80">HP 100/100</span></div>
             <div class="bar-track" style="margin-bottom:6px"><div class="bar-fill" id="advHpFill" style="width:100%;background:#4ade80"></div></div>
             <div class="bar-row"><span style="color:#7dd3fc">마력 (MP)</span><span id="advMpTxt" style="color:#7dd3fc">MP 60/60</span></div>
-            <div class="bar-track"><div class="bar-fill" id="advMpFill" style="width:100%;background:#38bdf8"></div></div>
-            <div id="advStatSummary" style="font-size:11px;color:var(--muted);margin-top:6px">공격 20 · 마법 20 · 방어 10 · 매력 25</div>
+            <div class="bar-track" style="margin-bottom:6px"><div class="bar-fill" id="advMpFill" style="width:100%;background:#38bdf8"></div></div>
+            <div class="bar-row"><span style="color:#fde047">영웅 비기 (SP)</span><span id="advSpTxt" style="color:#fde047">0%</span></div>
+            <div class="bar-track"><div class="bar-fill" id="advSpFill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#fde047)"></div></div>
+            <div id="advStatSummary" style="font-size:11px;color:var(--muted);margin-top:6px">공격 20 · 마법 20 · 방어 10 · 물약 2 · 화염병 1</div>
           </div>
           <div class="battle-box" id="advBattleBox" style="display:none;border-color:#ef4444">
             <div class="battle-enemy-head">
@@ -655,8 +665,12 @@
             </div>
             <div class="battle-cmds">
               <button class="btn primary" id="cmdAttack">검술 공격</button>
-              <button class="btn" id="cmdMagic" style="border-color:#6366f1;color:#c7d2fe">마법 영창 (MP 15)</button>
-              <button class="btn" id="cmdDefend">방어 & 집중</button>
+              <button class="btn" id="cmdHeavy" style="border-color:#f97316;color:#fed7aa">회심 강타 (MP 10)</button>
+              <button class="btn" id="cmdMagic" style="border-color:#6366f1;color:#c7d2fe">별빛 마법 (MP 15)</button>
+              <button class="btn" id="cmdUlt" style="border-color:#facc15;color:#fef08a;background:linear-gradient(180deg,#713f12,#422006)" disabled>영웅 비기 (SP 100%)</button>
+              <button class="btn" id="cmdDefend">방어 & 회복</button>
+              <button class="btn" id="cmdPotion" style="border-color:#4ade80;color:#bbf7d0">치유 물약 (2)</button>
+              <button class="btn" id="cmdBomb" style="border-color:#ef4444;color:#fecaca">화염병 투척 (1)</button>
               <button class="btn rose" id="cmdTalk">설득 / 도주</button>
             </div>
           </div>
@@ -802,30 +816,41 @@
 
     const ACTIVITIES = {
       edu: [
-        { id: "sword",  ic: "crossed-swords", name: "검술 도장",   cost: -55, stress: 11, eff: { combat: 13, str: 8, grace: -2 }, desc: "무력+13 · 체력+8" },
-        { id: "magic",  ic: "spell-book",     name: "마법 학원",   cost: -65, stress: 12, eff: { magic: 14, intel: 9 }, desc: "마력+14 · 지력+9" },
-        { id: "etiquette", ic: "tiara",       name: "예절·제왕학", cost: -70, stress: 10, eff: { grace: 13, charm: 7, intel: 6 }, desc: "기품+13 · 매력+7 · 지력+6" },
-        { id: "theo",   ic: "holy-grail",     name: "신학·치유",   cost: -50, stress: 8,  eff: { faith: 14, moral: 10, sin: -6 }, desc: "신앙+14 · 도덕+10 · 업보-6" },
-        { id: "art",    ic: "harp",           name: "예술·음악",   cost: -55, stress: 7,  eff: { art: 15, charm: 8, grace: 5 }, desc: "감수성+15 · 매력+8 · 기품+5" },
-        { id: "craft",  ic: "anvil-impact",   name: "칸돌 공학",   cost: -60, stress: 10, eff: { intel: 11, str: 9, combat: 5 }, desc: "지력+11 · 체력+9 · 무력+5" },
+        { id: "sword",     ic: "crossed-swords", name: "검술 도장",   cost: -55, stress: 11, eff: { combat: 13, str: 8, grace: -2 }, desc: "무력+13 · 체력+8" },
+        { id: "magic",     ic: "spell-book",     name: "마법 학원",   cost: -65, stress: 12, eff: { magic: 14, intel: 9 }, desc: "마력+14 · 지력+9" },
+        { id: "etiquette", ic: "tiara",          name: "예절·제왕학", cost: -70, stress: 10, eff: { grace: 13, charm: 7, intel: 6 }, desc: "기품+13 · 매력+7 · 지력+6" },
+        { id: "theo",      ic: "holy-grail",     name: "신학·치유",   cost: -50, stress: 8,  eff: { faith: 14, moral: 10, sin: -6 }, desc: "신앙+14 · 도덕+10 · 업보-6" },
+        { id: "art",       ic: "harp",           name: "예술·음악",   cost: -55, stress: 7,  eff: { art: 15, charm: 8, grace: 5 }, desc: "감수성+15 · 매력+8 · 기품+5" },
+        { id: "craft",     ic: "anvil-impact",   name: "칸돌 공학",   cost: -60, stress: 10, eff: { intel: 11, str: 9, combat: 5 }, desc: "지력+11 · 체력+9 · 무력+5" },
+        { id: "strategy",  ic: "open-book",      name: "전술·병법학", cost: -75, stress: 12, eff: { intel: 12, combat: 9, grace: 6 }, desc: "지력+12 · 무력+9 · 기품+6" },
+        { id: "alchemy",   ic: "potion-ball",    name: "연금·약초학", cost: -65, stress: 10, eff: { intel: 11, magic: 9, art: 6 }, desc: "지력+11 · 마력+9 · 감수성+6" },
+        { id: "dance",     ic: "rose",           name: "궁정 무용",   cost: -60, stress: 9,  eff: { charm: 14, str: 8, grace: 7 }, desc: "매력+14 · 체력+8 · 기품+7" },
+        { id: "dark_arts", ic: "devil-mask",     name: "금단 심연학", cost: -85, stress: 16, eff: { magic: 19, combat: 9, sin: 12, moral: -8 }, desc: "마력+19 · 무력+9 · 업보+12 (위험!)" },
       ],
       job: [
-        { id: "inn",    ic: "beer-stein",     name: "여관 서빙",   cost: 55,  stress: 10, eff: { str: 5, charm: 5, grace: -1 }, desc: "+55G · 체력+5 · 매력+5" },
-        { id: "church", ic: "church",         name: "성당 봉사",   cost: 35,  stress: 7,  eff: { faith: 8, moral: 8, sin: -5 }, desc: "+35G · 신앙+8 · 도덕+8" },
-        { id: "farm",   ic: "wheat",          name: "농장 일손",   cost: 65,  stress: 12, eff: { str: 10, grace: -2 }, desc: "+65G · 체력+10 · 기품-2" },
-        { id: "trade",  ic: "scroll-unfurled",name: "상단 회계",   cost: 75,  stress: 12, eff: { intel: 7, charm: 4, moral: -2 }, desc: "+75G · 지력+7 · 매력+4" },
-        { id: "merc",   ic: "shield",         name: "용병 의뢰",   cost: 105, stress: 16, eff: { combat: 8, str: 5, sin: 4, grace: -3 }, desc: "+105G · 무력+8 · 업보+4" },
-        { id: "palace", ic: "castle",         name: "왕궁 시녀",   cost: 85,  stress: 13, eff: { grace: 8, charm: 6, moral: 3 }, desc: "+85G · 기품+8 · 매력+6", req: (s) => s.grace >= 60 },
+        { id: "inn",       ic: "beer-stein",     name: "여관 서빙",   cost: 55,  stress: 10, eff: { str: 5, charm: 5, grace: -1 }, desc: "+55G · 체력+5 · 매력+5" },
+        { id: "church",    ic: "church",         name: "성당 봉사",   cost: 35,  stress: 7,  eff: { faith: 8, moral: 8, sin: -5 }, desc: "+35G · 신앙+8 · 도덕+8" },
+        { id: "farm",      ic: "wheat",          name: "농장 일손",   cost: 65,  stress: 12, eff: { str: 10, grace: -2 }, desc: "+65G · 체력+10 · 기품-2" },
+        { id: "trade",     ic: "scroll-unfurled",name: "상단 회계",   cost: 75,  stress: 12, eff: { intel: 7, charm: 4, moral: -2 }, desc: "+75G · 지력+7 · 매력+4" },
+        { id: "healer",    ic: "holy-symbol",    name: "야전 의무소", cost: 80,  stress: 11, eff: { faith: 9, moral: 9, art: 5 }, desc: "+80G · 신앙+9 · 도덕+9" },
+        { id: "merc",      ic: "shield",         name: "용병 의뢰",   cost: 105, stress: 16, eff: { combat: 8, str: 5, sin: 4, grace: -3 }, desc: "+105G · 무력+8 · 업보+4" },
+        { id: "palace",    ic: "castle",         name: "왕궁 시녀",   cost: 90,  stress: 13, eff: { grace: 8, charm: 6, moral: 3 }, desc: "+90G · 기품+8 · 매력+6", req: (s) => s.grace >= 60, reqTxt: "기품 60 이상 필요" },
+        { id: "tutor",     ic: "book-cover",     name: "귀족 가정교사", cost: 110, stress: 13, eff: { intel: 9, grace: 6 }, desc: "+110G · 지력+9 · 기품+6", req: (s) => s.intel >= 70, reqTxt: "지력 70 이상 필요" },
+        { id: "bartender", ic: "dagger-rose",    name: "뒷골목 주점", cost: 140, stress: 16, eff: { charm: 10, sin: 8, moral: -5 }, desc: "+140G · 매력+10 · 업보+8" },
+        { id: "smuggle",   ic: "hooded-figure",  name: "암시장 밀수", cost: 185, stress: 19, eff: { combat: 6, sin: 15, moral: -10 }, desc: "+185G · 무력+6 · 업보+15 (위험!)" },
       ],
       rest: [
-        { id: "home",   ic: "campfire",       name: "집에서 휴식", cost: 0,   stress: -24, eff: { str: 2 }, desc: "무료 · 스트레스 -24" },
-        { id: "forest", ic: "pine-tree",      name: "실바렌 피크닉", cost: -45, stress: -38, eff: { art: 5, faith: 4, charm: 3 }, desc: "스트레스 -38 · 감수성+5" },
-        { id: "beach",  ic: "island",         name: "해안 바캉스", cost: -110, stress: -60, eff: { charm: 8, grace: 5, str: 4 }, desc: "스트레스 -60 · 매력+8 · 기품+5" },
+        { id: "home",          ic: "campfire",   name: "집에서 휴식",     cost: 0,    stress: -24, eff: { str: 2 }, desc: "무료 · 스트레스 -24" },
+        { id: "festival_walk", ic: "star-formation", name: "야시장 나들이", cost: -30,  stress: -32, eff: { art: 7, charm: 4 }, desc: "스트레스 -32 · 감수성+7 · 매력+4" },
+        { id: "forest",        ic: "pine-tree",  name: "실바렌 피크닉",   cost: -45,  stress: -38, eff: { art: 5, faith: 4, charm: 3 }, desc: "봄 실행 시 레어 CG! · 스트레스 -38" },
+        { id: "hotspring",     ic: "fire-bowl",  name: "북부 설원 온천",  cost: -85,  stress: -52, eff: { str: 8, charm: 6 }, desc: "스트레스 -52 · 체력+8 · 매력+6" },
+        { id: "beach",         ic: "island",     name: "해안 바캉스",     cost: -110, stress: -60, eff: { charm: 8, grace: 5, str: 4 }, desc: "여름 실행 시 레어 CG! · 스트레스 -60" },
       ],
       adv: [
-        { id: "adv_forest", ic: "pine-tree",    name: "동부 요정의 숲", cost: -20, stress: 14, diff: 1, desc: "초급 무사수행 · 전투/보물/요정 조우!" },
-        { id: "adv_ruins",  ic: "castle-ruins", name: "북부 고대 유적", cost: -40, stress: 18, diff: 2, desc: "중급 무사수행 · 고대 유물 & 강적 전투!" },
-        { id: "adv_abyss",  ic: "flame",        name: "심연의 관문",   cost: -60, stress: 22, diff: 3, desc: "상급 무사수행 · 마족 조우 · 업보/명성 폭증!" },
+        { id: "adv_forest", ic: "pine-tree",    name: "동부 요정의 숲", cost: -20, stress: 14, diff: 1, desc: "초급 25일 탐험 · 보물/요정/미노타우로스!" },
+        { id: "adv_ruins",  ic: "castle-ruins", name: "북부 고대 유적", cost: -40, stress: 18, diff: 2, desc: "중급 25일 탐험 · 함정/제단/심연 수호자!" },
+        { id: "adv_abyss",  ic: "flame",        name: "심연의 관문",   cost: -60, stress: 22, diff: 3, desc: "상급 25일 탐험 · 구마족 잔당 대장군!" },
+        { id: "adv_dragon", ic: "dragon-head",  name: "용의 협곡",     cost: -90, stress: 26, diff: 4, desc: "전설 25일 탐험 · 고대 화염룡 보스 & 대보물!" },
       ],
     };
 
@@ -835,6 +860,8 @@
       { id: "robe_star",  ic: "robe",        type: "outfit", name: "별빛 대마도 로브", price: 280, bonus: { magic: 30, intel: 20 }, desc: "착용 시 마력+30 · 지력+20" },
       { id: "cloak_dark", ic: "cloak",       type: "outfit", name: "그림자 암살 망토", price: 260, bonus: { combat: 20, sin: 15, charm: 15 }, desc: "착용 시 무력+20 · 매력+15 · 업보+15" },
       { id: "gown_royal", ic: "crown",       type: "outfit", name: "아르카디아 황실 예복", price: 520, bonus: { grace: 55, charm: 45, moral: 20 }, desc: "착용 시 기품+55 · 매력+45 · 도덕+20" },
+      { id: "wpn_blade",  ic: "broadsword",  type: "consumable", name: "강철 영웅 장검", price: 190, eff: { combat: 28, str: 10 }, desc: "영구 무력+28 · 체력+10 (무사수행 화력↑)" },
+      { id: "wpn_staff",  ic: "crystal-wand",type: "consumable", name: "별빛 대마도 지팡이", price: 190, eff: { magic: 28, intel: 12 }, desc: "영구 마력+28 · 지력+12 (마법 화력↑)" },
       { id: "book_tact",  ic: "book-cover",  type: "consumable", name: "제왕학 고서", price: 140, eff: { intel: 22, grace: 15 }, desc: "즉시 지력+22 · 기품+15" },
       { id: "elixir_str", ic: "vial",        type: "consumable", name: "용의 비약", price: 160, eff: { combat: 20, magic: 20, str: 15 }, desc: "즉시 무력+20 · 마력+20 · 체력+15" },
       { id: "holy_water", ic: "holy-grail",  type: "consumable", name: "여명의 성수", price: 130, eff: { faith: 25, moral: 20, sin: -25 }, desc: "즉시 신앙+25 · 도덕+20 · 업보-25" },
@@ -1024,6 +1051,13 @@
 
       document.getElementById("btnTalk").disabled = S.talkedThisMonth || isRunningMonth;
       document.getElementById("btnGift").disabled = S.gold < 30 || isRunningMonth;
+      const selDietEl = document.getElementById("selDiet");
+      if (selDietEl) {
+        selDietEl.value = S.diet || "normal";
+        const costMap = { normal: 45, frugal: 20, royal: 85, diet: 55 };
+        const dBadge = document.getElementById("dietCostBadge");
+        if (dBadge) dBadge.textContent = `매월 생활비 -${costMap[selDietEl.value] || 45}G`;
+      }
 
       // Parent Hero Profile Box
       const jDef = PARENT_JOBS[S.parentJob] || PARENT_JOBS.vanguard;
@@ -1086,7 +1120,7 @@
               <span>${gi(a.ic || "star-formation", "var(--gold)")}${a.name}</span>
               <span class="act-cost" style="color:${adj.cost < 0 ? "#fca5a5" : adj.cost > 0 ? "#4ade80" : "#94a3b8"}">${adj.cost === 0 ? "무료" : `${adj.cost > 0 ? "+" : ""}${adj.cost}G`}</span>
             </div>
-            <div class="act-eff">${locked ? "🔒 기품 60 이상 필요" : a.desc}</div>
+            <div class="act-eff">${locked ? `🔒 ${a.reqTxt || "조건 미달"}` : a.desc}</div>
             <div style="font-size:10px;color:${adj.stress < 0 ? "#38bdf8" : "#fda4af"}">스트레스 ${adj.stress > 0 ? `+${adj.stress}` : adj.stress}</div>
           </button>
         `;
@@ -1117,24 +1151,60 @@
       slots = [...lastSlots]; renderSlots();
     };
 
-    document.getElementById("btnTalk").onclick = () => {
+    document.getElementById("selDiet").onchange = (e) => {
+      if (!S) return;
+      S.diet = e.target.value;
+      const costMap = { normal: 45, frugal: 20, royal: 85, diet: 55 };
+      const b = document.getElementById("dietCostBadge");
+      if (b) b.textContent = `매월 생활비 -${costMap[S.diet] || 45}G`;
+      saveGame();
+    };
+
+    document.getElementById("btnTalk").onclick = async () => {
       if (!S || S.talkedThisMonth) return;
-      S.talkedThisMonth = true;
-      const bondGain = S.parentTrait === "warm" ? 10 : 5;
-      let stressDrop = 8;
-      if (S.parentJob === "saint_healer") stressDrop = Math.round(stressDrop * 1.35);
-      if (S.parentTrait === "warm") stressDrop = Math.round(stressDrop * 1.25);
-      S.bond = Math.min(100, S.bond + bondGain);
-      S.stress = Math.max(0, S.stress - stressDrop);
       const call = pCall();
-      const lines = [
-        `"${call}, 저 요즘 실력이 조금씩 늘고 있는 것 같아요! 더 열심히 할게요!"`,
-        `"오늘 저녁은 제가 스튜를 끓여드릴까요? ${call}께서 좋아하시는 허브를 듬뿍 넣을게요!"`,
-        `"${call}께서 1차 구마족 대침공을 막아내셨던 이야기 또 들려주세요. 저도 멋진 어른이 되고 싶어요!"`,
-        `"${call}와(과) 함께 보내는 시간이 제일 좋아요. 걱정 마세요, 저 튼튼하답니다!"`,
-      ];
-      document.getElementById("speechBox").textContent = lines[Math.floor(Math.random() * lines.length)];
-      addLog(`💬 <b>${S.name}</b>와 다정히 대화했습니다. (신뢰 +${bondGain} · 스트레스 -${stressDrop})`);
+      const pick = await openModal(
+        "💬 딸과의 대화 (월 1회)",
+        `${S.name}와(과) 어떤 이야기를 나눌까요?`,
+        `대화 방식에 따라 신뢰도, 스트레스, 업보, 능력치에 서로 다른 영향이 생깁니다.`,
+        [
+          { id: "praise", title: "다정히 칭찬하고 격려하기", desc: "신뢰도 대폭 상승 · 스트레스 해소" },
+          { id: "scold",  title: "엄격하게 훈계·예절 지도하기", desc: "업보 -10 · 도덕 +8 · 스트레스 +6 · 신뢰 -2" },
+          { id: "money",  title: "용돈 50G 쥐여주며 기분 전환", desc: "-50G · 스트레스 -24 · 신뢰 +8" },
+          { id: "war",    title: "1차 구마족 대침공 무용담 들려주기", desc: "무력 +5 · 마력 +5 · 명성 +6 · 신뢰 +4" },
+        ]
+      );
+      S.talkedThisMonth = true;
+      const warmMult = S.parentTrait === "warm" ? 2 : 1;
+      let stressDrop = S.parentJob === "saint_healer" ? 12 : 8;
+      if (S.parentTrait === "warm") stressDrop = Math.round(stressDrop * 1.25);
+
+      if (pick.id === "praise") {
+        const bg = 6 * warmMult;
+        S.bond = Math.min(100, S.bond + bg); S.stress = Math.max(0, S.stress - stressDrop);
+        document.getElementById("speechBox").textContent = `"${call}, 그렇게 말씀해 주시니 정말 힘이 나요! 더 열심히 할게요!"`;
+        addLog(`💬 <b>[다정한 격려]</b> 신뢰 +${bg} · 스트레스 -${stressDrop}`);
+      } else if (pick.id === "scold") {
+        S.stats.sin = Math.max(0, S.stats.sin - 10); S.stats.moral += 8;
+        S.stress = Math.min(100, S.stress + 6); S.bond = Math.max(0, S.bond - 2);
+        document.getElementById("speechBox").textContent = `"죄송해요 ${call}... 앞으로는 더 조심하고 바르게 행동할게요."`;
+        addLog(`💬 <b>[엄격한 훈계]</b> 업보 -10 · 도덕 +8 · 스트레스 +6`);
+      } else if (pick.id === "money") {
+        if (S.gold >= 50) {
+          S.gold -= 50; S.stress = Math.max(0, S.stress - 24); S.bond = Math.min(100, S.bond + 8 * warmMult);
+          document.getElementById("speechBox").textContent = `"우와, 용돈을 이렇게나?! ${call} 최고예요! 친구들이랑 맛있는 거 사 먹을게요!"`;
+          addLog(`💬 <b>[용돈 선물]</b> -50G · 스트레스 -24 · 신뢰 +${8 * warmMult}`);
+        } else {
+          S.talkedThisMonth = false;
+          showToast("용돈으로 줄 50G가 부족합니다!");
+          return;
+        }
+      } else {
+        S.stats.combat += 5; S.stats.magic += 5; S.fame += 6; S.bond = Math.min(100, S.bond + 4 * warmMult);
+        document.getElementById("speechBox").textContent = `"${call}께서 구마족 대침공을 막아내셨던 그날처럼, 저도 언젠가 모두를 지키고 싶어요!"`;
+        addLog(`💬 <b>[구마족 전쟁 무용담]</b> 무력 +5 · 마력 +5 · 명성 +6 · 신뢰 +${4 * warmMult}`);
+      }
+
       if (S.bond >= 85 && unlockCg("cg_stargaze")) {
         showToast("✨ [히든 레어 CG] 별빛 아래 부모와의 약속 해금!");
         addLog(`✨ <b>[히든 레어 CG 해금!]</b> 신뢰도 85 돌파 기념 일러스트가 추억 앨범에 등록되었습니다!`);
@@ -1181,7 +1251,7 @@
     }
 
     // =========================================================================
-    // INTERACTIVE 9x7 TILE-MAP RPG EXPLORATION & TURN-BASED COMBAT (무사수행)
+    // INTERACTIVE 11x9 25-DAY RPG EXPLORATION & TACTICAL TURN-BASED COMBAT
     // =========================================================================
     let advKeyHandler = null;
     function runAdventure(act) {
@@ -1189,32 +1259,41 @@
         S.adventures += 1;
         const st = effectiveStats();
         let powerMult = 1.0;
-        if (S.parentJob === "vanguard") powerMult *= 1.1;
+        if (S.parentJob === "vanguard") powerMult *= 1.12;
         if (S.parentJob === "shadow") powerMult *= 1.2;
         if (S.parentTrait === "scarred") powerMult *= 1.25;
         const fameMult = S.parentTrait === "scarred" ? 1.3 : 1.0;
-        const lootMult = S.parentJob === "shadow" ? 1.2 : 1.0;
+        const lootMult = S.parentJob === "shadow" ? 1.25 : 1.0;
         const growMult = S.parentJob === "vanguard" ? 1.2 : 1.0;
 
-        const maxHp = Math.round(90 + st.str * 1.15);
-        const maxMp = Math.round(40 + st.magic * 0.7 + st.intel * 0.4);
-        const atk = Math.round((16 + st.combat * 0.55 + st.str * 0.2) * powerMult);
-        const mag = Math.round((18 + st.magic * 0.65 + st.intel * 0.35) * powerMult);
-        const def = Math.round(5 + st.str * 0.16 + st.combat * 0.1);
+        const ultNames = {
+          vanguard: "성광 일섬",
+          archmage: "성운 붕괴",
+          commander: "왕국 총공격",
+          shadow: "그림자 암습",
+          saint_healer: "성광의 심판",
+        };
+        const ultName = ultNames[S.parentJob] || "구국 영웅의 비기";
 
-        const W = 9, H = 7;
+        const maxHp = Math.round(105 + st.str * 1.2);
+        const maxMp = Math.round(45 + st.magic * 0.75 + st.intel * 0.4);
+        const atk = Math.round((18 + st.combat * 0.58 + st.str * 0.22) * powerMult);
+        const mag = Math.round((20 + st.magic * 0.68 + st.intel * 0.36) * powerMult);
+        const def = Math.round(6 + st.str * 0.17 + st.combat * 0.11);
+
+        const W = 11, H = 9;
         const zoneTheme = act.diff === 1
-          ? { floor: "#1e3324", wall: "#112017", mobs: [{ name: "숲 고블린", ic: "goblin-head", hp: 62, atk: 15 }, { name: "야생 늑대", ic: "wolf-head", hp: 74, atk: 18 }, { name: "포자 슬라임", ic: "slime", hp: 58, atk: 14 }], boss: { name: "고대 숲의 미노타우로스", ic: "minotaur", hp: 145, atk: 27 } }
+          ? { floor: "#1e3324", wall: "#112017", mobs: [{ name: "숲 고블린", ic: "goblin-head", hp: 64, atk: 15 }, { name: "야생 늑대", ic: "wolf-head", hp: 78, atk: 18 }, { name: "포자 슬라임", ic: "slime", hp: 60, atk: 14 }], elite: { name: "고블린 주술장", ic: "evil-minion", hp: 112, atk: 23 }, boss: { name: "고대 숲의 미노타우로스", ic: "minotaur", hp: 165, atk: 29 } }
           : act.diff === 2
-          ? { floor: "#282338", wall: "#151120", mobs: [{ name: "유적 해골기사", ic: "horned-skull", hp: 115, atk: 26 }, { name: "저주받은 사신", ic: "grim-reaper", hp: 128, atk: 30 }, { name: "흑요석 골렘", ic: "golem-head", hp: 145, atk: 28 }], boss: { name: "고대 유적의 심연 수호자", ic: "oni", hp: 255, atk: 42 } }
-          : { floor: "#30171b", wall: "#1a0b0d", mobs: [{ name: "구마족 척후 임프", ic: "imp", hp: 165, atk: 38 }, { name: "심연의 망령", ic: "spectre", hp: 180, atk: 42 }, { name: "혈염 거미마수", ic: "spider-face", hp: 195, atk: 40 }], boss: { name: "1차 구마족 잔당 대장군", ic: "daemon-skull", hp: 390, atk: 58 } };
+          ? { floor: "#282338", wall: "#151120", mobs: [{ name: "유적 해골기사", ic: "horned-skull", hp: 118, atk: 26 }, { name: "저주받은 사신", ic: "grim-reaper", hp: 132, atk: 31 }, { name: "흑요석 골렘", ic: "golem-head", hp: 150, atk: 28 }], elite: { name: "고대 룬 골렘", ic: "golem-head", hp: 195, atk: 36 }, boss: { name: "고대 유적의 심연 수호자", ic: "oni", hp: 285, atk: 44 } }
+          : act.diff === 3
+          ? { floor: "#30171b", wall: "#1a0b0d", mobs: [{ name: "구마족 척후 임프", ic: "imp", hp: 170, atk: 38 }, { name: "심연의 망령", ic: "spectre", hp: 186, atk: 43 }, { name: "혈염 거미마수", ic: "spider-face", hp: 205, atk: 41 }], elite: { name: "심연의 혈기사", ic: "visored-helm", hp: 270, atk: 50 }, boss: { name: "1차 구마족 잔당 대장군", ic: "daemon-skull", hp: 420, atk: 60 } }
+          : { floor: "#3b1c12", wall: "#210e08", mobs: [{ name: "화염 와이번", ic: "bat-wing", hp: 230, atk: 50 }, { name: "용혈 기사", ic: "visored-helm", hp: 255, atk: 54 }, { name: "용암 거인", ic: "golem-head", hp: 280, atk: 52 }], elite: { name: "고대 용의 수호자", ic: "dragon-breath", hp: 360, atk: 64 }, boss: { name: "태고의 적염룡 이그니스", ic: "dragon-head", hp: 560, atk: 76 } };
 
-        // Generate 9x7 grid
         const grid = Array.from({ length: H }, () => Array.from({ length: W }, () => ({ type: "floor", seen: false })));
-        const px0 = 0, py0 = 3;
-        const bx = 8, by = 3;
-        // Place decorative obstacle walls (never blocking main corridor)
-        const wallCoords = [[2,1],[2,5],[4,0],[4,6],[6,1],[6,5],[3,3],[5,2]];
+        const px0 = 0, py0 = 4;
+        const bx = 10, by = 4;
+        const wallCoords = [[2,1],[2,7],[4,2],[4,6],[6,1],[6,7],[8,2],[8,6],[5,4],[3,4],[7,4],[1,2],[9,6]];
         wallCoords.forEach(([x, y]) => { if (Math.random() < 0.72) grid[y][x].type = "wall"; });
         grid[by][bx].type = "boss";
 
@@ -1227,18 +1306,21 @@
         }
         const pickCell = () => {
           if (!freeCells.length) return null;
-          const idx = Math.floor(Math.random() * freeCells.length);
-          return freeCells.splice(idx, 1)[0];
+          return freeCells.splice(Math.floor(Math.random() * freeCells.length), 1)[0];
         };
-        for (let i = 0; i < 4; i++) { const c = pickCell(); if (c) { grid[c[1]][c[0]].type = "mob"; grid[c[1]][c[0]].mob = { ...zoneTheme.mobs[i % zoneTheme.mobs.length] }; } }
-        for (let i = 0; i < 3; i++) { const c = pickCell(); if (c) grid[c[1]][c[0]].type = "chest"; }
-        const sp = pickCell(); if (sp) grid[sp[1]][sp[0]].type = "spring";
+        for (let i = 0; i < 6; i++) { const c = pickCell(); if (c) { grid[c[1]][c[0]].type = "mob"; grid[c[1]][c[0]].mob = { ...zoneTheme.mobs[i % zoneTheme.mobs.length] }; } }
+        for (let i = 0; i < 2; i++) { const c = pickCell(); if (c) { grid[c[1]][c[0]].type = "elite"; grid[c[1]][c[0]].mob = { ...zoneTheme.elite }; } }
+        for (let i = 0; i < 4; i++) { const c = pickCell(); if (c) grid[c[1]][c[0]].type = "chest"; }
+        for (let i = 0; i < 2; i++) { const c = pickCell(); if (c) grid[c[1]][c[0]].type = "spring"; }
+        for (let i = 0; i < 2; i++) { const c = pickCell(); if (c) grid[c[1]][c[0]].type = "trap"; }
         const sh = pickCell(); if (sh) grid[sh[1]][sh[0]].type = "shrine";
+        const mc = pickCell(); if (mc) grid[mc[1]][mc[0]].type = "merchant";
+        const fy = pickCell(); if (fy) grid[fy[1]][fy[0]].type = "fairy";
 
         const A = {
-          px: px0, py: py0, daysLeft: 10, hp: maxHp, maxHp, mp: maxMp, maxMp,
-          atk, mag, def, lootGold: 0, gainFame: 0, kills: 0, bossKilled: false,
-          inBattle: false, enemy: null, defending: false, ended: false,
+          px: px0, py: py0, daysLeft: 25, hp: maxHp, maxHp, mp: maxMp, maxMp, sp: 25,
+          atk, mag, def, potions: 2, bombs: 1, lootGold: 0, gainFame: 0, kills: 0, bossKilled: false,
+          inBattle: false, enemy: null, defending: false, ended: false, busyModal: false,
         };
 
         const advLogEl = document.getElementById("advLog");
@@ -1257,10 +1339,9 @@
         };
         reveal(A.px, A.py);
 
-        document.getElementById("advTitle").textContent = `무사수행 탐험 — ${act.name}`;
-        document.getElementById("advHeroName").textContent = `${S.name} (탐험대)`;
-        document.getElementById("advStatSummary").textContent = `공격 ${A.atk} · 마법 ${A.mag} · 방어 ${A.def} · 매력 ${st.charm}`;
-        logAdv(`🧭 <b>${act.name}</b>에 진입했습니다! 10일 동안 필드를 이동하며 보물과 보스를 공략하세요.`);
+        document.getElementById("advTitle").textContent = `무사수행 RPG — ${act.name} (25일 탐험)`;
+        document.getElementById("advHeroName").textContent = `${S.name} · 비기 [${ultName}]`;
+        logAdv(`🧭 <b>${act.name}</b>(11×9) 진입! 25일 동안 보물·제단·상인·정예를 거쳐 동쪽 끝 <b>지역 보스</b>를 토벌하세요!`);
 
         const finishExpedition = (reason) => {
           if (A.ended) return;
@@ -1285,6 +1366,9 @@
           document.getElementById("advHpFill").style.width = `${Math.max(0, (A.hp / A.maxHp) * 100)}%`;
           document.getElementById("advMpTxt").textContent = `MP ${Math.max(0, A.mp)}/${A.maxMp}`;
           document.getElementById("advMpFill").style.width = `${Math.max(0, (A.mp / A.maxMp) * 100)}%`;
+          document.getElementById("advSpTxt").textContent = `${Math.min(100, A.sp)}%`;
+          document.getElementById("advSpFill").style.width = `${Math.min(100, A.sp)}%`;
+          document.getElementById("advStatSummary").textContent = `공격 ${A.atk} · 마법 ${A.mag} · 방어 ${A.def} · 물약 ${A.potions} · 화염병 ${A.bombs}`;
 
           const avatarSrc = getAgeAndDate().age <= 12 ? "./ui/pm-girl-young.jpg" : getAgeAndDate().age <= 15 ? "./ui/pm-girl-teen.jpg" : "./ui/pm-girl-adult.jpg";
           let html = "";
@@ -1292,7 +1376,7 @@
             for (let x = 0; x < W; x++) {
               const cell = grid[y][x];
               const isPlayer = x === A.px && y === A.py;
-              const isAdj = !A.inBattle && (Math.abs(x - A.px) + Math.abs(y - A.py) === 1) && cell.type !== "wall";
+              const isAdj = !A.inBattle && !A.busyModal && (Math.abs(x - A.px) + Math.abs(y - A.py) === 1) && cell.type !== "wall";
               let cls = "adv-tile";
               let style = `background:${zoneTheme.floor}`;
               let inner = "";
@@ -1307,20 +1391,32 @@
                   cls += " player";
                   inner = `<img class="adv-avatar" src="${avatarSrc}" alt="딸" />`;
                 } else if (cell.type === "boss") {
-                  style = "background:rgba(153,27,27,0.68);border-color:#ef4444";
-                  inner = gi(zoneTheme.boss.ic, "#fca5a5", true);
+                  style = "background:rgba(153,27,27,0.74);border-color:#ef4444";
+                  inner = gi(zoneTheme.boss.ic, "#fca5a5");
+                } else if (cell.type === "elite") {
+                  style = "background:rgba(147,51,234,0.48);border-color:#c084fc";
+                  inner = gi(cell.mob.ic, "#e9d5ff");
                 } else if (cell.type === "mob") {
                   style = "background:rgba(124,45,18,0.45)";
-                  inner = gi(cell.mob.ic, "#fb923c", true);
+                  inner = gi(cell.mob.ic, "#fb923c");
                 } else if (cell.type === "chest") {
-                  style = "background:rgba(161,98,7,0.4)";
-                  inner = gi("chest", "#fde047", true);
+                  style = "background:rgba(161,98,7,0.42)";
+                  inner = gi("chest", "#fde047");
                 } else if (cell.type === "spring") {
                   style = "background:rgba(14,116,144,0.42)";
-                  inner = gi("campfire", "#5eead4", true);
+                  inner = gi("campfire", "#5eead4");
                 } else if (cell.type === "shrine") {
-                  style = "background:rgba(107,33,168,0.42)";
-                  inner = gi("star-formation", "#e879f9", true);
+                  style = "background:rgba(107,33,168,0.45)";
+                  inner = gi("holy-grail", "#f0abfc");
+                } else if (cell.type === "merchant") {
+                  style = "background:rgba(202,138,4,0.38)";
+                  inner = gi("coins", "#fde047");
+                } else if (cell.type === "fairy") {
+                  style = "background:rgba(219,39,119,0.36)";
+                  inner = gi("star-formation", "#fbcfe8");
+                } else if (cell.type === "trap") {
+                  style = "background:rgba(71,85,105,0.42)";
+                  inner = gi("skull-crossed-bones", "#94a3b8");
                 }
               }
               html += `<div class="${cls}" style="${style}" data-tx="${x}" data-ty="${y}">${inner}</div>`;
@@ -1337,41 +1433,71 @@
           const bBox = document.getElementById("advBattleBox");
           if (A.inBattle && A.enemy) {
             bBox.style.display = "block";
-            document.getElementById("advEnemyName").textContent = A.enemy.isBoss ? `[BOSS] ${A.enemy.name}` : A.enemy.name;
-            document.getElementById("advEnemyIntent").textContent = A.enemy.heavyNext ? "강공격 예고!" : "일반 공격";
+            const prefix = A.enemy.isBoss ? "[BOSS] " : A.enemy.isElite ? "[정예] " : "";
+            document.getElementById("advEnemyName").textContent = `${prefix}${A.enemy.name}`;
+            const intentTxt = A.enemy.stunned ? "기절! (행동불가)" : A.enemy.intent === "heavy" ? "강공격 예고! (방어추천)" : A.enemy.intent === "guard" ? "방어 태세 (마법유효!)" : "일반 공격";
+            document.getElementById("advEnemyIntent").textContent = intentTxt;
             document.getElementById("advEnemyHpTxt").textContent = `HP ${Math.max(0, A.enemy.hp)}/${A.enemy.maxHp}`;
             document.getElementById("advEnemyHpFill").style.width = `${Math.max(0, (A.enemy.hp / A.enemy.maxHp) * 100)}%`;
             document.getElementById("advEnemyPic").innerHTML = A.enemy.isBoss
               ? `<img src="./ui/ext-boss-portrait.jpg" style="width:100%;height:100%;object-fit:cover" alt="보스" />`
-              : `<span class="gi" style="width:36px;height:36px;margin:0;color:#fca5a5;--ic:url('./assets/icons/${A.enemy.ic}.svg')"></span>`;
+              : `<span class="gi" style="width:36px;height:36px;margin:0;color:${A.enemy.isElite ? "#e9d5ff" : "#fca5a5"};--ic:url('./assets/icons/${A.enemy.ic}.svg')"></span>`;
+            document.getElementById("cmdHeavy").disabled = A.mp < 10;
             document.getElementById("cmdMagic").disabled = A.mp < 15;
+            document.getElementById("cmdUlt").disabled = A.sp < 100;
+            document.getElementById("cmdUlt").textContent = A.sp >= 100 ? `★ ${ultName} 발동!` : `${ultName} (${A.sp}%)`;
+            document.getElementById("cmdPotion").disabled = A.potions <= 0;
+            document.getElementById("cmdPotion").textContent = `치유 물약 (${A.potions})`;
+            document.getElementById("cmdBomb").disabled = A.bombs <= 0;
+            document.getElementById("cmdBomb").textContent = `화염병 투척 (${A.bombs})`;
           } else {
             bBox.style.display = "none";
           }
         };
 
-        const startBattle = (mob, isBoss, cellX, cellY) => {
+        const rollIntent = () => {
+          const r = Math.random();
+          return r < 0.34 ? "heavy" : r < 0.56 ? "guard" : "normal";
+        };
+
+        const startBattle = (mob, isBoss, isElite, cellX, cellY) => {
           A.inBattle = true;
-          A.enemy = { ...mob, maxHp: mob.hp, isBoss, cellX, cellY, heavyNext: Math.random() < 0.35 };
-          logAdv(`⚔️ <b>${isBoss ? "[지역 보스] " : ""}${mob.name}</b>와(과) 교전 개시! 전술을 선택하세요.`);
+          A.enemy = { ...mob, maxHp: mob.hp, isBoss, isElite, cellX, cellY, intent: rollIntent(), stunned: false, guardUp: false };
+          logAdv(`⚔️ <b>${isBoss ? "[지역 보스] " : isElite ? "[정예 강적] " : ""}${mob.name}</b>와(과) 교전 개시!`);
           renderAdv();
         };
 
         const enemyTurn = () => {
           if (!A.inBattle || !A.enemy || A.enemy.hp <= 0) return;
-          const mult = A.enemy.heavyNext ? 1.45 : 1.0;
-          let rawDmg = Math.round(A.enemy.atk * mult * (0.88 + Math.random() * 0.24)) - A.def;
-          if (A.defending) rawDmg = Math.round(rawDmg * 0.4);
-          const dmg = Math.max(4, rawDmg);
-          A.hp = Math.max(0, A.hp - dmg);
+          if (A.enemy.stunned) {
+            A.enemy.stunned = false;
+            A.enemy.intent = rollIntent();
+            logAdv(`💫 <b>${A.enemy.name}</b>가 기절에서 막 깨어났습니다! (피해 없음)`);
+            renderAdv();
+            return;
+          }
+          if (A.enemy.intent === "guard") {
+            A.enemy.guardUp = true;
+            const heal = Math.round(A.enemy.maxHp * 0.08);
+            A.enemy.hp = Math.min(A.enemy.maxHp, A.enemy.hp + heal);
+            logAdv(`🛡️ ${A.enemy.name}가 방어 태세를 취했습니다! (물리 피해 감소 · HP+${heal} · 마법으로 관통하세요!)`);
+          } else {
+            A.enemy.guardUp = false;
+            const mult = A.enemy.intent === "heavy" ? 1.55 : 1.0;
+            let rawDmg = Math.round(A.enemy.atk * mult * (0.88 + Math.random() * 0.24)) - A.def;
+            if (A.defending) rawDmg = Math.round(rawDmg * 0.35);
+            const dmg = Math.max(4, rawDmg);
+            A.hp = Math.max(0, A.hp - dmg);
+            A.sp = Math.min(100, A.sp + 15);
+            logAdv(`💥 ${A.enemy.name}의 ${mult > 1 ? "강공격" : "공격"}! <b>-${dmg} HP</b>${A.defending ? " (방어 성공!)" : ""}`);
+          }
           A.defending = false;
-          A.enemy.heavyNext = Math.random() < 0.38;
-          logAdv(`💥 ${A.enemy.name}의 ${mult > 1 ? "강타" : "공격"}! <b>-${dmg} HP</b>`);
+          A.enemy.intent = rollIntent();
           if (A.hp <= 0) {
             S.stress = Math.min(100, S.stress + 24);
-            S.gold = Math.max(0, S.gold - 60);
+            S.gold = Math.max(0, S.gold - 65);
             A.lootGold = Math.round(A.lootGold * 0.5);
-            logAdv(`🤕 <b>전투 불능!</b> 긴급 구조되어 귀환합니다... (치료비 -60G · 스트레스 +24)`);
+            logAdv(`🤕 <b>전투 불능!</b> 긴급 후송됩니다... (치료비 -65G · 스트레스 +24)`);
             renderAdv();
             setTimeout(() => finishExpedition("전투 패배로 긴급 후송됨"), 650);
             return;
@@ -1381,29 +1507,33 @@
 
         const winBattle = (peaceful = false) => {
           const e = A.enemy;
-          const g = Math.round((e.isBoss ? 190 : 65) * act.diff * lootMult);
-          const f = Math.round((e.isBoss ? 42 : 12) * act.diff * fameMult);
+          const baseG = e.isBoss ? 260 : e.isElite ? 120 : 65;
+          const baseF = e.isBoss ? 55 : e.isElite ? 22 : 12;
+          const g = Math.round(baseG * act.diff * lootMult);
+          const f = Math.round(baseF * act.diff * fameMult);
           A.lootGold += g; A.gainFame += f; A.kills += 1;
           grid[e.cellY][e.cellX].type = "floor";
           if (peaceful) {
-            S.stats.charm += 6; S.stats.moral += 6;
+            S.stats.charm += 7; S.stats.moral += 7;
             logAdv(`🕊️ <b>${e.name}</b>을(를) 평화롭게 설득했습니다! (+${g}G · 명성+${f})`);
           } else {
-            const cGain = Math.round((e.isBoss ? 14 : 5) * act.diff * growMult);
-            S.stats.combat += cGain; S.stats.str += e.isBoss ? 8 : 3;
-            if (act.diff === 3) S.stats.sin += e.isBoss ? 12 : 4;
-            logAdv(`🏆 <b>${e.name} 격파!</b> (+${g}G · 명성+${f} · 무력+${cGain})`);
+            const cGain = Math.round((e.isBoss ? 16 : e.isElite ? 8 : 4) * act.diff * growMult);
+            S.stats.combat += cGain; S.stats.str += e.isBoss ? 10 : e.isElite ? 5 : 2;
+            A.atk += e.isBoss ? 5 : e.isElite ? 3 : 1; // Real-time expedition growth!
+            if (e.isElite) { A.potions += 1; logAdv(`🧪 정예 전리품으로 <b>치유 물약 +1</b> 획득!`); }
+            if (act.diff >= 3) S.stats.sin += e.isBoss ? 12 : 4;
+            logAdv(`🏆 <b>${e.name} 격파!</b> (+${g}G · 명성+${f} · 무력+${cGain} · 탐험 공격력 상승!)`);
           }
           if (e.isBoss) {
             A.bossKilled = true;
             A.inBattle = false; A.enemy = null;
             renderAdv();
-            setTimeout(() => finishExpedition("지역 보스 완전 토벌 대성공!"), 650);
+            setTimeout(() => finishExpedition("지역 보스 완전 토벌 대성공!"), 700);
             return;
           }
           A.inBattle = false; A.enemy = null;
           renderAdv();
-          if (A.daysLeft <= 0) setTimeout(() => finishExpedition("10일 탐험 일정 완료"), 500);
+          if (A.daysLeft <= 0) setTimeout(() => finishExpedition("25일 탐험 일정 완료"), 500);
         };
 
         const shakeEnemy = () => {
@@ -1415,84 +1545,164 @@
 
         document.getElementById("cmdAttack").onclick = () => {
           if (!A.inBattle || !A.enemy) return;
-          const crit = Math.random() < 0.22;
-          const dmg = Math.round(A.atk * (crit ? 1.65 : 1.0) * (0.9 + Math.random() * 0.22));
+          const crit = Math.random() < 0.24;
+          let dmg = Math.round(A.atk * (crit ? 1.65 : 1.0) * (0.9 + Math.random() * 0.22));
+          if (A.enemy.guardUp) dmg = Math.round(dmg * 0.55);
+          A.enemy.hp -= dmg; A.sp = Math.min(100, A.sp + 20);
+          shakeEnemy();
+          logAdv(`⚔️ 검술 공격${crit ? " (크리티컬!!)" : ""}! <b>${dmg} 피해</b> (SP +20%)`);
+          if (A.enemy.hp <= 0) return winBattle(false);
+          enemyTurn();
+        };
+        document.getElementById("cmdHeavy").onclick = () => {
+          if (!A.inBattle || !A.enemy || A.mp < 10) return;
+          A.mp -= 10; A.sp = Math.min(100, A.sp + 25);
+          A.enemy.guardUp = false;
+          const dmg = Math.round(A.atk * 1.62 * (0.92 + Math.random() * 0.2));
           A.enemy.hp -= dmg;
           shakeEnemy();
-          logAdv(`⚔️ 검술 공격${crit ? " (크리티컬!!)" : ""}! <b>${dmg} 피해</b>`);
+          logAdv(`🔥 회심 강타! 적 방어 파괴 + <b>${dmg} 물리 피해</b> (MP -10)`);
           if (A.enemy.hp <= 0) return winBattle(false);
           enemyTurn();
         };
         document.getElementById("cmdMagic").onclick = () => {
           if (!A.inBattle || !A.enemy || A.mp < 15) return;
-          A.mp -= 15;
-          const dmg = Math.round(A.mag * 1.45 * (0.92 + Math.random() * 0.2));
-          A.enemy.hp -= dmg;
-          S.stats.magic += 2;
+          A.mp -= 15; A.sp = Math.min(100, A.sp + 25);
+          const dmg = Math.round(A.mag * 1.52 * (0.92 + Math.random() * 0.2));
+          A.enemy.hp -= dmg; S.stats.magic += 2;
           shakeEnemy();
-          logAdv(`🔮 별빛 마법 영창! <b>${dmg} 마법 피해</b> (MP -15)`);
+          logAdv(`🔮 별빛 마법 영창! (방어 관통) <b>${dmg} 마법 피해</b> (MP -15)`);
+          if (A.enemy.hp <= 0) return winBattle(false);
+          enemyTurn();
+        };
+        document.getElementById("cmdUlt").onclick = () => {
+          if (!A.inBattle || !A.enemy || A.sp < 100) return;
+          A.sp = 0;
+          const dmg = Math.round((A.atk + A.mag) * 1.65);
+          A.enemy.hp -= dmg; A.enemy.stunned = true;
+          shakeEnemy();
+          logAdv(`✨ <b>[영웅의 비기: ${ultName}!!]</b> <b>${dmg} 초특대 피해</b> + 적 1턴 기절!!`);
           if (A.enemy.hp <= 0) return winBattle(false);
           enemyTurn();
         };
         document.getElementById("cmdDefend").onclick = () => {
           if (!A.inBattle || !A.enemy) return;
           A.defending = true;
-          A.mp = Math.min(A.maxMp, A.mp + 18);
-          const heal = Math.round(A.maxHp * 0.12);
+          A.mp = Math.min(A.maxMp, A.mp + 22);
+          A.sp = Math.min(100, A.sp + 25);
+          const heal = Math.round(A.maxHp * 0.14);
           A.hp = Math.min(A.maxHp, A.hp + heal);
-          logAdv(`🛡️ 방어 태세 & 호흡 집중! (피해 60% 경감 · HP+${heal} · MP+18)`);
+          logAdv(`🛡️ 완벽 방어 & 호흡 집중! (피해 65% 경감 · HP+${heal} · MP+22 · SP+25%)`);
+          enemyTurn();
+        };
+        document.getElementById("cmdPotion").onclick = () => {
+          if (!A.inBattle || !A.enemy || A.potions <= 0) return;
+          A.potions -= 1;
+          const heal = Math.round(A.maxHp * 0.52);
+          A.hp = Math.min(A.maxHp, A.hp + heal);
+          logAdv(`🧪 치유 물약 복용! <b>HP +${heal}</b> 회복!`);
+          enemyTurn();
+        };
+        document.getElementById("cmdBomb").onclick = () => {
+          if (!A.inBattle || !A.enemy || A.bombs <= 0) return;
+          A.bombs -= 1;
+          const dmg = Math.round(65 * act.diff + A.mag * 0.7);
+          A.enemy.hp -= dmg; A.enemy.stunned = Math.random() < 0.5;
+          shakeEnemy();
+          logAdv(`💣 연금 화염병 투척! <b>${dmg} 화염 피해</b>${A.enemy.stunned ? " + 기절!" : ""}`);
+          if (A.enemy.hp <= 0) return winBattle(false);
           enemyTurn();
         };
         document.getElementById("cmdTalk").onclick = () => {
           if (!A.inBattle || !A.enemy) return;
-          const req = (A.enemy.isBoss ? 220 : 95) * act.diff;
-          if (!A.enemy.isBoss && st.charm + st.moral >= req) {
-            return winBattle(true);
-          }
-          if (Math.random() < 0.55) {
+          const req = (A.enemy.isBoss ? 260 : A.enemy.isElite ? 145 : 90) * act.diff;
+          if (!A.enemy.isBoss && st.charm + st.moral >= req) return winBattle(true);
+          if (Math.random() < 0.6) {
             logAdv(`💨 재빠르게 거리를 벌려 전투에서 이탈했습니다!`);
-            A.inBattle = false; A.enemy = null;
-            renderAdv();
+            A.inBattle = false; A.enemy = null; renderAdv();
           } else {
             logAdv(`💦 설득/이탈 실패! 적의 반격을 받습니다!`);
             enemyTurn();
           }
         };
 
-        const tryMove = (dx, dy) => {
-          if (A.inBattle || A.ended || A.daysLeft <= 0) return;
+        const tryMove = async (dx, dy) => {
+          if (A.inBattle || A.busyModal || A.ended || A.daysLeft <= 0) return;
           const nx = A.px + dx, ny = A.py + dy;
           if (nx < 0 || nx >= W || ny < 0 || ny >= H) return;
           if (grid[ny][nx].type === "wall") return;
           A.px = nx; A.py = ny;
           A.daysLeft -= 1;
-          S.stress = Math.min(100, S.stress + 2);
+          S.stress = Math.min(100, S.stress + 1);
           reveal(A.px, A.py);
 
           const cell = grid[ny][nx];
           if (cell.type === "chest") {
-            const g = Math.round((55 + Math.random() * 55) * act.diff * lootMult);
+            const g = Math.round((60 + Math.random() * 65) * act.diff * lootMult);
             A.lootGold += g;
+            if (Math.random() < 0.45) { A.potions += 1; logAdv(`🪙 보물 상자 발견! <b>+${g}G</b> & <b>치유 물약 +1</b>!`); }
+            else { A.bombs += 1; logAdv(`🪙 보물 상자 발견! <b>+${g}G</b> & <b>화염병 +1</b>!`); }
             cell.type = "floor";
-            logAdv(`🪙 숨겨진 보물 상자 발견! <b>+${g}G</b> 획득!`);
           } else if (cell.type === "spring") {
             A.hp = A.maxHp; A.mp = A.maxMp;
-            S.stress = Math.max(0, S.stress - 12);
+            S.stress = Math.max(0, S.stress - 14);
             cell.type = "floor";
-            logAdv(`⛺ 치유의 샘에서 야영했습니다! HP·MP 완전 회복 & 스트레스 -12!`);
+            logAdv(`⛺ 치유의 샘에서 야영했습니다! HP·MP 완전 회복 & 스트레스 -14!`);
+          } else if (cell.type === "trap") {
+            cell.type = "floor";
+            if (st.intel >= 65 * act.diff || Math.random() < 0.4) {
+              S.stats.intel += 3;
+              logAdv(`🧠 고대 함정을 미리 간파하고 해체했습니다! (지력 +3)`);
+            } else {
+              const dmg = Math.round(18 * act.diff);
+              A.hp = Math.max(1, A.hp - dmg);
+              logAdv(`⚠️ 고대 함정 발동! <b>-${dmg} HP</b> 피해를 입었습니다!`);
+            }
           } else if (cell.type === "shrine") {
             cell.type = "floor";
-            S.stats.magic += 5 * act.diff; S.stats.faith += 5 * act.diff; A.gainFame += 10;
-            logAdv(`✨ 고대 요정의 제단에서 축복을 받았습니다! (마력+${5 * act.diff} · 신앙+${5 * act.diff} · 명성+10)`);
+            A.busyModal = true;
+            const pick = await openModal("✨ 고대 유적의 제단", "빛나는 제단에서 축복을 선택하세요!", "어떤 축복을 빌까요?", [
+              { id: "atk", title: "⚔️ 투사의 축복", desc: "탐험 공격력 +12 · 영구 무력 +8" },
+              { id: "mag", title: "🔮 현자의 축복", desc: "탐험 마법 +14 · 영구 마력 +8 · MP 완전회복" },
+              { id: "pur", title: "✝️ 성광의 정화", desc: "HP/MP 완전회복 · 업보 -15 · 신앙 +10" },
+            ]);
+            A.busyModal = false;
+            if (pick.id === "atk") { A.atk += 12; S.stats.combat += 8; logAdv("⚔️ 투사의 축복 획득! 공격+12 · 영구 무력+8"); }
+            else if (pick.id === "mag") { A.mag += 14; S.stats.magic += 8; A.mp = A.maxMp; logAdv("🔮 현자의 축복 획득! 마법+14 · 영구 마력+8"); }
+            else { A.hp = A.maxHp; A.mp = A.maxMp; S.stats.sin = Math.max(0, S.stats.sin - 15); S.stats.faith += 10; logAdv("✝️ 성광의 정화! 완전회복 & 업보-15"); }
+          } else if (cell.type === "merchant") {
+            cell.type = "floor";
+            A.busyModal = true;
+            const pick = await openModal("🪙 떠돌이 던전 암상인", "수상한 상인이 보급품을 꺼내 보입니다!", `현재 전리품 골드: ${A.lootGold}G / 보유 골드: ${S.gold}G`, [
+              { id: "pot", title: "🧪 치유 물약 2개 구매 (-60G)", desc: "보스전을 대비해 물약을 확보합니다." },
+              { id: "bomb", title: "💣 연금 화염병 2개 구매 (-70G)", desc: "강력한 화염 피해와 기절을 노립니다." },
+              { id: "skip", title: "그냥 지나간다", desc: "골드를 아낍니다." },
+            ]);
+            A.busyModal = false;
+            if (pick.id === "pot" && S.gold >= 60) { S.gold -= 60; A.potions += 2; logAdv("🧪 암상인에게 치유 물약 2개 구매!"); }
+            else if (pick.id === "bomb" && S.gold >= 70) { S.gold -= 70; A.bombs += 2; logAdv("💣 암상인에게 화염병 2개 구매!"); }
+            else logAdv("🪙 상인과 인사를 나누고 발걸음을 옮겼습니다.");
+          } else if (cell.type === "fairy") {
+            cell.type = "floor";
+            A.busyModal = true;
+            const pick = await openModal("🌟 신비한 숲의 요정 조우", "황금빛 날개를 가진 요정이 미소 지으며 소원을 묻습니다!", `${S.name}의 어떤 재능을 키워줄까요?`, [
+              { id: "grace", title: "👑 기품과 매력의 축복", desc: "영구 기품 +12 · 매력 +12 · 명성 +15" },
+              { id: "sp",    title: "✨ 영웅의 투지 각성", desc: "SP 100% 즉시 충전 · 영구 무력 +6 · 마력 +6" },
+            ]);
+            A.busyModal = false;
+            if (pick.id === "grace") { S.stats.grace += 12; S.stats.charm += 12; A.gainFame += 15; logAdv("🌟 요정의 축복! 기품+12 · 매력+12 · 명성+15"); }
+            else { A.sp = 100; S.stats.combat += 6; S.stats.magic += 6; logAdv("✨ 영웅의 투지 각성! SP 100% 충전!"); }
           } else if (cell.type === "mob") {
-            return startBattle(cell.mob, false, nx, ny);
+            return startBattle(cell.mob, false, false, nx, ny);
+          } else if (cell.type === "elite") {
+            return startBattle(cell.mob, false, true, nx, ny);
           } else if (cell.type === "boss") {
-            return startBattle(zoneTheme.boss, true, nx, ny);
+            return startBattle(zoneTheme.boss, true, false, nx, ny);
           }
 
           renderAdv();
           if (A.daysLeft <= 0 && !A.inBattle) {
-            setTimeout(() => finishExpedition("10일 탐험 완료"), 450);
+            setTimeout(() => finishExpedition("25일 탐험 완료"), 450);
           }
         };
 
@@ -1747,12 +1957,12 @@
     };
 
     function getActivityVisual(act, cat, season) {
-      if (act.id === "beach") return { img: "./ui/pm-vac-beach.jpg", cgId: season === "여름" ? "cg_beach" : null, mode: "beach" };
-      if (act.id === "forest") return { img: "./ui/pm-vac-forest.jpg", cgId: season === "봄" ? "cg_forest" : null, mode: "forest" };
+      if (act.id === "beach" || act.id === "hotspring") return { img: "./ui/pm-vac-beach.jpg", cgId: act.id === "beach" && season === "여름" ? "cg_beach" : null, mode: "beach" };
+      if (act.id === "forest" || act.id === "festival_walk") return { img: "./ui/pm-vac-forest.jpg", cgId: act.id === "forest" && season === "봄" ? "cg_forest" : null, mode: "forest" };
       if (act.id === "home") return { img: "./ui/pm-room-bg.jpg", cgId: null, mode: "home" };
-      if (act.id === "sword" || act.id === "craft") return { img: "./ui/pm-act-sword.jpg", cgId: "cg_sword", mode: "sword" };
-      if (act.id === "magic" || act.id === "theo") return { img: "./ui/pm-act-magic.jpg", cgId: "cg_magic", mode: "magic" };
-      if (act.id === "etiquette" || act.id === "art" || act.id === "palace") return { img: "./ui/pm-act-grace.jpg", cgId: "cg_grace", mode: "grace" };
+      if (act.id === "sword" || act.id === "craft" || act.id === "strategy") return { img: "./ui/pm-act-sword.jpg", cgId: "cg_sword", mode: "sword" };
+      if (act.id === "magic" || act.id === "theo" || act.id === "alchemy" || act.id === "dark_arts") return { img: "./ui/pm-act-magic.jpg", cgId: "cg_magic", mode: "magic" };
+      if (act.id === "etiquette" || act.id === "art" || act.id === "palace" || act.id === "dance" || act.id === "tutor") return { img: "./ui/pm-act-grace.jpg", cgId: "cg_grace", mode: "grace" };
       if (cat === "job") return { img: "./ui/pm-act-job.jpg", cgId: "cg_job", mode: "job" };
       return { img: "./ui/pm-room-bg.jpg", cgId: null, mode: "home" };
     }
@@ -2195,13 +2405,18 @@
         renderAll();
       }
 
-      // Monthly Living Cost (-45G) & Parent Trait Passive Ticks
-      S.gold -= 45;
+      // Monthly Diet & Living Cost Policy
+      const diet = S.diet || "normal";
+      const dietCost = diet === "frugal" ? 20 : diet === "royal" ? 85 : diet === "diet" ? 55 : 45;
+      S.gold -= dietCost;
       if (S.gold < 0) {
         S.gold = 0; S.stress = Math.min(100, S.stress + 12); S.bond = Math.max(0, S.bond - 5);
-        addLog(`💸 <b>[생활비 부족!]</b> 매월 생활비 45G를 감당하지 못해 굶주림을 겪었습니다. (스트레스 +12 · 신뢰 -5)`);
+        addLog(`💸 <b>[생활비 부족!]</b> 매월 식비 ${dietCost}G를 감당하지 못해 굶주림을 겪었습니다. (스트레스 +12 · 신뢰 -5)`);
       } else {
-        addLog(`🏠 매월 식비·생활비 <b>-45G</b> 지출.`);
+        if (diet === "frugal") { S.stress = Math.min(100, S.stress + 6); S.stats.str = Math.max(0, S.stats.str - 2); addLog(`🥣 [절약 식단 -20G] 스트레스 +6 · 체력 -2`); }
+        else if (diet === "royal") { S.stress = Math.max(0, S.stress - 10); S.stats.str += 5; S.stats.charm += 3; addLog(`🍖 [영웅 특선식 -85G] 스트레스 -10 · 체력 +5 · 매력 +3`); }
+        else if (diet === "diet") { S.stats.charm += 6; S.stats.grace += 4; S.stats.str = Math.max(0, S.stats.str - 4); S.stress = Math.min(100, S.stress + 5); addLog(`🥗 [귀족 미용식 -55G] 매력 +6 · 기품 +4 · 체력 -4`); }
+        else { addLog(`🏠 매월 균형 가정식·생활비 <b>-45G</b> 지출.`); }
       }
       if (S.parentTrait === "wealthy") {
         S.gold += 45;
