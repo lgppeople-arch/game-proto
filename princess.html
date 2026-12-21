@@ -143,11 +143,20 @@
       border: 2px solid var(--gold);
       box-shadow: 0 0 0 1px rgba(0,0,0,0.8), 0 12px 28px rgba(0,0,0,0.65), inset 0 0 36px rgba(0,0,0,0.45);
       background: #140f20; margin-bottom: 10px;
+      perspective: 600px; cursor: pointer;
     }
     .portrait-wrap img {
       width: 100%; height: 100%; object-fit: cover; display: block;
-      transition: filter 0.35s; animation: girlBreathe 6.5s ease-in-out infinite;
+      transition: filter 0.35s, transform 0.14s ease-out; animation: girlBreathe 6.5s ease-in-out infinite;
+      will-change: transform;
     }
+    .portrait-sheen {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0;
+      transition: opacity 0.25s;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 40%), rgba(255, 242, 200, 0.26), transparent 58%);
+    }
+    .portrait-wrap:hover .portrait-sheen { opacity: 1; }
+    .portrait-wrap:hover img { animation: none; }
     .portrait-wrap::after {
       content: ""; position: absolute; inset: 0; pointer-events: none;
       background: linear-gradient(180deg, rgba(12,8,20,0.28) 0%, transparent 25%, transparent 68%, rgba(10,7,18,0.88) 100%);
@@ -292,9 +301,12 @@
       border: 2px solid var(--gold); background: #0e0a16; margin-bottom: 10px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     }
-    .stage-cg-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; animation: cgZoom 6s ease-out forwards; }
+    .stage-cg-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; will-change: transform; }
+    .stage-fx-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+    }
     .stage-stamp {
-      position: absolute; top: 14px; right: 16px; padding: 6px 16px; border-radius: 8px;
+      position: absolute; top: 14px; right: 16px; z-index: 4; padding: 6px 16px; border-radius: 8px;
       font-family: var(--display); font-size: 19px; font-weight: 900; letter-spacing: 1px;
       border: 2.5px solid currentColor; background: rgba(12, 8, 18, 0.88);
       box-shadow: 0 6px 20px rgba(0,0,0,0.75); display: none;
@@ -405,8 +417,9 @@
           <span id="girlNameTitle">아리아 (10세)</span>
           <span id="girlMoodBadge" style="color:var(--good)">😊 활기참</span>
         </div>
-        <div class="portrait-wrap" id="portraitWrap">
+        <div class="portrait-wrap" id="portraitWrap" title="클릭해서 쓰다듬기 / 마우스로 시선 반응">
           <img id="girlPortrait" src="./ui/pm-girl-young.jpg" alt="딸 초상화" />
+          <div class="portrait-sheen" id="portraitSheen"></div>
           <div class="portrait-badge" id="stageBadge">🌱 유년기 (10~12세)</div>
           <div class="portrait-outfit">
             <span id="outfitLabel">👕 소박한 면 튜닉</span>
@@ -586,10 +599,11 @@
         </div>
       </div>
       <div class="bar-track" style="margin-bottom:10px;height:10px"><div class="bar-fill" id="stDayFill" style="width:0%;background:linear-gradient(90deg,#d97706,#fde047)"></div></div>
-      <div class="stage-cg-wrap">
+      <div class="stage-cg-wrap" id="stageCgWrap">
         <img id="stImg" src="./ui/pm-act-sword.jpg" alt="활동 일러스트" />
+        <canvas class="stage-fx-canvas" id="stFxCanvas" width="600" height="338"></canvas>
         <div class="stage-stamp" id="stStamp">GREAT!</div>
-        <div class="stage-cg-ribbon" id="stCgRibbon">레어 일러스트 해금! 추억 앨범에 등록되었습니다</div>
+        <div class="stage-cg-ribbon" id="stCgRibbon" style="z-index:5">레어 일러스트 해금! 추억 앨범에 등록되었습니다</div>
       </div>
       <div class="delta-chips" id="stDeltas"></div>
       <div class="speech-box" id="stNarr" style="margin-bottom:8px;min-height:58px">수련을 시작합니다...</div>
@@ -1726,20 +1740,215 @@
     }
 
     let stageFastMode = false;
+    let stageRafId = 0;
     document.getElementById("btnStageFast").onclick = () => {
       stageFastMode = !stageFastMode;
       document.getElementById("btnStageFast").textContent = stageFastMode ? "보통 속도" : "빠르게";
     };
 
     function getActivityVisual(act, cat, season) {
-      if (act.id === "beach") return { img: "./ui/pm-vac-beach.jpg", cgId: season === "여름" ? "cg_beach" : null };
-      if (act.id === "forest") return { img: "./ui/pm-vac-forest.jpg", cgId: season === "봄" ? "cg_forest" : null };
-      if (act.id === "home") return { img: "./ui/pm-room-bg.jpg", cgId: null };
-      if (act.id === "sword" || act.id === "craft") return { img: "./ui/pm-act-sword.jpg", cgId: "cg_sword" };
-      if (act.id === "magic" || act.id === "theo") return { img: "./ui/pm-act-magic.jpg", cgId: "cg_magic" };
-      if (act.id === "etiquette" || act.id === "art" || act.id === "palace") return { img: "./ui/pm-act-grace.jpg", cgId: "cg_grace" };
-      if (cat === "job") return { img: "./ui/pm-act-job.jpg", cgId: "cg_job" };
-      return { img: "./ui/pm-room-bg.jpg", cgId: null };
+      if (act.id === "beach") return { img: "./ui/pm-vac-beach.jpg", cgId: season === "여름" ? "cg_beach" : null, mode: "beach" };
+      if (act.id === "forest") return { img: "./ui/pm-vac-forest.jpg", cgId: season === "봄" ? "cg_forest" : null, mode: "forest" };
+      if (act.id === "home") return { img: "./ui/pm-room-bg.jpg", cgId: null, mode: "home" };
+      if (act.id === "sword" || act.id === "craft") return { img: "./ui/pm-act-sword.jpg", cgId: "cg_sword", mode: "sword" };
+      if (act.id === "magic" || act.id === "theo") return { img: "./ui/pm-act-magic.jpg", cgId: "cg_magic", mode: "magic" };
+      if (act.id === "etiquette" || act.id === "art" || act.id === "palace") return { img: "./ui/pm-act-grace.jpg", cgId: "cg_grace", mode: "grace" };
+      if (cat === "job") return { img: "./ui/pm-act-job.jpg", cgId: "cg_job", mode: "job" };
+      return { img: "./ui/pm-room-bg.jpg", cgId: null, mode: "home" };
+    }
+
+    // Live2D-style 2.5D FX + Princess Maker 2 Animated SD Mini-Daughter Renderer!
+    function drawSdDaughter(g, cx, cy, t, mode, resultCls) {
+      const blink = (t % 2.9) > 2.78;
+      const isFail = resultCls === "fail";
+      const isGreat = resultCls === "great";
+      const isRebel = resultCls === "rebel";
+      const walkX = mode === "job" && !resultCls ? Math.sin(t * 2.6) * 58 : 0;
+      const faceDir = mode === "job" && !resultCls ? (Math.cos(t * 2.6) >= 0 ? 1 : -1) : 1;
+      const jumpY = isGreat ? Math.abs(Math.sin(t * 8.5)) * 22
+        : isFail ? -4
+        : mode === "sword" ? Math.abs(Math.sin(t * 7)) * 6
+        : Math.abs(Math.sin(t * 4.5)) * 4;
+
+      g.save();
+      g.translate(cx + walkX, cy);
+
+      // Soft warm ground shadow
+      g.fillStyle = "rgba(8, 5, 14, 0.52)";
+      g.beginPath();
+      g.ellipse(0, 26, isFail ? 28 : 20, 7, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // Apply fail tumble OR active bob
+      g.translate(0, -jumpY);
+      if (isFail) {
+        g.translate(0, 14);
+        g.rotate(1.18);
+      } else {
+        const sway = mode === "grace" ? Math.sin(t * 3.2) * 0.09 : Math.sin(t * 5) * 0.04;
+        g.rotate(sway);
+      }
+      g.scale(faceDir, 1);
+
+      // Ponytail / Flowing Auburn Hair Back
+      const hairSwing = Math.sin(t * 6.5) * 5;
+      g.fillStyle = "#6d2e1b";
+      g.beginPath();
+      g.ellipse(-12, -16 + hairSwing * 0.25, 11, 16, 0.35 + hairSwing * 0.03, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#8a3c23";
+      g.beginPath();
+      g.arc(0, -24, 18, 0, Math.PI * 2);
+      g.fill();
+
+      // Outfit Body (Changes by Activity!)
+      const dressCol = mode === "sword" ? "#64748b"
+        : mode === "magic" ? "#312e81"
+        : mode === "grace" ? "#fef3c7"
+        : mode === "job" ? "#92400e"
+        : mode === "beach" ? "#f8fafc"
+        : mode === "forest" ? "#86efac" : "#f472b6";
+      const trimCol = mode === "magic" ? "#facc15" : mode === "sword" ? "#e2e8f0" : "#eab354";
+
+      g.fillStyle = dressCol;
+      g.beginPath();
+      g.moveTo(-11, -8); g.lineTo(11, -8); g.lineTo(16, 20); g.lineTo(-16, 20); g.closePath();
+      g.fill();
+      g.strokeStyle = trimCol; g.lineWidth = 2; g.stroke();
+
+      // White Apron for Job
+      if (mode === "job") {
+        g.fillStyle = "#ffffff";
+        g.beginPath(); g.roundRect(-8, -4, 16, 22, 3); g.fill();
+      }
+      // Little Shoes
+      const step = mode === "job" && !resultCls ? Math.sin(t * 14) * 4 : 0;
+      g.fillStyle = "#3b1d12";
+      g.beginPath(); g.ellipse(-6, 22 + step * 0.4, 5, 3, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(6, 22 - step * 0.4, 5, 3, 0, 0, Math.PI * 2); g.fill();
+
+      // Head / Face
+      g.fillStyle = "#fde4cf";
+      g.beginPath(); g.arc(0, -22, 15.5, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#5c2c1d"; g.lineWidth = 1.5; g.stroke();
+
+      // Front Bangs
+      g.fillStyle = "#8a3c23";
+      g.beginPath();
+      g.arc(0, -26, 16, Math.PI * 1.05, Math.PI * -0.05);
+      g.lineTo(14, -22); g.lineTo(6, -27); g.lineTo(0, -21); g.lineTo(-7, -27); g.lineTo(-14, -22);
+      g.closePath(); g.fill();
+
+      // Activity Headgear (Straw Hat for Beach / Mage Hat for Magic / Tiara for Grace)
+      if (mode === "beach") {
+        g.fillStyle = "#facc15";
+        g.beginPath(); g.ellipse(0, -34, 22, 6, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(0, -35, 12, Math.PI, 0); g.fill();
+        g.strokeStyle = "#2563eb"; g.lineWidth = 3; g.beginPath(); g.moveTo(-11, -35); g.lineTo(11, -35); g.stroke();
+      } else if (mode === "magic") {
+        g.fillStyle = "#1e1b4b";
+        g.beginPath(); g.ellipse(0, -34, 20, 5, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.moveTo(-12, -34); g.lineTo(4, -56); g.lineTo(12, -34); g.closePath(); g.fill();
+        g.strokeStyle = "#facc15"; g.lineWidth = 2; g.stroke();
+      } else if (mode === "grace") {
+        g.fillStyle = "#fde047";
+        g.beginPath(); g.moveTo(-8, -36); g.lineTo(-5, -43); g.lineTo(0, -38); g.lineTo(5, -43); g.lineTo(8, -36); g.closePath(); g.fill();
+      }
+
+      // Rosy Cheeks
+      g.fillStyle = "rgba(244, 114, 182, 0.45)";
+      g.beginPath(); g.ellipse(-8, -17, 3.2, 1.8, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(8, -17, 3.2, 1.8, 0, 0, Math.PI * 2); g.fill();
+
+      // Expressive Emerald Eyes (Blink / Star Eyes / Dizzy X / Angry)
+      if (isFail) {
+        g.strokeStyle = "#3b1d12"; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(-8, -24); g.lineTo(-4, -20); g.moveTo(-4, -24); g.lineTo(-8, -20); g.stroke();
+        g.beginPath(); g.moveTo(4, -24); g.lineTo(8, -20); g.moveTo(8, -24); g.lineTo(4, -20); g.stroke();
+      } else if (blink || mode === "home") {
+        g.strokeStyle = "#3b1d12"; g.lineWidth = 2;
+        g.beginPath(); g.arc(-6, -21, 3, Math.PI, 0); g.stroke();
+        g.beginPath(); g.arc(6, -21, 3, Math.PI, 0); g.stroke();
+      } else if (isGreat) {
+        g.fillStyle = "#facc15";
+        g.beginPath(); g.arc(-6, -22, 3.4, 0, Math.PI * 2); g.arc(6, -22, 3.4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ffffff";
+        g.beginPath(); g.arc(-5, -23, 1.3, 0, Math.PI * 2); g.arc(7, -23, 1.3, 0, Math.PI * 2); g.fill();
+      } else {
+        g.fillStyle = "#10b981";
+        g.beginPath(); g.ellipse(-6, -22, 2.7, 3.6, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(6, -22, 2.7, 3.6, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ffffff";
+        g.beginPath(); g.arc(-5, -23.5, 1.2, 0, Math.PI * 2); g.arc(7, -23.5, 1.2, 0, Math.PI * 2); g.fill();
+      }
+
+      // Mouth
+      g.strokeStyle = "#9d174d"; g.lineWidth = 1.6;
+      if (isRebel || isFail) {
+        g.beginPath(); g.arc(0, -13, 3, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+      } else if (isGreat) {
+        g.fillStyle = "#f472b6"; g.beginPath(); g.arc(0, -15, 3.5, 0, Math.PI); g.fill();
+      } else {
+        g.beginPath(); g.arc(0, -16, 3, 0.15, Math.PI - 0.15); g.stroke();
+      }
+
+      // Animated Activity Props in Hand!
+      if (!isFail && !isRebel) {
+        if (mode === "sword") {
+          const swing = Math.sin(t * 10.5) * 1.05;
+          g.save();
+          g.translate(12, 0);
+          g.rotate(-0.6 + swing);
+          g.fillStyle = "#e2e8f0"; g.fillRect(-2, -32, 4.5, 30);
+          g.fillStyle = "#eab354"; g.fillRect(-6, -4, 12.5, 4);
+          if (Math.abs(Math.cos(t * 10.5)) > 0.72) {
+            g.strokeStyle = "rgba(253, 224, 71, 0.85)"; g.lineWidth = 3;
+            g.beginPath(); g.arc(0, -14, 24, -1.4, 0.5); g.stroke();
+          }
+          g.restore();
+        } else if (mode === "magic") {
+          const wave = Math.sin(t * 6) * 0.35;
+          g.save();
+          g.translate(14, -2);
+          g.rotate(wave);
+          g.strokeStyle = "#b45309"; g.lineWidth = 3.2;
+          g.beginPath(); g.moveTo(0, 12); g.lineTo(0, -24); g.stroke();
+          g.fillStyle = "#38bdf8";
+          g.beginPath(); g.arc(0, -27, 5 + Math.sin(t * 10) * 1.5, 0, Math.PI * 2); g.fill();
+          g.restore();
+        } else if (mode === "job") {
+          // Carrying Bakery Tray with Bread & Mug!
+          g.fillStyle = "#78350f"; g.fillRect(8, -4, 22, 4);
+          g.fillStyle = "#f59e0b"; g.beginPath(); g.ellipse(15, -7, 5, 3.5, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#e2e8f0"; g.fillRect(22, -12, 6, 8);
+        }
+      }
+
+      g.restore();
+
+      // Floating Emotion Marks Above Head (Dizzy Stars / Anger / Hearts / Zzz)
+      g.save();
+      g.translate(cx + walkX, cy - jumpY - 52);
+      if (isFail) {
+        for (let i = 0; i < 3; i++) {
+          const a = t * 5 + (i * Math.PI * 2) / 3;
+          g.fillStyle = "#fde047";
+          g.beginPath(); g.arc(Math.cos(a) * 18, Math.sin(a) * 6, 3.5, 0, Math.PI * 2); g.fill();
+        }
+      } else if (isRebel) {
+        g.strokeStyle = "#ef4444"; g.lineWidth = 2.8;
+        g.beginPath(); g.moveTo(-6, -4); g.lineTo(0, 2); g.lineTo(6, -4); g.moveTo(-6, 6); g.lineTo(0, 0); g.lineTo(6, 6); g.stroke();
+      } else if (isGreat) {
+        g.fillStyle = "#f472b6";
+        g.font = "900 16px sans-serif"; g.textAlign = "center";
+        g.fillText("★", Math.sin(t * 6) * 14, -Math.abs(Math.cos(t * 6)) * 10);
+      } else if (mode === "home") {
+        g.fillStyle = "rgba(186, 230, 253, 0.9)";
+        g.font = "900 14px sans-serif"; g.textAlign = "center";
+        const zOff = (t * 18) % 24;
+        g.fillText("Zzz", 12 + zOff * 0.4, -zOff);
+      }
+      g.restore();
     }
 
     function playActivityStage(periodName, act, cat, outcome, deltas, cgInfo) {
@@ -1749,6 +1958,7 @@
         const stDayTxt = document.getElementById("stDayTxt");
         const stDayFill = document.getElementById("stDayFill");
         const stImg = document.getElementById("stImg");
+        const stCanvas = document.getElementById("stFxCanvas");
         const stStamp = document.getElementById("stStamp");
         const stCgRibbon = document.getElementById("stCgRibbon");
         const stDeltas = document.getElementById("stDeltas");
@@ -1766,8 +1976,102 @@
         stNarr.textContent = `${S.name}가 [${act.name}] 일정을 시작했습니다...`;
         ov.classList.add("show");
 
+        // Initialize 60 FPS Live2D-style VFX & Animated SD Actor Loop
+        if (stageRafId) window.cancelAnimationFrame(stageRafId);
+        const g = stCanvas.getContext("2d");
+        const W = stCanvas.width, H = stCanvas.height;
+        const mode = cgInfo.mode || "home";
+        let resultCls = null;
+        const startTs = window.performance.now();
+        const parts = Array.from({ length: 24 }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 32, vy: -18 - Math.random() * 34,
+          r: 2 + Math.random() * 4, p: Math.random() * Math.PI * 2,
+          col: ["#fde047", "#f472b6", "#38bdf8", "#4ade80", "#fb923c"][Math.floor(Math.random() * 5)],
+        }));
+
+        const renderStageFrame = (now) => {
+          stageRafId = window.requestAnimationFrame(renderStageFrame);
+          const t = (now - startTs) / 1000;
+          g.clearRect(0, 0, W, H);
+
+          // 2.5D Live Camera Motion on CG Image
+          const camScale = 1.04 + Math.sin(t * 1.4) * 0.018;
+          const camX = mode === "sword" ? Math.sin(t * 11) * (Math.sin(t * 3.5) > 0.7 ? 3.5 : 0.6) : Math.sin(t * 0.9) * 5;
+          const camY = Math.cos(t * 1.1) * 3;
+          stImg.style.transform = `scale(${camScale.toFixed(4)}) translate(${camX.toFixed(1)}px, ${camY.toFixed(1)}px)`;
+
+          // Activity-Specific Atmospheric VFX
+          if (mode === "magic") {
+            g.save();
+            g.translate(W * 0.5, H * 0.48);
+            g.rotate(t * 0.9);
+            g.strokeStyle = "rgba(125, 211, 252, 0.42)"; g.lineWidth = 2;
+            g.setLineDash([12, 8]);
+            g.beginPath(); g.arc(0, 0, 82, 0, Math.PI * 2); g.stroke();
+            g.setLineDash([]);
+            g.strokeStyle = "rgba(250, 204, 21, 0.35)";
+            g.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI * 2) / 6;
+              if (i === 0) g.moveTo(Math.cos(a) * 76, Math.sin(a) * 76);
+              else g.lineTo(Math.cos(a) * 76, Math.sin(a) * 76);
+            }
+            g.closePath(); g.stroke();
+            g.restore();
+          } else if (mode === "sword") {
+            const sl = (t * 1.6) % 1;
+            if (sl < 0.25) {
+              g.save();
+              g.globalAlpha = 1 - sl * 4;
+              g.strokeStyle = "#fef08a"; g.lineWidth = 5;
+              g.beginPath(); g.arc(W * 0.52, H * 0.46, 95, -0.9, 0.7); g.stroke();
+              g.restore();
+            }
+          }
+
+          // Floating Activity Particles (Petals / Sparks / Coins / Butterflies / Confetti)
+          for (const pt of parts) {
+            pt.x += pt.vx * 0.016;
+            pt.y += (mode === "grace" ? Math.abs(pt.vy) * 0.55 : pt.vy) * 0.016;
+            if (pt.y < -12) { pt.y = H + 12; pt.x = Math.random() * W; }
+            if (pt.y > H + 12) { pt.y = -12; pt.x = Math.random() * W; }
+            if (pt.x < -12) pt.x = W + 12;
+            if (pt.x > W + 12) pt.x = -12;
+            g.save();
+            g.globalAlpha = 0.68;
+            if (resultCls === "great") {
+              g.fillStyle = pt.col;
+              g.fillRect(pt.x, pt.y, pt.r * 1.8, pt.r);
+            } else if (mode === "grace" || mode === "forest") {
+              g.fillStyle = mode === "grace" ? "#fbcfe8" : "#fde047";
+              g.beginPath(); g.ellipse(pt.x, pt.y, pt.r * 1.4, pt.r * 0.7, t + pt.p, 0, Math.PI * 2); g.fill();
+            } else if (mode === "job") {
+              g.fillStyle = "#facc15";
+              g.beginPath(); g.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); g.fill();
+            } else {
+              g.fillStyle = mode === "magic" ? "#7dd3fc" : "#fde68a";
+              g.beginPath(); g.arc(pt.x, pt.y, pt.r * 0.85, 0, Math.PI * 2); g.fill();
+            }
+            g.restore();
+          }
+
+          // Bottom Stage Strip Backdrop + Animated SD Mini-Daughter!
+          g.fillStyle = "rgba(12, 8, 20, 0.58)";
+          g.beginPath(); g.roundRect(14, H - 96, 210, 82, 12); g.fill();
+          g.strokeStyle = "rgba(234, 179, 84, 0.55)"; g.lineWidth = 1.5; g.stroke();
+          drawSdDaughter(g, 118, H - 44, t, mode, resultCls);
+        };
+        stageRafId = window.requestAnimationFrame(renderStageFrame);
+
+        const closeStage = () => {
+          if (stageRafId) { window.cancelAnimationFrame(stageRafId); stageRafId = 0; }
+          ov.classList.remove("show");
+          resolve();
+        };
+
         let day = 1;
-        const stepMs = stageFastMode ? 35 : 95;
+        const stepMs = stageFastMode ? 45 : 155;
         const tickDay = () => {
           day += 1;
           stDayTxt.textContent = `Day ${day} / 10`;
@@ -1775,7 +2079,7 @@
           if (day < 10) {
             setTimeout(tickDay, stepMs);
           } else {
-            // Reveal outcome stamp, stat deltas, flavor narration & rare CG unlock!
+            resultCls = outcome.cls;
             stStamp.textContent = outcome.stamp;
             stStamp.className = `stage-stamp show ${outcome.cls}`;
             stDeltas.innerHTML = deltas.map((d) => `<span class="delta-chip ${d.val >= 0 ? "pos" : "neg"}">${d.label} ${d.val >= 0 ? "+" : ""}${d.val}${d.unit || ""}</span>`).join("");
@@ -1785,9 +2089,9 @@
               stCgRibbon.className = "stage-cg-ribbon show";
             }
             btnNext.style.display = "block";
-            btnNext.onclick = () => { ov.classList.remove("show"); resolve(); };
+            btnNext.onclick = closeStage;
             if (stageFastMode) {
-              setTimeout(() => { if (ov.classList.contains("show")) { ov.classList.remove("show"); resolve(); } }, 620);
+              setTimeout(() => { if (ov.classList.contains("show")) closeStage(); }, 700);
             }
           }
         };
@@ -1886,7 +2190,7 @@
             }
           }
 
-          await playActivityStage(periodNames[i], act, cat, outcome, deltas, { img: vis.img, newlyUnlocked, isRare: cgMeta ? cgMeta.rare : false });
+          await playActivityStage(periodNames[i], act, cat, outcome, deltas, { img: vis.img, mode: vis.mode, newlyUnlocked, isRare: cgMeta ? cgMeta.rare : false });
         }
         renderAll();
       }
@@ -2076,6 +2380,36 @@
         renderAll();
       };
     }
+
+    // Live2D-style 2.5D Mouse Parallax & Interactive Head-Pat on Main Portrait!
+    (function initPortraitParallax() {
+      const wrap = document.getElementById("portraitWrap");
+      const img = document.getElementById("girlPortrait");
+      const sheen = document.getElementById("portraitSheen");
+      if (!wrap || !img) return;
+      wrap.addEventListener("mousemove", (e) => {
+        const rect = wrap.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        img.style.transform = `scale(1.045) rotateY(${(nx * 10).toFixed(2)}deg) rotateX(${(-ny * 9).toFixed(2)}deg) translate(${(-nx * 6).toFixed(1)}px, ${(-ny * 5).toFixed(1)}px)`;
+        if (sheen) {
+          sheen.style.setProperty("--mx", `${((nx + 0.5) * 100).toFixed(1)}%`);
+          sheen.style.setProperty("--my", `${((ny + 0.5) * 100).toFixed(1)}%`);
+        }
+      });
+      wrap.addEventListener("mouseleave", () => { img.style.transform = ""; });
+      wrap.addEventListener("click", () => {
+        if (!S) return;
+        const reactions = [
+          `"히힛, ${pCall()}! 머리 쓰다듬어 주시니까 힘이 나요!"`,
+          `"저 이제 어린애가 아닌걸요... 그래도 ${pCall()} 손은 따뜻해요!"`,
+          `"오늘도 구국 영웅의 딸답게 최선을 다할게요, ${pCall()}!"`,
+        ];
+        document.getElementById("speechBox").textContent = reactions[Math.floor(Math.random() * reactions.length)];
+        img.style.transform = "scale(1.07) translateY(-4px)";
+        setTimeout(() => { img.style.transform = ""; }, 220);
+      });
+    })();
 
     // Ambient sunlit floating motes (lightweight 28-particle storybook atmosphere)
     (function initAmbientMotes() {
