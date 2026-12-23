@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Volume2, VolumeX, Users, Home } from "lucide-react";
 import { Engine } from "./engine/engine.js";
 import { GAME_DATA } from "./data/gameData.js";
 import { playSfx, isSfxEnabled, setSfxEnabled } from "./audio/sfx.js";
-import { saveCampaign, loadCampaign } from "./engine/storage.js";
+import { saveCampaign as writeCampaign, loadCampaign } from "./engine/storage.js";
+import { restoreWorld } from "./sim/worldSave.js";
 import PixiBattlefield from "./battle/PixiBattlefield.jsx";
 import TitleScreen from "./ui/TitleScreen.jsx";
 import CharacterSheet from "./ui/CharacterSheet.jsx";
@@ -44,6 +45,9 @@ export default function App() {
   const [screen, setScreen] = useState("title"); // title | worldmap | battle
   const [camp, setCamp] = useState(null);
   const [simWorld, setSimWorld] = useState(null);
+  const worldRef = useRef(null);
+  const campRef = useRef(null);
+  const lastSaveRef = useRef(0);
   const [battle, setBattle] = useState(null);
   const [ver, setVer] = useState(0);
   const [cursor, setCursor] = useState(null);
@@ -67,7 +71,28 @@ export default function App() {
     preloadCodexRuntime();
   }, []);
 
-  const saved = loadCampaign();
+  const saveCampaign = useCallback((c) => {
+    campRef.current = c;
+    lastSaveRef.current = Date.now();
+    writeCampaign(c, worldRef.current);
+  }, []);
+  // 하루가 흐를 때마다 저장하면 무거우므로 2초에 한 번만 저장하고, 창을 닫을 때 마저 저장한다.
+  const saveOnTick = useCallback((c) => {
+    campRef.current = c;
+    if (Date.now() - lastSaveRef.current >= 2000) saveCampaign(c);
+  }, [saveCampaign]);
+  useEffect(() => {
+    const flush = () => { if (campRef.current && worldRef.current) saveCampaign(campRef.current); };
+    const onHide = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, [saveCampaign]);
+
+  const saved = useMemo(() => (screen === "title" ? loadCampaign() : null), [screen]);
   const saveMeta = saved
     ? `${GAME_DATA.difficulties[saved.camp.difficulty || "normal"]?.name || "일반"} · ${saved.camp.stageIndex + 1}전 · ${saved.camp.roster?.length || 0}명`
     : "";
@@ -131,6 +156,7 @@ export default function App() {
 
     setCamp(c);
     setSimWorld(w);
+    worldRef.current = w;
     setBattle(null);
     setScreen("worldmap");
     setModal(null);
@@ -142,10 +168,12 @@ export default function App() {
     if (!saved?.camp) return;
     const c = saved.camp;
     Engine.hydrateCustomItems(c);
-    const w = createWorld({ seed: c.seed || 1001, bookmarkId: c.bookmarkId || "dawn_360" });
+    const w = restoreWorld(saved.world, { seed: c.seed || 1001, bookmarkId: c.bookmarkId || "dawn_360" });
     if (!c.playerCountyId || !w.counties[c.playerCountyId]) c.playerCountyId = Object.keys(w.counties)[0];
     setCamp(c);
     setSimWorld(w);
+    worldRef.current = w;
+    campRef.current = c;
     setScreen("worldmap");
     setModal(c.status === "camp" ? { type: "camp" } : null);
   };
@@ -502,7 +530,7 @@ export default function App() {
           camp={camp}
           world={simWorld}
           version={ver}
-          onWorldTick={() => { saveCampaign(camp); setVer((v) => v + 1); }}
+          onWorldTick={() => { saveOnTick(camp); setVer((v) => v + 1); }}
           onStartTacticalBattle={handleStartTacticalFromCounty}
           onOpenCamp={() => { Engine.openCityCamp(camp); saveCampaign(camp); setModal({ type: "camp" }); setVer((v) => v + 1); }}
           onOpenSheet={(mercId, tab) => setModal({ type: "sheet", mercId, tab, fromCamp: false })}

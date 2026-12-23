@@ -1470,6 +1470,33 @@
       } else {
         card = pickFreshCoreCard();
       }
+      showCard(card);
+      saveReign();
+    }
+
+    // 진행 중인 통치를 카드 한 장마다 저장한다.
+    const REIGN_KEY = "arcadia_reigns_run";
+    const REIGN_FIELDS = ["dynasty", "rulerName", "year", "hcYear", "gauges", "relics", "effects", "queuedCards", "card", "turn"];
+    function saveReign() {
+      const run = Object.fromEntries(REIGN_FIELDS.map((k) => [k, STATE[k]]));
+      run.completedDecrees = [...STATE.completedDecrees];
+      run.seenCore = [...STATE.seenCore];
+      try { localStorage.setItem(REIGN_KEY, JSON.stringify(run)); } catch {}
+    }
+    function resumeReign() {
+      try {
+        const run = JSON.parse(localStorage.getItem(REIGN_KEY) || "null");
+        if (!run || !run.gauges || !run.card) return false;
+        REIGN_FIELDS.forEach((k) => { if (run[k] !== undefined) STATE[k] = run[k]; });
+        STATE.completedDecrees = new Set(run.completedDecrees || []);
+        STATE.seenCore = new Set(run.seenCore || []);
+        showCard(STATE.card);
+        showToast(`${STATE.rulerName}의 통치 ${STATE.year}년째부터 이어서 진행합니다.`);
+        return true;
+      } catch { return false; }
+    }
+
+    function showCard(card) {
       STATE.card = card;
 
       document.getElementById("promptTag").textContent = card.tag;
@@ -1634,6 +1661,7 @@
 
       setTimeout(() => {
         if (deathKey) {
+          localStorage.removeItem(REIGN_KEY);
           STATE.deathDex.add(deathKey);
           localStorage.setItem("arcadia_reigns_deaths", JSON.stringify([...STATE.deathDex]));
           beep(130, 0.35, "sawtooth", 0.12);
@@ -1726,7 +1754,7 @@
       nextCard();
     };
 
-    nextCard();
+    if (!resumeReign()) nextCard();
   </script>
 </body>
 </html>
