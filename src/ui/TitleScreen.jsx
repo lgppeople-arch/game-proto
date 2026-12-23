@@ -109,6 +109,15 @@ export default function TitleScreen({ hasSave, saveMeta, onStartNew, onContinue,
             <ChevronRight size={16} className="aaa-menu-arrow" />
           </a>
 
+          <a className="aaa-menu-btn" href="./daughter.html" style={{ textDecoration: "none" }}>
+            <span className="aaa-menu-ic"><CrownIcon size={17} /></span>
+            <span className="aaa-menu-copy">
+              <b>아르카디아의 딸: 첫 번째 해</b>
+              <small>새로 만든 열두 달 · 선택을 기억하는 아이 · 결말 10가지</small>
+            </span>
+            <ChevronRight size={16} className="aaa-menu-arrow" />
+          </a>
+
           <a className="aaa-menu-btn" href="./princess.html" style={{ textDecoration: "none" }}>
             <span className="aaa-menu-ic"><CrownIcon size={17} /></span>
             <span className="aaa-menu-copy">

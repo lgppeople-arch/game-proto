@@ -22,6 +22,7 @@
 | 파일 / 폴더 | 규모 | 기술 스택 | 설명 |
 |---|---|---|---|
 | `src/` + `index.html` | Vite 앱 | React + PixiJS (WebGL) | **본편 — 「심장을 벤 자」** 용병단 월드맵·계약·육각 전술 전투 |
+| `daughter.html` + `src/daughter/` | 새로 제작 | Vite + React | **「아르카디아의 딸: 첫 번째 해」** 12개월 개편판. 규칙은 `logic.js`(순수 함수), 글과 수치는 `data/`, 테스트는 `tests/daughter.test.mjs` |
 | `public/princess.html` | 2,678줄 | 단일 HTML5 + Canvas 2D | **「아르카디아의 딸」** 프린세스 메이커 스타일 8년 육성 + 11×9 25일 무사수행 RPG + Live2D풍 2.5D/SD 스테이지 + 9종 CG 앨범 + 22종 엔딩 |
 | `public/survivors.html` | 5,053줄 | 단일 HTML5 + Canvas 2D | **「심연 탈출」** 뱀서라이크 × 타르코프 × 매직서바이버 × 봉크 (14무기 28진화, 8융합, 60칸 창고, 기지건설, 용비행/요새/시간정지) |
 | `public/basketball.html` | 3,428줄 | 단일 HTML5 + Canvas 2D | **「ABL 프로농구 GM」** 다종족 NBA × FM 구단 운영 (16구단, 샐러리캡, 로터리 드래프트, FM식 잠재력/코치 스카우팅, 2D 라이브 코트) |
