@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아르카디아 1만 년 세계관 위키 — 심장을 벤 자 정사 아카이브</title>
+  <style>
+    :root {
+      --bg: #0a0d14;
+      --panel: #111622;
+      --panel2: #171e2e;
+      --border: rgba(214, 178, 102, 0.28);
+      --gold: #d9b25f;
+      --gold2: #f6dc9b;
+      --text: #e6ecf5;
+      --muted: #96a4bc;
+      --crimson: #e0525e;
+      --emerald: #56c98e;
+      --sky: #6cb8f5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      line-height: 1.55;
+    }
+    .hero {
+      position: relative;
+      padding: 36px 24px 28px;
+      background:
+        linear-gradient(180deg, rgba(10, 13, 20, 0.55) 0%, rgba(10, 13, 20, 0.96) 100%),
+        url("./ui/title-bg.jpg") center/cover no-repeat;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-inner { max-width: 1220px; margin: 0 auto; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .eyebrow { color: var(--gold); font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+    h1 { margin: 6px 0 6px; font-size: 28px; color: var(--gold2); letter-spacing: -0.02em; }
+    .sub { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .back-btn {
+      text-decoration: none;
+      color: var(--gold2);
+      border: 1px solid var(--border);
+      background: rgba(17, 22, 34, 0.82);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .back-btn:hover { background: rgba(217, 178, 95, 0.16); }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .kpi {
+      background: rgba(17, 22, 34, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .kpi span { display: block; font-size: 11px; color: var(--muted); }
+    .kpi b { font-size: 20px; color: var(--gold2); }
+
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(10, 13, 20, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: linear-gradient(180deg, rgba(217, 178, 95, 0.25), rgba(164, 122, 46, 0.18));
+      color: var(--gold2);
+      border-color: var(--gold);
+    }
+
+    main { max-width: 1220px; margin: 0 auto; padding: 22px 24px 64px; }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    select, input[type="text"], input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid rgba(214, 178, 102, 0.32);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    input[type="text"] { flex: 1; min-width: 190px; }
+    .btn {
+      background: var(--panel2);
+      color: var(--gold2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { margin: 0; font-size: 15.5px; color: var(--gold2); }
+    .meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; }
+    .pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(217, 178, 95, 0.14);
+      color: var(--gold2);
+      border: 1px solid rgba(217, 178, 95, 0.3);
+      font-weight: 700;
+    }
+    .pill.major { background: rgba(224, 82, 94, 0.18); color: #ff9aa3; border-color: rgba(224, 82, 94, 0.45); }
+    .pill.region { background: rgba(108, 184, 245, 0.14); color: #a8d8ff; border-color: rgba(108, 184, 245, 0.35); }
+    .pill.cat { background: rgba(86, 201, 142, 0.12); color: #8ef2b8; border-color: rgba(86, 201, 142, 0.3); }
+    .narr { font-size: 13px; color: #d6dfec; display: flex; flex-direction: column; gap: 4px; }
+    .narr b { color: var(--gold); font-size: 11.5px; margin-right: 4px; }
+    .hook {
+      font-size: 12px;
+      color: #b7d7f7;
+      background: rgba(108, 184, 245, 0.08);
+      border-left: 2.5px solid var(--sky);
+      padding: 6px 9px;
+      border-radius: 0 6px 6px 0;
+    }
+    .actors { font-size: 11.5px; color: var(--muted); }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; font-size: 13px; color: var(--muted); }
+    .section-h { font-size: 18px; color: var(--gold2); margin: 22px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .loading { text-align: center; padding: 40px; color: var(--gold2); font-weight: 700; }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(5, 7, 12, 0.82); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-box {
+      width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--gold); border-radius: 12px;
+      padding: 20px 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+    }
+    .tl-item {
+      border-left: 2px solid var(--gold); padding: 4px 0 14px 14px; margin-left: 6px; position: relative;
+    }
+    .tl-item::before {
+      content: ""; position: absolute; left: -6px; top: 8px; width: 10px; height: 10px;
+      border-radius: 50%; background: var(--gold2); box-shadow: 0 0 8px rgba(246,220,155,0.6);
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">THE HEARTCLEAVER · 10,000-YEAR CANON ARCHIVE</div>
+          <h1>아르카디아 대륙 1만 년 세계관 위키</h1>
+          <p class="sub" id="heroSub">심장력(HC) 1년 ~ 10,000년 · 10개 대시대 · 12개 지역 · 정사 대연대기 & 백과사전</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="back-btn" href="./reigns.html">카드 통치 게임 플레이 →</a>
+          <a class="back-btn" href="./index.html">← 본편 게임</a>
+        </div>
+      </div>
+      <div class="kpi-row" id="kpiRow"></div>
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <div class="nav-inner" id="navTabs">
+      <button class="tab active" data-tab="overview">세계관 개관 · 10대 시대</button>
+      <button class="tab" data-tab="races">창세 신화 · 6대 종족 백과</button>
+      <button class="tab" data-tab="timeline">1만 년 대연대기 (50,000 사건)</button>
+      <button class="tab" data-tab="figures">핵심 인물 · 가문 500선</button>
+      <button class="tab" data-tab="relics">전설 유물 · 성유물 500선</button>
+      <button class="tab" data-tab="dungeons">던전 · 고대 유적 기원 200선</button>
+    </div>
+  </nav>
+
+  <main id="app"><div class="loading">세계관 아카이브 불러오는 중...</div></main>
+  <div id="modalRoot"></div>
+
+  <script>
+    const STATE = {
+      tab: "overview",
+      overview: null,
+      races: null,
+      figures: null,
+      chronicles: null,
+      relics: null,
+      dungeons: null,
+      eraCache: {},
+      tlEra: 1,
+      tlRegion: "ALL",
+      tlCat: "ALL",
+      tlScale: "ALL",
+      tlQuery: "",
+      tlPage: 1,
+      figQuery: "",
+      figKind: "ALL",
+      figRace: "ALL",
+      figRank: "ALL",
+      figSort: "power",
+      relQuery: "",
+      relRarity: "ALL",
+      dunQuery: "",
+      dunType: "ALL",
+    };
+
+    const PAGE_SIZE = 40;
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    async function loadOverview() {
+      const res = await fetch("./world-bible/world_overview.json");
+      STATE.overview = await res.json();
+      renderKpis();
+      render();
+    }
+
+    function renderKpis() {
+      const o = STATE.overview;
+      if (!o) return;
+      document.getElementById("kpiRow").innerHTML = `
+        <div class="kpi"><span>총 정사 사건</span><b>${o.totalEvents.toLocaleString()}건</b></div>
+        <div class="kpi"><span>커버 연도</span><b>${o.coveredYears.toLocaleString()} / 10,000년</b></div>
+        <div class="kpi"><span>핵심 인물 · 가문</span><b>${o.encyclopediaCounts.figures.toLocaleString()}선</b></div>
+        <div class="kpi"><span>전설 유물 · 비보</span><b>${o.encyclopediaCounts.relics.toLocaleString()}종</b></div>
+        <div class="kpi"><span>던전 · 유적 기원</span><b>${o.encyclopediaCounts.dungeons.toLocaleString()}곳</b></div>
+      `;
+    }
+
+    async function loadEra(eraId) {
+      if (STATE.eraCache[eraId]) return STATE.eraCache[eraId];
+      const fname = `./world-bible/era_${String(eraId).padStart(2, "0")}.jsonl`;
+      const res = await fetch(fname);
+      const text = await res.text();
+      const rows = [];
+      for (const line of text.split(/\r?\n/)) {
+        if (!line.trim()) continue;
+        try { rows.push(JSON.parse(line)); } catch {}
+      }
+      STATE.eraCache[eraId] = rows;
+      return rows;
+    }
+
+    async function ensureData(key, file) {
+      if (STATE[key]) return STATE[key];
+      const res = await fetch(`./world-bible/${file}`);
+      STATE[key] = await res.json();
+      return STATE[key];
+    }
+
+    function renderOverview() {
+      const o = STATE.overview;
+      const erasHtml = o.eras.map((e) => `
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">${esc(e.name)}</h3>
+            <span class="pill">HC ${e.years[0]}~${e.years[1]}년</span>
+          </div>
+          <div class="narr">
+            <div><b>테마</b>${esc(e.theme)}</div>
+            <div><b>전환점</b>${esc(e.turningPoint)}</div>
+          </div>
+          <div class="actors">주요 세력: ${esc(e.dominantPowers.join(" · "))}</div>
+          <button class="btn" style="margin-top:auto" onclick="jumpToEra(${e.eraId})">이 시대 연대기 열기 (${(o.byEra["era_" + String(e.eraId).padStart(2,"0")] || 0).toLocaleString()}건) →</button>
+        </div>
+      `).join("");
+
+      const canonHtml = o.canonicalTurningPoints.map((c) => `
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">${esc(c.title)}</h3>
+            <span class="pill major">HC ${c.year}년</span>
+          </div>
+          <div class="meta">
+            <span class="pill region">${esc(c.regionName)}</span>
+            <span class="pill cat">${esc(c.category)}</span>
+          </div>
+          <div class="narr">
+            <div><b>발단</b>${esc(c.narrative.origin)}</div>
+            <div><b>전개</b>${esc(c.narrative.climax)}</div>
+            <div><b>여파</b>${esc(c.narrative.aftermath)}</div>
+          </div>
+          <div class="hook">${esc(c.legacyHook)}</div>
+        </div>
+      `).join("");
+
+      const regHtml = o.regions.map((r) => `
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">${esc(r.name)}</h3>
+            <span class="pill region">${(o.byRegion[r.name] || 0).toLocaleString()}건</span>
+          </div>
+          <div class="narr">
+            <div><b>지형</b>${esc(r.biome)}</div>
+            <div><b>특징</b>${esc(r.signature)}</div>
+          </div>
+          <div class="actors">세력: ${esc(r.factions.join(" · "))}</div>
+        </div>
+      `).join("");
+
+      return `
+        <h2 class="section-h">10개 대시대 개관 (HC 1년 ~ 10,000년)</h2>
+        <div class="grid-2">${erasHtml}</div>
+        <h2 class="section-h">1만 년을 바꾼 10대 정사 전환점</h2>
+        <div class="grid-2">${canonHtml}</div>
+        <h2 class="section-h">대륙 12개 핵심 지역</h2>
+        <div class="grid-3">${regHtml}</div>
+      `;
+    }
+
+    async function renderTimeline() {
+      const app = document.getElementById("app");
+      app.innerHTML = `<div class="loading">제${STATE.tlEra}기 연대기 데이터 로딩 중...</div>`;
+      const rows = await loadEra(STATE.tlEra);
+      const q = STATE.tlQuery.trim().toLowerCase();
+      const filtered = rows.filter((ev) => {
+        if (STATE.tlRegion !== "ALL" && ev.regionName !== STATE.tlRegion) return false;
+        if (STATE.tlCat !== "ALL" && ev.category !== STATE.tlCat) return false;
+        if (STATE.tlScale !== "ALL" && ev.scale !== STATE.tlScale) return false;
+        if (q) {
+          const hay = `${ev.year} ${ev.title} ${ev.regionName} ${(ev.actors||[]).join(" ")} ${ev.narrative?.origin||""} ${ev.narrative?.climax||""} ${ev.narrative?.aftermath||""} ${ev.legacyHook||""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      STATE.tlPage = Math.max(1, Math.min(totalPages, STATE.tlPage));
+      const slice = filtered.slice((STATE.tlPage - 1) * PAGE_SIZE, STATE.tlPage * PAGE_SIZE);
+
+      const eraOpts = STATE.overview.eras.map((e) => `<option value="${e.eraId}" ${e.eraId===STATE.tlEra?"selected":""}>제${e.eraId}기 (${e.years[0]}~${e.years[1]}년)</option>`).join("");
+      const regOpts = `<option value="ALL">전체 12개 지역</option>` + STATE.overview.regions.map((r) => `<option value="${esc(r.name)}" ${r.name===STATE.tlRegion?"selected":""}>${esc(r.name)}</option>`).join("");
+      const cats = ["전쟁·공성", "왕위·외교", "종교·이단", "재해·기근", "교역·발명", "던전·유물", "인물·암살", "마법·심연"];
+      const catOpts = `<option value="ALL">전체 분류</option>` + cats.map((c) => `<option value="${c}" ${c===STATE.tlCat?"selected":""}>${c}</option>`).join("");
+
+      const cards = slice.map((ev) => `
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">${esc(ev.title)}</h3>
+            <span class="pill ${ev.scale==="대사건"?"major":""}">HC ${ev.year}년</span>
+          </div>
+          <div class="meta">
+            <span class="pill region">${esc(ev.regionName)}</span>
+            <span class="pill cat">${esc(ev.category)}</span>
+            <span class="pill">${esc(ev.scale)}</span>
+          </div>
+          <div class="narr">
+            <div><b>발단</b>${esc(ev.narrative?.origin)}</div>
+            <div><b>전개</b>${esc(ev.narrative?.climax)}</div>
+            <div><b>여파</b>${esc(ev.narrative?.aftermath)}</div>
+          </div>
+          ${ev.legacyHook ? `<div class="hook">${esc(ev.legacyHook)}</div>` : ""}
+          <div class="actors">관련: ${esc((ev.actors||[]).join(" · "))} · 기록원: ${esc(ev.author || "")}</div>
+        </div>
+      `).join("");
+
+      app.innerHTML = `
+        <div class="controls">
+          <select id="tlEraSel">${eraOpts}</select>
+          <select id="tlRegSel">${regOpts}</select>
+          <select id="tlCatSel">${catOpts}</select>
+          <select id="tlScaleSel">
+            <option value="ALL" ${STATE.tlScale==="ALL"?"selected":""}>전체 규모</option>
+            <option value="대사건" ${STATE.tlScale==="대사건"?"selected":""}>대사건</option>
+            <option value="지역사건" ${STATE.tlScale==="지역사건"?"selected":""}>지역사건</option>
+            <option value="비화·일상" ${STATE.tlScale==="비화·일상"?"selected":""}>비화·일상</option>
+          </select>
+          <input id="tlSearch" type="text" value="${esc(STATE.tlQuery)}" placeholder="연도(예: 9998), 인물, 지명, 키워드 검색..." />
+          <button class="btn" id="tlSearchBtn">검색</button>
+        </div>
+        <div class="pager">
+          <span>검색 결과 <b>${filtered.length.toLocaleString()}건</b> (${STATE.tlPage} / ${totalPages} 페이지)</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn" ${STATE.tlPage<=1?"disabled":""} onclick="goTlPage(${STATE.tlPage-1})">← 이전</button>
+            <button class="btn" ${STATE.tlPage>=totalPages?"disabled":""} onclick="goTlPage(${STATE.tlPage+1})">다음 →</button>
+          </div>
+        </div>
+        <div class="grid-2">${cards || "<div class='loading'>조건에 맞는 사건이 없습니다.</div>"}</div>
+      `;
+
+      document.getElementById("tlEraSel").onchange = (e) => { STATE.tlEra = Number(e.target.value); STATE.tlPage = 1; renderTimeline(); };
+      document.getElementById("tlRegSel").onchange = (e) => { STATE.tlRegion = e.target.value; STATE.tlPage = 1; renderTimeline(); };
+      document.getElementById("tlCatSel").onchange = (e) => { STATE.tlCat = e.target.value; STATE.tlPage = 1; renderTimeline(); };
+      document.getElementById("tlScaleSel").onchange = (e) => { STATE.tlScale = e.target.value; STATE.tlPage = 1; renderTimeline(); };
+      document.getElementById("tlSearchBtn").onclick = () => { STATE.tlQuery = document.getElementById("tlSearch").value; STATE.tlPage = 1; renderTimeline(); };
+      document.getElementById("tlSearch").onkeydown = (e) => { if (e.key === "Enter") { STATE.tlQuery = e.target.value; STATE.tlPage = 1; renderTimeline(); } };
+    }
+
+    async function renderFigures() {
+      const data = await ensureData("figures", "dynasties_figures.json");
+      const q = STATE.figQuery.trim().toLowerCase();
+      let list = data.filter((f) => {
+        if (STATE.figKind !== "ALL" && f.kind !== STATE.figKind) return false;
+        if (STATE.figRace !== "ALL" && f.race !== STATE.figRace) return false;
+        if (STATE.figRank !== "ALL" && f.rank !== STATE.figRank) return false;
+        if (q) {
+          const hay = `${f.name} ${f.race||""} ${f.archetype||""} ${f.primaryRegion} ${(f.traits||[]).join(" ")} ${f.flaw||""} ${f.equipment?.weapon||""} ${f.equipment?.relic||""} ${(f.talents||[]).map(t=>t.name).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (STATE.figSort === "power") list = list.slice().sort((a, b) => (b.powerRating || 0) - (a.powerRating || 0));
+      const shown = list.slice(0, 120);
+
+      const statBar = (lbl, val, col) => `
+        <div style="display:flex;align-items:center;gap:6px;font-size:11.5px">
+          <span style="width:32px;color:var(--muted)">${lbl}</span>
+          <div style="flex:1;height:6px;background:#0a0d14;border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)">
+            <div style="width:${Math.min(100, val||0)}%;height:100%;background:${col}"></div>
+          </div>
+          <b style="width:22px;text-align:right;color:var(--text)">${val||0}</b>
+        </div>`;
+
+      document.getElementById("app").innerHTML = `
+        <div class="controls">
+          <select id="figRankSel">
+            <option value="ALL" ${STATE.figRank==="ALL"?"selected":""}>전체 등급 (${data.length})</option>
+            <option value="신화급" ${STATE.figRank==="신화급"?"selected":""}>신화급 (Top 30)</option>
+            <option value="전설급" ${STATE.figRank==="전설급"?"selected":""}>전설급</option>
+            <option value="영웅급" ${STATE.figRank==="영웅급"?"selected":""}>영웅급</option>
+            <option value="명장급" ${STATE.figRank==="명장급"?"selected":""}>명장급</option>
+          </select>
+          <select id="figRaceSel">
+            <option value="ALL" ${STATE.figRace==="ALL"?"selected":""}>전체 종족</option>
+            <option value="인간" ${STATE.figRace==="인간"?"selected":""}>인간</option>
+            <option value="엘프" ${STATE.figRace==="엘프"?"selected":""}>엘프</option>
+            <option value="드워프" ${STATE.figRace==="드워프"?"selected":""}>드워프</option>
+            <option value="신마족" ${STATE.figRace==="신마족"?"selected":""}>신마족</option>
+            <option value="나흐마 역병족" ${STATE.figRace==="나흐마 역병족"?"selected":""}>나흐마 역병족</option>
+            <option value="태고 거인·정령" ${STATE.figRace==="태고 거인·정령"?"selected":""}>태고 거인·정령</option>
+          </select>
+          <select id="figKindSel">
+            <option value="ALL" ${STATE.figKind==="ALL"?"selected":""}>인물 + 세력</option>
+            <option value="역사 인물" ${STATE.figKind==="역사 인물"?"selected":""}>역사 인물</option>
+            <option value="세력·가문" ${STATE.figKind==="세력·가문"?"selected":""}>세력 · 가문</option>
+          </select>
+          <select id="figSortSel">
+            <option value="power" ${STATE.figSort==="power"?"selected":""}>종합 전투력순</option>
+            <option value="score" ${STATE.figSort==="score"?"selected":""}>역사 비중순</option>
+          </select>
+          <input id="figSearch" type="text" value="${esc(STATE.figQuery)}" placeholder="이름, 종족, 무기, 특성, 재능 검색..." />
+          <button class="btn" id="figBtn">검색</button>
+        </div>
+        <div class="pager"><span>검색 결과 <b>${list.length}명</b> (상위 ${shown.length}명 표시)</span></div>
+        <div class="grid-2">
+          ${shown.map((f) => `
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">${esc(f.name)}</h3>
+                  <div style="font-size:11.5px;color:var(--muted)">${esc(f.archetype || f.kind)} · ${esc(f.primaryRegion)}</div>
+                </div>
+                <div style="display:flex;gap:5px;align-items:center">
+                  <span class="pill ${f.rank==="신화급"?"major":""}">${esc(f.rank || "")}</span>
+                  <span class="pill" style="background:rgba(246,220,155,0.2)">전투력 ${f.powerRating || 0}</span>
+                </div>
+              </div>
+              <div class="meta">
+                <span class="pill region">${esc(f.race || "인간")}</span>
+                <span class="pill cat">활동: ${esc(f.span)}</span>
+                <span class="pill">기록 ${f.appearances}건</span>
+              </div>
+              ${f.stats ? `
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;background:rgba(8,11,18,0.65);padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06)">
+                ${statBar("무력", f.stats.might, "#e0525e")}
+                ${statBar("전술", f.stats.tactics, "#e8a848")}
+                ${statBar("통솔", f.stats.command, "#d9b25f")}
+                ${statBar("마력", f.stats.arcana, "#9c7bf5")}
+                ${statBar("외교", f.stats.diplomacy, "#56c98e")}
+                ${statBar("모략", f.stats.intrigue, "#6cb8f5")}
+              </div>` : ""}
+              ${f.equipment ? `
+              <div style="font-size:12px;color:#d6dfec;background:rgba(217,178,95,0.06);padding:7px 10px;border-radius:7px;border:1px solid rgba(217,178,95,0.18)">
+                <div><b style="color:var(--gold)">무기:</b> ${esc(f.equipment.weapon)}</div>
+                <div><b style="color:var(--gold)">방어구:</b> ${esc(f.equipment.armor)}</div>
+                <div><b style="color:var(--gold)">성유물:</b> ${esc(f.equipment.relic)}</div>
+              </div>` : ""}
+              ${f.talents ? `
+              <div class="meta">
+                ${f.talents.map((t) => `<span class="pill">${esc(t.name)} ${"★".repeat(t.stars)}</span>`).join("")}
+              </div>` : ""}
+              ${f.traits ? `
+              <div class="meta">
+                ${f.traits.map((tr) => `<span class="pill cat">${esc(tr)}</span>`).join("")}
+                ${f.flaw ? `<span class="pill major">결함: ${esc(f.flaw)}</span>` : ""}
+              </div>` : ""}
+              <div class="narr" style="font-size:12px;border-top:1px solid rgba(255,255,255,0.07);padding-top:6px">
+                ${(f.notableEvents || []).slice(0, 2).map((ev) => `<div><b>HC ${ev.year}년</b>${esc(ev.title)}</div>`).join("")}
+              </div>
+              <button class="btn" style="margin-top:auto" onclick="openFigureChronicle('${f.id}')">인물 연대기 전체 보기 (${f.appearances}건) →</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("figRankSel").onchange = (e) => { STATE.figRank = e.target.value; renderFigures(); };
+      document.getElementById("figRaceSel").onchange = (e) => { STATE.figRace = e.target.value; renderFigures(); };
+      document.getElementById("figKindSel").onchange = (e) => { STATE.figKind = e.target.value; renderFigures(); };
+      document.getElementById("figSortSel").onchange = (e) => { STATE.figSort = e.target.value; renderFigures(); };
+      document.getElementById("figBtn").onclick = () => { STATE.figQuery = document.getElementById("figSearch").value; renderFigures(); };
+      document.getElementById("figSearch").onkeydown = (e) => { if (e.key === "Enter") { STATE.figQuery = e.target.value; renderFigures(); } };
+    }
+
+    async function renderRelics() {
+      const data = await ensureData("relics", "legendary_relics.json");
+      const q = STATE.relQuery.trim().toLowerCase();
+      const list = data.filter((r) => {
+        if (STATE.relRarity !== "ALL" && r.rarity !== STATE.relRarity) return false;
+        if (q && !`${r.name} ${r.regionName} ${r.lore} ${r.legacyHook}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).slice(0, 120);
+
+      document.getElementById("app").innerHTML = `
+        <div class="controls">
+          <select id="relRarSel">
+            <option value="ALL" ${STATE.relRarity==="ALL"?"selected":""}>전체 등급 (500종)</option>
+            <option value="신화·전설" ${STATE.relRarity==="신화·전설"?"selected":""}>신화 · 전설</option>
+            <option value="영웅·유물" ${STATE.relRarity==="영웅·유물"?"selected":""}>영웅 · 유물</option>
+            <option value="희귀·비보" ${STATE.relRarity==="희귀·비보"?"selected":""}>희귀 · 비보</option>
+          </select>
+          <input id="relSearch" type="text" value="${esc(STATE.relQuery)}" placeholder="유물명, 지역, 키워드 검색..." />
+          <button class="btn" id="relBtn">검색</button>
+        </div>
+        <div class="grid-2">
+          ${list.map((r) => `
+            <div class="card">
+              <div class="card-head">
+                <h3 class="card-title">${esc(r.name)}</h3>
+                <span class="pill ${r.rarity==="신화·전설"?"major":""}">${esc(r.rarity)}</span>
+              </div>
+              <div class="meta">
+                <span class="pill">HC ${r.originYear}년 (제${r.eraId}기)</span>
+                <span class="pill region">${esc(r.regionName)}</span>
+              </div>
+              <div class="narr">${esc(r.lore)}</div>
+              <div class="hook">${esc(r.legacyHook)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("relRarSel").onchange = (e) => { STATE.relRarity = e.target.value; renderRelics(); };
+      document.getElementById("relBtn").onclick = () => { STATE.relQuery = document.getElementById("relSearch").value; renderRelics(); };
+      document.getElementById("relSearch").onkeydown = (e) => { if (e.key === "Enter") { STATE.relQuery = e.target.value; renderRelics(); } };
+    }
+
+    async function renderDungeons() {
+      const data = await ensureData("dungeons", "dungeon_origins.json");
+      const q = STATE.dunQuery.trim().toLowerCase();
+      const list = data.filter((d) => {
+        if (STATE.dunType !== "ALL" && d.dungeonType !== STATE.dunType) return false;
+        if (q && !`${d.name} ${d.regionName} ${d.lore} ${d.legacyHook}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("app").innerHTML = `
+        <div class="controls">
+          <select id="dunTypeSel">
+            <option value="ALL" ${STATE.dunType==="ALL"?"selected":""}>전체 유형 (200곳)</option>
+            <option value="마족 균열" ${STATE.dunType==="마족 균열"?"selected":""}>마족 균열</option>
+            <option value="지하 납골당" ${STATE.dunType==="지하 납골당"?"selected":""}>지하 납골당</option>
+            <option value="고대 성소" ${STATE.dunType==="고대 성소"?"selected":""}>고대 성소</option>
+            <option value="산적·무법 소굴" ${STATE.dunType==="산적·무법 소굴"?"selected":""}>산적 · 무법 소굴</option>
+            <option value="고대 유적 던전" ${STATE.dunType==="고대 유적 던전"?"selected":""}>고대 유적 던전</option>
+          </select>
+          <input id="dunSearch" type="text" value="${esc(STATE.dunQuery)}" placeholder="던전명, 지역, 키워드 검색..." />
+          <button class="btn" id="dunBtn">검색</button>
+        </div>
+        <div class="grid-2">
+          ${list.map((d) => `
+            <div class="card">
+              <div class="card-head">
+                <h3 class="card-title">${esc(d.name)}</h3>
+                <span class="pill ${d.dangerTier>=3?"major":""}">위험도 ${d.dangerTier}</span>
+              </div>
+              <div class="meta">
+                <span class="pill cat">${esc(d.dungeonType)}</span>
+                <span class="pill region">${esc(d.regionName)}</span>
+                <span class="pill">기원 HC ${d.foundingYear}년</span>
+              </div>
+              <div class="narr">${esc(d.lore)}</div>
+              <div class="hook">${esc(d.legacyHook)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("dunTypeSel").onchange = (e) => { STATE.dunType = e.target.value; renderDungeons(); };
+      document.getElementById("dunBtn").onclick = () => { STATE.dunQuery = document.getElementById("dunSearch").value; renderDungeons(); };
+      document.getElementById("dunSearch").onkeydown = (e) => { if (e.key === "Enter") { STATE.dunQuery = e.target.value; renderDungeons(); } };
+    }
+
+    async function renderRaces() {
+      const data = await ensureData("races", "races_genesis.json");
+      const preHtml = (data.preHistoryTimeline || []).map((p) => `
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">${esc(p.title)}</h3>
+            <span class="pill major">${esc(p.period)}</span>
+          </div>
+          <div class="narr">
+            <div><b>발단</b>${esc(p.origin)}</div>
+            <div><b>전개</b>${esc(p.climax)}</div>
+            <div><b>여파</b>${esc(p.aftermath)}</div>
+          </div>
+        </div>
+      `).join("");
+
+      const raceHtml = (data.races || []).map((r) => `
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">${esc(r.name)}</h3>
+            <span class="pill">수명: ${esc(r.lifespan.split("(")[0].trim())}</span>
+          </div>
+          <div class="meta">
+            <span class="pill region">기원: ${esc(r.originEra)}</span>
+          </div>
+          <div class="narr">
+            <div><b>외형 · 특징</b>${esc(r.appearance)}</div>
+            <div><b>기질 · 사회</b>${esc(r.traits)}</div>
+            <div><b>전투 · 마법</b>${esc(r.magicAndCombat)}</div>
+            <div><b>종족 관계</b>${esc(r.relations)}</div>
+          </div>
+          <div class="hook">대표 세력: ${esc((r.majorFactions || []).join(" · "))}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("app").innerHTML = `
+        <h2 class="section-h">${esc(data.genesisTitle)}</h2>
+        <p class="sub" style="margin-bottom:14px">${esc(data.genesisSubtitle)}</p>
+        <div class="grid-3">${preHtml}</div>
+        <h2 class="section-h">대륙 6대 종족 상세 백과 (탄생 · 외형 · 수명 · 전투 · 관계)</h2>
+        <div class="grid-2">${raceHtml}</div>
+      `;
+    }
+
+    function render() {
+      if (!STATE.overview) return;
+      if (STATE.tab === "overview") document.getElementById("app").innerHTML = renderOverview();
+      else if (STATE.tab === "races") renderRaces();
+      else if (STATE.tab === "timeline") renderTimeline();
+      else if (STATE.tab === "figures") renderFigures();
+      else if (STATE.tab === "relics") renderRelics();
+      else if (STATE.tab === "dungeons") renderDungeons();
+    }
+
+    window.closeChronicle = () => { document.getElementById("modalRoot").innerHTML = ""; };
+    window.openFigureChronicle = async (figId) => {
+      const root = document.getElementById("modalRoot");
+      root.innerHTML = `<div class="modal-bg"><div class="modal-box"><div class="loading">인물 연대기 불러오는 중...</div></div></div>`;
+      const [figs, chrons] = await Promise.all([
+        ensureData("figures", "dynasties_figures.json"),
+        ensureData("chronicles", "figure_chronicles.json"),
+      ]);
+      const f = figs.find((x) => x.id === figId);
+      const ch = chrons[figId];
+      if (!f || !ch) { root.innerHTML = ""; return; }
+
+      const assocHtml = (ch.associates || []).map((a) => {
+        const target = a.isIndexed ? figs.find((x) => x.name === a.name) : null;
+        return target
+          ? `<button class="pill region" style="cursor:pointer" onclick="openFigureChronicle('${target.id}')">${esc(a.name)} (${a.count}회) →</button>`
+          : `<span class="pill">${esc(a.name)} (${a.count}회)</span>`;
+      }).join("");
+
+      const tlHtml = (ch.events || []).map((ev) => `
+        <div class="tl-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+            <b style="color:var(--gold2);font-size:14px">HC ${ev.year}년 · ${esc(ev.title)}</b>
+            <div class="meta">
+              <span class="pill region">${esc(ev.regionName)}</span>
+              <span class="pill cat">${esc(ev.category)}</span>
+            </div>
+          </div>
+          <div class="narr" style="font-size:12.5px">
+            <div><b>발단</b>${esc(ev.narrative?.origin)}</div>
+            <div><b>전개</b>${esc(ev.narrative?.climax)}</div>
+            <div><b>여파</b>${esc(ev.narrative?.aftermath)}</div>
+          </div>
+          ${ev.legacyHook ? `<div class="hook" style="margin-top:5px">${esc(ev.legacyHook)}</div>` : ""}
+        </div>
+      `).join("");
+
+      root.innerHTML = `
+        <div class="modal-bg" onclick="if(event.target===this) closeChronicle()">
+          <div class="modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px">
+              <div>
+                <div class="eyebrow">${esc(f.rank)} · ${esc(f.race)} · ${esc(f.archetype)} · 전투력 ${f.powerRating}</div>
+                <h2 style="margin:4px 0;color:var(--gold2)">${esc(f.name)} — 인물 대연대기</h2>
+                <div style="font-size:12.5px;color:var(--muted)">활동: ${esc(f.span)} · 주요 무대: ${esc(f.primaryRegion)} · 총 사료 ${ch.totalRecordedEvents}건 중 대표 ${ch.events.length}건 수록</div>
+              </div>
+              <button class="btn" onclick="closeChronicle()">닫기 ✕</button>
+            </div>
+
+            <div class="card" style="margin-bottom:14px;background:rgba(217,178,95,0.06)">
+              <div style="font-size:12px;font-weight:800;color:var(--gold)">생애 3막 요약</div>
+              <div class="narr" style="font-size:13px">
+                <div><b>태동</b>${esc(ch.lifeArc.rise)}</div>
+                <div><b>절정</b>${esc(ch.lifeArc.peak)}</div>
+                <div><b>유산</b>${esc(ch.lifeArc.legacy)}</div>
+              </div>
+            </div>
+
+            ${assocHtml ? `<div style="margin-bottom:16px"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">주요 연관 인물 · 세력 (클릭 시 이동)</div><div class="meta">${assocHtml}</div></div>` : ""}
+
+            <div style="font-size:14px;font-weight:800;color:var(--gold2);margin-bottom:10px">연대순 핵심 사건 기록</div>
+            <div>${tlHtml}</div>
+          </div>
+        </div>
+      `;
+    };
+
+    window.jumpToEra = (eraId) => {
+      STATE.tlEra = eraId;
+      STATE.tlPage = 1;
+      switchTab("timeline");
+    };
+    window.goTlPage = (p) => { STATE.tlPage = p; renderTimeline(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+
+    function switchTab(tab) {
+      STATE.tab = tab;
+      document.querySelectorAll("#navTabs .tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      render();
+    }
+    document.querySelectorAll("#navTabs .tab").forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
+
+    loadOverview();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2678 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아르카디아의 딸 (Daughter of Arcadia) — 구국 영웅 육성 시뮬레이터</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0914;
+      --panel: linear-gradient(180deg, rgba(25, 19, 38, 0.94), rgba(15, 11, 24, 0.96));
+      --panel2: rgba(34, 26, 52, 0.88);
+      --border: rgba(218, 178, 102, 0.44);
+      --border-dim: rgba(218, 178, 102, 0.2);
+      --gold: #d4a045;
+      --gold2: #f7dfa0;
+      --rose: #e879a9;
+      --text: #f5efe6;
+      --muted: #b0a4c2;
+      --good: #5eead4;
+      --danger: #f87171;
+      --cyan: #7dd3fc;
+      --serif: "Gowun Batang", "Cinzel", Georgia, serif;
+      --display: "Cinzel", "Gowun Batang", serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(42, 24, 14, 0.18), rgba(20, 11, 8, 0.62) 85%),
+        url("./ui/pm-room-bg.jpg") center/cover no-repeat fixed;
+      color: var(--text);
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: filter 0.6s ease;
+    }
+    body.season-spring::before,
+    body.season-summer::before,
+    body.season-autumn::before,
+    body.season-winter::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      transition: background 0.8s ease;
+    }
+    body.season-spring::before { background: radial-gradient(circle at 20% 10%, rgba(251, 182, 206, 0.12), transparent 55%); }
+    body.season-summer::before { background: radial-gradient(circle at 80% 10%, rgba(250, 204, 21, 0.11), transparent 55%); }
+    body.season-autumn::before { background: radial-gradient(circle at 50% 0%, rgba(234, 88, 12, 0.13), transparent 58%); }
+    body.season-winter::before { background: radial-gradient(circle at 50% 0%, rgba(147, 197, 253, 0.13), transparent 58%); }
+
+    #ambientCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.72; }
+    .ico { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .gi {
+      width: 16px; height: 16px; display: inline-block; vertical-align: -3px; flex-shrink: 0;
+      background-color: currentColor;
+      -webkit-mask-image: var(--ic); mask-image: var(--ic);
+      -webkit-mask-size: contain; mask-size: contain;
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-position: center; mask-position: center;
+      margin-right: 5px;
+    }
+    .gi-lg { width: 20px; height: 20px; vertical-align: -4px; }
+    .kenney-banner {
+      background: url("./assets/kenney-adventure/banner_classic_curtain.png") center/100% 100% no-repeat;
+      padding: 14px 28px 18px;
+      margin: 4px auto 8px;
+      max-width: 440px;
+      color: #2c1707;
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 18px;
+      text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
+    }
+    .app { position: relative; z-index: 2; max-width: 1340px; margin: 0 auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 13px; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: transparent;
+      border: 18px solid transparent;
+      border-image: url("./assets/kenney-adventure/panel_brown_dark_corners_a.png") 36 fill / 18px stretch;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      padding: 4px 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-crest {
+      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--gold2); box-shadow: 0 0 14px rgba(212, 160, 69, 0.45);
+    }
+    .brand h1 { margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 700; color: var(--gold2); letter-spacing: 0.2px; text-shadow: 0 2px 10px rgba(212, 160, 69, 0.35); }
+    .brand small { color: var(--muted); font-size: 11px; letter-spacing: 0.2px; }
+    .top-stats { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: linear-gradient(180deg, rgba(14, 10, 24, 0.94), rgba(24, 18, 38, 0.88));
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 235, 186, 0.14);
+      border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-links a, .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      background: linear-gradient(180deg, rgba(44, 34, 66, 0.94), rgba(26, 20, 42, 0.96));
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 179, 0.18), 0 3px 10px rgba(0, 0, 0, 0.35);
+      color: var(--gold2); border-radius: 8px; padding: 7px 12px;
+      font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    }
+    .btn:hover:not(:disabled), .nav-links a:hover { border-color: var(--gold2); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.35), 0 6px 16px rgba(212, 160, 69, 0.22); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.primary { background: linear-gradient(180deg, #f0c264, #b7791f); color: #1b1103; border-color: #fef3c7; font-weight: 900; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+    .btn.rose { background: linear-gradient(180deg, #db2777, #9d174d); color: #fff5f8; border-color: #fbcfe8; font-weight: 800; }
+
+    .main-grid { display: grid; grid-template-columns: 320px 1fr 295px; gap: 13px; align-items: start; }
+    @media (max-width: 1040px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      position: relative;
+      background: transparent;
+      border: 22px solid transparent;
+      border-image: url("./assets/kenney-adventure/panel_brown_dark_corners_a.png") 36 fill / 22px stretch;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.58));
+      padding: 4px 6px;
+    }
+    .card::before {
+      content: ""; position: absolute; inset: -16px; pointer-events: none;
+      border: 18px solid transparent;
+      border-image: url("./assets/kenney-borders/panel-border-015.png") 32 stretch;
+      opacity: 0.72; filter: sepia(1) saturate(3) hue-rotate(8deg) brightness(1.05);
+    }
+    .sec-title {
+      font-family: var(--serif); font-size: 13.5px; font-weight: 700; color: var(--gold2);
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(218, 178, 102, 0.28); padding-bottom: 8px; margin-bottom: 11px;
+    }
+
+    /* Portrait Panel */
+    @keyframes girlBreathe {
+      0%, 100% { transform: scale(1.0) translateY(0px); }
+      50% { transform: scale(1.018) translateY(-2px); }
+    }
+    .portrait-wrap {
+      position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.8), 0 12px 28px rgba(0,0,0,0.65), inset 0 0 36px rgba(0,0,0,0.45);
+      background: #140f20; margin-bottom: 10px;
+      perspective: 600px; cursor: pointer;
+    }
+    .portrait-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: filter 0.35s, transform 0.14s ease-out; animation: girlBreathe 6.5s ease-in-out infinite;
+      will-change: transform;
+    }
+    .portrait-sheen {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0;
+      transition: opacity 0.25s;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 40%), rgba(255, 242, 200, 0.26), transparent 58%);
+    }
+    .portrait-wrap:hover .portrait-sheen { opacity: 1; }
+    .portrait-wrap:hover img { animation: none; }
+    .portrait-wrap::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(12,8,20,0.28) 0%, transparent 25%, transparent 68%, rgba(10,7,18,0.88) 100%);
+    }
+    .portrait-wrap.sick img { filter: saturate(0.35) brightness(0.76); animation: none; }
+    .portrait-badge {
+      position: absolute; top: 9px; left: 9px; z-index: 2;
+      background: rgba(12, 9, 22, 0.88); border: 1px solid var(--gold);
+      color: var(--gold2); border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 700;
+      font-family: var(--serif);
+    }
+    .portrait-outfit {
+      position: absolute; bottom: 9px; left: 9px; right: 9px; z-index: 2;
+      background: rgba(12, 9, 22, 0.88); border: 1px solid rgba(218, 178, 102, 0.35);
+      border-radius: 7px; padding: 6px 10px; font-size: 11px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .speech-box {
+      position: relative;
+      background: linear-gradient(180deg, rgba(36, 26, 54, 0.95), rgba(22, 16, 36, 0.96));
+      border: 1px solid rgba(232, 121, 169, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 228, 240, 0.14);
+      border-radius: 10px; padding: 11px 13px; font-size: 13px; line-height: 1.62;
+      font-family: var(--serif);
+      color: #fdf2f8; min-height: 68px; margin-bottom: 10px;
+    }
+    .stress-wrap { margin-top: 6px; }
+    .bar-row { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .bar-track { width: 100%; height: 8px; background: rgba(8, 6, 14, 0.95); border-radius: 99px; overflow: hidden; border: 1px solid rgba(218, 178, 102, 0.25); }
+    .bar-fill { height: 100%; transition: width 0.3s ease; box-shadow: 0 0 8px currentColor; }
+
+    /* Center Schedule Planner */
+    .slots-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .slot-box {
+      background: linear-gradient(180deg, rgba(28, 21, 44, 0.9), rgba(18, 13, 30, 0.94));
+      border: 1.5px dashed var(--border); border-radius: 10px;
+      padding: 10px; text-align: center; min-height: 78px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .slot-box.filled { border-style: solid; border-color: var(--gold); background: linear-gradient(180deg, rgba(212, 160, 69, 0.2), rgba(120, 74, 22, 0.12)); }
+    .slot-box.running { border-color: var(--good); box-shadow: 0 0 16px rgba(94, 234, 212, 0.45); }
+
+    .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+    .cat-tab {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(15, 11, 26, 0.92); border: 1px solid var(--border-dim); color: var(--muted);
+      border-radius: 7px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all 0.14s;
+    }
+    .cat-tab.active { background: linear-gradient(180deg, rgba(212, 160, 69, 0.28), rgba(154, 102, 24, 0.16)); color: var(--gold2); border-color: var(--gold2); }
+
+    .act-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+    .act-btn {
+      background: linear-gradient(180deg, rgba(64, 41, 27, 0.92), rgba(40, 24, 16, 0.96));
+      border: 1.5px solid rgba(235, 192, 112, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 180, 0.2), 0 4px 10px rgba(0, 0, 0, 0.35);
+      border-radius: 8px; padding: 9px 10px; text-align: left; color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; gap: 4px; transition: border-color 0.14s, transform 0.12s, box-shadow 0.14s;
+    }
+    .act-btn:hover:not(:disabled) { border-color: var(--gold2); transform: translateY(-2px); background: linear-gradient(180deg, rgba(92, 58, 34, 0.96), rgba(56, 34, 20, 0.98)); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .act-name { font-size: 12.5px; font-weight: 800; color: var(--gold2); display: flex; justify-content: space-between; gap: 4px; }
+    .act-eff { font-size: 10.5px; color: #d6cde3; line-height: 1.4; }
+    .act-cost { font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .log-box {
+      margin-top: 10px; background: rgba(10, 7, 18, 0.88); border: 1px solid var(--border-dim);
+      border-radius: 9px; padding: 10px 12px; max-height: 175px; overflow-y: auto;
+      font-size: 12px; line-height: 1.6; color: #e6dff0;
+    }
+    .log-line { padding: 3px 0; border-bottom: 1px solid rgba(218, 178, 102, 0.1); }
+
+    /* Stats Column */
+    .stat-list { display: flex; flex-direction: column; gap: 8px; }
+    .stat-item { display: flex; flex-direction: column; gap: 2px; }
+
+    /* Modals */
+    .overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(7, 5, 14, 0.88);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; overflow-y: auto;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      position: relative;
+      width: min(760px, 100%);
+      background: transparent;
+      border: 22px solid transparent;
+      border-image: url("./assets/kenney-adventure/panel_brown_dark_corners_a.png") 36 fill / 22px stretch;
+      filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.92));
+      padding: 8px 12px;
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal h2 { font-family: var(--serif); letter-spacing: 0.3px; }
+    .modal-banner {
+      width: 100%; height: 138px; object-fit: cover; border-radius: 9px;
+      border: 1px solid var(--border); margin-bottom: 12px; display: none;
+    }
+    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 9px; margin-top: 13px; }
+    .choice-card {
+      background: linear-gradient(180deg, #271e3f, #1a132c); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; cursor: pointer; text-align: left; color: var(--text);
+      transition: border-color 0.14s, transform 0.12s, background 0.14s;
+    }
+    .choice-card:hover { border-color: var(--gold2); transform: translateY(-2px); background: linear-gradient(180deg, rgba(212,160,69,0.24), rgba(39,30,63,0.95)); }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 9px; margin-top: 10px; }
+    .end-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 9px; margin-top: 10px; }
+    .end-card {
+      background: linear-gradient(180deg, #241b3a, #171126); border: 1px solid var(--border-dim); border-radius: 9px;
+      padding: 10px; font-size: 11.5px;
+    }
+    .end-card.unlocked { border-color: var(--gold); background: linear-gradient(180deg, rgba(212, 160, 69, 0.2), rgba(28, 20, 44, 0.95)); }
+    .toast {
+      position: fixed; top: 68px; right: 18px; z-index: 90;
+      background: #1b142c; border: 1.5px solid var(--gold); color: var(--gold2);
+      padding: 9px 15px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Live Activity Execution Stage */
+    @keyframes stampPop {
+      0% { transform: scale(2.1) rotate(-12deg); opacity: 0; }
+      70% { transform: scale(0.94) rotate(-6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+    }
+    @keyframes cgZoom {
+      0% { transform: scale(1.0); }
+      100% { transform: scale(1.06); }
+    }
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake-hit { animation: shakeHit 0.34s ease; }
+    .stage-cg-wrap {
+      position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden;
+      border: 2px solid var(--gold); background: #0e0a16; margin-bottom: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+    }
+    .stage-cg-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; will-change: transform; }
+    .stage-fx-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+    }
+    .stage-stamp {
+      position: absolute; top: 14px; right: 16px; z-index: 4; padding: 6px 16px; border-radius: 8px;
+      font-family: var(--display); font-size: 19px; font-weight: 900; letter-spacing: 1px;
+      border: 2.5px solid currentColor; background: rgba(12, 8, 18, 0.88);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.75); display: none;
+    }
+    .stage-stamp.show { display: block; animation: stampPop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+    .stage-stamp.great { color: #fde047; border-color: #facc15; }
+    .stage-stamp.ok { color: #4ade80; border-color: #22c55e; }
+    .stage-stamp.fail { color: #f87171; border-color: #ef4444; }
+    .stage-stamp.rebel { color: #c084fc; border-color: #a855f7; }
+    .stage-cg-ribbon {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(180,83,9,0.95), rgba(234,179,8,0.96), rgba(180,83,9,0.95));
+      color: #1c1003; font-weight: 900; font-size: 12.5px; padding: 5px 16px; border-radius: 99px;
+      border: 1.5px solid #fef08a; box-shadow: 0 4px 16px rgba(0,0,0,0.65); display: none; white-space: nowrap;
+    }
+    .stage-cg-ribbon.show { display: block; }
+    .delta-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; min-height: 26px; }
+    .delta-chip {
+      padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(20, 14, 30, 0.9);
+    }
+    .delta-chip.pos { color: #86efac; border-color: rgba(74,222,128,0.45); }
+    .delta-chip.neg { color: #fca5a5; border-color: rgba(248,113,113,0.45); }
+
+    /* Interactive RPG Exploration & Turn-Based Combat */
+    .adv-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; align-items: start; }
+    @media (max-width: 820px) { .adv-layout { grid-template-columns: 1fr; } }
+    .adv-grid {
+      display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px;
+      background: #0c0912; padding: 6px; border-radius: 10px; border: 1.5px solid var(--gold);
+    }
+    .adv-tile {
+      aspect-ratio: 1; border-radius: 5px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; cursor: default;
+      border: 1px solid rgba(255,255,255,0.08); transition: transform 0.1s, border-color 0.12s;
+      overflow: hidden;
+    }
+    .adv-tile.fog { background: #09070f !important; border-color: rgba(255,255,255,0.03); }
+    .adv-tile.walkable { cursor: pointer; }
+    .adv-tile.adj { border-color: #fde047; box-shadow: inset 0 0 10px rgba(253,224,71,0.35); cursor: pointer; }
+    .adv-tile.adj:hover { transform: scale(1.06); z-index: 2; }
+    .adv-tile.wall { background: #1e1828; opacity: 0.78; }
+    .adv-tile.player { border: 2px solid #fde047; box-shadow: 0 0 12px rgba(253,224,71,0.75); }
+    .adv-tile img.adv-avatar { width: 88%; height: 88%; border-radius: 50%; object-fit: cover; border: 1.5px solid #fde047; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 38px); gap: 4px; justify-content: center; margin-top: 8px; }
+    .dpad button { height: 34px; padding: 0; font-size: 14px; }
+    .battle-box {
+      background: rgba(18, 10, 22, 0.94); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 11px; margin-bottom: 8px;
+    }
+    .battle-enemy-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .battle-enemy-pic {
+      width: 56px; height: 56px; border-radius: 9px; border: 2px solid #ef4444;
+      background: radial-gradient(circle, #3b0d14, #12060a);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
+    }
+    .battle-cmds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .cg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; margin-top: 10px; }
+    .cg-card {
+      background: rgba(24, 16, 32, 0.92); border: 1.5px solid var(--border-dim); border-radius: 10px;
+      overflow: hidden; cursor: pointer; transition: transform 0.14s, border-color 0.14s;
+    }
+    .cg-card.unlocked { border-color: var(--gold); }
+    .cg-card.unlocked:hover { transform: translateY(-2px); border-color: var(--gold2); }
+    .cg-thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0e0a16; }
+    .cg-thumb.locked { filter: brightness(0.14) blur(3px); }
+    .status-strip {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      margin-top: 8px; padding: 6px 9px; border-radius: 8px;
+      background: rgba(14, 9, 20, 0.72); border: 1px solid rgba(218, 178, 102, 0.28);
+      font-size: 11px; color: #e2d9ec;
+    }
+  </style>
+</head>
+<body class="season-spring">
+  <canvas id="ambientCanvas"></canvas>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <img class="brand-crest" src="./ui/pm-crest.jpg" alt="아르카디아 왕국 문장" />
+        <div>
+          <h1>아르카디아의 딸 <span style="font-family:var(--display);font-size:13px;color:var(--gold);letter-spacing:1.2px">DAUGHTER OF ARCADIA</span></h1>
+          <small>1차 구마족 대침공 구국 영웅의 8년 육성 시뮬레이터 · 22종 멀티 엔딩</small>
+        </div>
+      </div>
+      <div class="top-stats">
+        <span class="pill" id="topDate">10세 · 1년차 봄 4월</span>
+        <span class="pill" style="color:var(--gold2)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></svg><b id="topGold">500</b>G</span>
+        <span class="pill" style="color:#f0abfc"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.2 5.8 21 7.5 14 2 9.5 9 9"/></svg>명성 <b id="topFame">0</b></span>
+        <span class="pill" style="color:#f472b6"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12c-2.5 4.5-9.5 9-9.5 9z"/></svg>신뢰 <b id="topBond">50</b></span>
+      </div>
+      <div class="nav-links">
+        <button class="btn" id="btnOpenShop"><svg class="ico" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>의상·상점</button>
+        <button class="btn" id="btnOpenCg"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>추억 CG (<span id="cgCountTxt">0/9</span>)</button>
+        <button class="btn" id="btnOpenGallery"><svg class="ico" viewBox="0 0 24 24"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/></svg>엔딩 도감 (<span id="endCountTxt">0/22</span>)</button>
+        <button class="btn" id="btnNewGame"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><polyline points="21 3 21 8 16 8"/></svg>새 게임</button>
+        <a href="./survivors.html">심연 탈출</a>
+        <a href="./basketball.html">ABL 농구</a>
+        <a href="./index.html">본편</a>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- LEFT: DAUGHTER PORTRAIT, MOOD & TALK -->
+      <div class="card">
+        <div class="sec-title">
+          <span id="girlNameTitle">아리아 (10세)</span>
+          <span id="girlMoodBadge" style="color:var(--good)">😊 활기참</span>
+        </div>
+        <div class="portrait-wrap" id="portraitWrap" title="클릭해서 쓰다듬기 / 마우스로 시선 반응">
+          <img id="girlPortrait" src="./ui/pm-girl-young.jpg" alt="딸 초상화" />
+          <div class="portrait-sheen" id="portraitSheen"></div>
+          <div class="portrait-badge" id="stageBadge">🌱 유년기 (10~12세)</div>
+          <div class="portrait-outfit">
+            <span id="outfitLabel">👕 소박한 면 튜닉</span>
+            <span id="outfitBonusTxt" style="color:var(--gold2)">기본 의상</span>
+          </div>
+        </div>
+        <div class="speech-box" id="speechBox">
+          "아버지! 오늘은 어떤 공부를 할까요? 검술도 재밌고 마법도 궁금해요!"
+        </div>
+        <div class="stress-wrap">
+          <div class="bar-row">
+            <span>스트레스 (체력 초과 시 병듦 / 불량화!)</span>
+            <span id="stressTxt" style="color:var(--good)">0 / 100</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="stressFill" style="width:0%;background:#4ade80"></div></div>
+        </div>
+        <div class="status-strip">
+          <span id="condBadge" style="font-weight:800;color:#4ade80">상태: 건강함</span>
+          <span id="dietCostBadge" style="color:#fca5a5">매월 생활비 -45G</span>
+        </div>
+        <div style="margin-top:7px">
+          <select id="selDiet" style="width:100%;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:rgba(15,10,22,0.92);color:var(--gold2);font-size:11.5px;font-weight:700">
+            <option value="normal">식단 방침: 균형 가정식 (-45G/월)</option>
+            <option value="frugal">식단 방침: 검소한 절약 (-20G · 스트레스+6·체력-2)</option>
+            <option value="royal">식단 방침: 영웅 특선식 (-85G · 스트레스-10·체력+5·매력+3)</option>
+            <option value="diet">식단 방침: 귀족 미용식 (-55G · 매력+6·기품+4·체력-4)</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
+          <button class="btn rose" id="btnTalk"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>대화하기 (월1회)</button>
+          <button class="btn" id="btnGift"><svg class="ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>간식 선물 (30G)</button>
+        </div>
+        <div id="parentProfileBox" style="margin-top:10px;padding:9px 10px;border-radius:10px;background:rgba(234,179,84,0.08);border:1px solid var(--border);font-size:11px;line-height:1.45;color:#cbd5e1">
+          <div style="font-weight:900;color:var(--gold2)" id="parentTitleTxt">👨 아버지 · ⚔️ 선봉 성기사</div>
+          <div style="color:#f0abfc;margin-top:2px" id="parentTraitTxt">🔥 엄격한 스파르타 교관</div>
+          <div style="color:var(--muted);margin-top:2px" id="parentPassiveTxt">1차 구마족 대침공의 구국 영웅</div>
+        </div>
+      </div>
+
+      <!-- CENTER: MONTHLY 3-SLOT SCHEDULE PLANNER & LOG -->
+      <div class="card">
+        <div class="sec-title">
+          <span>📅 이번 달 스케줄 편성 (초순 · 중순 · 하순 3칸 선택)</span>
+          <span id="monthCostPreview" style="color:var(--gold2)">예상 수지: 0G</span>
+        </div>
+
+        <div class="slots-row" id="slotsRow">
+          <div class="slot-box" data-slot="0"><small style="color:var(--muted)">초순 (1~10일)</small><b>클릭하여 배정</b></div>
+          <div class="slot-box" data-slot="1"><small style="color:var(--muted)">중순 (11~20일)</small><b>클릭하여 배정</b></div>
+          <div class="slot-box" data-slot="2"><small style="color:var(--muted)">하순 (21~30일)</small><b>클릭하여 배정</b></div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:11px">
+          <button class="btn primary" id="btnRunMonth" style="flex:1;padding:10px;font-size:13.5px">▶ 이번 달 스케줄 실행!</button>
+          <button class="btn" id="btnClearSlots">지우기</button>
+          <button class="btn" id="btnRepeatLast">🔁 저번 달 복사</button>
+        </div>
+
+        <div class="cat-tabs">
+          <button class="cat-tab active" data-cat="edu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>교육 (스탯↑)</button>
+          <button class="cat-tab" data-cat="job"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>아르바이트 (골드↑)</button>
+          <button class="cat-tab" data-cat="rest"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22c4-4 7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 3 8 7 12z"/></svg>휴식·바캉스 (스트레스↓)</button>
+          <button class="cat-tab" data-cat="adv"><svg class="ico" viewBox="0 0 24 24"><polygon points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/></svg>무사수행 (전투·보물)</button>
+        </div>
+        <div class="act-grid" id="actGrid"></div>
+
+        <div class="sec-title" style="margin-top:12px;margin-bottom:6px">
+          <span>📖 성장 일지</span>
+          <span style="font-size:11px;color:var(--muted)">매년 10월: 왕국 수확제 대회 개최!</span>
+        </div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+
+      <!-- RIGHT: 10 CORE STATS -->
+      <div class="card">
+        <div class="sec-title">
+          <span>📊 능력치 현황</span>
+          <span style="font-size:11px;color:var(--muted)">목표: 18세 3월 졸업</span>
+        </div>
+        <div class="stat-list" id="statList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- START / SETUP MODAL -->
+  <div class="overlay show" id="startOverlay">
+    <div class="modal" style="max-width:600px">
+      <div style="text-align:center">
+        <img src="./ui/pm-crest.jpg" alt="왕국 문장" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--gold2);box-shadow:0 0 22px rgba(212,160,69,0.5);margin-bottom:4px" />
+        <div style="font-family:var(--display);font-size:11px;color:var(--gold);font-weight:800;letter-spacing:1.6px">ARCADIA PRINCESS MAKER · 1차 구마족 대침공 외전</div>
+        <div class="kenney-banner">아르카디아의 딸 — 구국 영웅의 육성</div>
+        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.55;margin:0 0 12px">
+          <b>1차 구마족(舊魔族) 대침공</b>을 막아낸 전설의 구국 영웅인 당신.<br />
+          전쟁의 폐허에서 거둔 신비로운 10세 소녀를 18세 성인이 될 때까지 8년간 키워내세요.<br />
+          <b>부모의 성별 · 침공 당시 영웅 직업 · 영웅 특성</b>에 따라 육성 효과, 전용 이벤트, <b>22종 멀티 엔딩</b>이 달라집니다!
+        </p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label style="font-size:12px;font-weight:800;color:var(--gold2)">
+            딸의 이름
+            <input id="inpDaughterName" type="text" value="아리아" maxlength="10" style="width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:#0f0c18;color:#fff;font-weight:900" />
+          </label>
+          <label style="font-size:12px;font-weight:800;color:var(--gold2)">
+            부모(당신)의 성별
+            <select id="selParentGender" style="width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:#0f0c18;color:#fff;font-weight:800">
+              <option value="father">👨 아버지 ("아버지" 호칭 · 부성 이벤트)</option>
+              <option value="mother">👩 어머니 ("어머니" 호칭 · 모성 이벤트)</option>
+            </select>
+          </label>
+        </div>
+        <label style="font-size:12px;font-weight:800;color:var(--gold2)">
+          1차 구마족 대침공 당시 영웅 직업 (초기 스탯 · 육성 보너스 · 전용 이벤트)
+          <select id="selParentJob" style="width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:#0f0c18;color:#fff;font-weight:800">
+            <option value="vanguard">⚔️ 선봉 성기사 (550G · 무력+25·도덕+15 · 검술/무사수행 +20%)</option>
+            <option value="archmage">🔮 결계 대마도사 (620G · 마력+25·지력+20 · 마법/공학 비용-20%·성장+20%)</option>
+            <option value="commander">👑 연합군 총사령관 (780G · 기품+25·지력+15·명성+30 · 예절/왕궁 +25%·수확제↑)</option>
+            <option value="shadow">🗡️ 암흑 정찰대장 (680G · 무력+15·매력+15·업보+15 · 알바 수입+30%·무사수행 기습↑)</option>
+            <option value="saint_healer">✝️ 전장의 성직자 (560G · 신앙+25·도덕+20·감수성+15 · 휴식/대화 스트레스 해소+35%)</option>
+          </select>
+        </label>
+        <label style="font-size:12px;font-weight:800;color:var(--gold2)">
+          영웅 특성 (상시 패시브 · 전용 월간 이벤트)
+          <select id="selParentTrait" style="width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:#0f0c18;color:#fff;font-weight:800">
+            <option value="warm">💗 다정한 딸바보 영웅 (대화/선물 신뢰 2배 · 스트레스 증가 -25%)</option>
+            <option value="strict">🔥 엄격한 스파르타 교관 (모든 교육 성장 +25% · 교육 스트레스 +20%)</option>
+            <option value="scarred">🩸 전쟁의 상흔 (무사수행 전투력 +25% · 명성 획득 +30%)</option>
+            <option value="wealthy">🪙 왕실 영웅 연금 (매달 공훈 연금 +45G 자동 지급)</option>
+            <option value="cursed_blood">😈 구마족의 저주 각인 (마력·무력 성장 +20% · 매달 업보 +2)</option>
+            <option value="charisma">🌟 대륙의 살아있는 전설 (시작 명성 +50 · 수확제/매력/기품 +20%)</option>
+          </select>
+        </label>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn primary" id="btnConfirmStart" style="flex:1;padding:12px;font-size:14px">✨ 새 양육 시작하기</button>
+          <button class="btn" id="btnContinueSave" style="display:none;padding:12px;font-size:14px">📂 이어서 하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP & WARDROBE MODAL -->
+  <div class="overlay" id="shopOverlay">
+    <div class="modal">
+      <div class="sec-title">
+        <span>👗 로웬 의상실 & 상점 (착용 의상은 매달 스탯 보너스!)</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="color:var(--gold2)">보유: 🪙 <b id="shopGoldTxt">0</b>G</span>
+          <button class="btn" id="btnCloseShop">✖ 닫기</button>
+        </div>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </div>
+  </div>
+
+  <!-- EVENT / FESTIVAL / ADVENTURE BATTLE MODAL -->
+  <div class="overlay" id="modalOverlay">
+    <div class="modal" style="max-width:620px">
+      <img class="modal-banner" id="mBanner" src="./ui/pm-festival-bg.jpg" alt="이벤트 배경" />
+      <div style="font-size:11.5px;color:var(--rose);font-weight:800;letter-spacing:0.6px" id="mTag">이벤트</div>
+      <h2 style="margin:4px 0 8px;color:var(--gold2)" id="mTitle">제목</h2>
+      <div style="font-size:13px;color:#e8e1f2;line-height:1.68" id="mDesc"></div>
+      <div class="choice-grid" id="mChoices"></div>
+    </div>
+  </div>
+
+  <!-- ENDING GALLERY MODAL -->
+  <div class="overlay" id="galleryOverlay">
+    <div class="modal">
+      <div class="sec-title">
+        <span>👑 아르카디아의 딸 — 22종 멀티 엔딩 도감</span>
+        <button class="btn" id="btnCloseGallery">✖ 닫기</button>
+      </div>
+      <div class="end-grid" id="galleryGrid"></div>
+    </div>
+  </div>
+
+  <!-- LIVE ACTIVITY STAGE OVERLAY -->
+  <div class="overlay" id="stageOverlay">
+    <div class="modal" style="max-width:650px">
+      <div class="sec-title">
+        <span id="stHeader">초순 (1~10일) · 검술 도장</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span id="stDayTxt" style="font-size:12px;color:var(--gold2)">Day 1 / 10</span>
+          <button class="btn" id="btnStageFast" style="padding:4px 9px;font-size:11px">빠르게</button>
+        </div>
+      </div>
+      <div class="bar-track" style="margin-bottom:10px;height:10px"><div class="bar-fill" id="stDayFill" style="width:0%;background:linear-gradient(90deg,#d97706,#fde047)"></div></div>
+      <div class="stage-cg-wrap" id="stageCgWrap">
+        <img id="stImg" src="./ui/pm-act-sword.jpg" alt="활동 일러스트" />
+        <canvas class="stage-fx-canvas" id="stFxCanvas" width="600" height="338"></canvas>
+        <div class="stage-stamp" id="stStamp">GREAT!</div>
+        <div class="stage-cg-ribbon" id="stCgRibbon" style="z-index:5">레어 일러스트 해금! 추억 앨범에 등록되었습니다</div>
+      </div>
+      <div class="delta-chips" id="stDeltas"></div>
+      <div class="speech-box" id="stNarr" style="margin-bottom:8px;min-height:58px">수련을 시작합니다...</div>
+      <button class="btn primary" id="btnStageNext" style="width:100%;padding:10px;display:none">다음 일정으로 진행 ▶</button>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE TILE-MAP EXPLORATION & TURN-BASED COMBAT OVERLAY -->
+  <div class="overlay" id="advOverlay">
+    <div class="modal" style="max-width:920px">
+      <div class="sec-title">
+        <span id="advTitle">무사수행 — 동부 요정의 숲</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="pill" id="advDaysPill" style="color:var(--gold2)">남은 일정: 10일</span>
+          <span class="pill" id="advLootPill" style="color:#4ade80">전리품: +0G</span>
+          <button class="btn" id="btnAdvRetreat">조기 귀환</button>
+        </div>
+      </div>
+      <div class="adv-layout">
+        <div>
+          <div class="adv-grid" id="advGrid"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:11px;color:#d6cde3;gap:8px;flex-wrap:wrap">
+            <span>WASD / 방향키 / 인접 타일 클릭으로 이동! (1칸 = 1일)</span>
+            <div class="dpad">
+              <div></div><button class="btn" id="dpUp">▲</button><div></div>
+              <button class="btn" id="dpLeft">◀</button><button class="btn" id="dpDown">▼</button><button class="btn" id="dpRight">▶</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="battle-box" style="margin-bottom:8px">
+            <div class="bar-row"><span id="advHeroName">아리아</span><span id="advHpTxt" style="color:#4ade80">HP 100/100</span></div>
+            <div class="bar-track" style="margin-bottom:6px"><div class="bar-fill" id="advHpFill" style="width:100%;background:#4ade80"></div></div>
+            <div class="bar-row"><span style="color:#7dd3fc">마력 (MP)</span><span id="advMpTxt" style="color:#7dd3fc">MP 60/60</span></div>
+            <div class="bar-track" style="margin-bottom:6px"><div class="bar-fill" id="advMpFill" style="width:100%;background:#38bdf8"></div></div>
+            <div class="bar-row"><span style="color:#fde047">영웅 비기 (SP)</span><span id="advSpTxt" style="color:#fde047">0%</span></div>
+            <div class="bar-track"><div class="bar-fill" id="advSpFill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#fde047)"></div></div>
+            <div id="advStatSummary" style="font-size:11px;color:var(--muted);margin-top:6px">공격 20 · 마법 20 · 방어 10 · 물약 2 · 화염병 1</div>
+          </div>
+          <div class="battle-box" id="advBattleBox" style="display:none;border-color:#ef4444">
+            <div class="battle-enemy-head">
+              <div class="battle-enemy-pic" id="advEnemyPic"></div>
+              <div style="flex:1">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <b id="advEnemyName" style="color:#fca5a5;font-size:13.5px">숲 고블린</b>
+                  <span id="advEnemyIntent" style="font-size:10.5px;padding:2px 7px;border-radius:4px;background:rgba(239,68,68,0.22);color:#fca5a5;font-weight:800">공격 예고</span>
+                </div>
+                <div class="bar-track" style="margin-top:6px;height:10px"><div class="bar-fill" id="advEnemyHpFill" style="width:100%;background:#ef4444"></div></div>
+                <div style="font-size:11px;color:#fca5a5;margin-top:3px" id="advEnemyHpTxt">HP 80/80</div>
+              </div>
+            </div>
+            <div class="battle-cmds">
+              <button class="btn primary" id="cmdAttack">검술 공격</button>
+              <button class="btn" id="cmdHeavy" style="border-color:#f97316;color:#fed7aa">회심 강타 (MP 10)</button>
+              <button class="btn" id="cmdMagic" style="border-color:#6366f1;color:#c7d2fe">별빛 마법 (MP 15)</button>
+              <button class="btn" id="cmdUlt" style="border-color:#facc15;color:#fef08a;background:linear-gradient(180deg,#713f12,#422006)" disabled>영웅 비기 (SP 100%)</button>
+              <button class="btn" id="cmdDefend">방어 & 회복</button>
+              <button class="btn" id="cmdPotion" style="border-color:#4ade80;color:#bbf7d0">치유 물약 (2)</button>
+              <button class="btn" id="cmdBomb" style="border-color:#ef4444;color:#fecaca">화염병 투척 (1)</button>
+              <button class="btn rose" id="cmdTalk">설득 / 도주</button>
+            </div>
+          </div>
+          <div class="log-box" id="advLog" style="max-height:175px;margin-top:0"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CG MEMORY ALBUM MODAL -->
+  <div class="overlay" id="cgOverlay">
+    <div class="modal" style="max-width:860px">
+      <div class="sec-title">
+        <span>추억 CG 일러스트 앨범 (활동 · 바캉스 · 보스전 · 히든 레어 보상!)</span>
+        <button class="btn" id="btnCloseCg">✖ 닫기</button>
+      </div>
+      <div class="cg-grid" id="cgGrid"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN CG LIGHTBOX -->
+  <div class="overlay" id="cgViewOverlay" style="z-index:80">
+    <div class="modal" style="max-width:780px">
+      <div class="sec-title">
+        <span id="cgViewTitle">일러스트</span>
+        <button class="btn" id="btnCloseCgView">✖ 닫기</button>
+      </div>
+      <img id="cgViewImg" src="" alt="추억 CG" style="width:100%;border-radius:10px;border:2px solid var(--gold);display:block;margin-bottom:10px" />
+      <div id="cgViewDesc" style="font-family:var(--serif);font-size:13.5px;line-height:1.65;color:#fdf2f8"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SAVE_KEY = "arcadia_princess_save_v1";
+    const GALLERY_KEY = "arcadia_princess_endings_v1";
+    const CG_KEY = "arcadia_princess_cgs_v1";
+
+    const CG_ALBUM = [
+      { id: "cg_sword",    img: "./ui/pm-act-sword.jpg",     rare: false, title: "햇살 아래 검술 수련", hint: "검술 도장 또는 칸돌 공학 수행", desc: "땀방울을 흩날리며 목검을 휘두르는 모습에서 1차 구마족 대침공 영웅의 기백이 엿보입니다." },
+      { id: "cg_magic",    img: "./ui/pm-act-magic.jpg",     rare: false, title: "고서와 별빛 마법", hint: "마법 학원 또는 신학·치유 수행", desc: "촛불이 일렁이는 마도 서재에서 고대 룬을 해독하며 별빛 마력을 끌어올리는 순간." },
+      { id: "cg_grace",    img: "./ui/pm-act-grace.jpg",     rare: false, title: "왕궁 무도회의 예법", hint: "예절·제왕학, 예술·음악 또는 왕궁 시녀 수행", desc: "샹들리에 불빛 아래 우아하게 치맛자락을 들어 올리며 완벽한 궁정 인사를 익혔습니다." },
+      { id: "cg_job",      img: "./ui/pm-act-job.jpg",       rare: false, title: "로웬 마을의 활기찬 일손", hint: "마을 아르바이트 수행", desc: "하얀 앞치마를 두르고 따뜻한 빵과 음료를 나르며 사람들과 어울리는 법을 배웠습니다." },
+      { id: "cg_beach",    img: "./ui/pm-vac-beach.jpg",     rare: true,  title: "[레어] 여름 해안 바캉스", hint: "여름(6~8월)에 '해안 바캉스' 실행!", desc: "눈부신 아르카디아 해변에서 밀짚모자를 쓰고 조개껍데기를 주우며 환하게 웃던 잊지 못할 여름날." },
+      { id: "cg_forest",   img: "./ui/pm-vac-forest.jpg",    rare: true,  title: "[레어] 실바렌 요정의 숲 피크닉", hint: "봄(3~5월)에 '실바렌 피크닉' 실행!", desc: "햇살이 쏟아지는 엘프의 숲 꽃밭에서 나비들과 함께 보낸 평화로운 봄날의 소풍." },
+      { id: "cg_festival", img: "./ui/pm-festival-bg.jpg",   rare: true,  title: "[레어] 왕국 수확제 우승의 영광", hint: "10월 왕국 수확제 대회에서 우승!", desc: "수많은 관중의 환호성과 황금 깃발 아래 구국 영웅의 딸로서 당당히 정상에 섰습니다." },
+      { id: "cg_battle",   img: "./ui/pm-rare-battle.jpg",   rare: true,  title: "[레어] 심연의 강적을 베는 각성", hint: "무사수행에서 지역 보스를 격파!", desc: "어둠의 화염을 뚫고 성검을 치켜든 그 순간, 소녀는 진정한 영웅의 후계자로 각성했습니다." },
+      { id: "cg_stargaze", img: "./ui/pm-rare-stargaze.jpg", rare: true,  title: "[히든 레어] 별빛 아래 부모와의 약속", hint: "신뢰도 85 이상에서 '대화하기' 실행!", desc: "은하수가 흐르는 밤 발코니에서 등불을 올려다보며 평생 잊지 못할 감사의 눈물을 흘렸습니다." },
+    ];
+    function getUnlockedCgs() { return JSON.parse(localStorage.getItem(CG_KEY) || "[]"); }
+    function unlockCg(id) {
+      const list = getUnlockedCgs();
+      if (!list.includes(id)) {
+        list.push(id);
+        localStorage.setItem(CG_KEY, JSON.stringify(list));
+        return true;
+      }
+      return false;
+    }
+
+    const PARENT_JOBS = {
+      vanguard: {
+        name: "⚔️ 선봉 성기사",
+        gold: 550, fame: 15,
+        init: { combat: 25, moral: 15 },
+        passive: "검술·무사수행 성장 +20% · 무사수행 전투력 +10%",
+      },
+      archmage: {
+        name: "🔮 결계 대마도사",
+        gold: 620, fame: 15,
+        init: { magic: 25, intel: 20 },
+        passive: "마법·공학 비용 -20% & 성장 +20%",
+      },
+      commander: {
+        name: "👑 연합군 총사령관",
+        gold: 780, fame: 30,
+        init: { grace: 25, intel: 15 },
+        passive: "예절·왕궁 성장 +25% · 수확제 점수 +15%",
+      },
+      shadow: {
+        name: "🗡️ 암흑 정찰대장",
+        gold: 680, fame: 10,
+        init: { combat: 15, charm: 15, sin: 15 },
+        passive: "알바 수입 +30% · 무사수행 기습 전투력/보상 +20%",
+      },
+      saint_healer: {
+        name: "✝️ 전장의 성직자",
+        gold: 560, fame: 20,
+        init: { faith: 25, moral: 20, art: 15 },
+        passive: "휴식·대화 스트레스 해소 +35%",
+      },
+    };
+
+    const PARENT_TRAITS = {
+      warm: {
+        name: "💗 다정한 딸바보 영웅",
+        fame: 0,
+        passive: "대화·선물 신뢰도 2배 · 스트레스 증가 -25%",
+      },
+      strict: {
+        name: "🔥 엄격한 스파르타 교관",
+        fame: 0,
+        passive: "모든 교육 성장 +25% · 교육 스트레스 +20%",
+      },
+      scarred: {
+        name: "🩸 전쟁의 상흔",
+        fame: 10,
+        passive: "무사수행 전투력 +25% · 명성 획득 +30%",
+      },
+      wealthy: {
+        name: "🪙 왕실 영웅 연금",
+        fame: 10,
+        passive: "매달 왕실 공훈 연금 +45G 자동 지급",
+      },
+      cursed_blood: {
+        name: "😈 구마족의 저주 각인",
+        fame: 0,
+        passive: "마력·무력 성장 +20% · 매달 업보 +2",
+      },
+      charisma: {
+        name: "🌟 대륙의 살아있는 전설",
+        fame: 50,
+        passive: "시작 명성 +50 · 수확제/매력/기품 성장 +20%",
+      },
+    };
+
+    const STAT_DEFS = [
+      { k: "str",    ic: "muscular-torso", name: "체력",   col: "#f97316" },
+      { k: "intel",  ic: "brain",          name: "지력",   col: "#38bdf8" },
+      { k: "grace",  ic: "crown",          name: "기품",   col: "#eab308" },
+      { k: "charm",  ic: "rose",           name: "매력",   col: "#f472b6" },
+      { k: "moral",  ic: "scales",         name: "도덕",   col: "#4ade80" },
+      { k: "faith",  ic: "prayer",         name: "신앙",   col: "#fde047" },
+      { k: "sin",    ic: "devil-mask",     name: "업보",   col: "#a855f7" },
+      { k: "combat", ic: "broadsword",     name: "무력",   col: "#ef4444" },
+      { k: "magic",  ic: "crystal-wand",   name: "마력",   col: "#6366f1" },
+      { k: "art",    ic: "palette",        name: "감수성", col: "#ec4899" },
+    ];
+    function gi(iconName, color = "", lg = false) {
+      return `<span class="gi${lg ? " gi-lg" : ""}" style="--ic:url('./assets/icons/${iconName}.svg')${color ? `;color:${color}` : ""}"></span>`;
+    }
+
+    const ACTIVITIES = {
+      edu: [
+        { id: "sword",     ic: "crossed-swords", name: "검술 도장",   cost: -55, stress: 11, eff: { combat: 13, str: 8, grace: -2 }, desc: "무력+13 · 체력+8" },
+        { id: "magic",     ic: "spell-book",     name: "마법 학원",   cost: -65, stress: 12, eff: { magic: 14, intel: 9 }, desc: "마력+14 · 지력+9" },
+        { id: "etiquette", ic: "tiara",          name: "예절·제왕학", cost: -70, stress: 10, eff: { grace: 13, charm: 7, intel: 6 }, desc: "기품+13 · 매력+7 · 지력+6" },
+        { id: "theo",      ic: "holy-grail",     name: "신학·치유",   cost: -50, stress: 8,  eff: { faith: 14, moral: 10, sin: -6 }, desc: "신앙+14 · 도덕+10 · 업보-6" },
+        { id: "art",       ic: "harp",           name: "예술·음악",   cost: -55, stress: 7,  eff: { art: 15, charm: 8, grace: 5 }, desc: "감수성+15 · 매력+8 · 기품+5" },
+        { id: "craft",     ic: "anvil-impact",   name: "칸돌 공학",   cost: -60, stress: 10, eff: { intel: 11, str: 9, combat: 5 }, desc: "지력+11 · 체력+9 · 무력+5" },
+        { id: "strategy",  ic: "open-book",      name: "전술·병법학", cost: -75, stress: 12, eff: { intel: 12, combat: 9, grace: 6 }, desc: "지력+12 · 무력+9 · 기품+6" },
+        { id: "alchemy",   ic: "potion-ball",    name: "연금·약초학", cost: -65, stress: 10, eff: { intel: 11, magic: 9, art: 6 }, desc: "지력+11 · 마력+9 · 감수성+6" },
+        { id: "dance",     ic: "rose",           name: "궁정 무용",   cost: -60, stress: 9,  eff: { charm: 14, str: 8, grace: 7 }, desc: "매력+14 · 체력+8 · 기품+7" },
+        { id: "dark_arts", ic: "devil-mask",     name: "금단 심연학", cost: -85, stress: 16, eff: { magic: 19, combat: 9, sin: 12, moral: -8 }, desc: "마력+19 · 무력+9 · 업보+12 (위험!)" },
+      ],
+      job: [
+        { id: "inn",       ic: "beer-stein",     name: "여관 서빙",   cost: 55,  stress: 10, eff: { str: 5, charm: 5, grace: -1 }, desc: "+55G · 체력+5 · 매력+5" },
+        { id: "church",    ic: "church",         name: "성당 봉사",   cost: 35,  stress: 7,  eff: { faith: 8, moral: 8, sin: -5 }, desc: "+35G · 신앙+8 · 도덕+8" },
+        { id: "farm",      ic: "wheat",          name: "농장 일손",   cost: 65,  stress: 12, eff: { str: 10, grace: -2 }, desc: "+65G · 체력+10 · 기품-2" },
+        { id: "trade",     ic: "scroll-unfurled",name: "상단 회계",   cost: 75,  stress: 12, eff: { intel: 7, charm: 4, moral: -2 }, desc: "+75G · 지력+7 · 매력+4" },
+        { id: "healer",    ic: "holy-symbol",    name: "야전 의무소", cost: 80,  stress: 11, eff: { faith: 9, moral: 9, art: 5 }, desc: "+80G · 신앙+9 · 도덕+9" },
+        { id: "merc",      ic: "shield",         name: "용병 의뢰",   cost: 105, stress: 16, eff: { combat: 8, str: 5, sin: 4, grace: -3 }, desc: "+105G · 무력+8 · 업보+4" },
+        { id: "palace",    ic: "castle",         name: "왕궁 시녀",   cost: 90,  stress: 13, eff: { grace: 8, charm: 6, moral: 3 }, desc: "+90G · 기품+8 · 매력+6", req: (s) => s.grace >= 60, reqTxt: "기품 60 이상 필요" },
+        { id: "tutor",     ic: "book-cover",     name: "귀족 가정교사", cost: 110, stress: 13, eff: { intel: 9, grace: 6 }, desc: "+110G · 지력+9 · 기품+6", req: (s) => s.intel >= 70, reqTxt: "지력 70 이상 필요" },
+        { id: "bartender", ic: "dagger-rose",    name: "뒷골목 주점", cost: 140, stress: 16, eff: { charm: 10, sin: 8, moral: -5 }, desc: "+140G · 매력+10 · 업보+8" },
+        { id: "smuggle",   ic: "hooded-figure",  name: "암시장 밀수", cost: 185, stress: 19, eff: { combat: 6, sin: 15, moral: -10 }, desc: "+185G · 무력+6 · 업보+15 (위험!)" },
+      ],
+      rest: [
+        { id: "home",          ic: "campfire",   name: "집에서 휴식",     cost: 0,    stress: -24, eff: { str: 2 }, desc: "무료 · 스트레스 -24" },
+        { id: "festival_walk", ic: "star-formation", name: "야시장 나들이", cost: -30,  stress: -32, eff: { art: 7, charm: 4 }, desc: "스트레스 -32 · 감수성+7 · 매력+4" },
+        { id: "forest",        ic: "pine-tree",  name: "실바렌 피크닉",   cost: -45,  stress: -38, eff: { art: 5, faith: 4, charm: 3 }, desc: "봄 실행 시 레어 CG! · 스트레스 -38" },
+        { id: "hotspring",     ic: "fire-bowl",  name: "북부 설원 온천",  cost: -85,  stress: -52, eff: { str: 8, charm: 6 }, desc: "스트레스 -52 · 체력+8 · 매력+6" },
+        { id: "beach",         ic: "island",     name: "해안 바캉스",     cost: -110, stress: -60, eff: { charm: 8, grace: 5, str: 4 }, desc: "여름 실행 시 레어 CG! · 스트레스 -60" },
+      ],
+      adv: [
+        { id: "adv_forest", ic: "pine-tree",    name: "동부 요정의 숲", cost: -20, stress: 14, diff: 1, desc: "초급 25일 탐험 · 보물/요정/미노타우로스!" },
+        { id: "adv_ruins",  ic: "castle-ruins", name: "북부 고대 유적", cost: -40, stress: 18, diff: 2, desc: "중급 25일 탐험 · 함정/제단/심연 수호자!" },
+        { id: "adv_abyss",  ic: "flame",        name: "심연의 관문",   cost: -60, stress: 22, diff: 3, desc: "상급 25일 탐험 · 구마족 잔당 대장군!" },
+        { id: "adv_dragon", ic: "dragon-head",  name: "용의 협곡",     cost: -90, stress: 26, diff: 4, desc: "전설 25일 탐험 · 고대 화염룡 보스 & 대보물!" },
+      ],
+    };
+
+    const SHOP_ITEMS = [
+      { id: "dress_silk", ic: "dress",       type: "outfit", name: "실크 이브닝 드레스", price: 240, bonus: { grace: 25, charm: 25 }, desc: "착용 시 기품+25 · 매력+25" },
+      { id: "armor_holy", ic: "breastplate", type: "outfit", name: "여명 성기사 갑옷", price: 280, bonus: { combat: 30, str: 20 }, desc: "착용 시 무력+30 · 체력+20" },
+      { id: "robe_star",  ic: "robe",        type: "outfit", name: "별빛 대마도 로브", price: 280, bonus: { magic: 30, intel: 20 }, desc: "착용 시 마력+30 · 지력+20" },
+      { id: "cloak_dark", ic: "cloak",       type: "outfit", name: "그림자 암살 망토", price: 260, bonus: { combat: 20, sin: 15, charm: 15 }, desc: "착용 시 무력+20 · 매력+15 · 업보+15" },
+      { id: "gown_royal", ic: "crown",       type: "outfit", name: "아르카디아 황실 예복", price: 520, bonus: { grace: 55, charm: 45, moral: 20 }, desc: "착용 시 기품+55 · 매력+45 · 도덕+20" },
+      { id: "wpn_blade",  ic: "broadsword",  type: "consumable", name: "강철 영웅 장검", price: 190, eff: { combat: 28, str: 10 }, desc: "영구 무력+28 · 체력+10 (무사수행 화력↑)" },
+      { id: "wpn_staff",  ic: "crystal-wand",type: "consumable", name: "별빛 대마도 지팡이", price: 190, eff: { magic: 28, intel: 12 }, desc: "영구 마력+28 · 지력+12 (마법 화력↑)" },
+      { id: "book_tact",  ic: "book-cover",  type: "consumable", name: "제왕학 고서", price: 140, eff: { intel: 22, grace: 15 }, desc: "즉시 지력+22 · 기품+15" },
+      { id: "elixir_str", ic: "vial",        type: "consumable", name: "용의 비약", price: 160, eff: { combat: 20, magic: 20, str: 15 }, desc: "즉시 무력+20 · 마력+20 · 체력+15" },
+      { id: "holy_water", ic: "holy-grail",  type: "consumable", name: "여명의 성수", price: 130, eff: { faith: 25, moral: 20, sin: -25 }, desc: "즉시 신앙+25 · 도덕+20 · 업보-25" },
+      { id: "cake_royal", ic: "cake-slice",  type: "consumable", name: "왕실 딸기 케이크", price: 85, stress: -45, bond: 12, desc: "스트레스 -45 · 신뢰도 +12" },
+    ];
+
+    const ENDINGS = [
+      { id: "hero_heir", icon: "⚔️", title: "구국 영웅의 후계자", desc: "1차 구마족 대침공을 막아낸 부모의 의지와 무용을 완벽히 이어받아, 차세대 대륙의 수호자가 되었습니다!", check: (s, st) => s.fame >= 180 && s.bond >= 85 && (st.combat + st.magic) >= 300 },
+      { id: "old_demon_queen", icon: "🌑", title: "구마족의 부활 여제", desc: "부모의 몸에 남았던 1차 구마족의 저주와 심연의 지식을 흡수해, 옛 마족의 왕좌를 되살린 여제가 되었습니다!", check: (s, st) => st.sin >= 160 && st.magic >= 220 },
+      { id: "queen",     icon: "👑", title: "아르카디아의 여왕", desc: "뛰어난 기품과 지혜, 백성을 향한 덕망으로 제국의 새 여왕으로 즉위했습니다!", check: (s, st) => st.grace >= 260 && st.intel >= 220 && st.moral >= 180 && st.charm >= 200 && st.sin < 50 },
+      { id: "archmage",  icon: "🔮", title: "유리곶의 대마도사", desc: "태고의 별빛 마법을 완벽히 깨우쳐 대륙 최고의 마도 탑주가 되었습니다!", check: (s, st) => st.magic >= 280 && st.intel >= 230 },
+      { id: "paladin",   icon: "⚔️", title: "여명 성기사단장", desc: "압도적인 무력과 신앙심으로 여명 교단 최정예 기사단을 이끄는 영웅이 되었습니다!", check: (s, st) => st.combat >= 260 && st.faith >= 180 && st.moral >= 160 },
+      { id: "saint",     icon: "✝️", title: "성도 아르센의 성녀", desc: "끝없는 자비와 신앙으로 역병과 절망에 빠진 대륙을 구원하는 성녀가 되었습니다!", check: (s, st) => st.faith >= 280 && st.moral >= 240 && st.sin < 30 },
+      { id: "demonlord", icon: "😈", title: "심연의 새로운 마왕", desc: "감당할 수 없는 업보와 압도적인 힘으로 심연의 왕좌를 찬탈해 마왕이 되었습니다!", check: (s, st) => st.sin >= 140 && (st.combat + st.magic) >= 340 },
+      { id: "merc_king", icon: "🛡️", title: "전설의 용병단장", desc: "구국 영웅의 뒤를 이어 대륙에서 가장 두려움 받는 최강 용병단을 창설했습니다!", check: (s, st) => st.combat >= 260 && st.str >= 200 },
+      { id: "assassin",  icon: "🗡️", title: "암흑 길드 수장", desc: "어둠 속에서 왕국의 권력을 조종하는 그림자 길드의 지배자가 되었습니다!", check: (s, st) => st.sin >= 100 && st.combat >= 180 && st.charm >= 150 },
+      { id: "diva",      icon: "🎵", title: "대륙 최고의 궁정 예술가", desc: "그녀의 노래와 그림은 제국 전역의 귀족과 서민 모두를 울리는 전설이 되었습니다!", check: (s, st) => st.art >= 270 && st.charm >= 200 },
+      { id: "tycoon",    icon: "🪙", title: "로웬 대부호 상단주", desc: "명석한 두뇌와 막대한 자산으로 대륙의 무역을 손에 쥔 거상이 되었습니다!", check: (s, st) => s.gold >= 2200 && st.intel >= 180 },
+      { id: "blacksmith",icon: "🔨", title: "칸돌의 신화 대장장이", desc: "신화급 무구를 벼려내는 인간 최초의 심부 모루 장인이 되었습니다!", check: (s, st) => st.str >= 210 && st.intel >= 190 && st.combat >= 160 },
+      { id: "duchess",   icon: "💍", title: "공작 부인 (화려한 결혼)", desc: "왕국 최고 명문가의 청혼을 받아 모두가 부러워하는 행복한 가정을 꾸렸습니다!", check: (s, st) => st.grace >= 200 && st.charm >= 210 && st.sin < 60 },
+      { id: "abl_owner", icon: "🏀", title: "[히든] ABL 농구 리그 구단주", desc: "뛰어난 체력과 경영 감각으로 평행세계 다종족 농구 리그(ABL)의 전설적 구단주가 되었습니다!", check: (s, st) => st.str >= 220 && s.fame >= 150 && st.charm >= 160 },
+      { id: "scholar",   icon: "📚", title: "왕립 아카이브 대현자", desc: "아르카디아 1만 년 역사를 집대성한 위대한 학자가 되었습니다!", check: (s, st) => st.intel >= 240 },
+      { id: "knight",    icon: "🛡️", title: "왕국 근위 기사", desc: "충성심과 검술을 인정받아 왕실 근위대의 정예 기사가 되었습니다.", check: (s, st) => st.combat >= 180 },
+      { id: "mage",      icon: "✨", title: "궁정 마법사", desc: "왕궁 마도 연구소의 정식 마법사로 임명되었습니다.", check: (s, st) => st.magic >= 180 },
+      { id: "priestess", icon: "⛪", title: "대성당 사제", desc: "여명 교단의 존경받는 사제로 평온한 삶을 살아갑니다.", check: (s, st) => st.faith >= 180 },
+      { id: "bard",      icon: "🎻", title: "방랑 음유시인", desc: "대륙 곳곳을 여행하며 아름다운 노래를 전하는 자유로운 음유시인이 되었습니다.", check: (s, st) => st.art >= 170 },
+      { id: "adventurer",icon: "🗺️", title: "자유로운 모험가", desc: "미지의 유적과 숲을 누비는 당당한 아르카디아 모험가가 되었습니다.", check: (s, st) => s.adventures >= 6 },
+      { id: "innkeeper", icon: "🍺", title: "따뜻한 여관 주인", desc: "부모님과 함께 모험가들이 쉬어가는 아늑한 여관을 운영하며 행복하게 살았습니다.", check: (s, st) => s.bond >= 80 },
+      { id: "ordinary",  icon: "🌿", title: "평범하고 행복한 시민", desc: "거창한 영예는 없어도 소소하고 따뜻한 일상을 살아가는 평범한 어른이 되었습니다.", check: () => true },
+    ];
+
+    const SEASONS = ["봄", "봄", "여름", "여름", "여름", "가을", "가을", "가을", "겨울", "겨울", "겨울", "봄"];
+    const MONTHS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
+
+    let S = null;
+    let activeCat = "edu";
+    let slots = [null, null, null];
+    let lastSlots = [null, null, null];
+    let isRunningMonth = false;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+    function getUnlockedEndings() {
+      return JSON.parse(localStorage.getItem(GALLERY_KEY) || "[]");
+    }
+    function saveGame() {
+      if (S) localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+    }
+    function addLog(html) {
+      const box = document.getElementById("logBox");
+      const div = document.createElement("div");
+      div.className = "log-line";
+      div.innerHTML = html;
+      box.prepend(div);
+    }
+
+    function effectiveStats() {
+      const res = { ...S.stats };
+      const eq = SHOP_ITEMS.find((x) => x.id === S.outfit);
+      if (eq && eq.bonus) {
+        Object.entries(eq.bonus).forEach(([k, v]) => { res[k] = Math.max(0, (res[k] || 0) + v); });
+      }
+      return res;
+    }
+
+    function pCall() {
+      return S && S.parentGender === "mother" ? "어머니" : "아버지";
+    }
+    function getActCategory(actId) {
+      for (const [cat, arr] of Object.entries(ACTIVITIES)) {
+        if (arr.some((a) => a.id === actId)) return cat;
+      }
+      return "edu";
+    }
+    function getActivityAdjusted(act) {
+      let cost = act.cost || 0;
+      let stress = act.stress || 0;
+      if (!S) return { cost, stress };
+      const cat = getActCategory(act.id);
+      if (S.parentJob === "archmage" && (act.id === "magic" || act.id === "craft") && cost < 0) {
+        cost = Math.round(cost * 0.8);
+      }
+      if (S.parentJob === "shadow" && cat === "job" && cost > 0) {
+        cost = Math.round(cost * 1.3);
+      }
+      if (S.parentJob === "saint_healer" && cat === "rest" && stress < 0) {
+        stress = Math.round(stress * 1.35);
+      }
+      if (S.parentTrait === "strict" && cat === "edu" && stress > 0) {
+        stress = Math.round(stress * 1.2);
+      }
+      if (S.parentTrait === "warm" && stress > 0) {
+        stress = Math.round(stress * 0.75);
+      }
+      return { cost, stress };
+    }
+
+    function startNewGame(name, parentGender, parentJob, parentTrait) {
+      const base = { str: 25, intel: 25, grace: 25, charm: 25, moral: 30, faith: 20, sin: 0, combat: 20, magic: 20, art: 20 };
+      const jobDef = PARENT_JOBS[parentJob] || PARENT_JOBS.vanguard;
+      const traitDef = PARENT_TRAITS[parentTrait] || PARENT_TRAITS.warm;
+      Object.entries(jobDef.init || {}).forEach(([k, v]) => { base[k] = (base[k] || 0) + v; });
+
+      S = {
+        name: name || "아리아",
+        parentGender: parentGender === "mother" ? "mother" : "father",
+        parentJob: PARENT_JOBS[parentJob] ? parentJob : "vanguard",
+        parentTrait: PARENT_TRAITS[parentTrait] ? parentTrait : "warm",
+        monthIdx: 0, // 0..95 (8 years * 12 months! Age 10 -> 18)
+        gold: jobDef.gold,
+        fame: (jobDef.fame || 0) + (traitDef.fame || 0),
+        bond: parentTrait === "warm" ? 65 : 55,
+        stress: 0,
+        talkedThisMonth: false,
+        outfit: null,
+        ownedOutfits: [],
+        adventures: 0,
+        festWins: 0,
+        stats: base,
+      };
+      slots = [null, null, null];
+      document.getElementById("logBox").innerHTML = "";
+      document.getElementById("speechBox").textContent = `"${pCall()}! 1차 구마족 대침공을 막아내셨던 것처럼 저도 멋지게 자랄게요! 오늘은 어떤 공부를 할까요?"`;
+      addLog(`✨ 1차 구마족 대침공의 영웅 <b>[${jobDef.name} · ${pCall()}]</b>(특성: ${traitDef.name})과 <b>${S.name}</b>(10세)의 8년 육성이 시작되었습니다!`);
+      document.getElementById("startOverlay").classList.remove("show");
+      saveGame();
+      renderAll();
+    }
+
+    function getAgeAndDate() {
+      const yr = Math.floor(S.monthIdx / 12);
+      const mInYr = S.monthIdx % 12;
+      return { age: 10 + yr, year: yr + 1, month: MONTHS[mInYr], season: SEASONS[mInYr] };
+    }
+
+    function renderAll() {
+      if (!S) return;
+      const d = getAgeAndDate();
+      const st = effectiveStats();
+      document.getElementById("topDate").textContent = `${d.age}세 · ${d.year}년차 ${d.season} ${d.month}월`;
+      const seasonClass = d.season === "봄" ? "season-spring" : d.season === "여름" ? "season-summer" : d.season === "가을" ? "season-autumn" : "season-winter";
+      document.body.className = seasonClass;
+      document.getElementById("topGold").textContent = S.gold.toLocaleString();
+      document.getElementById("topFame").textContent = S.fame;
+      document.getElementById("topBond").textContent = S.bond;
+      document.getElementById("endCountTxt").textContent = `${getUnlockedEndings().length}/${ENDINGS.length}`;
+      const cgEl = document.getElementById("cgCountTxt");
+      if (cgEl) cgEl.textContent = `${getUnlockedCgs().length}/${CG_ALBUM.length}`;
+      document.getElementById("girlNameTitle").textContent = `${S.name} (${d.age}세)`;
+
+      const condEl = document.getElementById("condBadge");
+      if (condEl) {
+        const isRebel = st.sin >= 70 && st.sin > st.moral;
+        const isSickRisk = S.stress >= 75 && S.stress > st.str + 20;
+        if (S.stress >= 85 || isSickRisk) { condEl.textContent = "상태: 병듦 위험!"; condEl.style.color = "#f87171"; }
+        else if (isRebel) { condEl.textContent = "상태: 불량화 (명령거부↑)"; condEl.style.color = "#c084fc"; }
+        else if (S.stress >= 55) { condEl.textContent = "상태: 피로 누적 (실패↑)"; condEl.style.color = "#fbbf24"; }
+        else { condEl.textContent = "상태: 건강함"; condEl.style.color = "#4ade80"; }
+      }
+
+      // Portrait by Age Stage!
+      const pImg = document.getElementById("girlPortrait");
+      const stageBadge = document.getElementById("stageBadge");
+      if (d.age <= 12) { pImg.src = "./ui/pm-girl-young.jpg"; stageBadge.textContent = "🌱 유년기 (10~12세)"; }
+      else if (d.age <= 15) { pImg.src = "./ui/pm-girl-teen.jpg"; stageBadge.textContent = "🌸 성장기 (13~15세)"; }
+      else { pImg.src = "./ui/pm-girl-adult.jpg"; stageBadge.textContent = "👑 성숙기 (16~18세)"; }
+
+      const wrap = document.getElementById("portraitWrap");
+      wrap.classList.toggle("sick", S.stress >= 80);
+
+      const mood = S.stress >= 85 ? "🤒 쓰러지기 직전!" : S.stress >= 60 ? "😫 피곤함" : st.sin >= 90 ? "😈 불량기" : S.bond >= 80 ? "🥰 행복함" : "😊 활기참";
+      document.getElementById("girlMoodBadge").textContent = mood;
+      document.getElementById("girlMoodBadge").style.color = S.stress >= 80 ? "#f87171" : S.stress >= 60 ? "#fbbf24" : "#4ade80";
+
+      const eq = SHOP_ITEMS.find((x) => x.id === S.outfit);
+      document.getElementById("outfitLabel").textContent = eq ? eq.name : "👕 소박한 면 튜닉";
+      document.getElementById("outfitBonusTxt").textContent = eq ? eq.desc.replace("착용 시 ", "") : "기본 의상";
+
+      // Stress bar
+      document.getElementById("stressTxt").textContent = `${S.stress} / 100`;
+      const sFill = document.getElementById("stressFill");
+      sFill.style.width = `${Math.min(100, S.stress)}%`;
+      sFill.style.background = S.stress >= 80 ? "#ef4444" : S.stress >= 55 ? "#f59e0b" : "#4ade80";
+
+      document.getElementById("btnTalk").disabled = S.talkedThisMonth || isRunningMonth;
+      document.getElementById("btnGift").disabled = S.gold < 30 || isRunningMonth;
+      const selDietEl = document.getElementById("selDiet");
+      if (selDietEl) {
+        selDietEl.value = S.diet || "normal";
+        const costMap = { normal: 45, frugal: 20, royal: 85, diet: 55 };
+        const dBadge = document.getElementById("dietCostBadge");
+        if (dBadge) dBadge.textContent = `매월 생활비 -${costMap[selDietEl.value] || 45}G`;
+      }
+
+      // Parent Hero Profile Box
+      const jDef = PARENT_JOBS[S.parentJob] || PARENT_JOBS.vanguard;
+      const tDef = PARENT_TRAITS[S.parentTrait] || PARENT_TRAITS.warm;
+      const gIcon = S.parentGender === "mother" ? "👩 어머니" : "👨 아버지";
+      document.getElementById("parentTitleTxt").textContent = `${gIcon} · ${jDef.name}`;
+      document.getElementById("parentTraitTxt").textContent = tDef.name;
+      document.getElementById("parentPassiveTxt").textContent = `${jDef.passive} / ${tDef.passive}`;
+
+      // 10 Stats
+      document.getElementById("statList").innerHTML = STAT_DEFS.map((sd) => {
+        const val = st[sd.k] || 0;
+        const pct = Math.min(100, (val / 320) * 100);
+        return `
+          <div class="stat-item">
+            <div class="bar-row"><span>${gi(sd.ic, sd.col)}${sd.name}</span><span style="color:${sd.col}">${val}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${sd.col}"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      renderSlots();
+      renderActivities();
+    }
+
+    function renderSlots() {
+      const labels = ["초순 (1~10일)", "중순 (11~20일)", "하순 (21~30일)"];
+      let netGold = S && S.parentTrait === "wealthy" ? 45 : 0;
+      document.getElementById("slotsRow").innerHTML = slots.map((act, i) => {
+        const adj = act ? getActivityAdjusted(act) : null;
+        if (adj) netGold += adj.cost;
+        return `
+          <div class="slot-box ${act ? "filled" : ""}" data-slot="${i}">
+            <small style="color:var(--muted)">${labels[i]}</small>
+            <b style="color:${act ? "var(--gold2)" : "#94a3b8"};font-size:12.5px">${act ? `${gi(act.ic || "star-formation", "var(--gold2)")}${act.name}` : "비어 있음"}</b>
+            <small style="color:${adj && adj.cost < 0 ? "#fca5a5" : "#4ade80"}">${adj ? (adj.cost === 0 ? "무료" : `${adj.cost > 0 ? "+" : ""}${adj.cost}G`) : "아래에서 선택"}</small>
+          </div>
+        `;
+      }).join("");
+      const penTxt = S && S.parentTrait === "wealthy" ? " (연금+45G 포함)" : "";
+      document.getElementById("monthCostPreview").textContent = `예상 수지: ${netGold >= 0 ? "+" : ""}${netGold}G${penTxt}`;
+      document.querySelectorAll("[data-slot]").forEach((el) => {
+        el.onclick = () => {
+          if (isRunningMonth) return;
+          slots[Number(el.dataset.slot)] = null;
+          renderSlots();
+        };
+      });
+    }
+
+    function renderActivities() {
+      const st = effectiveStats();
+      const list = ACTIVITIES[activeCat] || [];
+      document.getElementById("actGrid").innerHTML = list.map((a) => {
+        const locked = a.req && !a.req(st);
+        const adj = getActivityAdjusted(a);
+        return `
+          <button class="act-btn" data-act="${a.id}" ${locked ? "disabled" : ""} style="opacity:${locked ? 0.45 : 1}">
+            <div class="act-name">
+              <span>${gi(a.ic || "star-formation", "var(--gold)")}${a.name}</span>
+              <span class="act-cost" style="color:${adj.cost < 0 ? "#fca5a5" : adj.cost > 0 ? "#4ade80" : "#94a3b8"}">${adj.cost === 0 ? "무료" : `${adj.cost > 0 ? "+" : ""}${adj.cost}G`}</span>
+            </div>
+            <div class="act-eff">${locked ? `🔒 ${a.reqTxt || "조건 미달"}` : a.desc}</div>
+            <div style="font-size:10px;color:${adj.stress < 0 ? "#38bdf8" : "#fda4af"}">스트레스 ${adj.stress > 0 ? `+${adj.stress}` : adj.stress}</div>
+          </button>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-act]").forEach((b) => {
+        b.onclick = () => {
+          if (isRunningMonth) return;
+          const act = list.find((x) => x.id === b.dataset.act);
+          const idx = slots.findIndex((x) => !x);
+          if (idx < 0) return showToast("3칸이 모두 찼습니다! 슬롯을 눌러 비우거나 실행하세요.");
+          slots[idx] = act;
+          renderSlots();
+        };
+      });
+    }
+
+    document.querySelectorAll(".cat-tab").forEach((t) => {
+      t.onclick = () => {
+        document.querySelectorAll(".cat-tab").forEach((x) => x.classList.remove("active"));
+        t.classList.add("active");
+        activeCat = t.dataset.cat;
+        renderActivities();
+      };
+    });
+    document.getElementById("btnClearSlots").onclick = () => { if (!isRunningMonth) { slots = [null, null, null]; renderSlots(); } };
+    document.getElementById("btnRepeatLast").onclick = () => {
+      if (isRunningMonth || !lastSlots.some(Boolean)) return showToast("복사할 이전 달 스케줄이 없습니다.");
+      slots = [...lastSlots]; renderSlots();
+    };
+
+    document.getElementById("selDiet").onchange = (e) => {
+      if (!S) return;
+      S.diet = e.target.value;
+      const costMap = { normal: 45, frugal: 20, royal: 85, diet: 55 };
+      const b = document.getElementById("dietCostBadge");
+      if (b) b.textContent = `매월 생활비 -${costMap[S.diet] || 45}G`;
+      saveGame();
+    };
+
+    document.getElementById("btnTalk").onclick = async () => {
+      if (!S || S.talkedThisMonth) return;
+      const call = pCall();
+      const pick = await openModal(
+        "💬 딸과의 대화 (월 1회)",
+        `${S.name}와(과) 어떤 이야기를 나눌까요?`,
+        `대화 방식에 따라 신뢰도, 스트레스, 업보, 능력치에 서로 다른 영향이 생깁니다.`,
+        [
+          { id: "praise", title: "다정히 칭찬하고 격려하기", desc: "신뢰도 대폭 상승 · 스트레스 해소" },
+          { id: "scold",  title: "엄격하게 훈계·예절 지도하기", desc: "업보 -10 · 도덕 +8 · 스트레스 +6 · 신뢰 -2" },
+          { id: "money",  title: "용돈 50G 쥐여주며 기분 전환", desc: "-50G · 스트레스 -24 · 신뢰 +8" },
+          { id: "war",    title: "1차 구마족 대침공 무용담 들려주기", desc: "무력 +5 · 마력 +5 · 명성 +6 · 신뢰 +4" },
+        ]
+      );
+      S.talkedThisMonth = true;
+      const warmMult = S.parentTrait === "warm" ? 2 : 1;
+      let stressDrop = S.parentJob === "saint_healer" ? 12 : 8;
+      if (S.parentTrait === "warm") stressDrop = Math.round(stressDrop * 1.25);
+
+      if (pick.id === "praise") {
+        const bg = 6 * warmMult;
+        S.bond = Math.min(100, S.bond + bg); S.stress = Math.max(0, S.stress - stressDrop);
+        document.getElementById("speechBox").textContent = `"${call}, 그렇게 말씀해 주시니 정말 힘이 나요! 더 열심히 할게요!"`;
+        addLog(`💬 <b>[다정한 격려]</b> 신뢰 +${bg} · 스트레스 -${stressDrop}`);
+      } else if (pick.id === "scold") {
+        S.stats.sin = Math.max(0, S.stats.sin - 10); S.stats.moral += 8;
+        S.stress = Math.min(100, S.stress + 6); S.bond = Math.max(0, S.bond - 2);
+        document.getElementById("speechBox").textContent = `"죄송해요 ${call}... 앞으로는 더 조심하고 바르게 행동할게요."`;
+        addLog(`💬 <b>[엄격한 훈계]</b> 업보 -10 · 도덕 +8 · 스트레스 +6`);
+      } else if (pick.id === "money") {
+        if (S.gold >= 50) {
+          S.gold -= 50; S.stress = Math.max(0, S.stress - 24); S.bond = Math.min(100, S.bond + 8 * warmMult);
+          document.getElementById("speechBox").textContent = `"우와, 용돈을 이렇게나?! ${call} 최고예요! 친구들이랑 맛있는 거 사 먹을게요!"`;
+          addLog(`💬 <b>[용돈 선물]</b> -50G · 스트레스 -24 · 신뢰 +${8 * warmMult}`);
+        } else {
+          S.talkedThisMonth = false;
+          showToast("용돈으로 줄 50G가 부족합니다!");
+          return;
+        }
+      } else {
+        S.stats.combat += 5; S.stats.magic += 5; S.fame += 6; S.bond = Math.min(100, S.bond + 4 * warmMult);
+        document.getElementById("speechBox").textContent = `"${call}께서 구마족 대침공을 막아내셨던 그날처럼, 저도 언젠가 모두를 지키고 싶어요!"`;
+        addLog(`💬 <b>[구마족 전쟁 무용담]</b> 무력 +5 · 마력 +5 · 명성 +6 · 신뢰 +${4 * warmMult}`);
+      }
+
+      if (S.bond >= 85 && unlockCg("cg_stargaze")) {
+        showToast("✨ [히든 레어 CG] 별빛 아래 부모와의 약속 해금!");
+        addLog(`✨ <b>[히든 레어 CG 해금!]</b> 신뢰도 85 돌파 기념 일러스트가 추억 앨범에 등록되었습니다!`);
+        openCgLightbox("cg_stargaze");
+      }
+      saveGame(); renderAll();
+    };
+    document.getElementById("btnGift").onclick = () => {
+      if (!S || S.gold < 30) return showToast("골드가 부족합니다!");
+      const bondGain = S.parentTrait === "warm" ? 8 : 4;
+      const stressDrop = S.parentTrait === "warm" ? 20 : 16;
+      S.gold -= 30; S.stress = Math.max(0, S.stress - stressDrop); S.bond = Math.min(100, S.bond + bondGain);
+      document.getElementById("speechBox").textContent = `"와아! 달콤한 벌꿀 과자예요! ${pCall()} 최고!!"`;
+      addLog(`🎁 <b>${S.name}</b>에게 벌꿀 간식을 선물했습니다. (-30G · 스트레스 -${stressDrop} · 신뢰 +${bondGain})`);
+      saveGame(); renderAll();
+    };
+
+    // Execute Monthly 3-Slot Schedule!
+    function openModal(tag, title, desc, choices, bannerSrc = null) {
+      return new Promise((resolve) => {
+        const banner = document.getElementById("mBanner");
+        if (banner) {
+          if (bannerSrc) { banner.src = bannerSrc; banner.style.display = "block"; }
+          else { banner.style.display = "none"; }
+        }
+        document.getElementById("mTag").textContent = tag;
+        document.getElementById("mTitle").textContent = title;
+        document.getElementById("mDesc").innerHTML = desc;
+        document.getElementById("mChoices").innerHTML = choices.map((c, i) => `
+          <button class="choice-card" data-mc="${i}">
+            <div style="font-size:13.5px;font-weight:900;color:var(--gold2)">${c.title}</div>
+            <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px">${c.desc}</div>
+          </button>
+        `).join("");
+        document.querySelectorAll("[data-mc]").forEach((b) => {
+          b.onclick = () => {
+            const pick = choices[Number(b.dataset.mc)];
+            document.getElementById("modalOverlay").classList.remove("show");
+            resolve(pick);
+          };
+        });
+        document.getElementById("modalOverlay").classList.add("show");
+      });
+    }
+
+    // =========================================================================
+    // INTERACTIVE 11x9 25-DAY RPG EXPLORATION & TACTICAL TURN-BASED COMBAT
+    // =========================================================================
+    let advKeyHandler = null;
+    function runAdventure(act) {
+      return new Promise((resolve) => {
+        S.adventures += 1;
+        const st = effectiveStats();
+        let powerMult = 1.0;
+        if (S.parentJob === "vanguard") powerMult *= 1.12;
+        if (S.parentJob === "shadow") powerMult *= 1.2;
+        if (S.parentTrait === "scarred") powerMult *= 1.25;
+        const fameMult = S.parentTrait === "scarred" ? 1.3 : 1.0;
+        const lootMult = S.parentJob === "shadow" ? 1.25 : 1.0;
+        const growMult = S.parentJob === "vanguard" ? 1.2 : 1.0;
+
+        const ultNames = {
+          vanguard: "성광 일섬",
+          archmage: "성운 붕괴",
+          commander: "왕국 총공격",
+          shadow: "그림자 암습",
+          saint_healer: "성광의 심판",
+        };
+        const ultName = ultNames[S.parentJob] || "구국 영웅의 비기";
+
+        const maxHp = Math.round(105 + st.str * 1.2);
+        const maxMp = Math.round(45 + st.magic * 0.75 + st.intel * 0.4);
+        const atk = Math.round((18 + st.combat * 0.58 + st.str * 0.22) * powerMult);
+        const mag = Math.round((20 + st.magic * 0.68 + st.intel * 0.36) * powerMult);
+        const def = Math.round(6 + st.str * 0.17 + st.combat * 0.11);
+
+        const W = 11, H = 9;
+        const zoneTheme = act.diff === 1
+          ? { floor: "#1e3324", wall: "#112017", mobs: [{ name: "숲 고블린", ic: "goblin-head", hp: 64, atk: 15 }, { name: "야생 늑대", ic: "wolf-head", hp: 78, atk: 18 }, { name: "포자 슬라임", ic: "slime", hp: 60, atk: 14 }], elite: { name: "고블린 주술장", ic: "evil-minion", hp: 112, atk: 23 }, boss: { name: "고대 숲의 미노타우로스", ic: "minotaur", hp: 165, atk: 29 } }
+          : act.diff === 2
+          ? { floor: "#282338", wall: "#151120", mobs: [{ name: "유적 해골기사", ic: "horned-skull", hp: 118, atk: 26 }, { name: "저주받은 사신", ic: "grim-reaper", hp: 132, atk: 31 }, { name: "흑요석 골렘", ic: "golem-head", hp: 150, atk: 28 }], elite: { name: "고대 룬 골렘", ic: "golem-head", hp: 195, atk: 36 }, boss: { name: "고대 유적의 심연 수호자", ic: "oni", hp: 285, atk: 44 } }
+          : act.diff === 3
+          ? { floor: "#30171b", wall: "#1a0b0d", mobs: [{ name: "구마족 척후 임프", ic: "imp", hp: 170, atk: 38 }, { name: "심연의 망령", ic: "spectre", hp: 186, atk: 43 }, { name: "혈염 거미마수", ic: "spider-face", hp: 205, atk: 41 }], elite: { name: "심연의 혈기사", ic: "visored-helm", hp: 270, atk: 50 }, boss: { name: "1차 구마족 잔당 대장군", ic: "daemon-skull", hp: 420, atk: 60 } }
+          : { floor: "#3b1c12", wall: "#210e08", mobs: [{ name: "화염 와이번", ic: "bat-wing", hp: 230, atk: 50 }, { name: "용혈 기사", ic: "visored-helm", hp: 255, atk: 54 }, { name: "용암 거인", ic: "golem-head", hp: 280, atk: 52 }], elite: { name: "고대 용의 수호자", ic: "dragon-breath", hp: 360, atk: 64 }, boss: { name: "태고의 적염룡 이그니스", ic: "dragon-head", hp: 560, atk: 76 } };
+
+        const grid = Array.from({ length: H }, () => Array.from({ length: W }, () => ({ type: "floor", seen: false })));
+        const px0 = 0, py0 = 4;
+        const bx = 10, by = 4;
+        const wallCoords = [[2,1],[2,7],[4,2],[4,6],[6,1],[6,7],[8,2],[8,6],[5,4],[3,4],[7,4],[1,2],[9,6]];
+        wallCoords.forEach(([x, y]) => { if (Math.random() < 0.72) grid[y][x].type = "wall"; });
+        grid[by][bx].type = "boss";
+
+        const freeCells = [];
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            if ((x === px0 && y === py0) || (x === bx && y === by) || grid[y][x].type === "wall") continue;
+            freeCells.push([x, y]);
+          }
+        }
+        const pickCell = () => {
+          if (!freeCells.length) return null;
+          return freeCells.splice(Math.floor(Math.random() * freeCells.length), 1)[0];
+        };
+        for (let i = 0; i < 6; i++) { const c = pickCell(); if (c) { grid[c[1]][c[0]].type = "mob"; grid[c[1]][c[0]].mob = { ...zoneTheme.mobs[i % zoneTheme.mobs.length] }; } }
+        for (let i = 0; i < 2; i++) { const c = pickCell(); if (c) { grid[c[1]][c[0]].type = "elite"; grid[c[1]][c[0]].mob = { ...zoneTheme.elite }; } }
+        for (let i = 0; i < 4; i++) { const c = pickCell(); if (c) grid[c[1]][c[0]].type = "chest"; }
+        for (let i = 0; i < 2; i++) { const c = pickCell(); if (c) grid[c[1]][c[0]].type = "spring"; }
+        for (let i = 0; i < 2; i++) { const c = pickCell(); if (c) grid[c[1]][c[0]].type = "trap"; }
+        const sh = pickCell(); if (sh) grid[sh[1]][sh[0]].type = "shrine";
+        const mc = pickCell(); if (mc) grid[mc[1]][mc[0]].type = "merchant";
+        const fy = pickCell(); if (fy) grid[fy[1]][fy[0]].type = "fairy";
+
+        const A = {
+          px: px0, py: py0, daysLeft: 25, hp: maxHp, maxHp, mp: maxMp, maxMp, sp: 25,
+          atk, mag, def, potions: 2, bombs: 1, lootGold: 0, gainFame: 0, kills: 0, bossKilled: false,
+          inBattle: false, enemy: null, defending: false, ended: false, busyModal: false,
+        };
+
+        const advLogEl = document.getElementById("advLog");
+        advLogEl.innerHTML = "";
+        const logAdv = (msg) => {
+          const d = document.createElement("div"); d.className = "log-line"; d.innerHTML = msg;
+          advLogEl.prepend(d);
+        };
+        const reveal = (cx, cy) => {
+          for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
+              const nx = cx + dx, ny = cy + dy;
+              if (nx >= 0 && nx < W && ny >= 0 && ny < H && Math.abs(dx) + Math.abs(dy) <= 3) grid[ny][nx].seen = true;
+            }
+          }
+        };
+        reveal(A.px, A.py);
+
+        document.getElementById("advTitle").textContent = `무사수행 RPG — ${act.name} (25일 탐험)`;
+        document.getElementById("advHeroName").textContent = `${S.name} · 비기 [${ultName}]`;
+        logAdv(`🧭 <b>${act.name}</b>(11×9) 진입! 25일 동안 보물·제단·상인·정예를 거쳐 동쪽 끝 <b>지역 보스</b>를 토벌하세요!`);
+
+        const finishExpedition = (reason) => {
+          if (A.ended) return;
+          A.ended = true;
+          if (advKeyHandler) { window.removeEventListener("keydown", advKeyHandler); advKeyHandler = null; }
+          document.getElementById("advOverlay").classList.remove("show");
+          S.gold += A.lootGold;
+          S.fame += A.gainFame;
+          addLog(`🗺️ <b>[${act.name} 귀환]</b> ${reason} (전리품 +${A.lootGold}G · 명성 +${A.gainFame} · 격파 ${A.kills}회)`);
+          if (A.bossKilled && unlockCg("cg_battle")) {
+            showToast("✨ [레어 CG] 심연의 강적을 베는 각성 해금!");
+            addLog(`✨ <b>[레어 CG 해금!]</b> 무사수행 보스 격파 기념 일러스트가 추억 앨범에 등록되었습니다!`);
+          }
+          renderAll();
+          resolve();
+        };
+
+        const renderAdv = () => {
+          document.getElementById("advDaysPill").textContent = `남은 일정: ${A.daysLeft}일`;
+          document.getElementById("advLootPill").textContent = `전리품: +${A.lootGold}G`;
+          document.getElementById("advHpTxt").textContent = `HP ${Math.max(0, A.hp)}/${A.maxHp}`;
+          document.getElementById("advHpFill").style.width = `${Math.max(0, (A.hp / A.maxHp) * 100)}%`;
+          document.getElementById("advMpTxt").textContent = `MP ${Math.max(0, A.mp)}/${A.maxMp}`;
+          document.getElementById("advMpFill").style.width = `${Math.max(0, (A.mp / A.maxMp) * 100)}%`;
+          document.getElementById("advSpTxt").textContent = `${Math.min(100, A.sp)}%`;
+          document.getElementById("advSpFill").style.width = `${Math.min(100, A.sp)}%`;
+          document.getElementById("advStatSummary").textContent = `공격 ${A.atk} · 마법 ${A.mag} · 방어 ${A.def} · 물약 ${A.potions} · 화염병 ${A.bombs}`;
+
+          const avatarSrc = getAgeAndDate().age <= 12 ? "./ui/pm-girl-young.jpg" : getAgeAndDate().age <= 15 ? "./ui/pm-girl-teen.jpg" : "./ui/pm-girl-adult.jpg";
+          let html = "";
+          for (let y = 0; y < H; y++) {
+            for (let x = 0; x < W; x++) {
+              const cell = grid[y][x];
+              const isPlayer = x === A.px && y === A.py;
+              const isAdj = !A.inBattle && !A.busyModal && (Math.abs(x - A.px) + Math.abs(y - A.py) === 1) && cell.type !== "wall";
+              let cls = "adv-tile";
+              let style = `background:${zoneTheme.floor}`;
+              let inner = "";
+              if (!cell.seen) {
+                cls += " fog";
+              } else if (cell.type === "wall") {
+                cls += " wall";
+                style = `background:${zoneTheme.wall}`;
+              } else {
+                if (isAdj) cls += " adj";
+                if (isPlayer) {
+                  cls += " player";
+                  inner = `<img class="adv-avatar" src="${avatarSrc}" alt="딸" />`;
+                } else if (cell.type === "boss") {
+                  style = "background:rgba(153,27,27,0.74);border-color:#ef4444";
+                  inner = gi(zoneTheme.boss.ic, "#fca5a5");
+                } else if (cell.type === "elite") {
+                  style = "background:rgba(147,51,234,0.48);border-color:#c084fc";
+                  inner = gi(cell.mob.ic, "#e9d5ff");
+                } else if (cell.type === "mob") {
+                  style = "background:rgba(124,45,18,0.45)";
+                  inner = gi(cell.mob.ic, "#fb923c");
+                } else if (cell.type === "chest") {
+                  style = "background:rgba(161,98,7,0.42)";
+                  inner = gi("chest", "#fde047");
+                } else if (cell.type === "spring") {
+                  style = "background:rgba(14,116,144,0.42)";
+                  inner = gi("campfire", "#5eead4");
+                } else if (cell.type === "shrine") {
+                  style = "background:rgba(107,33,168,0.45)";
+                  inner = gi("holy-grail", "#f0abfc");
+                } else if (cell.type === "merchant") {
+                  style = "background:rgba(202,138,4,0.38)";
+                  inner = gi("coins", "#fde047");
+                } else if (cell.type === "fairy") {
+                  style = "background:rgba(219,39,119,0.36)";
+                  inner = gi("star-formation", "#fbcfe8");
+                } else if (cell.type === "trap") {
+                  style = "background:rgba(71,85,105,0.42)";
+                  inner = gi("skull-crossed-bones", "#94a3b8");
+                }
+              }
+              html += `<div class="${cls}" style="${style}" data-tx="${x}" data-ty="${y}">${inner}</div>`;
+            }
+          }
+          document.getElementById("advGrid").innerHTML = html;
+          document.querySelectorAll("[data-tx]").forEach((el) => {
+            el.onclick = () => {
+              const tx = Number(el.dataset.tx), ty = Number(el.dataset.ty);
+              if (Math.abs(tx - A.px) + Math.abs(ty - A.py) === 1) tryMove(tx - A.px, ty - A.py);
+            };
+          });
+
+          const bBox = document.getElementById("advBattleBox");
+          if (A.inBattle && A.enemy) {
+            bBox.style.display = "block";
+            const prefix = A.enemy.isBoss ? "[BOSS] " : A.enemy.isElite ? "[정예] " : "";
+            document.getElementById("advEnemyName").textContent = `${prefix}${A.enemy.name}`;
+            const intentTxt = A.enemy.stunned ? "기절! (행동불가)" : A.enemy.intent === "heavy" ? "강공격 예고! (방어추천)" : A.enemy.intent === "guard" ? "방어 태세 (마법유효!)" : "일반 공격";
+            document.getElementById("advEnemyIntent").textContent = intentTxt;
+            document.getElementById("advEnemyHpTxt").textContent = `HP ${Math.max(0, A.enemy.hp)}/${A.enemy.maxHp}`;
+            document.getElementById("advEnemyHpFill").style.width = `${Math.max(0, (A.enemy.hp / A.enemy.maxHp) * 100)}%`;
+            document.getElementById("advEnemyPic").innerHTML = A.enemy.isBoss
+              ? `<img src="./ui/ext-boss-portrait.jpg" style="width:100%;height:100%;object-fit:cover" alt="보스" />`
+              : `<span class="gi" style="width:36px;height:36px;margin:0;color:${A.enemy.isElite ? "#e9d5ff" : "#fca5a5"};--ic:url('./assets/icons/${A.enemy.ic}.svg')"></span>`;
+            document.getElementById("cmdHeavy").disabled = A.mp < 10;
+            document.getElementById("cmdMagic").disabled = A.mp < 15;
+            document.getElementById("cmdUlt").disabled = A.sp < 100;
+            document.getElementById("cmdUlt").textContent = A.sp >= 100 ? `★ ${ultName} 발동!` : `${ultName} (${A.sp}%)`;
+            document.getElementById("cmdPotion").disabled = A.potions <= 0;
+            document.getElementById("cmdPotion").textContent = `치유 물약 (${A.potions})`;
+            document.getElementById("cmdBomb").disabled = A.bombs <= 0;
+            document.getElementById("cmdBomb").textContent = `화염병 투척 (${A.bombs})`;
+          } else {
+            bBox.style.display = "none";
+          }
+        };
+
+        const rollIntent = () => {
+          const r = Math.random();
+          return r < 0.34 ? "heavy" : r < 0.56 ? "guard" : "normal";
+        };
+
+        const startBattle = (mob, isBoss, isElite, cellX, cellY) => {
+          A.inBattle = true;
+          A.enemy = { ...mob, maxHp: mob.hp, isBoss, isElite, cellX, cellY, intent: rollIntent(), stunned: false, guardUp: false };
+          logAdv(`⚔️ <b>${isBoss ? "[지역 보스] " : isElite ? "[정예 강적] " : ""}${mob.name}</b>와(과) 교전 개시!`);
+          renderAdv();
+        };
+
+        const enemyTurn = () => {
+          if (!A.inBattle || !A.enemy || A.enemy.hp <= 0) return;
+          if (A.enemy.stunned) {
+            A.enemy.stunned = false;
+            A.enemy.intent = rollIntent();
+            logAdv(`💫 <b>${A.enemy.name}</b>가 기절에서 막 깨어났습니다! (피해 없음)`);
+            renderAdv();
+            return;
+          }
+          if (A.enemy.intent === "guard") {
+            A.enemy.guardUp = true;
+            const heal = Math.round(A.enemy.maxHp * 0.08);
+            A.enemy.hp = Math.min(A.enemy.maxHp, A.enemy.hp + heal);
+            logAdv(`🛡️ ${A.enemy.name}가 방어 태세를 취했습니다! (물리 피해 감소 · HP+${heal} · 마법으로 관통하세요!)`);
+          } else {
+            A.enemy.guardUp = false;
+            const mult = A.enemy.intent === "heavy" ? 1.55 : 1.0;
+            let rawDmg = Math.round(A.enemy.atk * mult * (0.88 + Math.random() * 0.24)) - A.def;
+            if (A.defending) rawDmg = Math.round(rawDmg * 0.35);
+            const dmg = Math.max(4, rawDmg);
+            A.hp = Math.max(0, A.hp - dmg);
+            A.sp = Math.min(100, A.sp + 15);
+            logAdv(`💥 ${A.enemy.name}의 ${mult > 1 ? "강공격" : "공격"}! <b>-${dmg} HP</b>${A.defending ? " (방어 성공!)" : ""}`);
+          }
+          A.defending = false;
+          A.enemy.intent = rollIntent();
+          if (A.hp <= 0) {
+            S.stress = Math.min(100, S.stress + 24);
+            S.gold = Math.max(0, S.gold - 65);
+            A.lootGold = Math.round(A.lootGold * 0.5);
+            logAdv(`🤕 <b>전투 불능!</b> 긴급 후송됩니다... (치료비 -65G · 스트레스 +24)`);
+            renderAdv();
+            setTimeout(() => finishExpedition("전투 패배로 긴급 후송됨"), 650);
+            return;
+          }
+          renderAdv();
+        };
+
+        const winBattle = (peaceful = false) => {
+          const e = A.enemy;
+          const baseG = e.isBoss ? 260 : e.isElite ? 120 : 65;
+          const baseF = e.isBoss ? 55 : e.isElite ? 22 : 12;
+          const g = Math.round(baseG * act.diff * lootMult);
+          const f = Math.round(baseF * act.diff * fameMult);
+          A.lootGold += g; A.gainFame += f; A.kills += 1;
+          grid[e.cellY][e.cellX].type = "floor";
+          if (peaceful) {
+            S.stats.charm += 7; S.stats.moral += 7;
+            logAdv(`🕊️ <b>${e.name}</b>을(를) 평화롭게 설득했습니다! (+${g}G · 명성+${f})`);
+          } else {
+            const cGain = Math.round((e.isBoss ? 16 : e.isElite ? 8 : 4) * act.diff * growMult);
+            S.stats.combat += cGain; S.stats.str += e.isBoss ? 10 : e.isElite ? 5 : 2;
+            A.atk += e.isBoss ? 5 : e.isElite ? 3 : 1; // Real-time expedition growth!
+            if (e.isElite) { A.potions += 1; logAdv(`🧪 정예 전리품으로 <b>치유 물약 +1</b> 획득!`); }
+            if (act.diff >= 3) S.stats.sin += e.isBoss ? 12 : 4;
+            logAdv(`🏆 <b>${e.name} 격파!</b> (+${g}G · 명성+${f} · 무력+${cGain} · 탐험 공격력 상승!)`);
+          }
+          if (e.isBoss) {
+            A.bossKilled = true;
+            A.inBattle = false; A.enemy = null;
+            renderAdv();
+            setTimeout(() => finishExpedition("지역 보스 완전 토벌 대성공!"), 700);
+            return;
+          }
+          A.inBattle = false; A.enemy = null;
+          renderAdv();
+          if (A.daysLeft <= 0) setTimeout(() => finishExpedition("25일 탐험 일정 완료"), 500);
+        };
+
+        const shakeEnemy = () => {
+          const pic = document.getElementById("advEnemyPic");
+          pic.classList.remove("shake-hit");
+          void pic.offsetWidth;
+          pic.classList.add("shake-hit");
+        };
+
+        document.getElementById("cmdAttack").onclick = () => {
+          if (!A.inBattle || !A.enemy) return;
+          const crit = Math.random() < 0.24;
+          let dmg = Math.round(A.atk * (crit ? 1.65 : 1.0) * (0.9 + Math.random() * 0.22));
+          if (A.enemy.guardUp) dmg = Math.round(dmg * 0.55);
+          A.enemy.hp -= dmg; A.sp = Math.min(100, A.sp + 20);
+          shakeEnemy();
+          logAdv(`⚔️ 검술 공격${crit ? " (크리티컬!!)" : ""}! <b>${dmg} 피해</b> (SP +20%)`);
+          if (A.enemy.hp <= 0) return winBattle(false);
+          enemyTurn();
+        };
+        document.getElementById("cmdHeavy").onclick = () => {
+          if (!A.inBattle || !A.enemy || A.mp < 10) return;
+          A.mp -= 10; A.sp = Math.min(100, A.sp + 25);
+          A.enemy.guardUp = false;
+          const dmg = Math.round(A.atk * 1.62 * (0.92 + Math.random() * 0.2));
+          A.enemy.hp -= dmg;
+          shakeEnemy();
+          logAdv(`🔥 회심 강타! 적 방어 파괴 + <b>${dmg} 물리 피해</b> (MP -10)`);
+          if (A.enemy.hp <= 0) return winBattle(false);
+          enemyTurn();
+        };
+        document.getElementById("cmdMagic").onclick = () => {
+          if (!A.inBattle || !A.enemy || A.mp < 15) return;
+          A.mp -= 15; A.sp = Math.min(100, A.sp + 25);
+          const dmg = Math.round(A.mag * 1.52 * (0.92 + Math.random() * 0.2));
+          A.enemy.hp -= dmg; S.stats.magic += 2;
+          shakeEnemy();
+          logAdv(`🔮 별빛 마법 영창! (방어 관통) <b>${dmg} 마법 피해</b> (MP -15)`);
+          if (A.enemy.hp <= 0) return winBattle(false);
+          enemyTurn();
+        };
+        document.getElementById("cmdUlt").onclick = () => {
+          if (!A.inBattle || !A.enemy || A.sp < 100) return;
+          A.sp = 0;
+          const dmg = Math.round((A.atk + A.mag) * 1.65);
+          A.enemy.hp -= dmg; A.enemy.stunned = true;
+          shakeEnemy();
+          logAdv(`✨ <b>[영웅의 비기: ${ultName}!!]</b> <b>${dmg} 초특대 피해</b> + 적 1턴 기절!!`);
+          if (A.enemy.hp <= 0) return winBattle(false);
+          enemyTurn();
+        };
+        document.getElementById("cmdDefend").onclick = () => {
+          if (!A.inBattle || !A.enemy) return;
+          A.defending = true;
+          A.mp = Math.min(A.maxMp, A.mp + 22);
+          A.sp = Math.min(100, A.sp + 25);
+          const heal = Math.round(A.maxHp * 0.14);
+          A.hp = Math.min(A.maxHp, A.hp + heal);
+          logAdv(`🛡️ 완벽 방어 & 호흡 집중! (피해 65% 경감 · HP+${heal} · MP+22 · SP+25%)`);
+          enemyTurn();
+        };
+        document.getElementById("cmdPotion").onclick = () => {
+          if (!A.inBattle || !A.enemy || A.potions <= 0) return;
+          A.potions -= 1;
+          const heal = Math.round(A.maxHp * 0.52);
+          A.hp = Math.min(A.maxHp, A.hp + heal);
+          logAdv(`🧪 치유 물약 복용! <b>HP +${heal}</b> 회복!`);
+          enemyTurn();
+        };
+        document.getElementById("cmdBomb").onclick = () => {
+          if (!A.inBattle || !A.enemy || A.bombs <= 0) return;
+          A.bombs -= 1;
+          const dmg = Math.round(65 * act.diff + A.mag * 0.7);
+          A.enemy.hp -= dmg; A.enemy.stunned = Math.random() < 0.5;
+          shakeEnemy();
+          logAdv(`💣 연금 화염병 투척! <b>${dmg} 화염 피해</b>${A.enemy.stunned ? " + 기절!" : ""}`);
+          if (A.enemy.hp <= 0) return winBattle(false);
+          enemyTurn();
+        };
+        document.getElementById("cmdTalk").onclick = () => {
+          if (!A.inBattle || !A.enemy) return;
+          const req = (A.enemy.isBoss ? 260 : A.enemy.isElite ? 145 : 90) * act.diff;
+          if (!A.enemy.isBoss && st.charm + st.moral >= req) return winBattle(true);
+          if (Math.random() < 0.6) {
+            logAdv(`💨 재빠르게 거리를 벌려 전투에서 이탈했습니다!`);
+            A.inBattle = false; A.enemy = null; renderAdv();
+          } else {
+            logAdv(`💦 설득/이탈 실패! 적의 반격을 받습니다!`);
+            enemyTurn();
+          }
+        };
+
+        const tryMove = async (dx, dy) => {
+          if (A.inBattle || A.busyModal || A.ended || A.daysLeft <= 0) return;
+          const nx = A.px + dx, ny = A.py + dy;
+          if (nx < 0 || nx >= W || ny < 0 || ny >= H) return;
+          if (grid[ny][nx].type === "wall") return;
+          A.px = nx; A.py = ny;
+          A.daysLeft -= 1;
+          S.stress = Math.min(100, S.stress + 1);
+          reveal(A.px, A.py);
+
+          const cell = grid[ny][nx];
+          if (cell.type === "chest") {
+            const g = Math.round((60 + Math.random() * 65) * act.diff * lootMult);
+            A.lootGold += g;
+            if (Math.random() < 0.45) { A.potions += 1; logAdv(`🪙 보물 상자 발견! <b>+${g}G</b> & <b>치유 물약 +1</b>!`); }
+            else { A.bombs += 1; logAdv(`🪙 보물 상자 발견! <b>+${g}G</b> & <b>화염병 +1</b>!`); }
+            cell.type = "floor";
+          } else if (cell.type === "spring") {
+            A.hp = A.maxHp; A.mp = A.maxMp;
+            S.stress = Math.max(0, S.stress - 14);
+            cell.type = "floor";
+            logAdv(`⛺ 치유의 샘에서 야영했습니다! HP·MP 완전 회복 & 스트레스 -14!`);
+          } else if (cell.type === "trap") {
+            cell.type = "floor";
+            if (st.intel >= 65 * act.diff || Math.random() < 0.4) {
+              S.stats.intel += 3;
+              logAdv(`🧠 고대 함정을 미리 간파하고 해체했습니다! (지력 +3)`);
+            } else {
+              const dmg = Math.round(18 * act.diff);
+              A.hp = Math.max(1, A.hp - dmg);
+              logAdv(`⚠️ 고대 함정 발동! <b>-${dmg} HP</b> 피해를 입었습니다!`);
+            }
+          } else if (cell.type === "shrine") {
+            cell.type = "floor";
+            A.busyModal = true;
+            const pick = await openModal("✨ 고대 유적의 제단", "빛나는 제단에서 축복을 선택하세요!", "어떤 축복을 빌까요?", [
+              { id: "atk", title: "⚔️ 투사의 축복", desc: "탐험 공격력 +12 · 영구 무력 +8" },
+              { id: "mag", title: "🔮 현자의 축복", desc: "탐험 마법 +14 · 영구 마력 +8 · MP 완전회복" },
+              { id: "pur", title: "✝️ 성광의 정화", desc: "HP/MP 완전회복 · 업보 -15 · 신앙 +10" },
+            ]);
+            A.busyModal = false;
+            if (pick.id === "atk") { A.atk += 12; S.stats.combat += 8; logAdv("⚔️ 투사의 축복 획득! 공격+12 · 영구 무력+8"); }
+            else if (pick.id === "mag") { A.mag += 14; S.stats.magic += 8; A.mp = A.maxMp; logAdv("🔮 현자의 축복 획득! 마법+14 · 영구 마력+8"); }
+            else { A.hp = A.maxHp; A.mp = A.maxMp; S.stats.sin = Math.max(0, S.stats.sin - 15); S.stats.faith += 10; logAdv("✝️ 성광의 정화! 완전회복 & 업보-15"); }
+          } else if (cell.type === "merchant") {
+            cell.type = "floor";
+            A.busyModal = true;
+            const pick = await openModal("🪙 떠돌이 던전 암상인", "수상한 상인이 보급품을 꺼내 보입니다!", `현재 전리품 골드: ${A.lootGold}G / 보유 골드: ${S.gold}G`, [
+              { id: "pot", title: "🧪 치유 물약 2개 구매 (-60G)", desc: "보스전을 대비해 물약을 확보합니다." },
+              { id: "bomb", title: "💣 연금 화염병 2개 구매 (-70G)", desc: "강력한 화염 피해와 기절을 노립니다." },
+              { id: "skip", title: "그냥 지나간다", desc: "골드를 아낍니다." },
+            ]);
+            A.busyModal = false;
+            if (pick.id === "pot" && S.gold >= 60) { S.gold -= 60; A.potions += 2; logAdv("🧪 암상인에게 치유 물약 2개 구매!"); }
+            else if (pick.id === "bomb" && S.gold >= 70) { S.gold -= 70; A.bombs += 2; logAdv("💣 암상인에게 화염병 2개 구매!"); }
+            else logAdv("🪙 상인과 인사를 나누고 발걸음을 옮겼습니다.");
+          } else if (cell.type === "fairy") {
+            cell.type = "floor";
+            A.busyModal = true;
+            const pick = await openModal("🌟 신비한 숲의 요정 조우", "황금빛 날개를 가진 요정이 미소 지으며 소원을 묻습니다!", `${S.name}의 어떤 재능을 키워줄까요?`, [
+              { id: "grace", title: "👑 기품과 매력의 축복", desc: "영구 기품 +12 · 매력 +12 · 명성 +15" },
+              { id: "sp",    title: "✨ 영웅의 투지 각성", desc: "SP 100% 즉시 충전 · 영구 무력 +6 · 마력 +6" },
+            ]);
+            A.busyModal = false;
+            if (pick.id === "grace") { S.stats.grace += 12; S.stats.charm += 12; A.gainFame += 15; logAdv("🌟 요정의 축복! 기품+12 · 매력+12 · 명성+15"); }
+            else { A.sp = 100; S.stats.combat += 6; S.stats.magic += 6; logAdv("✨ 영웅의 투지 각성! SP 100% 충전!"); }
+          } else if (cell.type === "mob") {
+            return startBattle(cell.mob, false, false, nx, ny);
+          } else if (cell.type === "elite") {
+            return startBattle(cell.mob, false, true, nx, ny);
+          } else if (cell.type === "boss") {
+            return startBattle(zoneTheme.boss, true, false, nx, ny);
+          }
+
+          renderAdv();
+          if (A.daysLeft <= 0 && !A.inBattle) {
+            setTimeout(() => finishExpedition("25일 탐험 완료"), 450);
+          }
+        };
+
+        document.getElementById("dpUp").onclick = () => tryMove(0, -1);
+        document.getElementById("dpDown").onclick = () => tryMove(0, 1);
+        document.getElementById("dpLeft").onclick = () => tryMove(-1, 0);
+        document.getElementById("dpRight").onclick = () => tryMove(1, 0);
+        document.getElementById("btnAdvRetreat").onclick = () => finishExpedition("조기 귀환 선택");
+
+        advKeyHandler = (e) => {
+          if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); tryMove(0, -1); }
+          else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); tryMove(0, 1); }
+          else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); tryMove(-1, 0); }
+          else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); tryMove(1, 0); }
+        };
+        window.addEventListener("keydown", advKeyHandler);
+
+        renderAdv();
+        document.getElementById("advOverlay").classList.add("show");
+      });
+    }
+
+    async function runHarvestFestival() {
+      const st = effectiveStats();
+      const d = getAgeAndDate();
+      let scoreMult = 1.0;
+      if (S.parentJob === "commander") scoreMult *= 1.15;
+      if (S.parentTrait === "charisma") scoreMult *= 1.15;
+      const fameMult = S.parentTrait === "scarred" ? 1.3 : 1.0;
+      const bonusNote = scoreMult > 1 ? ` <span style="color:#4ade80">(영웅 보너스 +${Math.round((scoreMult - 1) * 100)}% 적용!)</span>` : "";
+
+      const pick = await openModal(
+        `🏆 ${d.year}년차 가을 수확제 대회!`,
+        "아르카디아 왕국 수확제가 열렸습니다!",
+        `매년 10월 열리는 대륙 최대의 축제입니다. ${S.name}는 어느 부문에 출전할까요?${bonusNote}`,
+        [
+          { id: "combat", title: "⚔️ 왕국 무술 대회", desc: `예상 점수: ${Math.round((st.combat + st.str * 0.5) * scoreMult)}` },
+          { id: "magic",  title: "🔮 마법 경연 대회", desc: `예상 점수: ${Math.round((st.magic + st.intel * 0.5) * scoreMult)}` },
+          { id: "art",    title: "🎨 왕실 예술제",   desc: `예상 점수: ${Math.round((st.art + st.charm * 0.5) * scoreMult)}` },
+          { id: "beauty", title: "👑 왕궁 무도회",   desc: `예상 점수: ${Math.round((st.grace + st.charm * 0.6) * scoreMult)}` },
+        ],
+        "./ui/pm-festival-bg.jpg"
+      );
+      const baseScore = pick.id === "combat" ? st.combat + st.str * 0.5
+        : pick.id === "magic" ? st.magic + st.intel * 0.5
+        : pick.id === "art" ? st.art + st.charm * 0.5
+        : st.grace + st.charm * 0.6;
+      const score = baseScore * scoreMult;
+      const req = 120 + d.year * 42;
+      if (score >= req) {
+        const prize = 240 + d.year * 65;
+        const fameGain = Math.round(48 * fameMult);
+        S.gold += prize; S.fame += fameGain; S.festWins += 1; S.stress = Math.max(0, S.stress - 15);
+        addLog(`🏆 <b>[수확제 우승!!]</b> ${pick.title}에서 당당히 1위를 차지했습니다! (+${prize}G · 명성 +${fameGain}!)`);
+        document.getElementById("speechBox").textContent = `"${pCall()}!! 저 우승했어요!! 모두가 구국 영웅의 딸이라며 환호하고 있어요!"`;
+        if (unlockCg("cg_festival")) showToast("✨ [레어 CG] 왕국 수확제 우승의 영광 해금!");
+      } else if (score >= req * 0.74) {
+        const prize = 90 + d.year * 25;
+        const fameGain = Math.round(18 * fameMult);
+        S.gold += prize; S.fame += fameGain;
+        addLog(`🥈 [수확제 준우승] ${pick.title}에서 훌륭하게 입상했습니다! (+${prize}G · 명성 +${fameGain})`);
+      } else {
+        S.fame += 5; S.stress = Math.min(100, S.stress + 10);
+        addLog(`🎖️ [수확제 참가] 경쟁자들의 벽이 높았습니다(요구 점수 ${req}). 다음 해를 기약합니다! (명성 +5)`);
+      }
+    }
+
+    async function triggerRandomMonthlyEvent() {
+      if (Math.random() > 0.48) return;
+      const call = pCall();
+      const generalEvents = [
+        {
+          tag: "✨ 돌발 월간 이벤트",
+          title: "🧙 떠돌이 유리곶 현자의 방문",
+          desc: "수상한 로브를 쓴 현자가 딸의 재능을 보고 특별한 비법을 전수하겠다고 제안합니다.",
+          choices: [
+            { title: "금화 80G를 내고 비전을 배운다", desc: "마력+18 · 지력+14", fn: () => { if (S.gold >= 80) { S.gold -= 80; S.stats.magic += 18; S.stats.intel += 14; addLog("🔮 현자의 특강! 마력+18 · 지력+14"); } else addLog("골드가 부족해 정중히 거절했습니다."); } },
+            { title: "정중히 차만 대접하고 보낸다", desc: "기품+10 · 도덕+8", fn: () => { S.stats.grace += 10; S.stats.moral += 8; addLog("🍵 현자에게 예의를 갖춰 칭찬받았습니다. 기품+10 · 도덕+8"); } },
+          ],
+        },
+        {
+          tag: "✨ 돌발 월간 이벤트",
+          title: "🐕 비 오는 날 버려진 강아지",
+          desc: `${S.name}가 빗속에서 떨고 있는 작은 강아지를 품에 안고 돌아왔습니다.`,
+          choices: [
+            { title: "정성껏 돌봐주자!", desc: "감수성+14 · 도덕+12 · 스트레스-12", fn: () => { S.stats.art += 14; S.stats.moral += 12; S.stress = Math.max(0, S.stress - 12); addLog("🐶 강아지를 돌보며 따뜻한 마음을 키웠습니다!"); } },
+            { title: "성당 보호소에 데려다 주자", desc: "신앙+14 · 기품+8", fn: () => { S.stats.faith += 14; S.stats.grace += 8; addLog("⛪ 성당 수녀님께 감사의 인사를 받았습니다."); } },
+          ],
+        },
+        {
+          tag: "✨ 돌발 월간 이벤트",
+          title: "🏀 평행세계 상인의 수상한 공",
+          desc: "로웬 상인이 '아르카디아 농구(ABL)'라는 기묘한 가죽 공을 선물하며 연습해 보라고 합니다!",
+          choices: [
+            { title: "열심히 드리블 & 슛 연습!", desc: "체력+16 · 매력+10 · 명성+15", fn: () => { S.stats.str += 16; S.stats.charm += 10; S.fame += 15; addLog("🏀 기묘한 공놀이에 푹 빠졌습니다! 체력+16 · 명성+15"); } },
+            { title: "공을 팔아 용돈으로 쓴다", desc: "골드 +120G · 업보+5", fn: () => { S.gold += 120; S.stats.sin += 5; addLog("🪙 상인에게 공을 되팔아 +120G를 챙겼습니다!"); } },
+          ],
+        },
+      ];
+
+      const parentEvents = [];
+      // 1) Gender-specific event
+      if (S.parentGender === "mother") {
+        parentEvents.push({
+          tag: "👩 어머니 전용 이벤트",
+          title: "🫖 어머니의 은비녀와 비밀 다과회",
+          desc: `1차 구마족 대침공 당시 머리를 질끈 묶었던 은비녀를 ${S.name}의 머리에 꽂아 주었습니다. "${call}, 이 비녀는 정말 예뻐요! 전장에서도 이걸 꽂고 계셨나요?"`,
+          choices: [
+            { title: "단둘이 따뜻한 홍차를 마시며 옛 이야기를 들려준다", desc: "신뢰+10 · 기품+14 · 스트레스-15", fn: () => { S.bond = Math.min(100, S.bond + 10); S.stats.grace += 14; S.stress = Math.max(0, S.stress - 15); addLog("🫖 어머니와 딸의 비밀 다과회! 신뢰+10 · 기품+14 · 스트레스-15"); } },
+            { title: "호신용 단검처럼 다루는 비법을 몰래 가르쳐 준다", desc: "무력+14 · 매력+12 · 신뢰+6", fn: () => { S.stats.combat += 14; S.stats.charm += 12; S.bond = Math.min(100, S.bond + 6); addLog("🗡️ 은비녀 호신술 전수! 무력+14 · 매력+12 · 신뢰+6"); } },
+          ],
+        });
+      } else {
+        parentEvents.push({
+          tag: "👨 아버지 전용 이벤트",
+          title: "🎖️ 아버지의 빛바랜 구마족 토벌 훈장",
+          desc: `${S.name}가 서랍 깊숙이 숨겨둔 1차 구마족 대침공 무공 훈장을 발견했습니다. "우와, ${call}! 이 검붉은 상처 자국은 진짜 마왕군이랑 싸울 때 생긴 거예요?"`,
+          choices: [
+            { title: "영웅의 사명과 백성을 지키는 마음을 가르쳐 준다", desc: "도덕+15 · 명성+15 · 신뢰+8", fn: () => { S.stats.moral += 15; S.fame += 15; S.bond = Math.min(100, S.bond + 8); addLog("🎖️ 아버지의 영웅담! 도덕+15 · 명성+15 · 신뢰+8"); } },
+            { title: "전쟁의 참혹함을 솔직히 말하며 평범한 행복을 빌어준다", desc: "감수성+14 · 스트레스-16 · 신뢰+10", fn: () => { S.stats.art += 14; S.stress = Math.max(0, S.stress - 16); S.bond = Math.min(100, S.bond + 10); addLog("💗 아버지의 진심 어린 고백! 감수성+14 · 스트레스-16 · 신뢰+10"); } },
+          ],
+        });
+      }
+
+      // 2) Parent Job-specific event
+      if (S.parentJob === "vanguard") {
+        parentEvents.push({
+          tag: "⚔️ 선봉 성기사 전용 이벤트",
+          title: "🛡️ 옛 선봉 전우의 방문과 특별 대련",
+          desc: `1차 구마족 대침공 당시 당신의 등을 지키던 백전노장 성기사가 찾아와 ${S.name}의 검술 자세를 보고 감탄합니다.`,
+          choices: [
+            { title: "전우와 딸의 특별 모의 대련을 주선한다", desc: "무력+20 · 체력+12 · 명성+12", fn: () => { S.stats.combat += 20; S.stats.str += 12; S.fame += 12; addLog("⚔️ 구국 전우의 특별 대련! 무력+20 · 체력+12 · 명성+12"); } },
+            { title: "성기사단 명예 장학금을 정중히 받는다", desc: "골드 +150G · 신앙+10", fn: () => { S.gold += 150; S.stats.faith += 10; addLog("🪙 선봉 기사단의 격려금 +150G · 신앙+10"); } },
+          ],
+        });
+      } else if (S.parentJob === "archmage") {
+        parentEvents.push({
+          tag: "🔮 결계 대마도사 전용 이벤트",
+          title: "📖 지하실 구마족 마도서의 공명",
+          desc: `당신이 1차 침공 후 봉인해 둔 고대 구마족 마도서가 ${S.name}의 마력에 반응해 보랏빛으로 빛나기 시작했습니다!`,
+          choices: [
+            { title: "안전하게 결계를 치고 마력 구조만 해독시킨다", desc: "마력+22 · 지력+16", fn: () => { S.stats.magic += 22; S.stats.intel += 16; addLog("🔮 마도서 정밀 해독! 마력+22 · 지력+16"); } },
+            { title: "금단의 심연 주문을 일부 흡수하게 둔다", desc: "마력+32 · 업보+18 · 명성+10", fn: () => { S.stats.magic += 32; S.stats.sin += 18; S.fame += 10; addLog("🌑 금단의 심연 마력 흡수! 마력+32 · 업보+18"); } },
+          ],
+        });
+      } else if (S.parentJob === "commander") {
+        parentEvents.push({
+          tag: "👑 연합군 총사령관 전용 이벤트",
+          title: "🏰 왕실 귀족 연회 특별 초대장",
+          desc: `연합군 총사령관의 영애를 초청한다는 국왕 직속 시종장의 밀랍 인장 초대장이 도착했습니다.`,
+          choices: [
+            { title: "당당히 왕궁 연회에 참석해 사교계를 빛낸다", desc: "기품+20 · 매력+15 · 명성+22", fn: () => { S.stats.grace += 20; S.stats.charm += 15; S.fame += 22; addLog("👑 왕궁 연회 데뷔 성공! 기품+20 · 매력+15 · 명성+22"); } },
+            { title: "연회 대신 참모들과 대륙 전략을 토론한다", desc: "지력+20 · 명성+15 · 골드+100G", fn: () => { S.stats.intel += 20; S.fame += 15; S.gold += 100; addLog("📜 왕실 참모 회의 참석! 지력+20 · 명성+15 · +100G"); } },
+          ],
+        });
+      } else if (S.parentJob === "shadow") {
+        parentEvents.push({
+          tag: "🗡️ 암흑 정찰대장 전용 이벤트",
+          title: "🦇 어둠의 정보상 — 구마족 잔당 보물 지도",
+          desc: `옛 정찰대 부하가 한밤중에 찾아와 구마족 잔당이 숨겨 둔 비밀 자금 창고의 지도를 건넵니다.`,
+          choices: [
+            { title: "딸과 함께 야간 잠입으로 보물을 털어온다", desc: "골드 +240G · 무력+12 · 업보+10", fn: () => { S.gold += 240; S.stats.combat += 12; S.stats.sin += 10; addLog("🦇 비밀 창고 잠입 대성공! +240G · 무력+12 · 업보+10"); } },
+            { title: "왕국 기사단에 익명으로 제보해 공을 돌린다", desc: "명성+20 · 도덕+12 · 골드+90G", fn: () => { S.fame += 20; S.stats.moral += 12; S.gold += 90; addLog("⚖️ 익명 제보 포상! 명성+20 · 도덕+12 · +90G"); } },
+          ],
+        });
+      } else if (S.parentJob === "saint_healer") {
+        parentEvents.push({
+          tag: "✝️ 전장의 성직자 전용 이벤트",
+          title: "🕊️ 성도 아르센 대주교의 축복 방문",
+          desc: `1차 구마족 대침공 당시 수많은 병사를 살려낸 당신의 공로를 기려, 대주교가 직접 집을 찾아와 ${S.name}에게 축복을 내립니다.`,
+          choices: [
+            { title: "경건하게 성광의 축복 기도를 올린다", desc: "신앙+22 · 도덕+16 · 업보-15 · 스트레스-15", fn: () => { S.stats.faith += 22; S.stats.moral += 16; S.stats.sin = Math.max(0, S.stats.sin - 15); S.stress = Math.max(0, S.stress - 15); addLog("✝️ 대주교의 성광 축복! 신앙+22 · 도덕+16 · 업보-15"); } },
+            { title: "성당의 희귀 의학서와 약초를 선물받는다", desc: "지력+15 · 감수성+15 · 골드+110G", fn: () => { S.stats.intel += 15; S.stats.art += 15; S.gold += 110; addLog("🌿 성당 의학서 기증! 지력+15 · 감수성+15 · +110G"); } },
+          ],
+        });
+      }
+
+      // 3) Parent Trait-specific event
+      if (S.parentTrait === "strict") {
+        parentEvents.push({
+          tag: "🔥 스파르타 교관 전용 이벤트",
+          title: "💦 야간 특훈 중 눈시울을 붉힌 딸",
+          desc: `빡빡한 스파르타 교육 끝에 ${S.name}가 검을 놓치고 주저앉았습니다. "${call}... 저도 열심히 하고 있는데, 조금만 쉬면 안 될까요?"`,
+          choices: [
+            { title: "따뜻하게 안아 주며 오늘 밤은 푹 쉬게 한다", desc: "신뢰+12 · 스트레스-25 · 감수성+10", fn: () => { S.bond = Math.min(100, S.bond + 12); S.stress = Math.max(0, S.stress - 25); S.stats.art += 10; addLog("💗 스파르타 교관의 따뜻한 휴식! 신뢰+12 · 스트레스-25"); } },
+            { title: "구마족은 봐주지 않는다며 끝까지 버티게 한다", desc: "무력+15 · 마력+15 · 체력+12 · 스트레스+12", fn: () => { S.stats.combat += 15; S.stats.magic += 15; S.stats.str += 12; S.stress = Math.min(100, S.stress + 12); addLog("🔥 혹독한 한계 돌파 특훈! 무력+15 · 마력+15 · 체력+12"); } },
+          ],
+        });
+      } else if (S.parentTrait === "warm") {
+        parentEvents.push({
+          tag: "💗 딸바보 영웅 전용 이벤트",
+          title: "🍱 딸이 몰래 차린 첫 수제 저녁상",
+          desc: `"${call}께서 맨날 저만 챙겨주시니까, 오늘은 제가 직접 요리했어요!" 조금 탔지만 정성이 가득한 스튜입니다.`,
+          choices: [
+            { title: "세상에서 제일 맛있다며 한 그릇 뚝딱 비운다", desc: "신뢰+14 · 매력+12 · 스트레스-20", fn: () => { S.bond = Math.min(100, S.bond + 14); S.stats.charm += 12; S.stress = Math.max(0, S.stress - 20); addLog("🍱 딸의 수제 스튜에 감동! 신뢰+14 · 매력+12 · 스트레스-20"); } },
+            { title: "함께 부엌에서 디저트까지 마저 만든다", desc: "감수성+16 · 기품+10 · 신뢰+10", fn: () => { S.stats.art += 16; S.stats.grace += 10; S.bond = Math.min(100, S.bond + 10); addLog("🍰 함께 만든 디저트! 감수성+16 · 기품+10 · 신뢰+10"); } },
+          ],
+        });
+      } else if (S.parentTrait === "scarred") {
+        parentEvents.push({
+          tag: "🩸 전쟁의 상흔 전용 이벤트",
+          title: "🌙 구마족 침공의 악몽과 딸의 간호",
+          desc: `폭우가 치는 밤, 1차 구마족 대침공의 악몽에 식은땀을 흘리다 깨어나니 ${S.name}가 젖은 수건으로 당신의 이마를 닦아주고 있습니다. "${call}, 이제 제가 지켜드릴게요."`,
+          choices: [
+            { title: "딸의 손을 꼭 잡고 고맙다고 속삭인다", desc: "신뢰+15 · 도덕+14 · 스트레스-18", fn: () => { S.bond = Math.min(100, S.bond + 15); S.stats.moral += 14; S.stress = Math.max(0, S.stress - 18); addLog("🌙 악몽을 이겨낸 밤. 신뢰+15 · 도덕+14 · 스트레스-18"); } },
+            { title: "강해지겠다는 딸의 결의를 받아들여 비기를 전수한다", desc: "무력+18 · 마력+14 · 명성+15", fn: () => { S.stats.combat += 18; S.stats.magic += 14; S.fame += 15; addLog("⚔️ 구국 영웅의 비기 전수! 무력+18 · 마력+14 · 명성+15"); } },
+          ],
+        });
+      } else if (S.parentTrait === "wealthy") {
+        parentEvents.push({
+          tag: "🪙 왕실 연금 전용 이벤트",
+          title: "📜 왕실 재무관의 영웅 자녀 장학 후원",
+          desc: `왕실 연금 관리관이 구국 영웅의 딸을 위해 특별 장학금 또는 명문가 가정교사 초빙 중 하나를 제안했습니다.`,
+          choices: [
+            { title: "특별 장학금을 현금으로 수령한다", desc: "골드 +220G · 명성+10", fn: () => { S.gold += 220; S.fame += 10; addLog("🪙 왕실 특별 장학금 수령! +220G · 명성+10"); } },
+            { title: "왕립 아카데미 최고급 가정교사를 초빙한다", desc: "지력+18 · 기품+16 · 매력+10", fn: () => { S.stats.intel += 18; S.stats.grace += 16; S.stats.charm += 10; addLog("👑 왕립 가정교사 특강! 지력+18 · 기품+16 · 매력+10"); } },
+          ],
+        });
+      } else if (S.parentTrait === "cursed_blood") {
+        parentEvents.push({
+          tag: "😈 구마족의 저주 각인 전용 이벤트",
+          title: "🌑 어둠 속 구마족 잔당의 속삭임",
+          desc: `당신에게 각인된 1차 구마족의 저주 냄새를 맡고 숨어든 잔당 암살자가 ${S.name}에게 검은 마석을 건네며 시험합니다.`,
+          choices: [
+            { title: "검은 마석의 힘을 두려워하지 않고 흡수한다", desc: "마력+25 · 무력+15 · 업보+22", fn: () => { S.stats.magic += 25; S.stats.combat += 15; S.stats.sin += 22; addLog("😈 구마족 마석 흡수! 마력+25 · 무력+15 · 업보+22"); } },
+            { title: "부모와 합공해 잔당 암살자를 정화한다", desc: "명성+25 · 신앙+15 · 업보-12 · 무력+12", fn: () => { S.fame += 25; S.stats.faith += 15; S.stats.sin = Math.max(0, S.stats.sin - 12); S.stats.combat += 12; addLog("⚔️ 구마족 잔당 격퇴! 명성+25 · 신앙+15 · 업보-12"); } },
+          ],
+        });
+      } else if (S.parentTrait === "charisma") {
+        parentEvents.push({
+          tag: "🌟 대륙의 전설 전용 이벤트",
+          title: "🎻 궁정 음유시인의 영웅담 취재",
+          desc: `대륙 최고의 음유시인이 "1차 구마족을 막은 전설의 영웅과 그 딸"을 주제로 서사시를 짓고 싶다며 인터뷰를 청합니다.`,
+          choices: [
+            { title: "딸의 멋진 모습을 대륙 전역에 자랑한다", desc: "명성+30 · 매력+16 · 기품+14", fn: () => { S.fame += 30; S.stats.charm += 16; S.stats.grace += 14; addLog("🌟 대륙 전역에 울려 퍼진 영웅담! 명성+30 · 매력+16 · 기품+14"); } },
+            { title: "음유시인에게 딸의 노래와 악기를 봐달라고 부탁한다", desc: "감수성+22 · 매력+12 · 스트레스-12", fn: () => { S.stats.art += 22; S.stats.charm += 12; S.stress = Math.max(0, S.stress - 12); addLog("🎵 궁정 음유시인의 즉석 레슨! 감수성+22 · 매력+12"); } },
+          ],
+        });
+      }
+
+      const pool = Math.random() < 0.65 && parentEvents.length ? parentEvents : generalEvents;
+      const ev = pool[Math.floor(Math.random() * pool.length)];
+      const pick = await openModal(ev.tag || "✨ 돌발 월간 이벤트", ev.title, ev.desc, ev.choices);
+      pick.fn();
+    }
+
+    let stageFastMode = false;
+    let stageRafId = 0;
+    document.getElementById("btnStageFast").onclick = () => {
+      stageFastMode = !stageFastMode;
+      document.getElementById("btnStageFast").textContent = stageFastMode ? "보통 속도" : "빠르게";
+    };
+
+    function getActivityVisual(act, cat, season) {
+      if (act.id === "beach" || act.id === "hotspring") return { img: "./ui/pm-vac-beach.jpg", cgId: act.id === "beach" && season === "여름" ? "cg_beach" : null, mode: "beach" };
+      if (act.id === "forest" || act.id === "festival_walk") return { img: "./ui/pm-vac-forest.jpg", cgId: act.id === "forest" && season === "봄" ? "cg_forest" : null, mode: "forest" };
+      if (act.id === "home") return { img: "./ui/pm-room-bg.jpg", cgId: null, mode: "home" };
+      if (act.id === "sword" || act.id === "craft" || act.id === "strategy") return { img: "./ui/pm-act-sword.jpg", cgId: "cg_sword", mode: "sword" };
+      if (act.id === "magic" || act.id === "theo" || act.id === "alchemy" || act.id === "dark_arts") return { img: "./ui/pm-act-magic.jpg", cgId: "cg_magic", mode: "magic" };
+      if (act.id === "etiquette" || act.id === "art" || act.id === "palace" || act.id === "dance" || act.id === "tutor") return { img: "./ui/pm-act-grace.jpg", cgId: "cg_grace", mode: "grace" };
+      if (cat === "job") return { img: "./ui/pm-act-job.jpg", cgId: "cg_job", mode: "job" };
+      return { img: "./ui/pm-room-bg.jpg", cgId: null, mode: "home" };
+    }
+
+    // Live2D-style 2.5D FX + Princess Maker 2 Animated SD Mini-Daughter Renderer!
+    function drawSdDaughter(g, cx, cy, t, mode, resultCls) {
+      const blink = (t % 2.9) > 2.78;
+      const isFail = resultCls === "fail";
+      const isGreat = resultCls === "great";
+      const isRebel = resultCls === "rebel";
+      const walkX = mode === "job" && !resultCls ? Math.sin(t * 2.6) * 58 : 0;
+      const faceDir = mode === "job" && !resultCls ? (Math.cos(t * 2.6) >= 0 ? 1 : -1) : 1;
+      const jumpY = isGreat ? Math.abs(Math.sin(t * 8.5)) * 22
+        : isFail ? -4
+        : mode === "sword" ? Math.abs(Math.sin(t * 7)) * 6
+        : Math.abs(Math.sin(t * 4.5)) * 4;
+
+      g.save();
+      g.translate(cx + walkX, cy);
+
+      // Soft warm ground shadow
+      g.fillStyle = "rgba(8, 5, 14, 0.52)";
+      g.beginPath();
+      g.ellipse(0, 26, isFail ? 28 : 20, 7, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // Apply fail tumble OR active bob
+      g.translate(0, -jumpY);
+      if (isFail) {
+        g.translate(0, 14);
+        g.rotate(1.18);
+      } else {
+        const sway = mode === "grace" ? Math.sin(t * 3.2) * 0.09 : Math.sin(t * 5) * 0.04;
+        g.rotate(sway);
+      }
+      g.scale(faceDir, 1);
+
+      // Flowing Silver-Platinum Hair Back & Signature Navy-Blue Side Ribbon
+      const hairSwing = Math.sin(t * 6.5) * 4;
+      g.fillStyle = "#b8b3a6";
+      g.beginPath();
+      g.ellipse(-12, -16 + hairSwing * 0.25, 11, 16, 0.35 + hairSwing * 0.03, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#e2dfd5";
+      g.beginPath();
+      g.arc(0, -24, 18, 0, Math.PI * 2);
+      g.fill();
+      // Signature Navy-Blue Ribbon
+      g.fillStyle = "#1e3a8a";
+      g.beginPath();
+      g.moveTo(-14, -22); g.lineTo(-22, -26); g.lineTo(-20, -18); g.closePath();
+      g.moveTo(-14, -22); g.lineTo(-22, -14); g.lineTo(-15, -13); g.closePath();
+      g.fill();
+
+      // Outfit Body (Changes by Activity!)
+      const dressCol = mode === "sword" ? "#64748b"
+        : mode === "magic" ? "#312e81"
+        : mode === "grace" ? "#fef3c7"
+        : mode === "job" ? "#92400e"
+        : mode === "beach" ? "#f8fafc"
+        : mode === "forest" ? "#86efac" : "#f472b6";
+      const trimCol = mode === "magic" ? "#facc15" : mode === "sword" ? "#e2e8f0" : "#eab354";
+
+      g.fillStyle = dressCol;
+      g.beginPath();
+      g.moveTo(-11, -8); g.lineTo(11, -8); g.lineTo(16, 20); g.lineTo(-16, 20); g.closePath();
+      g.fill();
+      g.strokeStyle = trimCol; g.lineWidth = 2; g.stroke();
+
+      // White Apron for Job
+      if (mode === "job") {
+        g.fillStyle = "#ffffff";
+        g.beginPath(); g.roundRect(-8, -4, 16, 22, 3); g.fill();
+      }
+      // Little Shoes
+      const step = mode === "job" && !resultCls ? Math.sin(t * 14) * 4 : 0;
+      g.fillStyle = "#3b1d12";
+      g.beginPath(); g.ellipse(-6, 22 + step * 0.4, 5, 3, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(6, 22 - step * 0.4, 5, 3, 0, 0, Math.PI * 2); g.fill();
+
+      // Head / Face
+      g.fillStyle = "#fde4cf";
+      g.beginPath(); g.arc(0, -22, 15.5, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#786c5e"; g.lineWidth = 1.4; g.stroke();
+
+      // Front Silver-Platinum Bangs
+      g.fillStyle = "#e6e3d8";
+      g.beginPath();
+      g.arc(0, -26, 16, Math.PI * 1.05, Math.PI * -0.05);
+      g.lineTo(14, -22); g.lineTo(6, -27); g.lineTo(0, -21); g.lineTo(-7, -27); g.lineTo(-14, -22);
+      g.closePath(); g.fill();
+      g.strokeStyle = "#a8a296"; g.lineWidth = 1; g.stroke();
+
+      // Activity Headgear (Straw Hat for Beach / Mage Hat for Magic / Tiara for Grace)
+      if (mode === "beach") {
+        g.fillStyle = "#facc15";
+        g.beginPath(); g.ellipse(0, -34, 22, 6, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(0, -35, 12, Math.PI, 0); g.fill();
+        g.strokeStyle = "#1e3a8a"; g.lineWidth = 3; g.beginPath(); g.moveTo(-11, -35); g.lineTo(11, -35); g.stroke();
+      } else if (mode === "magic") {
+        g.fillStyle = "#1e1b4b";
+        g.beginPath(); g.ellipse(0, -34, 20, 5, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.moveTo(-12, -34); g.lineTo(4, -56); g.lineTo(12, -34); g.closePath(); g.fill();
+        g.strokeStyle = "#facc15"; g.lineWidth = 2; g.stroke();
+      } else if (mode === "grace") {
+        g.fillStyle = "#fde047";
+        g.beginPath(); g.moveTo(-8, -36); g.lineTo(-5, -43); g.lineTo(0, -38); g.lineTo(5, -43); g.lineTo(8, -36); g.closePath(); g.fill();
+      }
+
+      // Rosy Cheeks
+      g.fillStyle = "rgba(244, 114, 182, 0.45)";
+      g.beginPath(); g.ellipse(-8, -17, 3.2, 1.8, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(8, -17, 3.2, 1.8, 0, 0, Math.PI * 2); g.fill();
+
+      // Expressive Golden-Amber Eyes (Blink / Star Eyes / Dizzy X / Angry)
+      if (isFail) {
+        g.strokeStyle = "#3b1d12"; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(-8, -24); g.lineTo(-4, -20); g.moveTo(-4, -24); g.lineTo(-8, -20); g.stroke();
+        g.beginPath(); g.moveTo(4, -24); g.lineTo(8, -20); g.moveTo(8, -24); g.lineTo(4, -20); g.stroke();
+      } else if (blink || mode === "home") {
+        g.strokeStyle = "#3b1d12"; g.lineWidth = 2;
+        g.beginPath(); g.arc(-6, -21, 3, Math.PI, 0); g.stroke();
+        g.beginPath(); g.arc(6, -21, 3, Math.PI, 0); g.stroke();
+      } else if (isGreat) {
+        g.fillStyle = "#facc15";
+        g.beginPath(); g.arc(-6, -22, 3.4, 0, Math.PI * 2); g.arc(6, -22, 3.4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ffffff";
+        g.beginPath(); g.arc(-5, -23, 1.3, 0, Math.PI * 2); g.arc(7, -23, 1.3, 0, Math.PI * 2); g.fill();
+      } else {
+        g.fillStyle = "#d97706";
+        g.beginPath(); g.ellipse(-6, -22, 2.7, 3.6, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(6, -22, 2.7, 3.6, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fde047";
+        g.beginPath(); g.arc(-6, -20.5, 1.2, 0, Math.PI * 2); g.arc(6, -20.5, 1.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ffffff";
+        g.beginPath(); g.arc(-5, -23.5, 1.2, 0, Math.PI * 2); g.arc(7, -23.5, 1.2, 0, Math.PI * 2); g.fill();
+      }
+
+      // Mouth
+      g.strokeStyle = "#9d174d"; g.lineWidth = 1.6;
+      if (isRebel || isFail) {
+        g.beginPath(); g.arc(0, -13, 3, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+      } else if (isGreat) {
+        g.fillStyle = "#f472b6"; g.beginPath(); g.arc(0, -15, 3.5, 0, Math.PI); g.fill();
+      } else {
+        g.beginPath(); g.arc(0, -16, 3, 0.15, Math.PI - 0.15); g.stroke();
+      }
+
+      // Animated Activity Props in Hand!
+      if (!isFail && !isRebel) {
+        if (mode === "sword") {
+          const swing = Math.sin(t * 10.5) * 1.05;
+          g.save();
+          g.translate(12, 0);
+          g.rotate(-0.6 + swing);
+          g.fillStyle = "#e2e8f0"; g.fillRect(-2, -32, 4.5, 30);
+          g.fillStyle = "#eab354"; g.fillRect(-6, -4, 12.5, 4);
+          if (Math.abs(Math.cos(t * 10.5)) > 0.72) {
+            g.strokeStyle = "rgba(253, 224, 71, 0.85)"; g.lineWidth = 3;
+            g.beginPath(); g.arc(0, -14, 24, -1.4, 0.5); g.stroke();
+          }
+          g.restore();
+        } else if (mode === "magic") {
+          const wave = Math.sin(t * 6) * 0.35;
+          g.save();
+          g.translate(14, -2);
+          g.rotate(wave);
+          g.strokeStyle = "#b45309"; g.lineWidth = 3.2;
+          g.beginPath(); g.moveTo(0, 12); g.lineTo(0, -24); g.stroke();
+          g.fillStyle = "#38bdf8";
+          g.beginPath(); g.arc(0, -27, 5 + Math.sin(t * 10) * 1.5, 0, Math.PI * 2); g.fill();
+          g.restore();
+        } else if (mode === "job") {
+          // Carrying Bakery Tray with Bread & Mug!
+          g.fillStyle = "#78350f"; g.fillRect(8, -4, 22, 4);
+          g.fillStyle = "#f59e0b"; g.beginPath(); g.ellipse(15, -7, 5, 3.5, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#e2e8f0"; g.fillRect(22, -12, 6, 8);
+        }
+      }
+
+      g.restore();
+
+      // Floating Emotion Marks Above Head (Dizzy Stars / Anger / Hearts / Zzz)
+      g.save();
+      g.translate(cx + walkX, cy - jumpY - 52);
+      if (isFail) {
+        for (let i = 0; i < 3; i++) {
+          const a = t * 5 + (i * Math.PI * 2) / 3;
+          g.fillStyle = "#fde047";
+          g.beginPath(); g.arc(Math.cos(a) * 18, Math.sin(a) * 6, 3.5, 0, Math.PI * 2); g.fill();
+        }
+      } else if (isRebel) {
+        g.strokeStyle = "#ef4444"; g.lineWidth = 2.8;
+        g.beginPath(); g.moveTo(-6, -4); g.lineTo(0, 2); g.lineTo(6, -4); g.moveTo(-6, 6); g.lineTo(0, 0); g.lineTo(6, 6); g.stroke();
+      } else if (isGreat) {
+        g.fillStyle = "#f472b6";
+        g.font = "900 16px sans-serif"; g.textAlign = "center";
+        g.fillText("★", Math.sin(t * 6) * 14, -Math.abs(Math.cos(t * 6)) * 10);
+      } else if (mode === "home") {
+        g.fillStyle = "rgba(186, 230, 253, 0.9)";
+        g.font = "900 14px sans-serif"; g.textAlign = "center";
+        const zOff = (t * 18) % 24;
+        g.fillText("Zzz", 12 + zOff * 0.4, -zOff);
+      }
+      g.restore();
+    }
+
+    function playActivityStage(periodName, act, cat, outcome, deltas, cgInfo) {
+      return new Promise((resolve) => {
+        const ov = document.getElementById("stageOverlay");
+        const stHeader = document.getElementById("stHeader");
+        const stDayTxt = document.getElementById("stDayTxt");
+        const stDayFill = document.getElementById("stDayFill");
+        const stImg = document.getElementById("stImg");
+        const stCanvas = document.getElementById("stFxCanvas");
+        const stStamp = document.getElementById("stStamp");
+        const stCgRibbon = document.getElementById("stCgRibbon");
+        const stDeltas = document.getElementById("stDeltas");
+        const stNarr = document.getElementById("stNarr");
+        const btnNext = document.getElementById("btnStageNext");
+
+        stHeader.innerHTML = `${periodName} (10일간) · ${gi(act.ic || "star-formation", "var(--gold2)")}${act.name}`;
+        stImg.src = cgInfo.img;
+        stStamp.className = "stage-stamp";
+        stCgRibbon.className = "stage-cg-ribbon";
+        stDeltas.innerHTML = "";
+        btnNext.style.display = "none";
+        stDayTxt.textContent = "Day 1 / 10";
+        stDayFill.style.width = "10%";
+        stNarr.textContent = `${S.name}가 [${act.name}] 일정을 시작했습니다...`;
+        ov.classList.add("show");
+
+        // Initialize 60 FPS Live2D-style VFX & Animated SD Actor Loop
+        if (stageRafId) window.cancelAnimationFrame(stageRafId);
+        const g = stCanvas.getContext("2d");
+        const W = stCanvas.width, H = stCanvas.height;
+        const mode = cgInfo.mode || "home";
+        let resultCls = null;
+        const startTs = window.performance.now();
+        const parts = Array.from({ length: 24 }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 32, vy: -18 - Math.random() * 34,
+          r: 2 + Math.random() * 4, p: Math.random() * Math.PI * 2,
+          col: ["#fde047", "#f472b6", "#38bdf8", "#4ade80", "#fb923c"][Math.floor(Math.random() * 5)],
+        }));
+
+        const renderStageFrame = (now) => {
+          stageRafId = window.requestAnimationFrame(renderStageFrame);
+          const t = (now - startTs) / 1000;
+          g.clearRect(0, 0, W, H);
+
+          // 2.5D Live Camera Motion on CG Image
+          const camScale = 1.04 + Math.sin(t * 1.4) * 0.018;
+          const camX = mode === "sword" ? Math.sin(t * 11) * (Math.sin(t * 3.5) > 0.7 ? 3.5 : 0.6) : Math.sin(t * 0.9) * 5;
+          const camY = Math.cos(t * 1.1) * 3;
+          stImg.style.transform = `scale(${camScale.toFixed(4)}) translate(${camX.toFixed(1)}px, ${camY.toFixed(1)}px)`;
+
+          // Activity-Specific Atmospheric VFX
+          if (mode === "magic") {
+            g.save();
+            g.translate(W * 0.5, H * 0.48);
+            g.rotate(t * 0.9);
+            g.strokeStyle = "rgba(125, 211, 252, 0.42)"; g.lineWidth = 2;
+            g.setLineDash([12, 8]);
+            g.beginPath(); g.arc(0, 0, 82, 0, Math.PI * 2); g.stroke();
+            g.setLineDash([]);
+            g.strokeStyle = "rgba(250, 204, 21, 0.35)";
+            g.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI * 2) / 6;
+              if (i === 0) g.moveTo(Math.cos(a) * 76, Math.sin(a) * 76);
+              else g.lineTo(Math.cos(a) * 76, Math.sin(a) * 76);
+            }
+            g.closePath(); g.stroke();
+            g.restore();
+          } else if (mode === "sword") {
+            const sl = (t * 1.6) % 1;
+            if (sl < 0.25) {
+              g.save();
+              g.globalAlpha = 1 - sl * 4;
+              g.strokeStyle = "#fef08a"; g.lineWidth = 5;
+              g.beginPath(); g.arc(W * 0.52, H * 0.46, 95, -0.9, 0.7); g.stroke();
+              g.restore();
+            }
+          }
+
+          // Floating Activity Particles (Petals / Sparks / Coins / Butterflies / Confetti)
+          for (const pt of parts) {
+            pt.x += pt.vx * 0.016;
+            pt.y += (mode === "grace" ? Math.abs(pt.vy) * 0.55 : pt.vy) * 0.016;
+            if (pt.y < -12) { pt.y = H + 12; pt.x = Math.random() * W; }
+            if (pt.y > H + 12) { pt.y = -12; pt.x = Math.random() * W; }
+            if (pt.x < -12) pt.x = W + 12;
+            if (pt.x > W + 12) pt.x = -12;
+            g.save();
+            g.globalAlpha = 0.68;
+            if (resultCls === "great") {
+              g.fillStyle = pt.col;
+              g.fillRect(pt.x, pt.y, pt.r * 1.8, pt.r);
+            } else if (mode === "grace" || mode === "forest") {
+              g.fillStyle = mode === "grace" ? "#fbcfe8" : "#fde047";
+              g.beginPath(); g.ellipse(pt.x, pt.y, pt.r * 1.4, pt.r * 0.7, t + pt.p, 0, Math.PI * 2); g.fill();
+            } else if (mode === "job") {
+              g.fillStyle = "#facc15";
+              g.beginPath(); g.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); g.fill();
+            } else {
+              g.fillStyle = mode === "magic" ? "#7dd3fc" : "#fde68a";
+              g.beginPath(); g.arc(pt.x, pt.y, pt.r * 0.85, 0, Math.PI * 2); g.fill();
+            }
+            g.restore();
+          }
+
+          // Bottom Stage Strip Backdrop + Animated SD Mini-Daughter!
+          g.fillStyle = "rgba(12, 8, 20, 0.58)";
+          g.beginPath(); g.roundRect(14, H - 96, 210, 82, 12); g.fill();
+          g.strokeStyle = "rgba(234, 179, 84, 0.55)"; g.lineWidth = 1.5; g.stroke();
+          drawSdDaughter(g, 118, H - 44, t, mode, resultCls);
+        };
+        stageRafId = window.requestAnimationFrame(renderStageFrame);
+
+        const closeStage = () => {
+          if (stageRafId) { window.cancelAnimationFrame(stageRafId); stageRafId = 0; }
+          ov.classList.remove("show");
+          resolve();
+        };
+
+        let day = 1;
+        const stepMs = stageFastMode ? 45 : 155;
+        const tickDay = () => {
+          day += 1;
+          stDayTxt.textContent = `Day ${day} / 10`;
+          stDayFill.style.width = `${day * 10}%`;
+          if (day < 10) {
+            setTimeout(tickDay, stepMs);
+          } else {
+            resultCls = outcome.cls;
+            stStamp.textContent = outcome.stamp;
+            stStamp.className = `stage-stamp show ${outcome.cls}`;
+            stDeltas.innerHTML = deltas.map((d) => `<span class="delta-chip ${d.val >= 0 ? "pos" : "neg"}">${d.label} ${d.val >= 0 ? "+" : ""}${d.val}${d.unit || ""}</span>`).join("");
+            stNarr.innerHTML = outcome.narr;
+            if (cgInfo.newlyUnlocked) {
+              stCgRibbon.textContent = cgInfo.isRare ? "✨ 레어 바캉스/특별 일러스트 해금! 추억 앨범 등록!" : "✨ 활동 일러스트 해금! 추억 앨범에 등록되었습니다";
+              stCgRibbon.className = "stage-cg-ribbon show";
+            }
+            btnNext.style.display = "block";
+            btnNext.onclick = closeStage;
+            if (stageFastMode) {
+              setTimeout(() => { if (ov.classList.contains("show")) closeStage(); }, 700);
+            }
+          }
+        };
+        setTimeout(tickDay, stepMs);
+      });
+    }
+
+    document.getElementById("btnRunMonth").onclick = async () => {
+      if (!S || isRunningMonth) return;
+      if (slots.some((x) => !x)) return showToast("초순·중순·하순 3칸을 모두 채워주세요!");
+      isRunningMonth = true;
+      lastSlots = [...slots];
+
+      const curD = getAgeAndDate();
+      const periodNames = ["초순", "중순", "하순"];
+      for (let i = 0; i < 3; i++) {
+        const act = slots[i];
+        const cat = getActCategory(act.id);
+        const adj = getActivityAdjusted(act);
+        if (adj.cost < 0 && S.gold + adj.cost < 0) {
+          addLog(`💸 [${periodNames[i]}] 골드가 부족해 <b>${act.name}</b> 대신 집에서 쉬었습니다.`);
+          S.stress = Math.max(0, S.stress - 12);
+          continue;
+        }
+        S.gold += adj.cost;
+        S.stress = Math.max(0, Math.min(100, S.stress + adj.stress));
+
+        if (act.diff) {
+          await runAdventure(act);
+        } else {
+          const st = effectiveStats();
+          const isRebel = st.sin >= 70 && st.sin > st.moral;
+          const rebelRoll = isRebel && cat === "edu" && Math.random() < 0.28;
+          const vis = getActivityVisual(act, cat, curD.season);
+          const newlyUnlocked = vis.cgId ? unlockCg(vis.cgId) : false;
+          const cgMeta = vis.cgId ? CG_ALBUM.find((c) => c.id === vis.cgId) : null;
+
+          const deltas = [];
+          if (adj.cost !== 0) deltas.push({ label: "골드", val: adj.cost, unit: "G" });
+          if (adj.stress !== 0) deltas.push({ label: "스트레스", val: adj.stress });
+
+          let outcome;
+          if (rebelRoll) {
+            S.stats.sin += 6; S.stats.charm += 4; S.stress = Math.max(0, S.stress - 5);
+            deltas.push({ label: "업보", val: 6 }, { label: "매력", val: 4 });
+            outcome = {
+              cls: "rebel", stamp: "REBEL! 명령 거부",
+              narr: `"흥, ${pCall()} 말대로만 살진 않을 거예요!" <b>${S.name}</b>가 수업을 빼먹고 뒷골목을 배회했습니다. (업보+6 · 매력+4)`,
+            };
+            addLog(`💢 [${periodNames[i]}] <b>${act.name} 명령 거부!</b> 불량 상태로 일탈했습니다.`);
+          } else {
+            // Real Princess Maker difficulty: Success depends on stress & relevant stats!
+            const failChance = cat === "rest" ? 0
+              : Math.min(0.75, Math.max(0.08, 0.14 + (S.stress * 0.0065) - ((st.str + st.intel) * 0.0004)));
+            const greatChance = cat === "rest" ? 0.25 : (S.stress <= 25 ? 0.22 : 0.09);
+            const roll = Math.random();
+            let mult = roll < failChance ? 0.25 : roll > 1 - greatChance ? 1.4 : 1.0;
+
+            if (S.parentJob === "vanguard" && act.id === "sword") mult *= 1.2;
+            if (S.parentJob === "archmage" && (act.id === "magic" || act.id === "craft")) mult *= 1.2;
+            if (S.parentJob === "commander" && (act.id === "etiquette" || act.id === "palace")) mult *= 1.25;
+            if (S.parentTrait === "strict" && cat === "edu") mult *= 1.25;
+
+            if (act.eff) {
+              Object.entries(act.eff).forEach(([k, v]) => {
+                let statMult = mult;
+                if (v > 0 && S.parentTrait === "cursed_blood" && (k === "combat" || k === "magic")) statMult *= 1.2;
+                if (v > 0 && S.parentTrait === "charisma" && (k === "charm" || k === "grace")) statMult *= 1.2;
+                const dv = Math.round(v * (v > 0 ? statMult : 1));
+                S.stats[k] = Math.max(0, (S.stats[k] || 0) + dv);
+                const sd = STAT_DEFS.find((x) => x.k === k);
+                if (sd && dv !== 0) deltas.push({ label: sd.name, val: dv });
+              });
+            }
+
+            if (roll < failChance) {
+              S.stress = Math.min(100, S.stress + 6);
+              deltas.push({ label: "실패 피로", val: 6 });
+              outcome = {
+                cls: "fail", stamp: "FAIL 실패...",
+                narr: `"으으... 집중이 안 돼요 ${pCall()}..." 피로가 쌓여 <b>${act.name}</b> 도중 실수를 연발했습니다. (성장 25% · 추가 스트레스 +6)`,
+              };
+              addLog(`💦 [${periodNames[i]}] <b>${act.name} 실패...</b> (피로 누적)`);
+            } else if (roll > 1 - greatChance) {
+              outcome = {
+                cls: "great", stamp: "GREAT! 대성공",
+                narr: `"${pCall()}! 오늘 감각이 엄청 좋았어요! 선생님도 칭찬해 주셨답니다!" <b>${act.name}</b>에서 눈부신 성과를 거뒀습니다!`,
+              };
+              addLog(`🌟 [${periodNames[i]}] <b>${act.name} 대성공!</b>`);
+            } else {
+              outcome = {
+                cls: "ok", stamp: "SUCCESS 성공",
+                narr: `열흘 동안 성실하게 <b>${act.name}</b> 일정을 마쳤습니다. "${pCall()}, 조금씩 성장하는 기분이 들어요!"`,
+              };
+              addLog(`✅ [${periodNames[i]}] <b>${act.name}</b> 완료`);
+            }
+          }
+
+          await playActivityStage(periodNames[i], act, cat, outcome, deltas, { img: vis.img, mode: vis.mode, newlyUnlocked, isRare: cgMeta ? cgMeta.rare : false });
+        }
+        renderAll();
+      }
+
+      // Monthly Diet & Living Cost Policy
+      const diet = S.diet || "normal";
+      const dietCost = diet === "frugal" ? 20 : diet === "royal" ? 85 : diet === "diet" ? 55 : 45;
+      S.gold -= dietCost;
+      if (S.gold < 0) {
+        S.gold = 0; S.stress = Math.min(100, S.stress + 12); S.bond = Math.max(0, S.bond - 5);
+        addLog(`💸 <b>[생활비 부족!]</b> 매월 식비 ${dietCost}G를 감당하지 못해 굶주림을 겪었습니다. (스트레스 +12 · 신뢰 -5)`);
+      } else {
+        if (diet === "frugal") { S.stress = Math.min(100, S.stress + 6); S.stats.str = Math.max(0, S.stats.str - 2); addLog(`🥣 [절약 식단 -20G] 스트레스 +6 · 체력 -2`); }
+        else if (diet === "royal") { S.stress = Math.max(0, S.stress - 10); S.stats.str += 5; S.stats.charm += 3; addLog(`🍖 [영웅 특선식 -85G] 스트레스 -10 · 체력 +5 · 매력 +3`); }
+        else if (diet === "diet") { S.stats.charm += 6; S.stats.grace += 4; S.stats.str = Math.max(0, S.stats.str - 4); S.stress = Math.min(100, S.stress + 5); addLog(`🥗 [귀족 미용식 -55G] 매력 +6 · 기품 +4 · 체력 -4`); }
+        else { addLog(`🏠 매월 균형 가정식·생활비 <b>-45G</b> 지출.`); }
+      }
+      if (S.parentTrait === "wealthy") {
+        S.gold += 45;
+        addLog(`🪙 <b>[왕실 영웅 연금]</b> 1차 구마족 대침공 공훈 연금 <b>+45G</b>가 지급되었습니다!`);
+      }
+      if (S.parentTrait === "cursed_blood") {
+        S.stats.sin += 2;
+        addLog(`😈 <b>[구마족의 저주 각인]</b> 잔존한 어둠의 기운이 스며듭니다... (업보 +2)`);
+      }
+
+      // Check Exhaustion / Real Illness (stress >= 90 or exceeds stamina threshold)
+      const stEnd = effectiveStats();
+      if (S.stress >= 90 || (S.stress >= 75 && S.stress > stEnd.str + 25)) {
+        S.stress = 45; S.gold = Math.max(0, S.gold - 120); S.bond = Math.max(0, S.bond - 8);
+        addLog(`🤒 <b>과로로 병이 났습니다!</b> 왕국 의원 입원 치료비 -120G, 신뢰 -8, 스트레스 45로 회복.`);
+        document.getElementById("speechBox").textContent = `"콜록... 죄송해요 ${pCall()}, 너무 무리해서 열이 나요..."`;
+      }
+
+      // Harvest Festival in October!
+      if (curD.month === 10) await runHarvestFestival();
+      else await triggerRandomMonthlyEvent();
+
+      // Advance Month
+      S.monthIdx += 1;
+      S.talkedThisMonth = false;
+      slots = [null, null, null];
+      isRunningMonth = false;
+
+      if (S.monthIdx >= 96) {
+        finishAndShowEnding();
+      } else {
+        saveGame();
+        renderAll();
+      }
+    };
+
+    async function finishAndShowEnding() {
+      const st = effectiveStats();
+      const end = ENDINGS.find((e) => e.check(S, st)) || ENDINGS[ENDINGS.length - 1];
+      const unlocked = getUnlockedEndings();
+      if (!unlocked.includes(end.id)) {
+        unlocked.push(end.id);
+        localStorage.setItem(GALLERY_KEY, JSON.stringify(unlocked));
+      }
+      localStorage.removeItem(SAVE_KEY);
+      renderAll();
+      const jDef = PARENT_JOBS[S.parentJob] || PARENT_JOBS.vanguard;
+      const tDef = PARENT_TRAITS[S.parentTrait] || PARENT_TRAITS.warm;
+      await openModal(
+        "👑 18세 성인식 — 엔딩 달성!",
+        `${end.icon} 엔딩: [${end.title}]`,
+        `<div style="font-size:14px;color:var(--gold2);margin-bottom:8px">1차 구마족 대침공의 영웅 <b>${pCall()}(${jDef.name} · ${tDef.name})</b> 밑에서 자란 <b>${S.name}</b>는 8년의 세월 끝에 새로운 길을 걸어갔습니다.</div>
+         ${end.desc}<br/><br/>
+         <small style="color:var(--muted)">최종 명성: ${S.fame} · 수확제 우승: ${S.festWins}회 · 무사수행: ${S.adventures}회 · 엔딩 도감 ${unlocked.length}/${ENDINGS.length} 해금!</small>`,
+        [{ title: "✨ 새로운 딸 양육 시작하기", desc: `다른 부모 조합으로 ${ENDINGS.length}종 엔딩을 수집해 보세요!` }]
+      );
+      document.getElementById("startOverlay").classList.add("show");
+    }
+
+    // Shop & Wardrobe
+    function renderShop() {
+      document.getElementById("shopGoldTxt").textContent = S.gold.toLocaleString();
+      document.getElementById("shopGrid").innerHTML = SHOP_ITEMS.map((it) => {
+        const owned = it.type === "outfit" && S.ownedOutfits.includes(it.id);
+        const equipped = S.outfit === it.id;
+        return `
+          <div class="end-card ${equipped ? "unlocked" : ""}">
+            <div style="font-weight:900;color:var(--gold2);font-size:13px">${gi(it.ic || "chest", "var(--gold2)")}${it.name}</div>
+            <div style="color:#cbd5e1;margin:4px 0;min-height:30px">${it.desc}</div>
+            <button class="btn ${owned ? "" : "primary"}" data-shop="${it.id}" ${!owned && S.gold < it.price ? "disabled" : ""} style="width:100%;margin-top:4px">
+              ${equipped ? "착용 중" : owned ? "갈아입기" : `구매 ${it.price}G`}
+            </button>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-shop]").forEach((b) => {
+        b.onclick = () => {
+          const it = SHOP_ITEMS.find((x) => x.id === b.dataset.shop);
+          if (!it) return;
+          if (it.type === "outfit" && S.ownedOutfits.includes(it.id)) {
+            S.outfit = it.id; saveGame(); renderShop(); renderAll(); showToast(`👗 [${it.name}] 착용!`);
+            return;
+          }
+          if (S.gold < it.price) return showToast("골드가 부족합니다!");
+          S.gold -= it.price;
+          if (it.type === "outfit") {
+            S.ownedOutfits.push(it.id); S.outfit = it.id;
+            addLog(`👗 <b>${it.name}</b>을(를) 구매해 갈아입었습니다! (-${it.price}G)`);
+          } else {
+            if (it.eff) Object.entries(it.eff).forEach(([k, v]) => { S.stats[k] = Math.max(0, (S.stats[k] || 0) + v); });
+            if (it.stress) S.stress = Math.max(0, S.stress + it.stress);
+            if (it.bond) S.bond = Math.min(100, S.bond + it.bond);
+            addLog(`🎁 <b>${it.name}</b> 사용! (${it.desc})`);
+          }
+          saveGame(); renderShop(); renderAll();
+        };
+      });
+    }
+    document.getElementById("btnOpenShop").onclick = () => { if (!S) return; renderShop(); document.getElementById("shopOverlay").classList.add("show"); };
+    document.getElementById("btnCloseShop").onclick = () => document.getElementById("shopOverlay").classList.remove("show");
+
+    // Ending Gallery
+    document.getElementById("btnOpenGallery").onclick = () => {
+      const unlocked = getUnlockedEndings();
+      document.getElementById("galleryGrid").innerHTML = ENDINGS.map((e) => {
+        const ok = unlocked.includes(e.id);
+        return `
+          <div class="end-card ${ok ? "unlocked" : ""}">
+            <div style="font-weight:900;color:${ok ? "var(--gold2)" : "var(--muted)"}">${ok ? `${e.icon} ${e.title}` : "🔒 ??? (미해금)"}</div>
+            <div style="color:#cbd5e1;margin-top:3px;font-size:11px">${ok ? e.desc : "특정 능력치·명성·업보 조합으로 해금됩니다."}</div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("galleryOverlay").classList.add("show");
+    };
+    document.getElementById("btnCloseGallery").onclick = () => document.getElementById("galleryOverlay").classList.remove("show");
+
+    // CG Memory Album & Lightbox
+    function openCgLightbox(cgId) {
+      const c = CG_ALBUM.find((x) => x.id === cgId);
+      if (!c) return;
+      document.getElementById("cgViewTitle").textContent = c.title;
+      document.getElementById("cgViewImg").src = c.img;
+      document.getElementById("cgViewDesc").textContent = c.desc;
+      document.getElementById("cgViewOverlay").classList.add("show");
+    }
+    document.getElementById("btnCloseCgView").onclick = () => document.getElementById("cgViewOverlay").classList.remove("show");
+    document.getElementById("btnOpenCg").onclick = () => {
+      const unlocked = getUnlockedCgs();
+      document.getElementById("cgGrid").innerHTML = CG_ALBUM.map((c) => {
+        const ok = unlocked.includes(c.id);
+        return `
+          <div class="cg-card ${ok ? "unlocked" : ""}" data-cgid="${c.id}">
+            <img class="cg-thumb ${ok ? "" : "locked"}" src="${c.img}" alt="${c.title}" />
+            <div style="padding:8px 10px">
+              <div style="font-size:12px;font-weight:900;color:${ok ? (c.rare ? "#fde047" : "var(--gold2)") : "var(--muted)"}">${ok ? c.title : (c.rare ? "🔒 [레어] ???" : "🔒 ???")}</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:3px">${ok ? "클릭하여 크게 감상하기" : `해금 조건: ${c.hint}`}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-cgid]").forEach((el) => {
+        el.onclick = () => {
+          if (unlocked.includes(el.dataset.cgid)) openCgLightbox(el.dataset.cgid);
+          else showToast("아직 해금되지 않은 일러스트입니다!");
+        };
+      });
+      document.getElementById("cgOverlay").classList.add("show");
+    };
+    document.getElementById("btnCloseCg").onclick = () => document.getElementById("cgOverlay").classList.remove("show");
+
+    // Start / Continue / New Game
+    document.getElementById("btnConfirmStart").onclick = () => {
+      startNewGame(
+        document.getElementById("inpDaughterName").value.trim() || "아리아",
+        document.getElementById("selParentGender").value,
+        document.getElementById("selParentJob").value,
+        document.getElementById("selParentTrait").value
+      );
+    };
+    document.getElementById("btnNewGame").onclick = () => document.getElementById("startOverlay").classList.add("show");
+
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if (saved && saved.stats) {
+      const btnCont = document.getElementById("btnContinueSave");
+      btnCont.style.display = "inline-block";
+      btnCont.onclick = () => {
+        S = {
+          ...saved,
+          parentGender: saved.parentGender === "mother" ? "mother" : "father",
+          parentJob: PARENT_JOBS[saved.parentJob] ? saved.parentJob : "vanguard",
+          parentTrait: PARENT_TRAITS[saved.parentTrait] ? saved.parentTrait : "warm",
+        };
+        document.getElementById("startOverlay").classList.remove("show");
+        addLog(`📂 저장된 <b>${S.name}</b>의 양육 기록을 불러왔습니다!`);
+        renderAll();
+      };
+    }
+
+    // Live2D-style 2.5D Mouse Parallax & Interactive Head-Pat on Main Portrait!
+    (function initPortraitParallax() {
+      const wrap = document.getElementById("portraitWrap");
+      const img = document.getElementById("girlPortrait");
+      const sheen = document.getElementById("portraitSheen");
+      if (!wrap || !img) return;
+      wrap.addEventListener("mousemove", (e) => {
+        const rect = wrap.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        img.style.transform = `scale(1.045) rotateY(${(nx * 10).toFixed(2)}deg) rotateX(${(-ny * 9).toFixed(2)}deg) translate(${(-nx * 6).toFixed(1)}px, ${(-ny * 5).toFixed(1)}px)`;
+        if (sheen) {
+          sheen.style.setProperty("--mx", `${((nx + 0.5) * 100).toFixed(1)}%`);
+          sheen.style.setProperty("--my", `${((ny + 0.5) * 100).toFixed(1)}%`);
+        }
+      });
+      wrap.addEventListener("mouseleave", () => { img.style.transform = ""; });
+      wrap.addEventListener("click", () => {
+        if (!S) return;
+        const reactions = [
+          `"히힛, ${pCall()}! 머리 쓰다듬어 주시니까 힘이 나요!"`,
+          `"저 이제 어린애가 아닌걸요... 그래도 ${pCall()} 손은 따뜻해요!"`,
+          `"오늘도 구국 영웅의 딸답게 최선을 다할게요, ${pCall()}!"`,
+        ];
+        document.getElementById("speechBox").textContent = reactions[Math.floor(Math.random() * reactions.length)];
+        img.style.transform = "scale(1.07) translateY(-4px)";
+        setTimeout(() => { img.style.transform = ""; }, 220);
+      });
+    })();
+
+    // Ambient sunlit floating motes (lightweight 28-particle storybook atmosphere)
+    (function initAmbientMotes() {
+      const cv = document.getElementById("ambientCanvas");
+      if (!cv) return;
+      const c = cv.getContext("2d");
+      let w = 0, h = 0;
+      const resize = () => { w = cv.width = window.innerWidth; h = cv.height = window.innerHeight; };
+      resize();
+      window.addEventListener("resize", resize);
+      const motes = Array.from({ length: 28 }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: 1.1 + Math.random() * 2.2,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.14 - Math.random() * 0.28,
+        a: 0.2 + Math.random() * 0.45,
+        p: Math.random() * Math.PI * 2,
+      }));
+      let lastTs = 0;
+      function tick(ts) {
+        window.requestAnimationFrame(tick);
+        if (ts - lastTs < 33) return;
+        lastTs = ts;
+        c.clearRect(0, 0, w, h);
+        for (const m of motes) {
+          m.x += m.vx + Math.sin(ts * 0.0008 + m.p) * 0.14;
+          m.y += m.vy;
+          if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+          if (m.x < -10) m.x = w + 10;
+          if (m.x > w + 10) m.x = -10;
+          const alpha = m.a * (0.65 + 0.35 * Math.sin(ts * 0.002 + m.p));
+          c.fillStyle = `rgba(247, 223, 160, ${alpha.toFixed(3)})`;
+          c.beginPath();
+          c.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+      window.requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{
+  "updatedAt": "2026-12-03T12:57:24.512Z",
+  "pass": "DONE",
+  "totalCategories": 22,
+  "totalAssets": 21089,
+  "budget": {
+    "deepseek": {
+      "spent": 1.8296,
+      "cap": 1.8,
+      "calls": 335
+    },
+    "openai": {
+      "spent": 3.6082,
+      "cap": 3.5,
+      "calls": 184
+    },
+    "combined": 5.4378
+  },
+  "categories": {
+    "weapons-diablo": {
+      "label": "디아블로2급 무기 대백과 (일반/희귀/유니크/세트/룬워드)",
+      "total": 2240
+    },
+    "armors-relics": {
+      "label": "방어구·투구·방패·유물·보석/룬",
+      "total": 2003
+    },
+    "item-affixes": {
+      "label": "디아블로2식 접두사·접미사 (무기/방어구/유물)",
+      "total": 1685
+    },
+    "item-sets-runewords": {
+      "label": "세트 아이템 & 룬워드 조합식",
+      "total": 953
+    },
+    "action-trees": {
+      "label": "직업별 스킬트리(액션트리) & 콤보 카드",
+      "total": 1489
+    },
+    "monsters-expanded": {
+      "label": "몬스터 & 보스 대확장 (지역별 생태계)",
+      "total": 1719
+    },
+    "elite-affixes": {
+      "label": "디아블로2식 엘리트 몹 변이 접두사",
+      "total": 1183
+    },
+    "difficulty-tiers": {
+      "label": "난이도별 몬스터 변형 & 규칙 차이",
+      "total": 545
+    },
+    "npcs": {
+      "label": "NPC 대백과 (상인·대장장이·길드장·방랑자·성직자)",
+      "total": 1224
+    },
+    "quests": {
+      "label": "메인·사이드·현상금·호위·토벌 퀘스트",
+      "total": 691
+    },
+    "terrains-hazards": {
+      "label": "전술 지형·장애물·위험 타일·날씨",
+      "total": 646
+    },
+    "synergies-refined": {
+      "label": "희소 고밀도 시너지 (발동 조건 엄격화 + 상세 설명)",
+      "total": 517
+    },
+    "personalities-ethos": {
+      "label": "성격·성향 확장 카탈로그",
+      "total": 803
+    },
+    "races-talents": {
+      "label": "종족 확장 & 재능 특성 대백과",
+      "total": 796
+    },
+    "roster-archetypes": {
+      "label": "4계층 아군 (정규군·용병·동료·영웅/용사)",
+      "total": 818
+    },
+    "command-skills": {
+      "label": "XCOM2식 지휘 스킬 & 협동 전술",
+      "total": 517
+    },
+    "injuries-curses-quirks": {
+      "label": "부상·트라우마·심연 저주·기벽",
+      "total": 647
+    },
+    "camp-upgrades-doctrines": {
+      "label": "야영지 시설 업그레이드 & 용병단 교리",
+      "total": 521
+    },
+    "factions-cities": {
+      "label": "세력 평판·도시 시설·암시장",
+      "total": 486
+    },
+    "battle-events-ambushes": {
+      "label": "전투 중 돌발 이벤트·매복·기상 급변",
+      "total": 489
+    },
+    "consumables-alchemy": {
+      "label": "전투 소모품·연금 물약·무기 기름·투척 폭탄",
+      "total": 591
+    },
+    "lore-codex": {
+      "label": "세계관 도감·연대기·전설 비화",
+      "total": 526
+    }
+  }
+}

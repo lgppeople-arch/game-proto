@@ -1,0 +1,3476 @@
+{
+  "category": "심장의 속삭임",
+  "total": 166,
+  "items": [
+    {
+      "id": "wh_01",
+      "voice": "카르나스",
+      "situation": "전투 직전, 손에 쥔 검에서 희미한 진동이 느껴진다.",
+      "whisper": "이 검을 쥔 자여, 한때 나도 너처럼 심장을 벤 자였소. 그러나 그 힘은 결국 나를 삼켰지. 네가 무엇을 베든, 먼저 그 대가를 생각하시오.",
+      "accept": {
+        "label": "검에 귀 기울인다",
+        "effect": "명중 +5, 통찰 +1",
+        "corruption": 1,
+        "dmgBonus": 0.05,
+        "morale": -5
+      },
+      "reject": {
+        "label": "검을 고쳐 쥔다",
+        "effect": "사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "wh_02",
+      "voice": "메네스",
+      "situation": "적의 시선이 느껴지는 언덕 위, 깃발이 펄럭인다.",
+      "whisper": "저들을 내려다보아라. 너는 그들 위에 서야 할 자다. 고개를 숙이는 순간, 네 왕관은 흙으로 돌아가리라.",
+      "accept": {
+        "label": "고개를 든다",
+        "effect": "공격력 +10%, 방어력 -5%",
+        "corruption": 2,
+        "dmgBonus": 0.1,
+        "morale": -10
+      },
+      "reject": {
+        "label": "동료를 돌아본다",
+        "effect": "사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_03",
+      "voice": "타라크",
+      "situation": "동료가 쓰러지는 것을 목격했다.",
+      "whisper": "베어라! 네 안의 불꽃을 삼키지 마라. 저들이 네 피를 원한다면, 네가 먼저 그들의 심장을 찢어라!",
+      "accept": {
+        "label": "분노를 받아들인다",
+        "effect": "다음 공격 치명타 +20%, 사기 -5",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -5
+      },
+      "reject": {
+        "label": "숨을 고른다",
+        "effect": "사기 +5, 명중 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "wh_04",
+      "voice": "아이하",
+      "situation": "밤새 이어진 행군, 지친 몸이 무겁다.",
+      "whisper": "어차피 모두 끝날 일. 너의 발버둥도, 나의 침묵도. 그저 흘러가는 대로 두어라. 그러면 조금은 편안해질 것이다.",
+      "accept": {
+        "label": "체념에 몸을 맡긴다",
+        "effect": "행동력 -1, 사기 +10",
+        "corruption": 1,
+        "dmgBonus": -0.1,
+        "morale": 10
+      },
+      "reject": {
+        "label": "이를 악문다",
+        "effect": "사기 +5, 행동력 +1",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "wh_05",
+      "voice": "오르마즈",
+      "situation": "식량이 떨어졌다. 배에서 꼬르륵 소리가 난다.",
+      "whisper": "배고프지? 저 동료의 가방에도, 저 시체의 주머니에도 빵이 있을 거다. 네가 먼저 먹어야 살아남지. 나눠 먹으면 모두 굶어 죽는다.",
+      "accept": {
+        "label": "혼자 먹는다",
+        "effect": "체력 +15, 사기 -5",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -5
+      },
+      "reject": {
+        "label": "나눠 먹는다",
+        "effect": "사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_06",
+      "voice": "카르나스",
+      "situation": "적장이 항복을 청하며 무기를 내려놓는다.",
+      "whisper": "그를 살려주시오. 나는 살려주었소. 그러나 그가 다시 검을 들었을 때, 나는 내 심장이 찢기는 것을 느꼈지. 그래도 후회하지 않소. 네 선택은 네 몫이오.",
+      "accept": {
+        "label": "항복을 받아들인다",
+        "effect": "사기 +10, 정보 획득",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": 10
+      },
+      "reject": {
+        "label": "베어 넘긴다",
+        "effect": "공격력 +5%, 사기 -5",
+        "corruption": 1,
+        "dmgBonus": 0.05,
+        "morale": -5
+      }
+    },
+    {
+      "id": "wh_07",
+      "voice": "메네스",
+      "situation": "부하가 명령을 거역하고 의문을 제기한다.",
+      "whisper": "감히 네게 대들다니. 네 권위를 세워라. 그렇지 않으면 모두가 너를 우습게 볼 것이다. 왕은 의심받지 않는다.",
+      "accept": {
+        "label": "권위를 세운다",
+        "effect": "부하 충성 -10, 사기 +5",
+        "corruption": 2,
+        "dmgBonus": 0.05,
+        "morale": 5
+      },
+      "reject": {
+        "label": "의견을 듣는다",
+        "effect": "사기 +10, 충성 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_08",
+      "voice": "타라크",
+      "situation": "적의 도발이 귓가에 맴돈다.",
+      "whisper": "저놈이 너를 조롱한다! 네 검을 뽑아라! 지금 당장! 분노를 참는 것은 약자의 도리다. 너는 강하다!",
+      "accept": {
+        "label": "즉시 돌격한다",
+        "effect": "이동력 +2, 방어력 -10%",
+        "corruption": 2,
+        "dmgBonus": 0.15,
+        "morale": -10
+      },
+      "reject": {
+        "label": "진형을 유지한다",
+        "effect": "방어력 +10%, 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "wh_09",
+      "voice": "아이하",
+      "situation": "전투가 길어지고, 동료들이 지쳐 쓰러져 간다.",
+      "whisper": "이제 그만두어라. 아무리 발버둥 쳐도 결국 모두 죽는다. 너만 살아남아도 아무도 탓하지 않을 것이다. 그냥 눈을 감아라.",
+      "accept": {
+        "label": "눈을 감는다",
+        "effect": "전투 이탈, 체력 +20",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -20
+      },
+      "reject": {
+        "label": "동료를 일으킨다",
+        "effect": "사기 +15, 체력 -5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "wh_10",
+      "voice": "오르마즈",
+      "situation": "적의 보급품을 발견했다. 배고픈 동료들이 쳐다본다.",
+      "whisper": "저걸 다 나눠주면 네 몫은 얼마 없을 거다. 네가 먼저 챙겨라. 배부른 자가 살아남는다. 굶주린 자는 죽는다. 나를 봐라, 나는 이렇게 살아남았다.",
+      "accept": {
+        "label": "먼저 챙긴다",
+        "effect": "식량 +3, 사기 -10",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -10
+      },
+      "reject": {
+        "label": "공평히 나눈다",
+        "effect": "사기 +10, 식량 +1",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_11",
+      "voice": "카르나스",
+      "situation": "고대의 제단에서 심장의 조각이 빛난다.",
+      "whisper": "이것을 가져가시오. 나는 이것을 얻기 위해 모든 것을 잃었소. 그러나 네가 원한다면, 나는 말리지 않겠소. 다만 기억하시오. 힘에는 항상 대가가 따르는 법이오.",
+      "accept": {
+        "label": "조각을 가져간다",
+        "effect": "공격력 +15%, 타락 +3",
+        "corruption": 3,
+        "dmgBonus": 0.15,
+        "morale": 0
+      },
+      "reject": {
+        "label": "조각을 봉인한다",
+        "effect": "사기 +10, 타락 -1",
+        "corruption": -1,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_12",
+      "voice": "메네스",
+      "situation": "전리품을 나눌 차례다. 동료들이 기대에 찬 눈으로 바라본다.",
+      "whisper": "네가 가장 큰 몫을 가져라. 너의 검과 지혜가 이 전투를 승리로 이끌었다. 그들은 너의 발아래 있는 자들이다. 왕관은 무거운 법.",
+      "accept": {
+        "label": "가장 큰 몫을 가진다",
+        "effect": "크라운 +50, 사기 -10",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -10
+      },
+      "reject": {
+        "label": "공정히 분배한다",
+        "effect": "사기 +10, 크라운 +20",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_13",
+      "voice": "타라크",
+      "situation": "적의 주술사가 동료를 저주한다.",
+      "whisper": "저 주술사를 찢어라! 네 동료를 해치는 자를 용서하지 마라! 그 분노를 검으로 바꾸어라!",
+      "accept": {
+        "label": "주술사에게 달려든다",
+        "effect": "주술사 대상 공격력 +30%, 방어력 -15%",
+        "corruption": 2,
+        "dmgBonus": 0.3,
+        "morale": -5
+      },
+      "reject": {
+        "label": "진형을 유지한다",
+        "effect": "저주 저항 +20%, 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "wh_14",
+      "voice": "아이하",
+      "situation": "동료가 전사했다. 시신을 수습해야 한다.",
+      "whisper": "그를 묻지 마라. 어차피 흙으로 돌아갈 몸. 산 자들이 더 중요하다. 너마저 여기서 주저앉으면 모두 끝이다. 그냥 떠나라.",
+      "accept": {
+        "label": "시신을 버리고 떠난다",
+        "effect": "이동력 +1, 사기 -15",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -15
+      },
+      "reject": {
+        "label": "시신을 거둔다",
+        "effect": "사기 +10, 동료 충성 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_15",
+      "voice": "오르마즈",
+      "situation": "마을 사람들이 먹을 것을 나눠주겠다고 한다.",
+      "whisper": "저들은 약하다. 네가 다 가져가도 아무도 저항하지 못한다. 굶주림은 약자를 죽이고, 강자를 살찌운다. 그것이 자연의 섭리다.",
+      "accept": {
+        "label": "모두 빼앗는다",
+        "effect": "식량 +5, 사기 -15",
+        "corruption": 3,
+        "dmgBonus": 0,
+        "morale": -15
+      },
+      "reject": {
+        "label": "정당한 몫만 받는다",
+        "effect": "식량 +2, 사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "wh_16",
+      "voice": "카르나스",
+      "situation": "꿈속에서 검은 심장이 뛰는 소리가 들린다.",
+      "whisper": "너도 느끼겠지. 이 심장이 뛰는 소리를. 나는 이것을 베었소. 그 대가로 나는 내 자신을 잃었소. 너는 무엇을 잃을 준비가 되어 있소?",
+      "accept": {
+        "label": "심장에 손을 뻗는다",
+        "effect": "최대 체력 +10%, 매 턴 체력 -1",
+        "corruption": 3,
+        "dmgBonus": 0.1,
+        "morale": 0
+      },
+      "reject": {
+        "label": "꿈에서 깨어난다",
+        "effect": "사기 +5, 상태이상 저항 +10%",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0017",
+      "voice": "메네스",
+      "stage": "타락 1단계",
+      "situation": "전투에서 첫 적을 처치한 직후, 피가 손에 묻었을 때",
+      "whisper": "네가 베었으니 네 것이다. 이 작은 승리를 인정하지 않을 이유가 어디 있느냐?",
+      "accept": {
+        "label": "따른다",
+        "effect": "다음 공격 피해 +15%",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0018",
+      "voice": "메네스",
+      "stage": "타락 1단계",
+      "situation": "동료가 부상을 입고 도움을 요청할 때",
+      "whisper": "저자를 구해 봐야 네 발목만 붙잡힐 뿐이다. 혼자 서는 법을 배워라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "이번 전투 동안 방어력 +2, 동료 신뢰도 -10",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 동료 신뢰도 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0019",
+      "voice": "메네스",
+      "stage": "타락 1단계",
+      "situation": "적의 사기가 꺾여 도망치려 할 때",
+      "whisper": "도망치는 놈을 놓치면 후환이 된다. 네 검을 끝까지 써라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "도주하는 적에게 추가 공격 1회, 명성 -5",
+        "corruption": 1,
+        "dmgBonus": 0.2,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0020",
+      "voice": "메네스",
+      "stage": "타락 1단계",
+      "situation": "야영지에서 식량이 부족해 배급을 나눌 때",
+      "whisper": "네 몫을 먼저 챙겨라. 배고픈 지도자는 아무도 따르지 않는다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "식량 +1, 동료 사기 -10",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 동료 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0021",
+      "voice": "메네스",
+      "stage": "타락 1단계",
+      "situation": "적장이 항복을 청할 때",
+      "whisper": "항복을 받아주면 네 위엄이 서겠느냐? 베어라. 그것이 강함이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "적장 처치, 아군 사기 -10, 공포 효과",
+        "corruption": 2,
+        "dmgBonus": 0.25,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 명성 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0022",
+      "voice": "메네스",
+      "stage": "타락 1단계",
+      "situation": "동료가 네 판단을 의심할 때",
+      "whisper": "네가 옳다. 저들은 네 그림자도 따라오지 못한다. 가르쳐 주어라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "동료 충성도 -15, 지휘력 +1",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 동료 충성도 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0023",
+      "voice": "메네스",
+      "stage": "타락 2단계",
+      "situation": "큰 상처를 입고 죽음이 가까워질 때",
+      "whisper": "죽음이 두렵지 않다면, 너는 이미 강하다. 일어나 다시 베어라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "체력 20% 회복, 타락 +2",
+        "corruption": 2,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0024",
+      "voice": "메네스",
+      "stage": "타락 2단계",
+      "situation": "아군이 전투에서 패배하고 후퇴할 때",
+      "whisper": "후퇴는 약자의 변명이다. 혼자라도 앞으로 나가라. 네 이름을 남겨라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "단독 돌격, 공격력 +30%, 방어력 -50%",
+        "corruption": 2,
+        "dmgBonus": 0.3,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 아군 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0025",
+      "voice": "메네스",
+      "stage": "타락 2단계",
+      "situation": "적의 시체에서 전리품을 거둘 때",
+      "whisper": "모두 네 것이다. 네가 이겼으니. 숨기지 마라. 네 것이야.",
+      "accept": {
+        "label": "따른다",
+        "effect": "전리품 +50%, 명성 -10",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0026",
+      "voice": "메네스",
+      "stage": "타락 2단계",
+      "situation": "동료가 배신했다는 소문을 들을 때",
+      "whisper": "의심해라. 모두가 너를 시기한다. 먼저 베어라. 후회하지 마라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "동료 중 한 명 즉시 처형, 공포 +20",
+        "corruption": 3,
+        "dmgBonus": 0.2,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 동료 신뢰도 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0027",
+      "voice": "메네스",
+      "stage": "타락 2단계",
+      "situation": "성스러운 제단 앞을 지날 때",
+      "whisper": "신들은 너를 돕지 않는다. 네 손에 쥔 심장이 진짜 힘이다. 우러러보지 마라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "제단 모독, 신앙 -20, 공격력 +20%",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 신앙 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0028",
+      "voice": "메네스",
+      "stage": "타락 2단계",
+      "situation": "어린아이가 길을 잃고 울고 있을 때",
+      "whisper": "저것은 방해물일 뿐이다. 네 목적을 잊지 마라. 돌아보지 마라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "아이를 버림, 명성 -15, 이동력 +1",
+        "corruption": 2,
+        "dmgBonus": 0,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 명성 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0029",
+      "voice": "메네스",
+      "stage": "타락 2단계",
+      "situation": "마왕의 심장이 강하게 고동칠 때",
+      "whisper": "느껴지느냐? 이 힘은 원래 네 것이다. 받아들여라. 너는 왕이 될 자다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "심장의 힘 일부 흡수, 공격력 +25%, 체력 -10%",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0030",
+      "voice": "메네스",
+      "stage": "타락 2단계",
+      "situation": "적이 네 출신을 비웃을 때",
+      "whisper": "분노해라. 그것이 네 힘이다. 베어라. 증명해라. 너는 그들보다 위대하다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "분노 상태, 공격력 +40%, 명중 -10%",
+        "corruption": 2,
+        "dmgBonus": 0.4,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0031",
+      "voice": "메네스",
+      "stage": "타락 2단계",
+      "situation": "밤에 홀로 불을 지피고 있을 때",
+      "whisper": "너는 혼자 태어났고, 혼자 죽을 것이다. 그 사실을 받아들여라. 강해져라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "고립 상태, 방어력 +5, 사기 -10",
+        "corruption": 2,
+        "dmgBonus": 0.1,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 동료 유대 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0032",
+      "voice": "메네스",
+      "stage": 3,
+      "situation": "승리의 순간, 다시 한 번 힘을 느끼고 싶다면.",
+      "whisper": "너는 힘을 원한다. 그 누구도 너를 막을 수 없다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "강한 힘이 주어진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기가 회복된다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0033",
+      "voice": "메네스",
+      "stage": 4,
+      "situation": "적들이 무너질 때, 너의 힘이 필요한 순간.",
+      "whisper": "너는 이길 준비가 되어 있다. 두려워할 필요 없다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "전투에서 이점을 얻게 된다.",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "정신력이 강화된다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 7
+      }
+    },
+    {
+      "id": "whi_0034",
+      "voice": "메네스",
+      "stage": 5,
+      "situation": "너의 위대한 능력을 보이려 할 때.",
+      "whisper": "너는 위대한 존재다. 모두가 너를 따를 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "소환할 수 있는 힘이 생긴다.",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자아가 회복된다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0035",
+      "voice": "타라크",
+      "stage": 3,
+      "situation": "적의 위협이 느껴질 때.",
+      "whisper": "쓰러지기 전에 격앙되어야 한다. 분노하라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "상대에게 큰 타격을 줄 수 있다.",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "정신적으로 강해진다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0036",
+      "voice": "아이하",
+      "stage": 4,
+      "situation": "의욕을 잃은 순간, 다시 일어설 힘을 찾고 싶을 때.",
+      "whisper": "포기하지 마라. 희망은 언제나 너와 함께다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "신념이 강화된다.",
+        "corruption": 2,
+        "dmgBonus": 0.15,
+        "morale": -8
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "의지가 더욱 단단해진다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 8
+      }
+    },
+    {
+      "id": "whi_0037",
+      "voice": "오르마즈",
+      "stage": 5,
+      "situation": "다시 한 번 불꽃을 태우고 싶을 때.",
+      "whisper": "배고픔이 너를 자극할 것이다. 욕망을 느껴라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "전투에서의 능력이 향상된다.",
+        "corruption": 3,
+        "dmgBonus": 0.3,
+        "morale": -12
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "안정을 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 12
+      }
+    },
+    {
+      "id": "whi_0038",
+      "voice": "메네스",
+      "stage": 3,
+      "situation": "전투의 흐름이 흔들리며 불안이 엄습할 때.",
+      "whisper": "너는 강하다. 다른 사람들은 너를 두려워할 것이니라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "자신감이 넘친다.",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "위기가 더 이상 두렵지 않다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 6
+      }
+    },
+    {
+      "id": "whi_0039",
+      "voice": "타라크",
+      "stage": 4,
+      "situation": "승리의 기쁨이 느껴질 때.",
+      "whisper": "이 전쟁은 너의 것이며, 적들은 너의 희생양일 뿐이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "전투에서 승리할 힘을 얻는다.",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -8
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "의욕이 회복된다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 9
+      }
+    },
+    {
+      "id": "whi_0040",
+      "voice": "아이하",
+      "stage": 5,
+      "situation": "혼란의 와중에 진리의 실체를 찾고 싶을 때.",
+      "whisper": "너는 모든 것을 이해하게 될 것이다. 고통은 일상이 아니니.",
+      "accept": {
+        "label": "따른다",
+        "effect": "진실을 이해하게 된다.",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자아가 더욱 뚜렷해진다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 11
+      }
+    },
+    {
+      "id": "whi_0041",
+      "voice": "오르마즈",
+      "stage": 3,
+      "situation": "배고픔과 고통에 짓눌릴 때.",
+      "whisper": "고통은 너를 강하게 만든다. 잊지 마라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "지속적인 힘을 얻게 된다.",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -4
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "안도의 순간을 느낀다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0042",
+      "voice": "메네스",
+      "stage": 4,
+      "situation": "승리의 여운이 드리워질 때.",
+      "whisper": "승리는 너의 것이며, 타인은 그저 방해물일 뿐.",
+      "accept": {
+        "label": "따른다",
+        "effect": "크게 앞으로 나아갈 수 있다.",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -6
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "진정한 승리를 느낀다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 6
+      }
+    },
+    {
+      "id": "whi_0043",
+      "voice": "타라크",
+      "stage": 5,
+      "situation": "적들이 줄어드는 순간, 이길 준비가 되었다고 느낄 때.",
+      "whisper": "그들은 너의 앞에서 무너질 것이다. 분노를 느껴라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "완전한 힘을 얻게 된다.",
+        "corruption": 3,
+        "dmgBonus": 0.3,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "준비가 더욱 단단해진다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0044",
+      "voice": "아이하",
+      "stage": 3,
+      "situation": "어두운 길을 걸을 때, 빛을 찾고 싶을 때.",
+      "whisper": "포기하지 마라. 빛은 언제나 너의 곁에 있다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "소중한 것을 더 확고히 한다.",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신감이 생긴다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 6
+      }
+    },
+    {
+      "id": "whi_0045",
+      "voice": "오르마즈",
+      "stage": 4,
+      "situation": "의미 없는 전투 속에서 자신을 잃을 때.",
+      "whisper": "너의 존재가 그 무엇보다 중요하다. 잊지 마라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "자신의 가치를 되찾는다.",
+        "corruption": 2,
+        "dmgBonus": 0.15,
+        "morale": -8
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "본래의 자신을 지킨다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 9
+      }
+    },
+    {
+      "id": "whi_0046",
+      "voice": "카르나스",
+      "stage": 5,
+      "situation": "정점에 서고 싶다면, 대가를 치를 준비를 하라.",
+      "whisper": "너는 이 세계의 운명을 결정할 자다. 그 무엇도 너를 막을 수 없다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "모든 힘을 쥐게 된다.",
+        "corruption": 5,
+        "dmgBonus": 0.4,
+        "morale": -20
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신의 길을 선택한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0047",
+      "voice": "타라크",
+      "stage": "1단계",
+      "situation": "회색 다리 앞, 부상당한 몰이 망자가 아군의 등을 노린다.",
+      "whisper": "물러서지 마라, 벌레 같은 놈들아. 그 등에 칼을 꽂아라. 살아 있다는 걸 놈들 스스로 알게 해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "다음 공격 명중 +10, 출혈 2 부여",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0048",
+      "voice": "타라크",
+      "stage": "1단계",
+      "situation": "녹슨 무사의 검을 맞고 동료가 쓰러졌다.",
+      "whisper": "눈물은 나중이다. 먼저 놈의 뼈를 부숴라. 네 피가 식기 전에 복수를 다 해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "즉시 반격, 피해 +20%",
+        "corruption": 1,
+        "dmgBonus": 0.2,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 동료 부활 준비",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0049",
+      "voice": "타라크",
+      "stage": "1단계",
+      "situation": "적 방울잡이가 장단을 친다.",
+      "whisper": "저 방울 소리가 듣기 싫지 않나. 저 놈의 목을 먼저 비틀어라. 그러면 세상이 조용해진다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "방울잡이 도발, 받는 피해 -10%",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0050",
+      "voice": "타라크",
+      "stage": "1단계",
+      "situation": "부상당한 아군이 치유를 기다린다.",
+      "whisper": "치유? 그런 건 약한 자들이나 바라는 거다. 아픈 채로 싸워라. 아픔이 너를 강하게 만든다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "체력 10% 소모, 공격력 +15%",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 체력 5 회복",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0051",
+      "voice": "타라크",
+      "stage": "1단계",
+      "situation": "뼈족 궁수의 화살이 빗발친다.",
+      "whisper": "숨지 마라. 화살을 맞아도 앞으로 나아가라. 도망치는 놈은 영원히 쫓기게 된다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "전진 이동, 원거리 피해 -15%",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 엄폐 확보",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0052",
+      "voice": "타라크",
+      "stage": "1단계",
+      "situation": "동료가 적에게 항복을 권유받는다.",
+      "whisper": "항복? 분노는 결코 항복하지 않는다. 놈들의 목소리를 찢어 버려라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "적 사기 -10, 아군 분노 +1",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0053",
+      "voice": "타라크",
+      "stage": "1단계",
+      "situation": "전투가 길어지자 아군이 지쳐 간다.",
+      "whisper": "피로는 나약함이다. 네 안의 불을 꺼뜨리지 마라. 타오르는 놈만이 살아남는다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "행동력 +1, 매 턴 체력 -3",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 피로 회복",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0054",
+      "voice": "타라크",
+      "stage": "1단계",
+      "situation": "적이 부상당한 아군을 조롱한다.",
+      "whisper": "들었나, 그 비웃음을. 그 웃음을 피로 바꿔라. 놈들이 울부짖을 때까지 베어라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "적 1명 표적 고정, 명중 +10",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 냉정 유지",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0055",
+      "voice": "타라크",
+      "stage": "2단계",
+      "situation": "쓰러진 아군의 시신을 밟고 적이 앞으로 나온다.",
+      "whisper": "봐라, 네 동료의 피를 밟고 서 있지 않나. 이제는 베는 게 아니라, 갈가라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "광폭화, 공격력 +25%, 명중 -5",
+        "corruption": 2,
+        "dmgBonus": 0.25,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +8, 이성 유지",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 8
+      }
+    },
+    {
+      "id": "whi_0056",
+      "voice": "타라크",
+      "stage": "2단계",
+      "situation": "아군이 적의 역병에 감염되었다.",
+      "whisper": "역병도 분노를 이기지 못한다. 불타는 피가 병을 태워 버린다. 놈들이 준 고통을 돌려줘라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "감염 1중첩 제거, 주변 적 화상",
+        "corruption": 2,
+        "dmgBonus": 0.25,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +8, 감염 억제",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 8
+      }
+    },
+    {
+      "id": "whi_0057",
+      "voice": "타라크",
+      "stage": "2단계",
+      "situation": "녹슨 무사들이 옛 전장의 함성처럼 진군한다.",
+      "whisper": "400년 전에도 넌 여기서 죽었다. 하지만 지금은 아니다. 다시 베어라. 몇 번이라도.",
+      "accept": {
+        "label": "따른다",
+        "effect": "모든 공격 출혈 부여, 받는 치유 -50%",
+        "corruption": 2,
+        "dmgBonus": 0.25,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +8",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 8
+      }
+    },
+    {
+      "id": "whi_0058",
+      "voice": "타라크",
+      "stage": "2단계",
+      "situation": "방울잡이의 장단이 끊기고 망자들이 흔들린다.",
+      "whisper": "이제 놈들이 주저한다. 이 틈에 짓밟아라. 자비는 패자의 변명이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "추가 공격 1회, 적 사기 -15",
+        "corruption": 2,
+        "dmgBonus": 0.25,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +8, 진형 유지",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 8
+      }
+    },
+    {
+      "id": "whi_0059",
+      "voice": "타라크",
+      "stage": "2단계",
+      "situation": "동료가 복수보다 생존을 말한다.",
+      "whisper": "생존? 복수하지 못한 자는 살아 있어도 시체다. 산송장이 되고 싶지 않으면 내 말을 들어라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "적 도발, 아군 사기 -10, 화력 +25%",
+        "corruption": 2,
+        "dmgBonus": 0.25,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +8, 동료 신뢰 +1",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 8
+      }
+    },
+    {
+      "id": "whi_0060",
+      "voice": "타라크",
+      "stage": "2단계",
+      "situation": "적 지휘관이 아군을 향해 비웃으며 검을 든다.",
+      "whisper": "저 놈의 손목부터 쳐라. 웃음을 지우고, 그 얼굴에 공포를 새겨라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "지휘관 표적, 명중 +15, 피해 +25%",
+        "corruption": 2,
+        "dmgBonus": 0.25,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +8",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 8
+      }
+    },
+    {
+      "id": "whi_0061",
+      "voice": "타라크",
+      "stage": "2단계",
+      "situation": "승리가 눈앞이지만 아군은 상처투성이다.",
+      "whisper": "마지막이다. 멈추지 마라. 이 분노를 다 쏟아낼 때까지. 쓰러져도 괜찮다. 적도 함께 쓰러질 테니.",
+      "accept": {
+        "label": "따른다",
+        "effect": "전군 돌격, 피해 +30%, 방어 0",
+        "corruption": 2,
+        "dmgBonus": 0.3,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +8, 재정비",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 8
+      }
+    },
+    {
+      "id": "whi_0062",
+      "voice": "타라크",
+      "stage": 3,
+      "situation": "한 영혼이 분노로 가득 차 있다.",
+      "whisper": "너의 내면에 잠들어 있는 분노를 깨워라. 해가 지면 복수의 시간이 온다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "분노가 불타오른다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "마음의 평화를 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0063",
+      "voice": "타라크",
+      "stage": 4,
+      "situation": "피의 향기가 발효되고 있다.",
+      "whisper": "그들을 해치우고, 너의 분노를 불어넣어라. 구원의 길은 피로 물들어 있다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "피의 힘을 얻는다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "타락의 유혹을 이겨낸다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0064",
+      "voice": "타라크",
+      "stage": 5,
+      "situation": "분노가 커져가고 있다.",
+      "whisper": "이제는 그들의 고통을 맛보아야 한다. 분노로 진정한 힘을 느껴라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "공격적으로 변모한다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "내면의 악을 물리친다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0065",
+      "voice": "타라크",
+      "stage": 3,
+      "situation": "증오가 마음을 채운다.",
+      "whisper": "그들은 너를 무시하고 있다. 이제 복수의 칼을 뽑을 시간이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "복수를 위한 의지를 다진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "정신을 차린다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0066",
+      "voice": "타라크",
+      "stage": 4,
+      "situation": "내가 돌아왔다.",
+      "whisper": "너의 힘은 더 이상 너를 지배하지 않을 것이다. 이제는 너의 의지로 분노를 불어넣어라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "분노의 화신이 된다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자유를 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0067",
+      "voice": "타라크",
+      "stage": 5,
+      "situation": "복수심에 불타고 있다.",
+      "whisper": "그들을 해치워라. 그들은 너의 분노를 감당할 수 없다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "무자비함이 몸을 감싼다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신을 방어한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0068",
+      "voice": "타라크",
+      "stage": 3,
+      "situation": "적의 기세가 무섭다.",
+      "whisper": "두려워하지 마라. 너는 그들보다 강하다. 분노가 너를 인도할 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "분노가 힘을 더한다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "두려움을 극복한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0069",
+      "voice": "타라크",
+      "stage": 4,
+      "situation": "전투가 격렬하다.",
+      "whisper": "너의 분노를 이용해라. 그것이 너를 힘 있게 해줄 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "전투에서 강력해진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "안정을 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0070",
+      "voice": "타라크",
+      "stage": 5,
+      "situation": "싸움이 끝나지 않는다.",
+      "whisper": "그들을 멈추게 할 방법은 오직 하나, 너의 분노로 그들을 짓밟아라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "폭주의 길로 나아간다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "스스로를 진정시킨다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0071",
+      "voice": "타라크",
+      "stage": 3,
+      "situation": "적의 대군이 다가오고 있다.",
+      "whisper": "두려울 필요 없다. 너는 분노의 화신이 될 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "적들을 압도할 힘을 얻는다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "차분하게 상황을 바라본다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0072",
+      "voice": "타라크",
+      "stage": 4,
+      "situation": "피의 냄새가 감돈다.",
+      "whisper": "그들은 너의 분노를 감지하고 있다. 이제, 너의 길을 막지말게.",
+      "accept": {
+        "label": "따른다",
+        "effect": "전투의 본질을 깨닫는다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "미소를 지으며 그들을 바라본다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0073",
+      "voice": "타라크",
+      "stage": 5,
+      "situation": "분노가 극에 달했다.",
+      "whisper": "고통받는 그들을 보라. 너의 손에서 그들의 운명이 결정된다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "망자의 전사로 거듭난다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신을 정화한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0074",
+      "voice": "타라크",
+      "stage": 4,
+      "situation": "마지막 결투가 다가온다.",
+      "whisper": "너의 분노가 모든 것을 정복할 것이다. 이제, 결전을 시작하라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "결전의 전사로 나선다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "전투를 피한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0075",
+      "voice": "타라크",
+      "stage": 3,
+      "situation": "적이 밀려온다.",
+      "whisper": "공포를 느끼고 있는가? 그들은 너의 적이며, 너는 그들의 실수를 용서하지 않을 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "두려움을 극복하고 분노로 나아간다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신의 힘을 믿는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0076",
+      "voice": "타라크",
+      "stage": 5,
+      "situation": "모든 것이 끝나가고 있다.",
+      "whisper": "분노를 통해 새로운 시작을 찾을 수 있다. 이제 너의 길을 가라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "새로운 길을 열고 전진한다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "과거를 정리한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0077",
+      "voice": "아이하",
+      "stage": "1단계",
+      "situation": "첫 전투에서 동료가 쓰러졌을 때",
+      "whisper": "결국 모두 잃게 된다. 지금 손을 놓아라. 그러면 덜 아플 것이다.",
+      "accept": {
+        "label": "손을 놓는다",
+        "effect": "즉시 아군 1명의 부상이 회복되나, 다음 턴 사기 -10",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": -10
+      },
+      "reject": {
+        "label": "이를 악물고 일으킨다",
+        "effect": "사기 +5, 쓰러진 아군 체력 1로 부활",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0078",
+      "voice": "아이하",
+      "stage": "1단계",
+      "situation": "밤에 불을 지키며 잠을 청할 때",
+      "whisper": "내일도 같은 고통이 반복될 뿐이다. 차라리 이 불을 꺼라. 어둠이 더 정직하다.",
+      "accept": {
+        "label": "불을 끈다",
+        "effect": "다음 전투 시작 시 적 하나가 접근하지 못함, 그러나 아군 전체 명중 -5",
+        "corruption": 1,
+        "dmgBonus": -0.05,
+        "morale": 0
+      },
+      "reject": {
+        "label": "불을 더 밝힌다",
+        "effect": "사기 +5, 다음 전투 시작 시 아군 전체 명중 +5",
+        "corruption": 0,
+        "dmgBonus": 0.05,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0079",
+      "voice": "아이하",
+      "stage": "1단계",
+      "situation": "전리품을 나눌 때",
+      "whisper": "나눠 봐야 누군가는 불만을 품는다. 전부 버려라. 소유는 집착일 뿐이다.",
+      "accept": {
+        "label": "전리품을 버린다",
+        "effect": "크라운 50 획득, 아군 1명의 충성도 -1",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": -5
+      },
+      "reject": {
+        "label": "공정하게 나눈다",
+        "effect": "사기 +5, 아군 1명 충성도 +1",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0080",
+      "voice": "아이하",
+      "stage": "1단계",
+      "situation": "부상당한 적을 앞에 두고",
+      "whisper": "고통을 끝내 주어라. 그것이 자비다. 네 손으로 베어라.",
+      "accept": {
+        "label": "베어준다",
+        "effect": "다음 공격 치명타 확률 +20%, 사기 -5",
+        "corruption": 1,
+        "dmgBonus": 0.2,
+        "morale": -5
+      },
+      "reject": {
+        "label": "치료해 준다",
+        "effect": "사기 +10, 크라운 -20",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0081",
+      "voice": "아이하",
+      "stage": "1단계",
+      "situation": "동료가 미래를 이야기할 때",
+      "whisper": "희망은 배신의 다른 이름이다. 아무것도 기대하지 마라. 그러면 아무것도 잃지 않는다.",
+      "accept": {
+        "label": "침묵한다",
+        "effect": "아군 전체 사기 -5, 다음 턴 행동력 +1",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "함께 웃는다",
+        "effect": "아군 전체 사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0082",
+      "voice": "아이하",
+      "stage": "2단계",
+      "situation": "적의 시체가 쌓인 전장에서",
+      "whisper": "모두 같은 흙으로 돌아간다. 너도 곧. 그러니 지금 무릎을 꿇어라.",
+      "accept": {
+        "label": "무릎을 꿇는다",
+        "effect": "이번 전투 동안 받는 피해 -20%, 가하는 피해 -20%",
+        "corruption": 2,
+        "dmgBonus": -0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "일어선다",
+        "effect": "사기 +5, 공격력 +10% (이번 전투)",
+        "corruption": 0,
+        "dmgBonus": 0.1,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0083",
+      "voice": "아이하",
+      "stage": "2단계",
+      "situation": "심장이 고동칠 때",
+      "whisper": "이 심장도 결국 멈춘다. 네가 안고 있는 것은 이미 죽은 것이다. 버려라.",
+      "accept": {
+        "label": "심장을 외면한다",
+        "effect": "타락도 +1 감소, 모든 능력치 -5% (영구)",
+        "corruption": -1,
+        "dmgBonus": -0.05,
+        "morale": 0
+      },
+      "reject": {
+        "label": "심장을 끌어안는다",
+        "effect": "타락도 +1, 모든 능력치 +5% (영구)",
+        "corruption": 1,
+        "dmgBonus": 0.05,
+        "morale": 0
+      }
+    },
+    {
+      "id": "whi_0084",
+      "voice": "아이하",
+      "stage": "2단계",
+      "situation": "승리 직후",
+      "whisper": "이겼다고? 아무것도 바뀌지 않았다. 다음 전투가 기다릴 뿐. 기쁨은 덧없다.",
+      "accept": {
+        "label": "기쁨을 억누른다",
+        "effect": "다음 전투 시작 시 사기 -10, 전리품 2배",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": -10
+      },
+      "reject": {
+        "label": "동료들과 환호한다",
+        "effect": "사기 +15, 다음 전투 시작 시 행동력 -1",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0085",
+      "voice": "아이하",
+      "stage": "2단계",
+      "situation": "동료가 배신을 암시할 때",
+      "whisper": "결국 너를 버릴 것이다. 먼저 버려라. 상처받기 전에.",
+      "accept": {
+        "label": "먼저 등을 돌린다",
+        "effect": "아군 1명 즉시 이탈, 남은 아군 사기 +10",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": 5
+      },
+      "reject": {
+        "label": "믿음을 택한다",
+        "effect": "아군 전체 사기 +5, 충성도 +1",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0086",
+      "voice": "아이하",
+      "stage": "2단계",
+      "situation": "적의 항복 요청",
+      "whisper": "받아들여 봐야 언젠가 다시 칼을 겨눌 것이다. 지금 끝내라.",
+      "accept": {
+        "label": "항복을 거부한다",
+        "effect": "즉시 적 1명 처치, 사기 -5, 크라운 +30",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "항복을 받아들인다",
+        "effect": "사기 +10, 아군 1명 충성도 +1",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0087",
+      "voice": "아이하",
+      "stage": "2단계",
+      "situation": "밤에 동료가 악몽을 꿀 때",
+      "whisper": "깨우지 마라. 깨어나면 더 아플 테니. 그냥 두어라.",
+      "accept": {
+        "label": "그냥 둔다",
+        "effect": "다음 전투 시 해당 동료의 최대 체력 -10%",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": -5
+      },
+      "reject": {
+        "label": "깨워서 위로한다",
+        "effect": "사기 +10, 해당 동료의 충성도 +1",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0088",
+      "voice": "아이하",
+      "stage": "2단계",
+      "situation": "추격하는 적을 앞두고",
+      "whisper": "도망쳐라. 싸워 봐야 또 누군가 죽는다. 도망치는 것이 이기는 것이다.",
+      "accept": {
+        "label": "도망친다",
+        "effect": "전투 회피, 크라운 -50, 사기 -10",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": -10
+      },
+      "reject": {
+        "label": "맞선다",
+        "effect": "전투 강행, 사기 +5, 적이 약화됨",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0089",
+      "voice": "아이하",
+      "stage": "2단계",
+      "situation": "치유사가 치료를 제안할 때",
+      "whisper": "치료 받아 봐야 다시 상처 입을 몸이다. 그냥 두어라. 곧 끝난다.",
+      "accept": {
+        "label": "치료를 거부한다",
+        "effect": "체력 회복 없음, 다음 공격 피해 +20% (고통을 잊지 않음)",
+        "corruption": 1,
+        "dmgBonus": 0.2,
+        "morale": -5
+      },
+      "reject": {
+        "label": "치료를 받는다",
+        "effect": "체력 30% 회복, 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0090",
+      "voice": "아이하",
+      "stage": "2단계",
+      "situation": "새로운 용병이 합류할 때",
+      "whisper": "새로운 얼굴은 새로운 상실이다. 받아들이지 마라. 그들이 떠날 때 더 아플 테니.",
+      "accept": {
+        "label": "합류를 거부한다",
+        "effect": "용병 합류 불가, 기존 아군 사기 +5",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": 5
+      },
+      "reject": {
+        "label": "받아들인다",
+        "effect": "새 용병 합류, 사기 -5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": -5
+      }
+    },
+    {
+      "id": "whi_0091",
+      "voice": "아이하",
+      "stage": "2단계",
+      "situation": "심장의 목소리가 거세질 때",
+      "whisper": "그 목소리에 귀 기울이지 마라. 어차피 모두 끝날 것이다. 너도, 나도, 이 세계도.",
+      "accept": {
+        "label": "목소리를 외면한다",
+        "effect": "이번 전투 동안 심장의 속삭임 무시, 타락도 +1",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": 0
+      },
+      "reject": {
+        "label": "목소리에 맞선다",
+        "effect": "사기 +10, 타락도 -1",
+        "corruption": -1,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0092",
+      "voice": "아이하",
+      "stage": 3,
+      "situation": "더 이상 버틸 수 없는 이 순간.",
+      "whisper": "모든 것은 사라지고, 잊혀질 뿐이리라. 그렇게 해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "절망의 수렁에 빠진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "의지를 잃지 않는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0093",
+      "voice": "아이하",
+      "stage": 4,
+      "situation": "모든 것이 무의미해 보인다.",
+      "whisper": "포기하는 것이 편하다. 이젠 해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "체념의 깊이를 더한다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "새로운 길을 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0094",
+      "voice": "아이하",
+      "stage": 5,
+      "situation": "더 이상 힘을 내기 힘든 시간.",
+      "whisper": "무엇을 위해 싸우고 있었는가? 잊어버려라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "모든걸 포기한다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "제대로 싸운다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0095",
+      "voice": "아이하",
+      "stage": 3,
+      "situation": "어둠이 지배하는 곳.",
+      "whisper": "결국 모든 것은 죽음으로 귀결된다. 이제 포기해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "영혼의 무게가 더해진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "희망을 끌어올린다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0096",
+      "voice": "아이하",
+      "stage": 4,
+      "situation": "모든 선택이 힘든 순간.",
+      "whisper": "과거를 고집하지 마라. 해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "처절한 후회를 남긴다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "미래를 향해 나간다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0097",
+      "voice": "아이하",
+      "stage": 5,
+      "situation": "전투의 끝이 보이는 순간.",
+      "whisper": "무의미한 싸움이다. 그만둬라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "정신이 마비된다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "결단을 내린다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0098",
+      "voice": "아이하",
+      "stage": 3,
+      "situation": "어둠 속에서 길을 잃다.",
+      "whisper": "복잡한 생각을 덜어내라. 해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "의지를 잃어간다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "명확한 목표를 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0099",
+      "voice": "아이하",
+      "stage": 4,
+      "situation": "자신을 잊은 순간.",
+      "whisper": "너무 애쓰지 마라. 포기해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "영혼의 짐을 진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신을 다시 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0100",
+      "voice": "아이하",
+      "stage": 5,
+      "situation": "모든 것이 끝난 듯한 기분.",
+      "whisper": "이제 끝이다. 아무것도 상관없다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "결국 마주친 절망.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "끝내지 않기로 결심한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0101",
+      "voice": "아이하",
+      "stage": 3,
+      "situation": "이 길의 끝이 보이지 않는다.",
+      "whisper": "이제 더 이상 나아갈 이유가 없다. 해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "주저앉는다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "앞으로 나아간다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0102",
+      "voice": "아이하",
+      "stage": 4,
+      "situation": "체념이 스며드는 순간.",
+      "whisper": "나더러 잊으라고 해라. 포기해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "내면의 어둠이 깊어진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "희망을 붙잡는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0103",
+      "voice": "아이하",
+      "stage": 5,
+      "situation": "희망이 아득해지다.",
+      "whisper": "아무것도 의미가 없다. 이제 해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "모든 것이 흐릿해진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "시야를 넓힌다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0104",
+      "voice": "아이하",
+      "stage": 3,
+      "situation": "어둠 속에서 길을 잃었다.",
+      "whisper": "저항은 헛된 것이니 포기해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "영혼이 흐트러진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "새로운 힘을 얻는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0105",
+      "voice": "아이하",
+      "stage": 4,
+      "situation": "절망의 끝자락에서.",
+      "whisper": "이제는 다 끝났다. 나를 잊어라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "절망이 깊어진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "다시 시작한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0106",
+      "voice": "아이하",
+      "stage": 5,
+      "situation": "더 이상 나아갈 수 없는 진창에서.",
+      "whisper": "이제는 그만해라. 모든 것을 잊어라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "모든 것이 무너진다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "다시 일어선다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0107",
+      "voice": "오르마즈",
+      "stage": "1단계 탐욕",
+      "situation": "부상당한 동료의 몫까지 배급이 남았을 때",
+      "whisper": "배고픈 자가 먼저 먹는 법. 네 몫을 더 가져라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "즉시 체력 +10, 동료 사기 -5",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "동료 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0108",
+      "voice": "오르마즈",
+      "stage": "1단계 탐욕",
+      "situation": "전리품 상자 앞에서 동료와 눈이 마주쳤을 때",
+      "whisper": "먼저 손을 뻗어라. 놈들이 가져가기 전에.",
+      "accept": {
+        "label": "따른다",
+        "effect": "크라운 +30, 동료 신뢰 -5",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "동료 신뢰 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0109",
+      "voice": "오르마즈",
+      "stage": "1단계 탐욕",
+      "situation": "적의 보급품을 발견했을 때",
+      "whisper": "모두 챙겨라. 남겨두면 적이 다시 쓴다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "식량 +3, 사기 +5 (단, 타락 +1)",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": 5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "아무 일도 없다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 0
+      }
+    },
+    {
+      "id": "whi_0110",
+      "voice": "오르마즈",
+      "stage": "1단계 탐욕",
+      "situation": "부상당한 적을 눈앞에 두었을 때",
+      "whisper": "놈의 것을 빼앗아라. 산 자의 몫이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "적 처치 시 추가 크라운 +20, 타락 +1",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 아군 힐 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0111",
+      "voice": "오르마즈",
+      "stage": "1단계 탐욕",
+      "situation": "야영지에서 배급이 부족할 때",
+      "whisper": "네 몫을 숨겨라. 굶는 건 약한 자들의 몫.",
+      "accept": {
+        "label": "따른다",
+        "effect": "다음 전투 시작 시 체력 +10, 동료 사기 -5",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "동료 사기 +5, 체력 -5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0112",
+      "voice": "오르마즈",
+      "stage": "2단계 탐욕",
+      "situation": "부상당한 동료가 치료를 기다릴 때",
+      "whisper": "놈의 약을 가져와라. 네 상처가 더 깊다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "체력 +15, 동료 체력 -10, 타락 +1",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "동료 체력 +10, 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0113",
+      "voice": "오르마즈",
+      "stage": "2단계 탐욕",
+      "situation": "적의 지휘관을 쓰러뜨렸을 때",
+      "whisper": "그의 심장을 먹어라. 힘이 스며든다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "공격력 +20% (전투 종료까지), 타락 +2",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 타락 -1",
+        "corruption": -1,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0114",
+      "voice": "오르마즈",
+      "stage": "2단계 탐욕",
+      "situation": "아군이 죽어가며 도움을 청할 때",
+      "whisper": "놈을 버려라. 살아남는 자가 강한 법.",
+      "accept": {
+        "label": "따른다",
+        "effect": "즉시 행동력 +2, 아군 사망, 타락 +1",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "아군 구조, 사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0115",
+      "voice": "오르마즈",
+      "stage": "2단계 탐욕",
+      "situation": "보물 상자를 발견했으나 함정이 의심될 때",
+      "whisper": "함정 따위 두려워 마라. 안에 든 것을 생각해라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "크라운 +50, 체력 -15",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": 0
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "아무 일도 없다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 0
+      }
+    },
+    {
+      "id": "whi_0116",
+      "voice": "오르마즈",
+      "stage": "2단계 탐욕",
+      "situation": "동료가 전리품 분배에 불만을 품었을 때",
+      "whisper": "네가 더 가져라. 불만은 약한 자의 변명이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "크라운 +20, 동료 사기 -10",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "동료 사기 +5, 크라운 -10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0117",
+      "voice": "오르마즈",
+      "stage": "2단계 탐욕",
+      "situation": "적의 식량을 태울 기회가 있을 때",
+      "whisper": "태우지 마라. 가져와라. 굶주림은 무기다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "식량 +5, 적 사기 -10, 타락 +1",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": 0
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "적 사기 -5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 0
+      }
+    },
+    {
+      "id": "whi_0118",
+      "voice": "오르마즈",
+      "stage": "2단계 탐욕",
+      "situation": "부상당한 아군을 치료할 약이 하나뿐일 때",
+      "whisper": "네가 써라. 네가 살아야 모두가 산다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "체력 +20, 아군 사망, 타락 +1",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "아군 치유, 사기 +10",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0119",
+      "voice": "오르마즈",
+      "stage": "2단계 탐욕",
+      "situation": "적의 항복 제안을 받았을 때",
+      "whisper": "받아들여라. 그리고 빼앗아라. 항복은 약속이 아니다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "크라운 +30, 명성 -10, 타락 +1",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "명성 +10, 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0120",
+      "voice": "오르마즈",
+      "stage": "2단계 탐욕",
+      "situation": "동료가 심장의 속삭임을 의심할 때",
+      "whisper": "놈을 제거해라. 의심은 굶주림을 방해한다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "동료 제거, 타락 +2, 공격력 +10%",
+        "corruption": 2,
+        "dmgBonus": 0.1,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "동료 사기 +10, 타락 -1",
+        "corruption": -1,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0121",
+      "voice": "오르마즈",
+      "stage": "2단계 탐욕",
+      "situation": "마을 사람들이 식량을 나눠주려 할 때",
+      "whisper": "모두 가져라. 그들은 약하다. 약한 자는 굶주려야 한다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "식량 +10, 명성 -15, 타락 +2",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "명성 +10, 사기 +5",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0122",
+      "voice": "오르마즈",
+      "stage": 3,
+      "situation": "빈 쟁반에 남은 부스러기",
+      "whisper": "아직도 남아있다. 넌 언제까지 굶주릴 셈인가?",
+      "accept": {
+        "label": "따른다",
+        "effect": "고통의 맛을 알게 된다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "마음의 평화를 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0123",
+      "voice": "오르마즈",
+      "stage": 4,
+      "situation": "어둠 속에서 부풀어 오르는 육신의 욕망",
+      "whisper": "더 많은 것을 원하라. 허기가 너를 괴롭히고 있다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "고통을 즐기게 된다.",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "욕망에 휘둘리지 않게 된다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0124",
+      "voice": "오르마즈",
+      "stage": 5,
+      "situation": "일그러진 평화 속의 잔해",
+      "whisper": "너는 반드시 소모되어야 한다. 그럴 때 비로소 만족할 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "고통의 절정을 맛본다.",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "새로운 희망을 발견한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0125",
+      "voice": "오르마즈",
+      "stage": 3,
+      "situation": "헐벗은 이들의 절규",
+      "whisper": "너무 오래 기다렸다. 내 속박에서 해방되길 원하느냐?",
+      "accept": {
+        "label": "따른다",
+        "effect": "굶주림의 맛을 알기 시작한다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자유를 선택한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0126",
+      "voice": "오르마즈",
+      "stage": 4,
+      "situation": "퍼즐 같은 고통들",
+      "whisper": "더 깊은 곳으로 내려가라. 너의 본질을 찾게 될 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "고통이 깊어진다.",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "소중한 것을 지킨다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0127",
+      "voice": "오르마즈",
+      "stage": 5,
+      "situation": "소외된 자들의 잔잔한 한숨",
+      "whisper": "너는 배고픔을 두려워한다고 생각하지만, 실은 그것이 너를 강하게 만든다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "허기를 품게 된다.",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "의지를 다진다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0128",
+      "voice": "오르마즈",
+      "stage": 3,
+      "situation": "쓰러진 이들의 흔적",
+      "whisper": "너는 숫자일 뿐이다. 나를 따르라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "고통이 다가온다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신의 가치를 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0129",
+      "voice": "오르마즈",
+      "stage": 4,
+      "situation": "허기진 자의 검은 눈빛",
+      "whisper": "그리움이 너를 삼킬 것이다. 절대 빈손으로 돌아오지 마라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "허기를 느끼게 된다.",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신을 지킨다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0130",
+      "voice": "오르마즈",
+      "stage": 5,
+      "situation": "무덤가의 침묵",
+      "whisper": "너는 비어 있다. 그 빈 자리를 채울 수 있는 것은 오직 나뿐이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "고통을 수용한다.",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "고난을 극복한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0131",
+      "voice": "오르마즈",
+      "stage": 3,
+      "situation": "교차하는 운명의 갈림길",
+      "whisper": "너의 안에서 배고픔이 살아있다. 그것을 느끼고 받아들이라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "마음을 고통으로 채운다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신의 길을 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0132",
+      "voice": "오르마즈",
+      "stage": 4,
+      "situation": "허기진 자들의 저주",
+      "whisper": "그리움은 너를 더 강하게 만들 것이다. 이제 너도 느끼기 시작했으리라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "고통의 성장을 경험한다.",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "힘을 되찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0133",
+      "voice": "오르마즈",
+      "stage": 5,
+      "situation": "갈망의 그림자",
+      "whisper": "너는 배가 고프다고 느낄 것이다. 그 순간이 너를 변화시킬 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "고통의 힘을 안다.",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "소중한 것을 지킨다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0134",
+      "voice": "오르마즈",
+      "stage": 3,
+      "situation": "공허한 배를 움켜잡고",
+      "whisper": "너는 고통을 느껴야 한다. 그것이 존재의 의미다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "굶주림을 포용한다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신의 정체성을 찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0135",
+      "voice": "오르마즈",
+      "stage": 4,
+      "situation": "부패한 잔재들",
+      "whisper": "너의 내면을 깨우라. 허기진 존재는 이제 필요하지 않다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "변화의 시작을 알린다.",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "여전히 살아있음을 느낀다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0136",
+      "voice": "오르마즈",
+      "stage": 5,
+      "situation": "어둠 속에서의 허기",
+      "whisper": "너의 정체성을 잃으면 그 무엇도 채워지지 않을 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "허기를 통해 존재를 증명한다.",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신을 되찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0137",
+      "voice": "카르나스",
+      "stage": "1단계",
+      "situation": "첫 전투에서 적을 베고 피가 손에 묻었을 때",
+      "whisper": "그 피, 따뜻하지? 나도 한때는 그런 온기를 쫓았지. 네 손에 쥔 검이 곧 심장의 일부라는 걸 잊지 마오.",
+      "accept": {
+        "label": "따른다",
+        "effect": "다음 공격 피해 +15%, 심장이 조금 더 뛴다",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 정신력 회복",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0138",
+      "voice": "카르나스",
+      "stage": "1단계",
+      "situation": "야영지 모닥불가에서 빵을 나눠 먹을 때",
+      "whisper": "작은 온기란 참으로 오래된 그리움이지. 나도 한때는 이런 불가를 지키고 싶었소. 하지만 심장은 결국 모든 것을 삼키고 말았지.",
+      "accept": {
+        "label": "따른다",
+        "effect": "야영지 동료 사기 +3, 하지만 심장이 더 깊이 뿌리내린다",
+        "corruption": 1,
+        "dmgBonus": 0.05,
+        "morale": 3
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 마음의 평화를 되찾는다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0139",
+      "voice": "카르나스",
+      "stage": "1단계",
+      "situation": "적의 시체 앞에서 승리의 순간을 느낄 때",
+      "whisper": "정복의 쾌감을 아오? 나도 그랬소. 하지만 그 끝에는 항상 텅 빈 왕좌만이 기다리고 있었지.",
+      "accept": {
+        "label": "따른다",
+        "effect": "다음 턴 행동력 +1, 하지만 자만심이 스며든다",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -3
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 겸손을 되찾는다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0140",
+      "voice": "카르나스",
+      "stage": "1단계",
+      "situation": "동료가 부상당했을 때",
+      "whisper": "동료를 걱정하는가? 나도 한때는 그랬소. 하지만 심장을 얻은 후에는 모든 인간이 하찮게 느껴지더군.",
+      "accept": {
+        "label": "따른다",
+        "effect": "동료의 부상이 심장의 힘으로 낫는다. 하지만 심장이 더 강해진다",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 인간성을 지킨다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0141",
+      "voice": "카르나스",
+      "stage": "1단계",
+      "situation": "밤에 잠을 청할 때",
+      "whisper": "잠들지 못하는군. 나도 그랬소. 심장의 속삭임 때문인가? 아니면 후회 때문인가?",
+      "accept": {
+        "label": "따른다",
+        "effect": "잠들지 못하지만 다음 날 전투에서 피해 +10%",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 편안한 잠을 얻는다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0142",
+      "voice": "카르나스",
+      "stage": "1단계",
+      "situation": "적의 지휘관을 쓰러뜨렸을 때",
+      "whisper": "적의 목을 벤 순간, 네 안의 무언가가 깨어나는 것을 느꼈을 것이오. 그것이 바로 심장의 진정한 힘이지.",
+      "accept": {
+        "label": "따른다",
+        "effect": "부하들의 사기 +5, 하지만 심장이 더 탐욕스러워진다",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": 5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 자제력을 유지한다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0143",
+      "voice": "메네스",
+      "stage": "1단계",
+      "situation": "보상을 받을 때",
+      "whisper": "이 정도로 만족하는가? 너는 더 위대해질 수 있다. 심장을 받아들이면 세상이 너를 두려워하게 될 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "금화 +50, 하지만 교만함이 스며든다 (사기 -5)",
+        "corruption": 1,
+        "dmgBonus": 0.05,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 만족을 안다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0144",
+      "voice": "타라크",
+      "stage": "1단계",
+      "situation": "동료가 실수했을 때",
+      "whisper": "그 녀석을 베어라. 분노를 표출해야 한다. 너의 힘을 보여주어라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "동료 처형, 부하 사기 -20, 하지만 공격력 +20% (폭주)",
+        "corruption": 1,
+        "dmgBonus": 0.2,
+        "morale": -20
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 동료를 용서한다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0145",
+      "voice": "아이하",
+      "stage": "1단계",
+      "situation": "전투에서 패배했을 때",
+      "whisper": "모든 것이 끝났다. 이제 아무것도 의미 없어. 그냥 포기해.",
+      "accept": {
+        "label": "따른다",
+        "effect": "다음 전투에서 행동력 -1, 사기 -10",
+        "corruption": 1,
+        "dmgBonus": 0,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 재기를 다짐한다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0146",
+      "voice": "오르마즈",
+      "stage": "1단계",
+      "situation": "식량이 부족할 때",
+      "whisper": "배고픈가? 나를 받아들이면 끝없는 힘을 얻을 수 있다. 굶주림은 더 이상 문제가 되지 않을 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "식량 문제 해결, 하지만 심장이 굶주림을 대신한다 (체력 -10%)",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 절제를 배운다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0147",
+      "voice": "카르나스",
+      "stage": "2단계",
+      "situation": "적의 시체에서 심장이 뛰는 소리를 들을 때",
+      "whisper": "들리오? 저 심장 소리가. 나는 저 소리를 400년 동안 들었소. 이제 네 차례요.",
+      "accept": {
+        "label": "따른다",
+        "effect": "심장의 힘에 더 깊이 연결된다. 최대 체력 +10, 하지만 타락이 깊어진다",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 정신을 차린다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0148",
+      "voice": "카르나스",
+      "stage": "2단계",
+      "situation": "거울호 근처에서",
+      "whisper": "거울호의 물은 모든 것을 비추지. 너의 미래도, 너의 후회도. 나는 그 물에 비친 내 모습을 보며 400년을 보냈소.",
+      "accept": {
+        "label": "따른다",
+        "effect": "거울호의 힘을 얻는다. 마법 저항 +15%, 하지만 심장이 더 강해진다",
+        "corruption": 2,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 물러난다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0149",
+      "voice": "메네스",
+      "stage": "2단계",
+      "situation": "왕좌를 보았을 때",
+      "whisper": "저 왕좌가 보이나? 너를 기다리고 있다. 앉아라. 그러면 모든 것이 네 것이 될 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "왕좌에 앉아 권력을 얻는다. 모든 능력치 +1, 하지만 심장이 왕좌를 차지한다",
+        "corruption": 2,
+        "dmgBonus": 0.15,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 유혹을 물리친다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0150",
+      "voice": "타라크",
+      "stage": "2단계",
+      "situation": "동료가 배신했을 때",
+      "whisper": "배신자다! 죽여라! 분노를 불태워라!",
+      "accept": {
+        "label": "따른다",
+        "effect": "배신자를 죽이고 분노를 얻는다. 공격력 +25%, 하지만 동료 사기 -30",
+        "corruption": 2,
+        "dmgBonus": 0.25,
+        "morale": -30
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 이성을 유지한다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0151",
+      "voice": "카르나스",
+      "stage": "2단계",
+      "situation": "심장이 더 강하게 뛰기 시작할 때",
+      "whisper": "느껴지오? 심장이 점점 더 강해지고 있소. 이제 돌이킬 수 없을지도 모르지. 하지만 후회하지 마오. 나처럼.",
+      "accept": {
+        "label": "따른다",
+        "effect": "심장의 각성: 모든 피해 +30%, 하지만 매 턴 체력 -3 (심장이 갉아먹는다)",
+        "corruption": 2,
+        "dmgBonus": 0.3,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "사기 +5, 심장을 억제한다",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0152",
+      "voice": "카르나스",
+      "stage": "3단계",
+      "situation": "과거의 괴로움이 다시 떠오른다.",
+      "whisper": "너의 선택이 곧 나의 복수다. 잊지 말라, 고통은 끝나지 않았다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "힘의 환영을 느낀다.",
+        "corruption": 1,
+        "dmgBonus": 0.15,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "과거를 다시 덮어 버린다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0153",
+      "voice": "카르나스",
+      "stage": "4단계",
+      "situation": "고통의 그림자가 드리운다.",
+      "whisper": "그들의 죽음이 너를 더 강하게 만든다. 이제 그들을 기억하라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "사념이 날카로워진다.",
+        "corruption": 2,
+        "dmgBonus": 0.2,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "상처를 감추며 전진한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0154",
+      "voice": "카르나스",
+      "stage": "5단계",
+      "situation": "결정의 순간이 다가온다.",
+      "whisper": "네가 감추고 싶었던 진실이 드러난다. 나를 받아들여라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "자신의 어두운 면과 마주한다.",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "진실을 피하여 내일을 살아간다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0155",
+      "voice": "카르나스",
+      "stage": "3단계",
+      "situation": "과거의 약속이 속삭인다.",
+      "whisper": "너의 의무는 끝나지 않았다. 나를 기억하라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "재생의 힘을 얻는다.",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "옛 약속을 잊는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0156",
+      "voice": "카르나스",
+      "stage": "4단계",
+      "situation": "망령의 목소리가 귓가를 스친다.",
+      "whisper": "너는 혼자가 아니다. 나와 함께 그리움 속에서 싸워라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "동료의 힘을 느낀다.",
+        "corruption": 2,
+        "dmgBonus": 0.15,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신의 길을 간다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0157",
+      "voice": "카르나스",
+      "stage": "5단계",
+      "situation": "불안이 마음을 지배한다.",
+      "whisper": "내가 너의 속박이 되어주겠다. 고통을 잊게 해주마.",
+      "accept": {
+        "label": "따른다",
+        "effect": "심연의 힘을 느낀다.",
+        "corruption": 3,
+        "dmgBonus": 0.3,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "불안을 가슴 깊이 가둔다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0158",
+      "voice": "카르나스",
+      "stage": "3단계",
+      "situation": "어둠의 속삭임이 끊이지 않는다.",
+      "whisper": "이제 모든 것이 너의 손에 달렸다. 나를 받아들이면 그 힘을 줄 것이다.",
+      "accept": {
+        "label": "따른다",
+        "effect": "힘의 부활을 느낀다.",
+        "corruption": 1,
+        "dmgBonus": 0.12,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자유를 되찾는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0159",
+      "voice": "카르나스",
+      "stage": "4단계",
+      "situation": "결정적인 선택의 순간.",
+      "whisper": "너의 선택이 나를 다시 호출할 것이다. 두려워하지 마라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "신성한 능력을 각성한다.",
+        "corruption": 2,
+        "dmgBonus": 0.18,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "신성한 힘을 거부한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0160",
+      "voice": "카르나스",
+      "stage": "5단계",
+      "situation": "고통스러운 기억들이 떠오른다.",
+      "whisper": "기억은 너를 강하게 만들 것이다. 수용하라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "내부의 힘을 끌어낸다.",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "과거를 비워낸다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0161",
+      "voice": "카르나스",
+      "stage": "3단계",
+      "situation": "망령의 조언이 맴돈다.",
+      "whisper": "너의 진정한 힘을 찾아라. 나를 믿어라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "진정한 능력을 발견한다.",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자신의 내면을 지킨다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0162",
+      "voice": "카르나스",
+      "stage": "4단계",
+      "situation": "어둠이 깊어간다.",
+      "whisper": "너의 두려움은 너를 약하게 만든다. 나를 받아들이라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "어둠의 힘이 스며든다.",
+        "corruption": 2,
+        "dmgBonus": 0.15,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "두려움을 뛰어넘는다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0163",
+      "voice": "카르나스",
+      "stage": "5단계",
+      "situation": "과거의 상처가 꿈틀거린다.",
+      "whisper": "상처는 너의 힘이 될 것이다. 나를 따라라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "상처를 힘으로 바꾼다.",
+        "corruption": 3,
+        "dmgBonus": 0.2,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "상처를 덮어 숨긴다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    },
+    {
+      "id": "whi_0164",
+      "voice": "카르나스",
+      "stage": "3단계",
+      "situation": "자아의 갈림길에 서 있다.",
+      "whisper": "너의 내면에 있는 괴물을 해방하라. 나와 함께하라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "내면의 괴물이 깨어난다.",
+        "corruption": 1,
+        "dmgBonus": 0.1,
+        "morale": -5
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "자아를 지킨다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 5
+      }
+    },
+    {
+      "id": "whi_0165",
+      "voice": "카르나스",
+      "stage": "4단계",
+      "situation": "기억의 조각들이 모인다.",
+      "whisper": "내가 너를 이끌 것이다. 진실을 드러내라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "과거의 힘을 끌어낸다.",
+        "corruption": 2,
+        "dmgBonus": 0.18,
+        "morale": -10
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "과거를 부정한다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 10
+      }
+    },
+    {
+      "id": "whi_0166",
+      "voice": "카르나스",
+      "stage": "5단계",
+      "situation": "파멸의 그림자가 다가온다.",
+      "whisper": "너의 선택이 나를 다시 이곳으로 불러온다. 이제 선택하라.",
+      "accept": {
+        "label": "따른다",
+        "effect": "결정적인 변화를 맞이한다.",
+        "corruption": 3,
+        "dmgBonus": 0.25,
+        "morale": -15
+      },
+      "reject": {
+        "label": "떨쳐 낸다",
+        "effect": "전쟁의 혼란에 휘말린다.",
+        "corruption": 0,
+        "dmgBonus": 0,
+        "morale": 15
+      }
+    }
+  ]
+}

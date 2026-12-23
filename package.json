@@ -1,0 +1,29 @@
+{
+  "name": "game-proto",
+  "private": true,
+  "description": "다크 판타지 전술 로그라이크 전투 프로토타입",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
+    "gen:dry": "node tools/generate-content.mjs --all --dry-run",
+    "gen:all": "node tools/generate-content.mjs --all --provider both",
+    "gen:events": "node tools/generate-content.mjs --type camp-events --count 20 --provider both",
+    "gen:whispers": "node tools/generate-content.mjs --type whispers --count 16 --provider both",
+    "gen:bios": "node tools/generate-content.mjs --type characters --count 18 --provider both"
+  },
+  "dependencies": {
+    "d3-delaunay": "^6.0.6",
+    "lucide-react": "^1.87.0",
+    "pixi.js": "^8.23.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
+  }
+}
