@@ -2000,15 +2000,21 @@
       }
       g.scale(faceDir, 1);
 
-      // Ponytail / Flowing Auburn Hair Back
-      const hairSwing = Math.sin(t * 6.5) * 5;
-      g.fillStyle = "#6d2e1b";
+      // Flowing Silver-Platinum Hair Back & Signature Navy-Blue Side Ribbon
+      const hairSwing = Math.sin(t * 6.5) * 4;
+      g.fillStyle = "#b8b3a6";
       g.beginPath();
       g.ellipse(-12, -16 + hairSwing * 0.25, 11, 16, 0.35 + hairSwing * 0.03, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = "#8a3c23";
+      g.fillStyle = "#e2dfd5";
       g.beginPath();
       g.arc(0, -24, 18, 0, Math.PI * 2);
+      g.fill();
+      // Signature Navy-Blue Ribbon
+      g.fillStyle = "#1e3a8a";
+      g.beginPath();
+      g.moveTo(-14, -22); g.lineTo(-22, -26); g.lineTo(-20, -18); g.closePath();
+      g.moveTo(-14, -22); g.lineTo(-22, -14); g.lineTo(-15, -13); g.closePath();
       g.fill();
 
       // Outfit Body (Changes by Activity!)
@@ -2040,21 +2046,22 @@
       // Head / Face
       g.fillStyle = "#fde4cf";
       g.beginPath(); g.arc(0, -22, 15.5, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "#5c2c1d"; g.lineWidth = 1.5; g.stroke();
+      g.strokeStyle = "#786c5e"; g.lineWidth = 1.4; g.stroke();
 
-      // Front Bangs
-      g.fillStyle = "#8a3c23";
+      // Front Silver-Platinum Bangs
+      g.fillStyle = "#e6e3d8";
       g.beginPath();
       g.arc(0, -26, 16, Math.PI * 1.05, Math.PI * -0.05);
       g.lineTo(14, -22); g.lineTo(6, -27); g.lineTo(0, -21); g.lineTo(-7, -27); g.lineTo(-14, -22);
       g.closePath(); g.fill();
+      g.strokeStyle = "#a8a296"; g.lineWidth = 1; g.stroke();
 
       // Activity Headgear (Straw Hat for Beach / Mage Hat for Magic / Tiara for Grace)
       if (mode === "beach") {
         g.fillStyle = "#facc15";
         g.beginPath(); g.ellipse(0, -34, 22, 6, 0, 0, Math.PI * 2); g.fill();
         g.beginPath(); g.arc(0, -35, 12, Math.PI, 0); g.fill();
-        g.strokeStyle = "#2563eb"; g.lineWidth = 3; g.beginPath(); g.moveTo(-11, -35); g.lineTo(11, -35); g.stroke();
+        g.strokeStyle = "#1e3a8a"; g.lineWidth = 3; g.beginPath(); g.moveTo(-11, -35); g.lineTo(11, -35); g.stroke();
       } else if (mode === "magic") {
         g.fillStyle = "#1e1b4b";
         g.beginPath(); g.ellipse(0, -34, 20, 5, 0, 0, Math.PI * 2); g.fill();
@@ -2070,7 +2077,7 @@
       g.beginPath(); g.ellipse(-8, -17, 3.2, 1.8, 0, 0, Math.PI * 2); g.fill();
       g.beginPath(); g.ellipse(8, -17, 3.2, 1.8, 0, 0, Math.PI * 2); g.fill();
 
-      // Expressive Emerald Eyes (Blink / Star Eyes / Dizzy X / Angry)
+      // Expressive Golden-Amber Eyes (Blink / Star Eyes / Dizzy X / Angry)
       if (isFail) {
         g.strokeStyle = "#3b1d12"; g.lineWidth = 2;
         g.beginPath(); g.moveTo(-8, -24); g.lineTo(-4, -20); g.moveTo(-4, -24); g.lineTo(-8, -20); g.stroke();
@@ -2085,9 +2092,11 @@
         g.fillStyle = "#ffffff";
         g.beginPath(); g.arc(-5, -23, 1.3, 0, Math.PI * 2); g.arc(7, -23, 1.3, 0, Math.PI * 2); g.fill();
       } else {
-        g.fillStyle = "#10b981";
+        g.fillStyle = "#d97706";
         g.beginPath(); g.ellipse(-6, -22, 2.7, 3.6, 0, 0, Math.PI * 2); g.fill();
         g.beginPath(); g.ellipse(6, -22, 2.7, 3.6, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fde047";
+        g.beginPath(); g.arc(-6, -20.5, 1.2, 0, Math.PI * 2); g.arc(6, -20.5, 1.2, 0, Math.PI * 2); g.fill();
         g.fillStyle = "#ffffff";
         g.beginPath(); g.arc(-5, -23.5, 1.2, 0, Math.PI * 2); g.arc(7, -23.5, 1.2, 0, Math.PI * 2); g.fill();
       }
