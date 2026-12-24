@@ -7,7 +7,7 @@ import { loadGame, saveGame, clearGame, loadMeta, saveMeta } from "./storage.js"
 import { sound } from "./sound.js";
 
 const ICONS = { sword: Sword, study: BookOpen, magic: Sparkles, manners: Crown, music: Music, healer: HeartPulse, inn: CookingPot, farm: Wheat, courier: Package, nap: BedDouble, play: Users, outing: Trees };
-const SLOT_NAMES = ["초순", "중순", "하순"];
+const SLOT_NAMES = ["첫째 주", "둘째 주", "셋째 주", "넷째 주"];
 const SEASON_KEY = { 봄: "spring", 여름: "summer", 가을: "autumn", 겨울: "winter" };
 const GOALS = [
   { until: 3, month: "7월", text: "여름 호수의 내기. 체력과 용기가 있으면 유리해요." },
@@ -148,7 +148,7 @@ function Plan({ s, act }) {
       </section>
       <footer className="go">
         <p>달이 끝나면 <b className={f.gold < 0 ? "bad" : ""}>{f.gold}G</b>, 피로 <b className={f.fatigue >= 65 ? "bad" : ""}>{f.fatigue}</b>{f.risk && <span className="bad">쓰러질 수 있어요</span>}</p>
-        <button className="primary" disabled={!ready} onClick={() => act(L.beginMonth(s), "page")}>{ready ? "한 달을 시작한다" : "세 칸을 채워 주세요"}</button>
+        <button className="primary" disabled={!ready} onClick={() => act(L.beginMonth(s), "page")}>{ready ? "한 달을 시작한다" : "네 주를 채워 주세요"}</button>
       </footer>
     </main>
   );
@@ -160,7 +160,31 @@ function Stage({ img, children, tone = "" }) {
   return <main className={`stage ${tone}`}><img className="art" src={art(img)} alt="" /><div className="sheet" key={img}>{children}</div></main>;
 }
 
-function SlotView({ s, onNext }) {
+// 한 주를 보낸 뒤 남은 주의 일정을 바꾸는 곳
+function Rest({ s, act }) {
+  const [edit, setEdit] = useState(null);
+  const left = L.weeksLeft(s);
+  if (!left.length) return null;
+  return (
+    <div className="rest">
+      <p>남은 일정을 눌러 바꿀 수 있어요</p>
+      <div className="weeks">
+        {left.map((i) => <button key={i} aria-expanded={edit === i} onClick={() => setEdit(edit === i ? null : i)}><span>{SLOT_NAMES[i]}</span><b>{ACTIVITIES[s.plan[i]].name}</b></button>)}
+      </div>
+      {edit !== null && (
+        <div className="swap" role="group" aria-label={`${SLOT_NAMES[edit]} 일정 고르기`}>
+          {Object.entries(ACTIVITIES).filter(([id]) => L.canPick(s, id)).map(([id, a]) => (
+            <button key={id} aria-pressed={s.plan[edit] === id} disabled={!L.canAfford(s, edit, id)} onClick={() => { act(L.replan(s, edit, id), "tap"); setEdit(null); }}>
+              <b>{a.name}</b><span>{a.gold ? `${signed(a.gold)}G` : "무료"}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SlotView({ s, act, onNext }) {
   const v = s.view, a = ACTIVITIES[v.id];
   return (
     <Stage img={v.img}>
@@ -170,6 +194,7 @@ function SlotView({ s, onNext }) {
       <p className={`grade ${v.grade}`}>{GRADES[v.grade]}</p>
       <Effects fx={v.fx} />
       {v.levelUp > 0 && <p className="level">{a.name} 솜씨가 “{L.MASTERY_NAMES[v.levelUp]}”이 되었다. 앞으로 더 잘 해낸다.</p>}
+      <Rest s={s} act={act} />
       <button className="primary" onClick={onNext} autoFocus>다음</button>
     </Stage>
   );
@@ -310,6 +335,7 @@ function Tips({ onClose }) {
         <ul>
           <li><Coins size={20} aria-hidden="true" />당신이 일하면 돈이 생기지만, 아이는 혼자 기다려요.</li>
           <li><Moon size={20} aria-hidden="true" />피로가 쌓이면 실패가 늘고, 85를 넘으면 앓아누워요.</li>
+          <li><RotateCcw size={20} aria-hidden="true" />한 주가 끝날 때마다 남은 주의 일정을 바꿀 수 있어요.</li>
           <li><Heart size={20} aria-hidden="true" />아이는 당신의 선택을 기억해요. 마음은 미리 숫자로 알 수 없어요.</li>
         </ul>
         <button className="primary" onClick={onClose} autoFocus>알겠어요</button>
@@ -376,7 +402,7 @@ export default function App() {
       <TopBar s={game} muted={meta.muted} onMute={mute} onHome={home} />
       <Child s={game} />
       {game.phase === "plan" ? <Plan key={game.month} s={game} act={act} />
-        : v.type === "slot" ? <SlotView key={viewKey} s={game} onNext={forward} />
+        : v.type === "slot" ? <SlotView key={`${game.month}-${v.i}`} s={game} act={act} onNext={forward} />
           : v.type === "scene" ? <SceneView key={viewKey} s={game} act={act} onNext={forward} />
             : <Summary key={viewKey} s={game} onNext={forward} />}
       {tips && <Tips onClose={() => setTips(false)} />}

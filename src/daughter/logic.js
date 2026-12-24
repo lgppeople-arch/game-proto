@@ -1,10 +1,11 @@
 // 게임 규칙. 화면과 분리된 순수 함수라서 테스트와 균형 측정에 그대로 쓴다.
-import { ACTIVITIES, STANCES, STATS, LIVING_COST, MONTHS } from "./data/activities.js";
+import { ACTIVITIES, STANCES, STATS, LIVING_COST, MONTHS, WEEKS } from "./data/activities.js";
 import { STORY, FINALE, POOL, MINI, TALKS, ENDINGS } from "./data/scenes.js";
 
 export const SAVE_VERSION = 1;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DOG_COST = 8;
+const emptyPlan = () => Array(WEEKS).fill(null);
 
 // ---- 난수: 상태 안에 씨앗을 저장해 이어하기 후에도 결과가 같다
 function rand(s) {
@@ -32,14 +33,14 @@ export function newGame({ name, parent = "아빠", seed = Date.now() | 0, seenBe
     gold: 280, fatigue: 20, bond: 38, bold: 0, kind: 0,
     stats: { body: 12, courage: 10, mind: 12, magic: 8, heart: 14, grace: 8 },
     flags: {}, memories: [], seen: [], seenBefore, counts: {},
-    plan: [null, null, null], stance: "half", lastPlan: null,
+    plan: emptyPlan(), stance: "half", lastPlan: null,
     phase: "plan", queue: [], view: null, monthLog: [], history: [],
     sickCount: 0, forcedWork: false, ending: null,
   };
 }
 
 // ---- 일정
-export const masteryOf = (s, id) => { const n = s.counts[id] || 0; return n >= 8 ? 2 : n >= 4 ? 1 : 0; };
+export const masteryOf = (s, id) => { const n = s.counts[id] || 0; return n >= 11 ? 2 : n >= 5 ? 1 : 0; };
 export const MASTERY_NAMES = ["서툼", "익숙함", "능숙함"];
 
 const AFFINITY = {
@@ -55,13 +56,17 @@ export function activityChance(s, id, stance = s.stance, fatigue = s.fatigue) {
   return Math.round(clamp(84 - Math.max(0, fatigue - 30) * 0.9 + STANCES[stance].chance + masteryOf(s, id) * 5 + nature, 15, 97));
 }
 
-const repeatFactor = (plan, i) => [1, 0.8, 0.55][plan.slice(0, i).filter((x) => x === plan[i]).length];
+const repeatFactor = (plan, i) => [1, 0.85, 0.65, 0.45][plan.slice(0, i).filter((x) => x === plan[i]).length];
 
 export const canPick = (s, id, stance = s.stance) => ACTIVITIES[id].needs !== "together" || stance === "together";
+// 이미 지나간 주인지 (한 달이 진행 중일 때만 있다)
+const isDone = (s, slot) => s.phase === "run" && !s.queue.some((q) => q.t === "slot" && q.i === slot);
+export const weeksLeft = (s) => s.plan.map((_, i) => i).filter((i) => !isDone(s, i));
+
 // 수업료와 나들이 비용은 그때 가진 돈으로만 낼 수 있다
 export function canAfford(s, slot, id) {
   let gold = s.gold;
-  s.plan.slice(0, slot).forEach((p) => { if (p) gold += ACTIVITIES[p].gold; });
+  s.plan.forEach((p, i) => { if (p && i < slot && !isDone(s, i)) gold += ACTIVITIES[p].gold; });
   return ACTIVITIES[id].gold >= 0 || gold + ACTIVITIES[id].gold >= 0;
 }
 export const planReady = (s) => s.plan.every((p, i) => p && canPick(s, p, activeStance(s)) && canAfford(s, i, p));
@@ -131,7 +136,7 @@ export function checkChance(s, check) {
   return Math.round(clamp(55 + (power - check.dc) * 2 - tired, 8, 95));
 }
 
-// ---- 한 달의 흐름: 일정 3칸 → (작은 일) → 이달의 사건 → 저녁 대화 → 결산
+// ---- 한 달의 흐름: 네 주의 일정 → (작은 일) → 이달의 사건 → 저녁 대화 → 결산
 export function beginMonth(state) {
   if (state.phase !== "plan" || !planReady(state)) return state;
   const s = structuredClone(state);
@@ -139,7 +144,7 @@ export function beginMonth(state) {
   s.phase = "run";
   s.before = { gold: s.gold, stats: { ...s.stats }, bond: s.bond, fatigue: s.fatigue };
   s.monthLog = [];
-  s.queue = [{ t: "slot", i: 0 }, { t: "slot", i: 1 }, { t: "slot", i: 2 }];
+  s.queue = s.plan.map((_, i) => ({ t: "slot", i }));
   // 작은 일은 정해진 달(큰 이야기)에는 절반만 일어난다
   if (rand(s) < (STORY[s.month] ? 0.45 : 0.75)) {
     const open = s.plan.map((id, i) => ({ i, m: MINI.find((m) => m.act === id && !s.seen.includes(m.id)) })).filter((x) => x.m);
@@ -152,11 +157,23 @@ export function beginMonth(state) {
   return step(s);
 }
 
+// 한 주가 끝난 뒤, 아직 오지 않은 주의 일정을 바꾼다
+export function replan(state, slot, id) {
+  if (state.phase !== "run" || state.view?.type !== "slot" || isDone(state, slot)) return state;
+  if (!canPick(state, id) || !canAfford(state, slot, id)) return state;
+  const s = structuredClone(state);
+  s.plan[slot] = id;
+  // 바뀐 일정에 딸린 작은 일은 일어나지 않는다
+  const at = s.queue.findIndex((q) => q.t === "slot" && q.i === slot) + 1;
+  if (s.queue[at]?.t === "scene" && sceneById(s.queue[at].id).act !== id) s.queue.splice(at, 1);
+  return s;
+}
+
 function runSlot(s, i) {
   const id = s.plan[i], a = ACTIVITIES[id];
   if (s.fatigue >= 85) {
     s.sickCount++;
-    const fx = apply(s, { fatigue: -34, gold: -20, bond: s.stance === "together" ? 3 : -2 });
+    const fx = apply(s, { fatigue: -30, gold: -15, bond: s.stance === "together" ? 3 : -2 });
     s.monthLog.push({ id, grade: "sick" });
     return { type: "slot", i, id, grade: "sick", fx, img: "pm-room-bg" };
   }
@@ -166,7 +183,7 @@ function runSlot(s, i) {
   const mult = { great: 1.5, good: 1, rest: 1, bad: 0.4 }[grade] * repeatFactor(s.plan, i);
   const fx = { ...Object.fromEntries(Object.entries(a.gain).map(([k, v]) => [k, v * mult])) };
   fx.gold = a.gold > 0 ? Math.round(a.gold * (grade === "bad" ? 0.5 : grade === "great" ? 1.3 : 1)) : a.gold;
-  fx.fatigue = a.fatigue > 0 ? a.fatigue + (grade === "bad" ? 4 : 0) : a.fatigue * repeatFactor(s.plan, i);
+  fx.fatigue = a.fatigue > 0 ? a.fatigue + (grade === "bad" ? 3 : 0) : a.fatigue * repeatFactor(s.plan, i);
   if (a.bond) fx.bond = a.bond * repeatFactor(s.plan, i);
   const before = masteryOf(s, id);
   s.counts[id] = (s.counts[id] || 0) + 1;
@@ -295,7 +312,7 @@ export function next(state) {
   s.month++;
   s.phase = "plan";
   s.lastPlan = s.plan;
-  s.plan = [null, null, null];
+  s.plan = emptyPlan();
   if (s.forcedWork) s.stance = "work";
   return s;
 }
@@ -306,8 +323,8 @@ export function judge(s) {
   const spread = Math.max(...values) - Math.min(...values);
   let id = topStat(s);
   if (spread < 20) id = "balanced";
-  if ((s.counts.healer || 0) >= 7 && s.kind >= 1) id = "healer";
-  if (s.sickCount >= 4) id = "frail";
+  if ((s.counts.healer || 0) >= 9 && s.kind >= 1) id = "healer";
+  if (s.sickCount >= 5) id = "frail";
   if (s.bond < 25) id = "closed";
   const lines = [];
   lines.push(s.bond >= 75 ? "둘 사이에는 이제 설명이 필요 없는 침묵이 있다." : s.bond >= 50 ? "아이는 저녁이면 당신 옆자리에 앉는다. 묻지 않아도 하루 이야기를 한다." : s.bond >= 25 ? "아직 서로에게 조심스럽다. 그래도 같은 식탁에 앉는다." : "같은 집에 살지만, 식탁은 넓고 조용하다.");
@@ -329,6 +346,8 @@ export function restore(raw) {
     const s = typeof raw === "string" ? JSON.parse(raw) : raw;
     if (!s || s.v !== SAVE_VERSION || !s.stats || !(s.month in MONTHS)) return null;
     if (s.view?.type === "scene" && !sceneById(s.view.id)) return null;
+    // 한 달이 세 칸이던 예전 저장도 이어서 할 수 있게 빈 주를 채운다
+    if (s.phase === "plan") while (s.plan.length < WEEKS) s.plan.push(null);
     return { ...newGame({ name: "리아", seed: 1 }), ...s };
   } catch { return null; }
 }

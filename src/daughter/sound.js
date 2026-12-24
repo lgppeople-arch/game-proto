@@ -32,14 +32,6 @@ function note(n, at, { dur = 1.2, vol = 0.2, type = "triangle", bus = master } =
   o.start(at); o.stop(at + dur + 0.05);
 }
 
-function rustle(at, dur, freq, vol) {
-  const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / d.length);
-  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-  src.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; g.gain.value = vol;
-  src.connect(f); f.connect(g); g.connect(master); src.start(at);
-}
-
 // 계절마다 다른 화음과 빠르기
 const SONGS = {
   봄: { step: 0.36, chords: [[60, 64, 67, 72], [57, 60, 64, 69], [65, 69, 72, 77], [55, 59, 62, 67]] },
@@ -65,7 +57,8 @@ function schedule() {
 
 const EFFECTS = {
   tap: (t) => note(84, t, { dur: 0.09, vol: 0.09 }),
-  page: (t) => rustle(t, 0.28, 2600, 0.35),
+  // 잡음을 쓰면 귀에 거슬려서, 낮은 하프 두 음으로 넘어가는 느낌만 낸다
+  page: (t) => { note(60, t, { dur: 0.45, vol: 0.08, type: "sine" }); note(67, t + 0.07, { dur: 0.6, vol: 0.07, type: "sine" }); },
   coin: (t) => { note(88, t, { dur: 0.16, vol: 0.12 }); note(93, t + 0.07, { dur: 0.3, vol: 0.12 }); },
   good: (t) => [72, 76, 79].forEach((n, i) => note(n, t + i * 0.08, { dur: 0.6, vol: 0.14 })),
   great: (t) => [72, 76, 79, 84, 88].forEach((n, i) => note(n, t + i * 0.08, { dur: 0.9, vol: 0.15 })),
