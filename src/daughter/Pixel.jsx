@@ -122,22 +122,13 @@ export function Pixel({ name, className = "", x = 0.5, y = 0.35, live = false })
   return <div className={`pixel ${className}`} ref={ref}>{frame}</div>;
 }
 
-// 아이의 모습. spanW x spanH 도트가 상자에 들어오도록 크기를 고른다.
+// 아이의 모습. 눈은 언제나 뜨고 있다. spanW x spanH 도트가 상자에 들어오도록 크기를 고른다.
 // outfit과 wear는 같은 크기의 투명 그림을 위에 겹친다 (tools/outfits.py).
 export function Girl({ mood = "calm", night = false, outfit = "play", wear = null, alt = "", x = 0.5, spanW = GIRL[0], spanH = 300 }) {
   const [ref, b] = useBox();
-  const [blink, setBlink] = useState(false);
-  useEffect(() => {
-    if (mood === "shut" || still()) return;
-    let t;
-    const loop = (shut) => { setBlink(shut); t = setTimeout(() => loop(!shut), shut ? 130 : 2600 + Math.random() * 3000); };
-    t = setTimeout(() => loop(true), 1800);
-    return () => { clearTimeout(t); setBlink(false); };
-  }, [mood]);
   const time = night ? "night" : "day";
   const src = (m) => `./pixel/girl-${time}-${m}.png`;
   const worn = [outfit && outfit !== "play" && `outfit-${outfit}`, wear && `wear-${wear}`].filter(Boolean);
-  const shut = mood === "smile" ? "blink" : "shut";
   let body = null;
   if (b && b.w) {
     const s = Math.min(b.w / spanW, b.h / spanH), w = GIRL[0] * s, h = GIRL[1] * s;
@@ -145,7 +136,6 @@ export function Girl({ mood = "calm", night = false, outfit = "play", wear = nul
     body = (
       <>
         <Art src={src(mood)} size={GIRL} zoom={s * b.d} alt={alt} style={style} />
-        {mood !== "shut" && <Art src={src(shut)} size={GIRL} zoom={s * b.d} style={{ ...style, opacity: blink ? 1 : 0 }} />}
         {worn.map((f) => <Art key={f} src={`./pixel/${f}-${time}.png`} size={GIRL} zoom={s * b.d} style={style} />)}
       </>
     );
