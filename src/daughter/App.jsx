@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Sword, BookOpen, Sparkles, Crown, Music, HeartPulse, CookingPot, Wheat, Package, BedDouble, Users, Trees, Coins, Volume2, VolumeX, Home, Heart, Moon, Check, X, RotateCcw } from "lucide-react";
+import { Pixel, Girl, Icon } from "./Pixel.jsx";
 import { ACTIVITIES, GROUPS, STANCES, STATS, MONTHS, SEASONS } from "./data/activities.js";
 import { ENDINGS } from "./data/scenes.js";
 import * as L from "./logic.js";
 import { loadGame, saveGame, clearGame, loadMeta, saveMeta } from "./storage.js";
 import { sound } from "./sound.js";
 
-const ICONS = { sword: Sword, study: BookOpen, magic: Sparkles, manners: Crown, music: Music, healer: HeartPulse, inn: CookingPot, farm: Wheat, courier: Package, nap: BedDouble, play: Users, outing: Trees };
 const SLOT_NAMES = ["첫째 주", "둘째 주", "셋째 주", "넷째 주"];
 const SEASON_KEY = { 봄: "spring", 여름: "summer", 가을: "autumn", 겨울: "winter" };
 const GOALS = [
@@ -15,7 +14,6 @@ const GOALS = [
   { until: 9, month: "1월", text: "겨울은 길어요. 주특기를 받쳐 줄 두 번째 능력도 필요해요." },
   { until: 11, month: "3월", text: "열한 번째 생일. 한 해 동안의 선택이 돌아와요." },
 ];
-const art = (name) => `./ui/${name}.jpg`;
 const signed = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
 
 const FX_NAMES = { gold: "돈", fatigue: "피로", bond: "신뢰", ...Object.fromEntries(Object.entries(STATS).map(([k, v]) => [k, v.name])) };
@@ -31,17 +29,20 @@ function Effects({ fx }) {
   return <ul className="fx">{fx.map((e) => <li key={e[0]} className={isGood(e) === null ? "" : isGood(e) ? "up" : "down"}>{fxText(e)}</li>)}</ul>;
 }
 
-function Meter({ label, value, tone }) {
+function Meter({ label, value, tone = "" }) {
   const v = Math.round(value);
   return (
-    <div className={`meter ${tone || ""}`}>
+    <div className={`meter ${tone}`}>
       <span>{label}</span>
-      <div className="track" role="meter" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${v}%` }} /></div>
+      <div className="track" role="meter" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}>
+        {Array.from({ length: 20 }, (_, i) => <i key={i} className={i < Math.round(v / 5) ? "on" : ""} />)}
+      </div>
       <b>{v}</b>
     </div>
   );
 }
 
+const feeling = (s) => (s.fatigue >= 65 ? "tired" : s.bond >= 50 ? "smile" : s.bond >= 28 ? "calm" : "sad");
 function mood(s) {
   if (s.fatigue >= 85) return "열이 나는 것 같다.";
   if (s.fatigue >= 65) return "눈을 자꾸 비빈다.";
@@ -51,44 +52,53 @@ function mood(s) {
   return "방문이 닫혀 있다.";
 }
 
-function Child({ s }) {
+function Tools({ muted, onMute, onHome }) {
   return (
-    <aside className="child">
-      <div className="portrait"><img src={art("pm-girl-young")} alt={`${s.name}의 초상`} /><p><b>{s.name}</b>{mood(s)}</p></div>
+    <div className="tools">
+      <button className="icon" onClick={onMute} aria-label={muted ? "소리 켜기" : "소리 끄기"}><Icon name={muted ? "mute" : "sound"} /></button>
+      {onHome && <button className="icon" onClick={onHome} aria-label="처음 화면으로"><Icon name="home" /></button>}
+    </div>
+  );
+}
+const Gold = ({ n }) => <p className={`gold ${n < 0 ? "minus" : ""}`}><Icon name="coin" />{n}G</p>;
+
+function Status({ s, tools }) {
+  const goal = GOALS.find((g) => s.month <= g.until);
+  return (
+    <aside className="win status">
+      <div className="head"><h1>{MONTHS[s.month]}월</h1><Gold n={s.gold} />{tools}</div>
+      <ol className="year" aria-label={`열두 달 중 ${s.month + 1}번째 달`}>
+        {MONTHS.map((m, i) => <li key={m} className={`${i < s.month ? "past" : i === s.month ? "now" : ""} ${[3, 6, 9, 11].includes(i) ? "big" : ""}`}>{m}</li>)}
+      </ol>
+      <div className="who">
+        <div className="face"><Girl mood={feeling(s)} spanW={170} spanH={170} /></div>
+        <p><b>{s.name}</b> <span>{mood(s)}</span></p>
+      </div>
       <div className="meters">
         <Meter label="신뢰" value={s.bond} tone="bond" />
         <Meter label="피로" value={s.fatigue} tone={s.fatigue >= 65 ? "tired hot" : "tired"} />
-        <hr />
         {Object.entries(STATS).map(([k, v]) => <Meter key={k} label={v.name} value={s.stats[k]} />)}
       </div>
+      <p className="goal"><b>{goal.month}</b> {goal.text}</p>
     </aside>
   );
 }
 
-function TopBar({ s, muted, onMute, onHome }) {
-  return (
-    <header className="top">
-      <h1>{MONTHS[s.month]}월</h1>
-      <ol className="year" aria-label={`열두 달 중 ${s.month + 1}번째 달`}>
-        {MONTHS.map((m, i) => <li key={m} className={`${i < s.month ? "past" : i === s.month ? "now" : ""} ${[3, 6, 9, 11].includes(i) ? "big" : ""}`}><span>{m}</span></li>)}
-      </ol>
-      <p className={`gold ${s.gold < 0 ? "minus" : ""}`}><Coins size={18} aria-hidden="true" />{s.gold}G</p>
-      <button className="icon" onClick={onMute} aria-label={muted ? "소리 켜기" : "소리 끄기"}>{muted ? <VolumeX size={20} /> : <Volume2 size={20} />}</button>
-      <button className="icon" onClick={onHome} aria-label="처음 화면으로"><Home size={20} /></button>
-    </header>
-  );
+function Hud({ s, tools }) {
+  return <header className="hud"><p className="win">{MONTHS[s.month]}월</p><div className="win"><Gold n={s.gold} />{tools}</div></header>;
 }
 
-function Plan({ s, act }) {
+function Plan({ s, act, tools }) {
   const firstEmpty = s.plan.findIndex((p) => !p);
   const [slot, setSlot] = useState(0);
   const target = s.plan[slot] && firstEmpty >= 0 ? firstEmpty : slot;
+  const [tab, setTab] = useState("learn");
   const stance = L.activeStance(s);
   const f = L.forecast(s);
-  const goal = GOALS.find((g) => s.month <= g.until);
   const chanceFatigue = L.forecast({ ...s, plan: s.plan.map((p, i) => (i < target ? p : null)) });
   const ready = L.planReady(s);
 
+  const pickSlot = (i) => { setSlot(i); if (s.plan[i]) setTab(ACTIVITIES[s.plan[i]].group); };
   const choose = (id) => {
     const nextState = L.setPlan(s, target, id);
     act(nextState, "tap");
@@ -103,61 +113,74 @@ function Plan({ s, act }) {
 
   return (
     <main className="plan">
-      <p className="goal"><b>{goal.month}</b>{goal.text}</p>
-      <section aria-labelledby="h-stance">
-        <h2 id="h-stance">이번 달, 당신은</h2>
-        <div className="stances">
+      <div className="view">
+        <Pixel name="pm-room-bg" x={0} y={0.55} />
+        <Girl mood={feeling(s)} x={0.04} alt={`방에 선 ${s.name}`} />
+        <section className="win picks" aria-labelledby="h-picks">
+          <h2 id="h-picks">{SLOT_NAMES[target]}에 할 일</h2>
+          <div className="tabs" role="group" aria-label="일정 종류">
+            {Object.entries(GROUPS).map(([g, title]) => <button key={g} aria-pressed={tab === g} onClick={() => setTab(g)}>{title}</button>)}
+          </div>
+          <div className="acts">
+            {Object.entries(ACTIVITIES).filter(([, a]) => a.group === tab).map(([id, a]) => {
+              const ok = L.canPick(s, id, stance), pay = L.canAfford(s, target, id);
+              const gains = Object.keys(a.gain).map((k) => STATS[k].name).join("·");
+              return (
+                <button key={id} className="cmd" aria-pressed={s.plan[target] === id} disabled={!ok || !pay} onClick={() => choose(id)}>
+                  <Icon name={id} />
+                  <span><b>{a.name}</b><small>{!ok ? "곁에 있을 때만" : !pay ? "돈이 모자라요" : [gains, tab !== "rest" && `성공 ${L.activityChance(s, id, stance, chanceFatigue.fatigue)}%`].filter(Boolean).join(", ") || "피로가 크게 풀린다"}</small></span>
+                  <em className={a.gold > 0 ? "up" : ""}>{a.gold ? `${signed(a.gold)}G` : "무료"}</em>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+      <Status s={s} tools={tools} />
+      <section className="win month" aria-label={`${s.name}의 한 달`}>
+        <div className="stances" role="group" aria-label="이번 달, 당신은">
+          <span>이번 달, 당신은</span>
           {Object.entries(STANCES).map(([id, x]) => (
-            <button key={id} aria-pressed={stance === id} disabled={s.forcedWork && id !== "work"} onClick={() => act(L.setStance(s, id), "tap")}>
-              <b>{x.name}</b><span>{x.desc}</span>
-            </button>
+            <button key={id} className="cmd" aria-pressed={stance === id} disabled={s.forcedWork && id !== "work"} onClick={() => act(L.setStance(s, id), "tap")}>{x.name}</button>
           ))}
+          <p className={s.forcedWork ? "warn" : ""}>{s.forcedWork ? "빚이 있어서 이번 달은 일을 나가야 해요." : STANCES[stance].desc}</p>
         </div>
-        {s.forcedWork && <p className="warn">빚이 있어서 이번 달은 일을 나가야 해요.</p>}
-      </section>
-      <section aria-labelledby="h-plan">
-        <div className="row"><h2 id="h-plan">{s.name}의 한 달</h2>{s.lastPlan && <button className="link" onClick={repeat}><RotateCcw size={15} aria-hidden="true" />지난달과 같게</button>}</div>
         <div className="slots">
           {s.plan.map((id, i) => (
-            <button key={i} className={`slot ${id ? "full" : ""}`} aria-pressed={target === i} onClick={() => setSlot(i)}>
-              {id && <img src={art(ACTIVITIES[id].img)} alt="" />}
-              <span>{SLOT_NAMES[i]}</span>
+            <button key={i} className="slot" aria-pressed={target === i} onClick={() => pickSlot(i)}>
+              {id ? <Pixel name={ACTIVITIES[id].img} x={FOCUS[ACTIVITIES[id].img] ?? 0.5} /> : <div className="pixel empty">?</div>}
+              <span>{i + 1}주</span>
               <b>{id ? ACTIVITIES[id].name : "비어 있음"}</b>
               {id && ACTIVITIES[id].group !== "rest" && <em>{f.chances[i]}%</em>}
             </button>
           ))}
         </div>
-        {Object.entries(GROUPS).map(([g, title]) => (
-          <div className="group" key={g}>
-            <h3>{title}</h3>
-            <div className="acts">
-              {Object.entries(ACTIVITIES).filter(([, a]) => a.group === g).map(([id, a]) => {
-                const Icon = ICONS[id], ok = L.canPick(s, id, stance), pay = L.canAfford(s, target, id);
-                const gains = Object.keys(a.gain).map((k) => STATS[k].name).join("·");
-                return (
-                  <button key={id} className={g} disabled={!ok || !pay} onClick={() => choose(id)}>
-                    <Icon size={22} aria-hidden="true" />
-                    <span><b>{a.name}</b>{!ok ? "곁에 있을 때만" : !pay ? "돈이 모자라요" : [gains, g !== "rest" && `성공 ${L.activityChance(s, id, stance, chanceFatigue.fatigue)}%`].filter(Boolean).join(", ") || "피로가 크게 풀린다"}</span>
-                    <small className={a.gold > 0 ? "plus" : ""}>{a.gold ? `${signed(a.gold)}G` : "무료"}</small>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+        <div className="go">
+          {s.lastPlan && <button className="link" onClick={repeat}><Icon name="retry" />지난달과 같게</button>}
+          <p>달이 끝나면 <b className={f.gold < 0 ? "down" : ""}>{f.gold}G</b>, 피로 <b className={f.fatigue >= 65 ? "down" : ""}>{f.fatigue}</b>{f.risk && <strong className="down">쓰러질 수 있어요</strong>}</p>
+          <button className="primary" disabled={!ready} onClick={() => act(L.beginMonth(s), "page")}>{ready ? "한 달을 시작한다" : "네 주를 채워 주세요"}</button>
+        </div>
       </section>
-      <footer className="go">
-        <p>달이 끝나면 <b className={f.gold < 0 ? "bad" : ""}>{f.gold}G</b>, 피로 <b className={f.fatigue >= 65 ? "bad" : ""}>{f.fatigue}</b>{f.risk && <span className="bad">쓰러질 수 있어요</span>}</p>
-        <button className="primary" disabled={!ready} onClick={() => act(L.beginMonth(s), "page")}>{ready ? "한 달을 시작한다" : "네 주를 채워 주세요"}</button>
-      </footer>
     </main>
   );
 }
 
 const GRADES = { great: "눈부시게 해냈다", good: "잘 해냈다", bad: "잘되지 않았다", rest: "편히 쉬었다", sick: "앓아누웠다" };
+// 좁은 상자에서도 얼굴이 남도록 그림마다 가로 위치를 정해 둔다
+const FOCUS = { "pm-act-sword": 0.58, "pm-act-magic": 0.68, "pm-act-job": 0.6, "pm-act-grace": 0.5, "pm-rare-stargaze": 0.55, "pm-vac-forest": 0.7, "pm-vac-beach": 0.42, "pm-room-bg": 0.9, "pm-room-night": 0.9 };
 
-function Stage({ img, children, tone = "" }) {
-  return <main className={`stage ${tone}`}><img className="art" src={art(img)} alt="" /><div className="sheet" key={img}>{children}</div></main>;
+// 방 장면에는 지금 기분에 맞는 표정으로 아이가 서 있다
+function Stage({ s, img, girl, night, side, children }) {
+  const room = img === "pm-room-bg", scene = room && night ? "pm-room-night" : img;
+  return (
+    <main className="stage">
+      <div className="picture">
+        <Pixel name={scene} x={room ? 0.6 : FOCUS[img] ?? 0.5} y={0.3} />
+        {room && girl && <Girl mood={girl} night={night} x={0.08} spanH={300} alt={s.name} />}
+      </div>
+      <div className="talk">{side}<div className="win sheet">{children}</div></div>
+    </main>
+  );
 }
 
 // 한 주를 보낸 뒤 남은 주의 일정을 바꾸는 곳
@@ -166,16 +189,16 @@ function Rest({ s, act }) {
   const left = L.weeksLeft(s);
   if (!left.length) return null;
   return (
-    <div className="rest">
+    <div className="win rest">
       <p>남은 일정을 눌러 바꿀 수 있어요</p>
       <div className="weeks">
-        {left.map((i) => <button key={i} aria-expanded={edit === i} onClick={() => setEdit(edit === i ? null : i)}><span>{SLOT_NAMES[i]}</span><b>{ACTIVITIES[s.plan[i]].name}</b></button>)}
+        {left.map((i) => <button key={i} className="cmd" aria-expanded={edit === i} onClick={() => setEdit(edit === i ? null : i)}><span>{SLOT_NAMES[i]}</span><b>{ACTIVITIES[s.plan[i]].name}</b></button>)}
       </div>
       {edit !== null && (
         <div className="swap" role="group" aria-label={`${SLOT_NAMES[edit]} 일정 고르기`}>
           {Object.entries(ACTIVITIES).filter(([id]) => L.canPick(s, id)).map(([id, a]) => (
-            <button key={id} aria-pressed={s.plan[edit] === id} disabled={!L.canAfford(s, edit, id)} onClick={() => { act(L.replan(s, edit, id), "tap"); setEdit(null); }}>
-              <b>{a.name}</b><span>{a.gold ? `${signed(a.gold)}G` : "무료"}</span>
+            <button key={id} className="cmd" aria-pressed={s.plan[edit] === id} disabled={!L.canAfford(s, edit, id)} onClick={() => { act(L.replan(s, edit, id), "tap"); setEdit(null); }}>
+              <Icon name={id} /><b>{a.name}</b><em>{a.gold ? `${signed(a.gold)}G` : "무료"}</em>
             </button>
           ))}
         </div>
@@ -185,17 +208,15 @@ function Rest({ s, act }) {
 }
 
 function SlotView({ s, act, onNext }) {
-  const v = s.view, a = ACTIVITIES[v.id];
+  const v = s.view, a = ACTIVITIES[v.id], sick = v.grade === "sick";
   return (
-    <Stage img={v.img}>
-      <p className="when">{MONTHS[s.month]}월 {SLOT_NAMES[v.i]}</p>
-      <h2>{v.grade === "sick" ? "열이 내리지 않는다" : a.name}</h2>
-      <p className="prose">{v.grade === "sick" ? `${L.fill("{name:은/는}", s)} 일정을 시작하지 못하고 누웠다. 약값이 들었다.` : a.note}</p>
+    <Stage s={s} img={v.img} girl={sick || v.id === "nap" ? "tired" : feeling(s)} night={sick} side={<Rest s={s} act={act} />}>
+      <h2>{sick ? "열이 내리지 않는다" : a.name}<small>{SLOT_NAMES[v.i]}</small></h2>
+      <p>{sick ? `${L.fill("{name:은/는}", s)} 일정을 시작하지 못하고 누웠다. 약값이 들었다.` : a.note}</p>
       <p className={`grade ${v.grade}`}>{GRADES[v.grade]}</p>
       <Effects fx={v.fx} />
       {v.levelUp > 0 && <p className="level">{a.name} 솜씨가 “{L.MASTERY_NAMES[v.levelUp]}”이 되었다. 앞으로 더 잘 해낸다.</p>}
-      <Rest s={s} act={act} />
-      <button className="primary" onClick={onNext} autoFocus>다음</button>
+      <button className="next" onClick={onNext} autoFocus>다음</button>
     </Stage>
   );
 }
@@ -212,35 +233,35 @@ function Preview({ s, c, chance }) {
   );
 }
 
+const NIGHT_SCENES = ["first_night", "where_from"];
+
 function SceneView({ s, act, onNext }) {
-  const v = s.view, scene = L.sceneById(v.id), talk = v.kind === "talk";
-  const options = L.visibleChoices(s, scene);
+  const v = s.view, scene = L.sceneById(v.id), talk = v.kind === "talk", open = v.picked === null;
   const texts = talk ? [scene.text] : scene.text;
+  const bond = v.fx?.find(([k]) => k === "bond")?.[1] || 0;
+  const girl = open ? (feeling(s) === "tired" ? "tired" : "calm") : bond > 0 ? "smile" : bond < 0 ? "sad" : feeling(s);
+  const choices = open && (
+    <div className="win choices">
+      {L.visibleChoices(s, scene).map(({ c, index, chance }) => (
+        <button key={index} className="cmd" onClick={() => {
+          const n = L.choose(s, index);
+          act(n, n.view.win === true ? "great" : n.view.win === false ? "bad" : n.view.fx.some(([k]) => k === "gold") ? "coin" : "page");
+        }}>
+          <b>{L.fill(c.label, s)}</b><Preview s={s} c={c} chance={chance} />
+        </button>
+      ))}
+    </div>
+  );
   return (
-    <Stage img={scene.img || "pm-room-bg"} tone={talk ? "night" : ""}>
-      <p className="when">{MONTHS[s.month]}월{talk ? "의 어느 저녁" : ""}</p>
-      {!talk && <h2>{scene.title}</h2>}
-      {v.picked === null ? (
-        <>
-          {texts.map((t) => <p className="prose" key={t}>{L.fill(t, s)}</p>)}
-          <div className="choices">
-            {options.map(({ c, index, chance }) => (
-              <button key={index} onClick={() => {
-                const n = L.choose(s, index);
-                act(n, n.view.win === true ? "great" : n.view.win === false ? "bad" : n.view.fx.some(([k]) => k === "gold") ? "coin" : "page");
-              }}>
-                <b>{L.fill(c.label, s)}</b><Preview s={s} c={c} chance={chance} />
-              </button>
-            ))}
-          </div>
-        </>
-      ) : (
+    <Stage s={s} img={scene.img || "pm-room-bg"} girl={girl} night={talk || NIGHT_SCENES.includes(v.id)} side={choices}>
+      {talk ? <h2>어느 저녁</h2> : <h2>{scene.title}</h2>}
+      {open ? texts.map((t) => <p key={t}>{L.fill(t, s)}</p>) : (
         <>
           <p className="picked">{L.fill(scene.choices[v.picked].label, s)}</p>
           {v.win !== null && <p className={`grade ${v.win ? "great" : "bad"}`}>{v.win ? "해냈다" : "뜻대로 되지 않았다"}</p>}
-          <p className="prose">{L.fill(v.reply, s)}</p>
+          <p>{L.fill(v.reply, s)}</p>
           <Effects fx={v.fx} />
-          <button className="primary" onClick={onNext} autoFocus>다음</button>
+          <button className="next" onClick={onNext} autoFocus>다음</button>
         </>
       )}
     </Stage>
@@ -250,35 +271,40 @@ function SceneView({ s, act, onNext }) {
 function Summary({ s, onNext }) {
   const v = s.view;
   return (
-    <Stage img="pm-room-bg" tone="ledger">
+    <Stage s={s} img="pm-room-bg" girl={feeling(s)} night>
       <h2>{MONTHS[s.month]}월을 보내며</h2>
-      <ul className="log">{v.log.map((x, i) => <li key={i} className={x.grade}><span>{SLOT_NAMES[i]}</span>{ACTIVITIES[x.id].name}<b>{GRADES[x.grade]}</b></li>)}</ul>
-      <dl className="money">
-        {v.lines.filter(([, n]) => n).map(([k, n]) => <div key={k}><dt>{k}</dt><dd>{signed(n)}G</dd></div>)}
-        <div className="total"><dt>남은 돈</dt><dd className={v.gold < 0 ? "bad" : ""}>{v.gold}G</dd></div>
-      </dl>
+      <div className="ledger">
+        <ul className="log">{v.log.map((x, i) => <li key={i} className={x.grade}><span>{SLOT_NAMES[i]}</span>{ACTIVITIES[x.id].name}<b>{GRADES[x.grade]}</b></li>)}</ul>
+        <dl className="money">
+          {v.lines.filter(([, n]) => n).map(([k, n]) => <div key={k}><dt>{k}</dt><dd>{signed(n)}G</dd></div>)}
+          <div className="total"><dt>남은 돈</dt><dd className={v.gold < 0 ? "down" : ""}>{v.gold}G</dd></div>
+        </dl>
+      </div>
       <Effects fx={[...v.stats, ["bond", v.bond], ["fatigue", v.fatigue]].filter(([, n]) => n)} />
       {v.debt && <p className="warn">빚이 생겼다. 다음 달은 일을 나가야 한다.</p>}
-      <button className="primary" onClick={onNext} autoFocus>{s.month === 11 ? "한 해를 돌아본다" : `${MONTHS[s.month + 1]}월로`}</button>
+      <button className="next" onClick={onNext} autoFocus>{s.month === 11 ? "한 해를 돌아본다" : `${MONTHS[s.month + 1]}월로`}</button>
     </Stage>
   );
 }
 
 function Ending({ s, meta, onHome }) {
-  const e = s.ending, data = ENDINGS[e.id];
+  const e = s.ending, data = ENDINGS[e.id], room = data.img === "pm-room-bg";
   return (
     <main className="ending">
-      <img className="art" src={art(data.img)} alt="" />
-      <article>
-        <p className="when">{s.name}, 열한 살 봄</p>
+      <div className="picture">
+        <Pixel name={data.img} y={0.25} x={FOCUS[data.img] ?? 0.5} />
+        {room && <Girl mood={e.id === "frail" ? "tired" : "sad"} x={0.3} spanH={260} alt={s.name} />}
+      </div>
+      <article className="win">
+        <p className="soft">{s.name}, 열한 살 봄</p>
         <h1>{data.title}</h1>
-        <p className="prose lead">{L.fill(data.text, s)}</p>
+        <p>{L.fill(data.text, s)}</p>
         <p className="nature">{e.nature}로 자랐다.</p>
-        {e.lines.map((t) => <p className="prose" key={t}>{L.fill(t, s)}</p>)}
+        {e.lines.map((t) => <p key={t}>{L.fill(t, s)}</p>)}
         <h2>{s.name}의 기억 속에는</h2>
-        <ul className="memories">{e.memories.map((m) => <li key={m.text}><b>{MONTHS[m.month]}월</b>{L.fill(m.text, s)}</li>)}</ul>
+        <ul className="memories">{e.memories.map((m) => <li key={m.text}><b>{MONTHS[m.month]}월</b><span>{L.fill(m.text, s)}</span></li>)}</ul>
         <div className="meters">{Object.entries(STATS).map(([k, v]) => <Meter key={k} label={v.name} value={s.stats[k]} />)}</div>
-        <p className="count">지금까지 {Object.keys(ENDINGS).length}가지 봄 가운데 {meta.endings.length}가지를 보았어요.</p>
+        <p className="soft">지금까지 {Object.keys(ENDINGS).length}가지 봄 가운데 {meta.endings.length}가지를 보았어요.</p>
         <button className="primary" onClick={onHome}>처음 화면으로</button>
       </article>
     </main>
@@ -292,35 +318,37 @@ function Title({ saved, meta, onContinue, onNew, muted, onMute }) {
   const submit = (e) => { e.preventDefault(); onNew(name.trim() || "리아", parent); };
   return (
     <main className="title">
-      <img className="art" src={art("pm-room-bg")} alt="" />
-      <button className="icon" onClick={onMute} aria-label={muted ? "소리 켜기" : "소리 끄기"}>{muted ? <VolumeX size={20} /> : <Volume2 size={20} />}</button>
+      <div className="picture">
+        <Pixel name="pm-room-night" x={0.6} y={0.3} />
+        <Girl mood="smile" night x={0.08} spanH={300} alt="은빛 머리의 열 살 아이" />
+      </div>
+      <Tools muted={muted} onMute={onMute} />
       <div className="cover">
-        <img src={art("pm-girl-young")} alt="은빛 머리에 남색 리본을 맨 열 살 아이" />
-        <div>
-          <h1>아르카디아의 딸</h1>
-          <p className="prose">전쟁이 끝난 봄, 당신은 불탄 마을에서 한 아이를 데려왔다. 함께 살아 볼 첫 번째 해.</p>
+        <h1>아르카디아의 딸</h1>
+        <p>전쟁이 끝난 봄, 당신은 불탄 마을에서 한 아이를 데려왔다. 함께 살아 볼 첫 번째 해.</p>
+        <div className="win">
           {!open ? (
             <div className="menu">
-              {saved && <button className="primary" onClick={onContinue}>이어하기 ({saved.name}, {saved.phase === "ending" ? "한 해의 끝" : `${MONTHS[saved.month]}월`})</button>}
-              <button className={saved ? "plain" : "primary"} onClick={() => setOpen(true)}>새로 시작하기</button>
+              {saved && <button className="cmd" onClick={onContinue} autoFocus>이어하기 ({saved.name}, {saved.phase === "ending" ? "한 해의 끝" : `${MONTHS[saved.month]}월`})</button>}
+              <button className="cmd" onClick={() => setOpen(true)}>새로 시작하기</button>
             </div>
           ) : (
             <form onSubmit={submit}>
               <label htmlFor="name">아이의 이름</label>
               <input id="name" value={name} maxLength={6} onChange={(e) => setName(e.target.value)} />
               <fieldset><legend>아이가 부르는 말</legend>
-                {["아빠", "엄마"].map((p) => <label key={p}><input type="radio" name="parent" checked={parent === p} onChange={() => setParent(p)} />{p}</label>)}
+                {["아빠", "엄마"].map((p) => <label key={p}><input type="radio" name="parent" checked={parent === p} onChange={() => setParent(p)} /><span>{p}</span></label>)}
               </fieldset>
               {saved && saved.phase !== "ending" && <p className="warn">지금 하던 {MONTHS[saved.month]}월 기록은 지워져요.</p>}
-              <div className="menu"><button className="primary">첫날을 시작한다</button><button type="button" className="plain" onClick={() => setOpen(false)}>돌아가기</button></div>
+              <div className="buttons"><button className="primary">첫날을 시작한다</button><button type="button" className="plain" onClick={() => setOpen(false)}>돌아가기</button></div>
             </form>
           )}
-          {meta.endings.length > 0 && (
-            <ul className="found" aria-label="지금까지 본 봄">
-              {Object.entries(ENDINGS).map(([id, e]) => <li key={id} className={meta.endings.includes(id) ? "yes" : ""}>{meta.endings.includes(id) ? <><Check size={14} aria-hidden="true" />{e.title}</> : "아직 못 본 봄"}</li>)}
-            </ul>
-          )}
         </div>
+        {meta.endings.length > 0 && !open && (
+          <ul className="win found" aria-label="지금까지 본 봄">
+            {Object.entries(ENDINGS).map(([id, e]) => <li key={id} className={meta.endings.includes(id) ? "yes" : ""}>{meta.endings.includes(id) ? <><Icon name="check" />{e.title}</> : "아직 못 본 봄"}</li>)}
+          </ul>
+        )}
       </div>
     </main>
   );
@@ -329,14 +357,14 @@ function Title({ saved, meta, onContinue, onNew, muted, onMute }) {
 function Tips({ onClose }) {
   return (
     <div className="tips" role="dialog" aria-modal="true" aria-labelledby="tips-title">
-      <div>
-        <button className="icon" onClick={onClose} aria-label="닫기"><X size={20} /></button>
+      <div className="win">
+        <button className="icon" onClick={onClose} aria-label="닫기"><Icon name="close" /></button>
         <h2 id="tips-title">한 달을 보내는 법</h2>
         <ul>
-          <li><Coins size={20} aria-hidden="true" />당신이 일하면 돈이 생기지만, 아이는 혼자 기다려요.</li>
-          <li><Moon size={20} aria-hidden="true" />피로가 쌓이면 실패가 늘고, 85를 넘으면 앓아누워요.</li>
-          <li><RotateCcw size={20} aria-hidden="true" />한 주가 끝날 때마다 남은 주의 일정을 바꿀 수 있어요.</li>
-          <li><Heart size={20} aria-hidden="true" />아이는 당신의 선택을 기억해요. 마음은 미리 숫자로 알 수 없어요.</li>
+          <li><Icon name="coin" />당신이 일하면 돈이 생기지만, 아이는 혼자 기다려요.</li>
+          <li><Icon name="moon" />피로가 쌓이면 실패가 늘고, 85를 넘으면 앓아누워요.</li>
+          <li><Icon name="retry" />한 주가 끝날 때마다 남은 주의 일정을 바꿀 수 있어요.</li>
+          <li><Icon name="heart" />아이는 당신의 선택을 기억해요. 마음은 미리 숫자로 알 수 없어요.</li>
         </ul>
         <button className="primary" onClick={onClose} autoFocus>알겠어요</button>
       </div>
@@ -396,15 +424,13 @@ export default function App() {
 
   if (!game) return <Title saved={saved} meta={meta} muted={meta.muted} onMute={mute} onContinue={() => { sound.play("page"); setGame(saved); }} onNew={begin} />;
   if (game.phase === "ending") return <Ending s={game} meta={meta} onHome={home} />;
-  const v = game.view;
+  const v = game.view, tools = <Tools muted={meta.muted} onMute={mute} onHome={home} />;
   return (
     <div className={`game in-${game.phase}`} ref={top}>
-      <TopBar s={game} muted={meta.muted} onMute={mute} onHome={home} />
-      <Child s={game} />
-      {game.phase === "plan" ? <Plan key={game.month} s={game} act={act} />
-        : v.type === "slot" ? <SlotView key={`${game.month}-${v.i}`} s={game} act={act} onNext={forward} />
-          : v.type === "scene" ? <SceneView key={viewKey} s={game} act={act} onNext={forward} />
-            : <Summary key={viewKey} s={game} onNext={forward} />}
+      {game.phase === "plan" ? <Plan key={game.month} s={game} act={act} tools={tools} /> : <Hud s={game} tools={tools} />}
+      {game.phase !== "plan" && (v.type === "slot" ? <SlotView key={`${game.month}-${v.i}`} s={game} act={act} onNext={forward} />
+        : v.type === "scene" ? <SceneView key={viewKey} s={game} act={act} onNext={forward} />
+          : <Summary key={viewKey} s={game} onNext={forward} />)}
       {tips && <Tips onClose={() => setTips(false)} />}
     </div>
   );
