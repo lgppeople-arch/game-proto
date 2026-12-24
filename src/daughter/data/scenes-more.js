@@ -103,7 +103,7 @@ export const MORE_POOL = [
       { label: "무대 뒤를 돕게 한다", fx: { mind: 3, body: 2, gold: 20, fatigue: 9 }, memory: "무대 뒤에서 당긴 밧줄", reply: "달을 띄우는 밧줄이 {name}의 담당이었다. 그날 밤의 달은 조금 빨리 떴다." },
       { label: "객석에서 함께 본다", fx: { gold: -10, bond: 5, fatigue: -6 }, memory: "맨 앞줄에서 본 연극", reply: "{name:은/는} 용이 나오는 장면에서 당신 팔을 꽉 잡았다. 용은 천을 뒤집어쓴 두 사람이었다." },
     ] },
-  { id: "school_exam", months: [5, 7, 10], minStat: { mind: 28 }, img: "pm-act-magic", title: "도시 학교의 입학 시험",
+  { id: "school_exam", months: [5, 7, 10], minStat: { mind: 28 }, img: "act-study", title: "도시 학교의 입학 시험",
     text: ["글방 선생이 추천서를 써 왔다. 도시 학교의 장학 시험. 붙으면 상금이 나오고, 이름이 명부에 오른다."],
     choices: [
       { label: "학생복을 다려 입혀 보낸다", own: "school", check: { by: { mind: 1, grace: 0.4 }, dc: 42 }, fx: { fatigue: 12 }, dress: "school",
@@ -126,9 +126,9 @@ export const MORE_POOL = [
 
 // 일정마다 하나씩 더한 작은 일
 export const MORE_MINI = [
-  { act: "sword", id: "m2_sword", img: "pm-act-sword", title: "왼손잡이", text: ["{name:이/가} 검을 왼손으로 바꿔 쥐었다. 훨씬 편해 보인다. 사범이 눈살을 찌푸린다."],
+  { act: "sword", id: "m2_sword", img: "act-sword", title: "왼손잡이", text: ["{name:이/가} 검을 왼손으로 바꿔 쥐었다. 훨씬 편해 보인다. 사범이 눈살을 찌푸린다."],
     choices: [{ label: "편한 손으로 하게 해 달라고 말한다", fx: { courage: 4, bond: 3, grace: -1 }, reply: "사범은 한숨을 쉬더니 왼손 자세를 처음부터 다시 가르쳤다. 사범도 왼손잡이였다." }, { label: "양손을 모두 익히게 한다", fx: { body: 4, courage: 2, fatigue: 11 }, reply: "{name:은/는} 일주일 동안 젓가락도 양손으로 쥐었다. 콩이 자주 날아갔다." }] },
-  { act: "study", id: "m2_study", img: "pm-act-magic", title: "틀린 교과서", text: ["{name:이/가} 책의 틀린 곳을 찾았다. 선생이 직접 쓴 책이다."],
+  { act: "study", id: "m2_study", img: "act-study", title: "틀린 교과서", text: ["{name:이/가} 책의 틀린 곳을 찾았다. 선생이 직접 쓴 책이다."],
     choices: [{ label: "손을 들고 말하게 한다", fx: { mind: 4, courage: 2, bold: 1 }, reply: "선생은 오래 책을 보다가 붓을 들어 고쳤다. 고친 사람의 이름도 적었다." }, { label: "수업이 끝난 뒤 조용히 알리게 한다", fx: { grace: 4, mind: 2, bold: -1 }, reply: "선생은 귀까지 빨개졌다가 사탕을 하나 주었다. 입막음용인 것 같았다." }] },
   { act: "magic", id: "m2_magic", img: "pm-act-magic", title: "말하는 촛불", text: ["{name:이/가} 켠 촛불이 자꾸 흔들리며 소리를 낸다. {name:은/는} 촛불이 외롭다고 했다고 한다."],
     choices: [{ label: "촛불을 하나 더 켜 준다", fx: { magic: 3, heart: 3, fatigue: 5 }, reply: "두 촛불은 밤새 속닥거렸다. 당신 귀에는 바람 소리였다. {name:은/는} 가끔 웃었다." }, { label: "무슨 원리인지 적어 보게 한다", fx: { mind: 4, magic: 2, fatigue: 7 }, reply: "공책 다섯 쪽이 채워졌다. 마지막 줄은 '그래도 외로운 것 같다'였다." }] },
@@ -140,7 +140,7 @@ export const MORE_MINI = [
     choices: [{ label: "먼저 한 입 먹어 보이게 한다", fx: { courage: 2, heart: 3, fatigue: 5 }, reply: "\"하나도 안 써!\" {name:은/는} 눈물이 고인 채로 말했다. 꼬마가 웃다가 약을 삼켰다." }, { label: "이야기로 정신을 돌리게 한다", fx: { mind: 3, heart: 2, gold: 10 }, reply: "용이 약을 먹고 날개가 난 이야기였다. 다음 날 꼬마는 약을 두 그릇 달라고 했다." }] },
   { act: "inn", id: "m2_inn", img: "pm-act-job", title: "첫 품삯", text: ["{name:이/가} 처음으로 제 이름이 적힌 품삯 봉투를 받았다. 봉투를 두 손으로 들고 왔다."],
     choices: [{ label: "네 것이니 네가 가지라고 한다", fx: { bond: 4, gold: -15 }, keep: "coin", reply: "{name:은/는} 한 닢을 골라 깨물어 보고 상자에 넣었다. 나머지로는 당신의 장갑을 사 왔다. 조금 작았다." }, { label: "살림 장부에 함께 적는다", fx: { mind: 3, grace: 1, gold: 10 }, reply: "'수입: {name}.' 장부에 처음 생긴 줄이었다. {name:은/는} 그 줄을 여러 번 보았다." }] },
-  { act: "farm", id: "m2_farm", img: "pm-vac-forest", title: "길 잃은 새끼 양", text: ["새끼 양 한 마리가 {name}만 따라다닌다. 농장 주인이 웃는다."],
+  { act: "farm", id: "m2_farm", img: "act-farm", title: "길 잃은 새끼 양", text: ["새끼 양 한 마리가 {name}만 따라다닌다. 농장 주인이 웃는다."],
     choices: [{ label: "직접 우유를 먹이게 한다", fx: { heart: 3, kind: 1, fatigue: 6 }, reply: "양은 {name}의 소매를 물고 놓지 않았다. 소매가 한 뼘 늘어났다." }, { label: "무리로 돌려보내게 한다", fx: { mind: 2, body: 2, kind: -1 }, reply: "양은 세 번 돌아왔다가 네 번째에 어미를 찾았다. {name:은/는} 울타리에 오래 기대 있었다." }] },
   { act: "courier", id: "m2_courier", img: "pm-vac-forest", title: "주소 없는 편지", text: ["배달 가방에 주소 없는 편지가 있다. 겉에는 '감나무집 큰딸에게'라고만 적혀 있다."],
     choices: [{ label: "감나무가 있는 집을 모두 찾아간다", fx: { body: 3, courage: 2, fatigue: 11, gold: 15 }, reply: "일곱 번째 집에서 할머니가 나왔다. \"내가 큰딸이야. 오십 년 전에는.\"" }, { label: "우편소에 맡긴다", fx: { mind: 3, fatigue: -3 }, reply: "{name:은/는} 우편소 앞을 지날 때마다 그 편지가 아직 있는지 물었다." }] },

@@ -151,7 +151,7 @@ export const POOL = [
       { label: "종소리를 그림으로 그려 보게 한다", fx: { heart: 5, fatigue: 8 }, keep: "drawing", memory: "꿈을 그린 그림", reply: "그림 속 종탑 옆에는 작은 사람이 서 있었다. 투구를 쓰고 있었다." },
       { label: "\"너는 강한 아이야.\"", fx: { courage: 5, bond: -4, bold: 1 }, memory: "울지 않기로 한 밤", reply: "{name:은/는} 눈물을 닦았다. 그 뒤로는 비명이 들리지 않았다. 꿈을 꾸지 않는 것인지는 알 수 없다." },
     ] },
-  { id: "sword_master", months: [5, 7, 10], minStat: { courage: 28 }, img: "pm-act-sword", title: "떠돌이 검사의 제안",
+  { id: "sword_master", months: [5, 7, 10], minStat: { courage: 28 }, img: "act-sword", title: "떠돌이 검사의 제안",
     text: ["흉터투성이 검사가 {name}의 자세를 보고 멈춰 섰다. \"이 아이, 한 달만 내게 맡기시오.\""],
     choices: [
       { label: "맡긴다", fx: { courage: 9, body: 4, fatigue: 24, bond: -6 }, memory: "떠돌이 검사와 보낸 새벽들", reply: "{name:은/는} 매일 멍이 들어 돌아왔다. 그리고 매일 더 일찍 나갔다." },
@@ -210,9 +210,9 @@ export const POOL = [
 
 // ---- 일정 도중 벌어지는 작은 일 (그 달에 그 일정을 넣었을 때만)
 export const MINI = [
-  { act: "sword", id: "m_sword", img: "pm-act-sword", title: "부러진 나무 검", text: ["대련 중에 {name}의 검이 부러졌다. 상대는 두 살 위. 사범이 멈출지 묻는다."],
+  { act: "sword", id: "m_sword", img: "act-sword", title: "부러진 나무 검", text: ["대련 중에 {name}의 검이 부러졌다. 상대는 두 살 위. 사범이 멈출지 묻는다."],
     choices: [{ label: "계속하게 한다", fx: { courage: 5, fatigue: 10 }, reply: "반 토막 난 검으로 끝까지 버텼다. 졌지만 상대가 먼저 고개를 숙였다." }, { label: "멈추게 한다", fx: { mind: 2, bond: 2, fatigue: -4 }, reply: "\"질 것 같아서가 아니라 다칠 것 같아서죠?\" {name:이/가} 확인하듯 물었다." }] },
-  { act: "study", id: "m_study", img: "pm-act-magic", title: "금지된 책장", text: ["{name:이/가} 잠긴 책장 앞에 서 있다. 전쟁 기록이 꽂힌 칸이다."],
+  { act: "study", id: "m_study", img: "act-study", title: "금지된 책장", text: ["{name:이/가} 잠긴 책장 앞에 서 있다. 전쟁 기록이 꽂힌 칸이다."],
     choices: [{ label: "열쇠를 준다", fx: { mind: 6, bond: -4, fatigue: 6 }, flag: "warBook", reply: "사흘 뒤 책은 제자리에 돌아왔다. 한 쪽이 접혀 있었다. 불탄 마을의 이름이 적힌 쪽이었다." }, { label: "다른 책을 골라 준다", fx: { heart: 4, bond: 1 }, reply: "바다를 건너는 고래 이야기였다. {name:은/는} 두 번 읽었다." }] },
   { act: "magic", id: "m_magic", img: "pm-act-magic", title: "푸른 불꽃", text: ["가르친 적 없는 푸른 불꽃이 {name}의 손에서 피었다. 선생의 얼굴이 굳었다."],
     choices: [{ label: "더 키워 보게 한다", fx: { magic: 7, fatigue: 14, bold: 1 }, reply: "불꽃이 천장까지 닿았다가 꺼졌다. 그을음 속에서 {name:이/가} 웃고 있었다." }, { label: "불꽃을 끄는 법부터 배우게 한다", fx: { magic: 2, mind: 4 }, reply: "켜는 것보다 끄는 것이 세 배는 어려웠다. {name:은/는} 결국 해냈다." }] },
@@ -224,7 +224,7 @@ export const MINI = [
     choices: [{ label: "치료하게 한다", fx: { heart: 5, kind: 1, fatigue: 10 }, reply: "\"아픈 건 똑같네요.\" 붕대를 감는 손이 끝까지 떨리지 않았다." }, { label: "경비대에 알린다", fx: { gold: 40, mind: 2, kind: -1 }, reply: "포상금이 나왔다. {name:은/는} 그 돈을 세어 보고 서랍에 넣었다." }] },
   { act: "inn", id: "m_inn", img: "pm-act-job", title: "손님이 두고 간 지갑", text: ["{name:이/가} 묵직한 지갑을 주웠다. 주인은 이미 마을을 떠났다."],
     choices: [{ label: "쫓아가서 돌려준다", fx: { body: 3, kind: 1, fatigue: 9 }, reply: "다음 마을까지 뛰었다. 손님은 지갑보다 {name}의 신발을 보고 놀랐다." }, { label: "살림에 보탠다", fx: { gold: 55, kind: -1, bond: -2 }, reply: "식탁에 고기가 올랐다. {name:은/는} 맛있다고 두 번 말했다." }] },
-  { act: "farm", id: "m_farm", img: "pm-vac-forest", title: "도망친 황소", text: ["황소가 울타리를 부쉈다. {name:이/가} 길 한가운데 서 있다."],
+  { act: "farm", id: "m_farm", img: "act-farm", title: "도망친 황소", text: ["황소가 울타리를 부쉈다. {name:이/가} 길 한가운데 서 있다."],
     choices: [{ label: "\"눈을 피하지 마!\"", fx: { courage: 5, body: 2, fatigue: 9 }, reply: "황소가 한 뼘 앞에서 멈췄다. {name:은/는} 이마를 쓰다듬고 나서야 주저앉았다." }, { label: "몸을 던져 끌어낸다", fx: { bond: 7, gold: -30 }, reply: "당신은 갈비뼈에 금이 갔다. 약값이 들었지만 {name:이/가} 일주일 내내 죽을 끓였다." }] },
   { act: "courier", id: "m_courier", img: "bg-elf", title: "두 갈래 숲길", text: ["급한 약이다. 지름길은 늑대가 나오는 숲이다."],
     choices: [{ label: "지름길로 간다", check: { by: { courage: 0.8, body: 0.6 }, dc: 24 }, fx: { fatigue: 8 }, win: { fx: { courage: 5, gold: 35 }, reply: "약은 제때 닿았다. 늑대는 두 마리였다고, 나중에야 말했다." }, lose: { fx: { fatigue: 14, courage: 1 }, reply: "나무 위에서 밤을 새웠다. 약병은 품 안에서 무사했다." } }, { label: "돌아가는 길로 간다", fx: { fatigue: 5, mind: 2 }, reply: "하루 늦었지만 환자는 기다려 주었다. {name:은/는} 길가 약초의 이름을 다섯 개 더 외웠다." }] },
@@ -275,12 +275,12 @@ export const TALKS = [
 ];
 
 export const ENDINGS = {
-  courage: { title: "검을 쥔 아이", img: "pm-act-sword", text: "열한 살 {name}의 손에는 굳은살이 박였다. 지키고 싶은 것이 생긴 사람의 손이다." },
-  mind: { title: "불을 끄지 않는 아이", img: "pm-act-magic", text: "{name}의 방에서는 늦도록 책장 넘기는 소리가 난다. 질문은 매일 하나씩 더 어려워진다." },
+  courage: { title: "검을 쥔 아이", img: "act-sword", text: "열한 살 {name}의 손에는 굳은살이 박였다. 지키고 싶은 것이 생긴 사람의 손이다." },
+  mind: { title: "불을 끄지 않는 아이", img: "act-study", text: "{name}의 방에서는 늦도록 책장 넘기는 소리가 난다. 질문은 매일 하나씩 더 어려워진다." },
   magic: { title: "별을 움직이는 아이", img: "pm-act-magic", text: "{name:이/가} 창가에 서면 별빛이 조금 가까워진다. 아직 아무도 그 이유를 모른다." },
   grace: { title: "고개를 숙이지 않는 아이", img: "pm-act-grace", text: "{name:이/가} 방에 들어서면 어른들이 자세를 고친다. 아이는 그것을 알고 있다." },
   heart: { title: "노래를 기억하는 아이", img: "pm-rare-stargaze", text: "{name}의 노래에는 돌아오지 못한 사람들이 산다. 듣는 이는 누구나 한 사람쯤 떠올린다." },
-  body: { title: "들판을 달리는 아이", img: "pm-vac-forest", text: "{name:은/는} 이 마을에서 가장 빨리, 가장 멀리 달린다. 이제는 무엇에게서 도망치는 것이 아니다." },
+  body: { title: "들판을 달리는 아이", img: "act-farm", text: "{name:은/는} 이 마을에서 가장 빨리, 가장 멀리 달린다. 이제는 무엇에게서 도망치는 것이 아니다." },
   balanced: { title: "모든 문 앞에 선 아이", img: "pm-vac-beach", text: "{name:은/는} 무엇 하나 특별하지 않다고 투덜댄다. 당신은 그 말이 모든 문이 열려 있다는 뜻임을 안다." },
   healer: { title: "작은 치유사", img: "pm-act-job", text: "다친 새도, 우는 아이도 {name}에게 온다. 아이는 아픈 곳을 묻기 전에 먼저 곁에 앉는다." },
   frail: { title: "앓아누운 봄", img: "pm-room-bg", text: "{name:은/는} 창가 침대에서 열한 살을 맞았다. 너무 많은 것을 너무 빨리 해내려 했던 한 해였다. 봄볕 아래에서, 이제 천천히 숨을 고른다." },

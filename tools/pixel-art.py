@@ -146,6 +146,9 @@ def main():
     OUT.mkdir(exist_ok=True)
     for name in "pm-act-sword pm-act-magic pm-act-grace pm-act-job pm-rare-stargaze pm-vac-forest pm-vac-beach pm-festival-bg pm-crest camp-bg bg-elf".split():
         scene(name, grade(cover(cv2.imread(str(UI / f"{name}.jpg")))))
+    # 열 살 리아의 활동 그림. tools/art에 act-*.jpg를 넣으면 함께 바뀐다
+    for path in sorted((ROOT / "tools/art").glob("act-*.jpg")):
+        scene(path.stem, grade(cover(cv2.imread(str(path)))))
     room = cover(cv2.imread(str(UI / "pm-room-bg.jpg")))
     scene("pm-room-bg", grade(room))
     y, x = np.mgrid[:room.shape[0], :room.shape[1]].astype("f4")

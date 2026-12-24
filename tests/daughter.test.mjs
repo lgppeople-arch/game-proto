@@ -121,7 +121,7 @@ test("장면 자료: 그림 파일이 있고, 모든 선택이 서로 다른 결
   assert.equal(new Set(scenes.map((x) => x.id)).size, scenes.length);
   const known = new Set([...Object.keys(STATS), "gold", "fatigue", "bond", "bold", "kind", "best"]);
   for (const x of [...scenes, ...Object.values(ENDINGS), ...Object.values(ACTIVITIES)]) {
-    if (x.img) assert.ok(fs.existsSync(new URL(`../public/ui/${x.img}.jpg`, import.meta.url)), x.img);
+    if (x.img) assert.ok(fs.existsSync(new URL(`../public/pixel/${x.img}.png`, import.meta.url)), x.img);
   }
   for (const x of scenes) {
     assert.ok(x.choices.length >= 2, x.id);
