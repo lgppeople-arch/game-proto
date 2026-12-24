@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as L from "../src/daughter/logic.js";
 import { ACTIVITIES, STATS } from "../src/daughter/data/activities.js";
+import { OUTFITS, WEARS, TOOLS, GIFTS, KEEPSAKES, REQUESTS } from "../src/daughter/data/items.js";
 import { STORY, FINALE, POOL, MINI, TALKS, ENDINGS } from "../src/daughter/data/scenes.js";
 
 // 정해진 씨앗으로 한 해를 끝까지 진행한다. pickFor는 (상태) → [네 주의 일정, 태도]
@@ -130,4 +131,67 @@ test("장면 자료: 그림 파일이 있고, 모든 선택이 서로 다른 결
       if (c.check) assert.ok(c.win.reply && c.lose.reply, x.id); else assert.ok(c.reply, x.id);
     }
   }
+});
+
+test("옷과 물건: 산 것은 옷장에 남고 입은 옷이 일정에 도움을 준다", () => {
+  let s = L.newGame({ name: "리아", seed: 9 });
+  const before = L.activityChance(s, "study");
+  s = L.setPlan(s, 0, "magic");
+  s = L.buy({ ...s, gold: 60 }, "school");
+  assert.equal(s.gold, 60 - OUTFITS.school.price);
+  assert.equal(s.outfit, "school");
+  assert.equal(L.activityChance(s, "study"), before + 8);
+  assert.equal(s.plan[0], null, "낼 돈이 없어진 수업이 남아 있음");
+  assert.equal(L.buy(s, "school"), s, "같은 옷을 두 번 삼");
+  assert.equal(L.buy({ ...s, gold: 999 }, "crown").wear, null, "이야기로만 얻는 장식을 삼");
+  assert.equal(L.activityChance(L.dress(s, "play"), "study"), before);
+  assert.equal(L.dress(s, "silk"), s, "없는 옷을 입음");
+});
+
+test("선물은 한 달에 하나이고, 같은 선물은 덜 기뻐한다", () => {
+  let s = { ...L.newGame({ name: "리아", seed: 9 }), gold: 500 };
+  const first = L.giveGift(s, "doll");
+  assert.equal(L.giveGift(first, "tart"), first);
+  const again = L.giveGift({ ...first, month: 1 }, "doll");
+  assert.ok(again.bond - first.bond < first.bond - s.bond);
+});
+
+test("부탁을 들어주면 한 번만 보답을 받는다", () => {
+  let hit = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    let s = { ...L.newGame({ name: "리아", seed }), request: "r_fence", plan: ["farm", "farm", "farm", "nap"] };
+    s = L.beginMonth(s);
+    while (s.view.type !== "summary") s = s.view.type === "scene" && s.view.picked === null ? L.choose(s, L.visibleChoices(s, L.sceneById(s.view.id))[0].index) : L.next(s);
+    const ok = s.monthLog.filter((x) => x.id === "farm" && ["good", "great"].includes(x.grade)).length >= 2;
+    assert.equal(Boolean(s.view.helped), ok);
+    assert.equal(L.owns(s, "boots"), ok);
+    if (ok) { hit++; assert.notEqual(L.next(s).request, "r_fence"); }
+  }
+  assert.ok(hit > 15);
+});
+
+test("옷이 없던 예전 저장도 이어지고, 이야기에서 얻은 리본은 옷장에 있다", () => {
+  const { own, outfit, wear, keep, gifts, giftMonth, wish, request, helped, got, ...old } = { ...L.newGame({ name: "리아", seed: 3 }), flags: { ribbonKept: true, orb: true } };
+  const s = L.restore(JSON.stringify(old));
+  assert.equal(s.outfit, "play");
+  assert.ok(L.owns(s, "ribbon_old") && L.hasKeep(s, "orb"));
+  assert.equal(L.dress(s, "ribbon_old").wear, "ribbon_old");
+});
+
+test("옷 자료: 그림이 낮과 밤 모두 있고, 장면이 가리키는 물건이 실제로 있다", () => {
+  const ids = [OUTFITS, WEARS, TOOLS, GIFTS, KEEPSAKES].flatMap(Object.keys);
+  assert.equal(new Set(ids).size, ids.length, "이름표가 겹치는 물건이 있음");
+  const has = (f) => assert.ok(fs.existsSync(new URL(`../public/pixel/${f}.png`, import.meta.url)), f);
+  for (const t of ["day", "night"]) {
+    for (const id of Object.keys(OUTFITS)) if (id !== "play") has(`outfit-${id}-${t}`);
+    for (const id of Object.keys(WEARS)) has(`wear-${id}-${t}`);
+  }
+  for (const x of [...Object.values(STORY), ...POOL, ...MINI, ...TALKS]) {
+    for (const o of [x, ...x.choices, ...x.choices.flatMap((c) => [c.win, c.lose].filter(Boolean)), ...(x.when || [])]) {
+      for (const k of ["own", "lack", "give", "dress", "on"]) if (o[k]) assert.ok(L.GOODS[o[k]], `${x.id}: ${o[k]}`);
+      if (o.keep) assert.ok(KEEPSAKES[o.keep], `${x.id}: ${o.keep}`);
+    }
+    assert.ok(x.choices.filter((c) => !c.own && !c.lack).length >= 2, x.id);
+  }
+  for (const r of REQUESTS) { assert.ok(ACTIVITIES[r.act], r.id); if (r.item) assert.ok(L.GOODS[r.item], r.id); }
 });

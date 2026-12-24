@@ -120,7 +120,8 @@ export function Pixel({ name, className = "", x = 0.5, y = 0.35, live = false })
 }
 
 // 아이의 모습. spanW x spanH 도트가 상자에 들어오도록 크기를 고른다.
-export function Girl({ mood = "calm", night = false, alt = "", x = 0.5, spanW = GIRL[0], spanH = 300 }) {
+// outfit과 wear는 같은 크기의 투명 그림을 위에 겹친다 (tools/outfits.py).
+export function Girl({ mood = "calm", night = false, outfit = "play", wear = null, alt = "", x = 0.5, spanW = GIRL[0], spanH = 300 }) {
   const [ref, b] = useBox();
   const [blink, setBlink] = useState(false);
   useEffect(() => {
@@ -130,7 +131,9 @@ export function Girl({ mood = "calm", night = false, alt = "", x = 0.5, spanW = 
     t = setTimeout(() => loop(true), 1800);
     return () => { clearTimeout(t); setBlink(false); };
   }, [mood]);
-  const src = (m) => `./pixel/girl-${night ? "night" : "day"}-${m}.png`;
+  const time = night ? "night" : "day";
+  const src = (m) => `./pixel/girl-${time}-${m}.png`;
+  const worn = [outfit && outfit !== "play" && `outfit-${outfit}`, wear && `wear-${wear}`].filter(Boolean);
   const shut = mood === "smile" ? "blink" : "tired";
   let body = null;
   if (b && b.w) {
@@ -140,6 +143,7 @@ export function Girl({ mood = "calm", night = false, alt = "", x = 0.5, spanW = 
       <>
         <Art src={src(mood)} size={GIRL} zoom={s * b.d} alt={alt} style={style} />
         {mood !== "tired" && <Art src={src(shut)} size={GIRL} zoom={s * b.d} style={{ ...style, opacity: blink ? 1 : 0 }} />}
+        {worn.map((f) => <Art key={f} src={`./pixel/${f}-${time}.png`} size={GIRL} zoom={s * b.d} style={style} />)}
       </>
     );
   }
@@ -152,6 +156,7 @@ const ICONS = Object.fromEntries(Object.entries(import.meta.glob("./icons/*.svg"
 ICONS.close = "M120 80 256 216 392 80 432 120 296 256 432 392 392 432 256 296 120 432 80 392 216 256 80 120z";
 ICONS.coin = "M256 40a216 216 0 1 0 0 432 216 216 0 1 0 0-432zm0 44a172 172 0 1 1 0 344 172 172 0 1 1 0-344zm0 52-84 120 84 120 84-120z";
 ICONS.home = "M256 56 40 250l32 34 32-28v200h112V328h80v128h112V256l32 28 32-34z";
+ICONS.doll = "M256 40a92 92 0 1 0 0 184 92 92 0 1 0 0-184zM176 240 72 344l36 36 68-62v66l-32 88h64l48-88 48 88h64l-32-88v-66l68 62 36-36-104-104z";
 ICONS.mute = ICONS.sound;
 export function Icon({ name }) {
   return (

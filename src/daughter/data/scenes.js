@@ -2,6 +2,8 @@
 // fx: 능력치, gold, fatigue(피로), bond(신뢰), bold(당돌함 +/얌전함 -), kind(다정함 +/야무짐 -)
 // check: { by: { 능력치: 가중치 }, dc: 기준값 } → 성공(win) 또는 실패(lose)
 
+import { MORE_POOL, MORE_MINI, MORE_TALKS } from "./scenes-more.js";
+
 // ---- 정해진 달에 일어나는 큰 이야기 (키는 0=4월 ... 11=3월)
 export const STORY = {
   0: {
@@ -146,7 +148,7 @@ export const POOL = [
     text: ["한밤중에 비명이 들렸다. {name:이/가} 땀에 젖어 앉아 있다. \"또 그 꿈이에요. 종소리가 나는데 아무도 안 와요.\""],
     choices: [
       { label: "아침까지 곁에 앉아 있는다", fx: { bond: 8, gold: -35 }, memory: "아침까지 손을 잡아 준 밤", reply: "당신은 다음 날 일을 나가지 못했다. {name:은/는} 오랜만에 늦잠을 잤다." },
-      { label: "종소리를 그림으로 그려 보게 한다", fx: { heart: 5, fatigue: 8 }, memory: "꿈을 그린 그림", reply: "그림 속 종탑 옆에는 작은 사람이 서 있었다. 투구를 쓰고 있었다." },
+      { label: "종소리를 그림으로 그려 보게 한다", fx: { heart: 5, fatigue: 8 }, keep: "drawing", memory: "꿈을 그린 그림", reply: "그림 속 종탑 옆에는 작은 사람이 서 있었다. 투구를 쓰고 있었다." },
       { label: "\"너는 강한 아이야.\"", fx: { courage: 5, bond: -4, bold: 1 }, memory: "울지 않기로 한 밤", reply: "{name:은/는} 눈물을 닦았다. 그 뒤로는 비명이 들리지 않았다. 꿈을 꾸지 않는 것인지는 알 수 없다." },
     ] },
   { id: "sword_master", months: [5, 7, 10], minStat: { courage: 28 }, img: "pm-act-sword", title: "떠돌이 검사의 제안",
@@ -165,8 +167,10 @@ export const POOL = [
     ] },
   { id: "noble_visit", months: [5, 7, 10], minStat: { grace: 26 }, img: "pm-act-grace", title: "백작 부인의 차 모임",
     text: ["예의 바른 고아 소녀의 소문을 들은 백작 부인이 초대장을 보냈다. 입고 갈 옷이 없다."],
+    when: [{ own: "silk", text: "예의 바른 고아 소녀의 소문을 들은 백작 부인이 초대장을 보냈다. {name:이/가} 옷장 앞으로 달려갔다. 비단 드레스가 걸려 있다." }],
     choices: [
-      { label: "새 옷을 지어 입힌다", fx: { gold: -70, grace: 9, bold: 1 }, flag: "patron", memory: "처음 입어 본 비단옷", reply: "{name:은/는} 찻잔을 한 번도 부딪치지 않았다. 부인이 다음 달 초대장을 직접 건넸다." },
+      { label: "아껴 둔 비단 드레스를 꺼낸다", own: "silk", dress: "silk", fx: { grace: 9, courage: 2, bold: 1 }, flag: "patron", memory: "비단 드레스를 입고 간 차 모임", reply: "{name:이/가} 들어서자 이야기 소리가 멈췄다. 부인이 옆자리의 방석을 두드렸다." },
+      { label: "비단옷을 급히 지어 입힌다", lack: "silk", give: "silk", fx: { gold: -90, grace: 6, bold: 1 }, flag: "patron", memory: "처음 입어 본 비단옷", reply: "{name:은/는} 찻잔을 한 번도 부딪치지 않았다. 부인이 다음 달 초대장을 직접 건넸다." },
       { label: "깨끗이 빤 평상복으로 간다", check: { by: { grace: 1, courage: 0.5 }, dc: 40 }, fx: { fatigue: 8 },
         win: { fx: { grace: 7, courage: 4 }, flag: "patron", memory: "빤 옷을 입고 간 차 모임", reply: "누군가 옷을 보고 웃자 {name:이/가} 말했다. \"제 옷은 제가 빨아요.\" 부인이 먼저 손뼉을 쳤다." },
         lose: { fx: { grace: 2, bond: 3 }, memory: "웃음거리가 된 차 모임", reply: "비웃음 속에서도 끝까지 앉아 있었다. 돌아오는 마차에서야 당신 소매에 얼굴을 묻었다." } },
@@ -175,7 +179,7 @@ export const POOL = [
   { id: "plague_child", months: [2, 5, 7], img: "pm-act-job", title: "열병이 도는 골목",
     text: ["강 건너 골목에 열병이 돈다. 치유사가 일손을 구한다. {name:이/가} 손을 들었다."],
     choices: [
-      { label: "함께 간다", fx: { fatigue: 22, heart: 5, mind: 4, bond: 5, kind: 1, gold: -20 }, memory: "열병 골목의 일주일", reply: "일주일 뒤 골목의 아이 하나가 {name}에게 돌멩이를 선물했다. 아이가 가진 가장 예쁜 돌이었다." },
+      { label: "함께 간다", fx: { fatigue: 22, heart: 5, mind: 4, bond: 5, kind: 1, gold: -20 }, keep: "stone", memory: "열병 골목의 일주일", reply: "일주일 뒤 골목의 아이 하나가 {name}에게 돌멩이를 선물했다. 아이가 가진 가장 예쁜 돌이었다." },
       { label: "약값만 보낸다", fx: { gold: -45, grace: 3 }, memory: "강 건너로 보낸 약값", reply: "치유사가 감사 편지를 보냈다. {name:은/는} 편지를 읽고 물었다. \"돈이 없었으면 어떡했을까요?\"" },
       { label: "문을 닫고 지나가길 기다린다", fx: { fatigue: -12, bond: -4, kind: -1 }, memory: "닫아 둔 창문", reply: "병은 우리 집을 지나갔다. 골목에서는 세 집의 불이 꺼졌다." },
     ] },
@@ -201,6 +205,7 @@ export const POOL = [
         win: { fx: { grace: 3, mind: 2 }, memory: "징수관을 돌려보낸 말솜씨", reply: "{name:이/가} 증서의 조항을 또박또박 읽었다. 징수관은 모자를 고쳐 쓰고 돌아갔다." },
         lose: { fx: { gold: -75 }, memory: "더 비싸진 세금", reply: "징수관은 연체료를 붙였다. {name:이/가} 중얼거렸다. \"글씨가 작아서 못 봤어요.\"" } },
     ] },
+  ...MORE_POOL,
 ];
 
 // ---- 일정 도중 벌어지는 작은 일 (그 달에 그 일정을 넣었을 때만)
@@ -229,6 +234,7 @@ export const MINI = [
     choices: [{ label: "나서 보라고 눈짓한다", fx: { courage: 3, grace: 2, bold: 1, fatigue: 5 }, reply: "첫 명령은 \"제일 작은 애부터 간식 먹기\"였다." }, { label: "모른 척한다", fx: { heart: 3, bond: -1 }, reply: "{name:은/는} 부대장이 되었다. 대장보다 바빠 보였다." }] },
   { act: "outing", id: "m_outing", img: "pm-vac-beach", title: "조개껍데기 두 개", text: ["{name:이/가} 조개껍데기 두 개를 주웠다. 하나는 예쁘고 하나는 깨졌다. \"하나 골라요.\""],
     choices: [{ label: "예쁜 것을 고른다", fx: { bond: 3, heart: 2 }, reply: "\"그럴 줄 알았어요. 제일 예쁜 걸 주고 싶었거든요.\"" }, { label: "깨진 것을 고른다", fx: { bond: 6, kind: 1, courage: -1 }, reply: "{name:은/는} 한참 조개를 보다가 말했다. \"저도 그렇게 골랐어요?\"" }] },
+  ...MORE_MINI,
 ];
 
 // ---- 저녁의 대화 (한 달에 하나)
@@ -244,7 +250,7 @@ export const TALKS = [
   { id: "t_future", text: "\"저는 커서 뭐가 돼요?\"",
     choices: [{ label: "\"뭐든 될 수 있어.\"", fx: { heart: 2, bond: 3 }, reply: "\"뭐든은 너무 많은데...\" {name:은/는} 손가락을 꼽기 시작했다." }, { label: "\"지금 제일 잘하는 걸 해 보렴.\"", fx: { best: 4, bond: -1 }, reply: "{name:은/는} 진지하게 고개를 끄덕였다. 다음 날 아침 일찍 일어났다." }] },
   { id: "t_ribbon", flag: "ribbonKept", text: "{name:이/가} 그을린 리본을 내민다. \"이거, 묶어 줄 수 있어요?\"",
-    choices: [{ label: "서툴게라도 묶어 준다", fx: { bond: 7, grace: -1 }, reply: "리본은 비뚤어졌다. {name:은/는} 하루 종일 풀지 않았다." }, { label: "묶는 법을 가르쳐 준다", fx: { grace: 4, bond: 1 }, reply: "세 번 만에 혼자 해냈다. 거울을 보는 얼굴이 조금 어른스러웠다." }] },
+    choices: [{ label: "서툴게라도 묶어 준다", give: "ribbon_old", fx: { bond: 7, grace: -1 }, reply: "리본은 비뚤어졌다. {name:은/는} 하루 종일 풀지 않았다." }, { label: "묶는 법을 가르쳐 준다", fx: { grace: 4, bond: 1 }, reply: "세 번 만에 혼자 해냈다. 거울을 보는 얼굴이 조금 어른스러웠다." }] },
   { id: "t_ribbon2", flag: "ribbonNew", text: "{name}의 베개 밑에서 그을린 옛 리본이 나왔다.",
     choices: [{ label: "제자리에 돌려놓는다", fx: { bond: 4 }, reply: "다음 날 {name:은/는} 옛 리본과 새 리본을 함께 매고 나왔다." }, { label: "꿰매어 말없이 건넨다", fx: { bond: 6, fatigue: 4, heart: 1 }, reply: "\"...버린 거 아니었어요.\" \"알아.\"" }] },
   { id: "t_dog", flag: "dog", text: "숯이 {name}의 신발을 물어뜯었다. {name:이/가} 숯을 숨기고 있다.",
@@ -265,6 +271,7 @@ export const TALKS = [
     choices: [{ label: "끝까지 먹는다", fx: { bond: 6, fatigue: 2, gold: -10 }, reply: "배탈이 났다. 그래도 {name:은/는} 밤새 웃음을 참지 못했다." }, { label: "다시 함께 만든다", fx: { mind: 2, body: 1, bond: 2 }, reply: "두 번째 스튜는 먹을 만했다. 세 번째는 맛있을 것 같다." }] },
   { id: "t_friend", text: "\"친구는 어떻게 만들어요?\"",
     choices: [{ label: "\"먼저 이름을 물어봐.\"", fx: { heart: 2, bold: 1, courage: 1 }, reply: "다음 날 {name:은/는} 이름을 네 개나 알아 왔다." }, { label: "\"좋은 사람이면 저절로 생긴단다.\"", fx: { grace: 3, bold: -1 }, reply: "{name:은/는} 우물가에 가만히 앉아 있었다. 해 질 녘에 한 아이가 옆에 앉았다." }] },
+  ...MORE_TALKS,
 ];
 
 export const ENDINGS = {

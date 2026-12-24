@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Pixel, Girl, Icon } from "./Pixel.jsx";
 import { ACTIVITIES, GROUPS, STANCES, STATS, MONTHS, SEASONS } from "./data/activities.js";
 import { ENDINGS } from "./data/scenes.js";
+import { KEEPSAKES } from "./data/items.js";
+import { Bag, Thumb } from "./Bag.jsx";
 import * as L from "./logic.js";
 import { loadGame, saveGame, clearGame, loadMeta, saveMeta } from "./storage.js";
 import { sound } from "./sound.js";
@@ -62,7 +64,8 @@ function Tools({ muted, onMute, onHome }) {
 }
 const Gold = ({ n }) => <p className={`gold ${n < 0 ? "minus" : ""}`}><Icon name="coin" />{n}G</p>;
 
-function Status({ s, tools }) {
+function Status({ s, tools, onBag }) {
+  const ask = L.requestOf(s);
   const goal = GOALS.find((g) => s.month <= g.until);
   return (
     <aside className="win status">
@@ -71,7 +74,7 @@ function Status({ s, tools }) {
         {MONTHS.map((m, i) => <li key={m} className={`${i < s.month ? "past" : i === s.month ? "now" : ""} ${[3, 6, 9, 11].includes(i) ? "big" : ""}`}>{m}</li>)}
       </ol>
       <div className="who">
-        <div className="face"><Girl mood={feeling(s)} spanW={212} spanH={212} /></div>
+        <div className="face"><Girl mood={feeling(s)} outfit={s.outfit} wear={s.wear} spanW={212} spanH={212} /></div>
         <p><b>{s.name}</b> <span>{mood(s)}</span></p>
       </div>
       <div className="meters">
@@ -80,6 +83,7 @@ function Status({ s, tools }) {
         {Object.entries(STATS).map(([k, v]) => <Meter key={k} label={v.name} value={s.stats[k]} />)}
       </div>
       <p className="goal"><b>{goal.month}</b> {goal.text}</p>
+      {ask && <button className="cmd ask-line" onClick={() => onBag("request")}><Icon name="request" /><span>{ask.who}의 부탁<small>{ACTIVITIES[ask.act].name} {ask.n}주</small></span></button>}
     </aside>
   );
 }
@@ -89,6 +93,8 @@ function Hud({ s, tools }) {
 }
 
 function Plan({ s, act, tools }) {
+  const [bag, setBag] = useState(null);
+  const ask = L.requestOf(s);
   const firstEmpty = s.plan.findIndex((p) => !p);
   const [slot, setSlot] = useState(0);
   const target = s.plan[slot] && firstEmpty >= 0 ? firstEmpty : slot;
@@ -114,7 +120,12 @@ function Plan({ s, act, tools }) {
   return (
     <main className="plan">
       <div className="view"><Pixel name="pm-room-bg" x={0.4} y={0.4} live /></div>
-      <div className="hero"><Girl mood={feeling(s)} alt={`방에 선 ${s.name}`} /></div>
+      <div className="hero"><Girl mood={feeling(s)} outfit={s.outfit} wear={s.wear} alt={`방에 선 ${s.name}`} /></div>
+      <nav className="shelf" aria-label="옷과 물건">
+        {[["closet", "dress", "옷장"], ["market", "market", "장터"], ["gift", "tart", "선물"], ["keep", "chest", "추억"]].map(([t, icon, name]) => (
+          <button key={t} className="win" onClick={() => setBag(t)}><Icon name={icon} />{name}</button>
+        ))}
+      </nav>
       <section className="win picks" aria-labelledby="h-picks">
           <h2 id="h-picks">{SLOT_NAMES[target]}에 할 일</h2>
           <div className="tabs" role="group" aria-label="일정 종류">
@@ -127,14 +138,14 @@ function Plan({ s, act, tools }) {
               return (
                 <button key={id} className="cmd" aria-pressed={s.plan[target] === id} disabled={!ok || !pay} onClick={() => choose(id)}>
                   <Icon name={id} />
-                  <span><b>{a.name}</b><small>{!ok ? "곁에 있을 때만" : !pay ? "돈이 모자라요" : [gains, tab !== "rest" && `성공 ${L.activityChance(s, id, stance, chanceFatigue.fatigue)}%`].filter(Boolean).join(", ") || "피로가 크게 풀린다"}</small></span>
+                  <span><b>{a.name}{ask?.act === id && <mark>부탁</mark>}</b><small>{!ok ? "곁에 있을 때만" : !pay ? "돈이 모자라요" : [gains, tab !== "rest" && `성공 ${L.activityChance(s, id, stance, chanceFatigue.fatigue)}%`].filter(Boolean).join(", ") || "피로가 크게 풀린다"}</small></span>
                   <em className={a.gold > 0 ? "up" : ""}>{a.gold ? `${signed(a.gold)}G` : "무료"}</em>
                 </button>
               );
             })}
           </div>
       </section>
-      <Status s={s} tools={tools} />
+      <Status s={s} tools={tools} onBag={setBag} />
       <section className="win month" aria-label={`${s.name}의 한 달`}>
         <div className="stances" role="group" aria-label="이번 달, 당신은">
           <span>이번 달, 당신은</span>
@@ -159,6 +170,7 @@ function Plan({ s, act, tools }) {
           <button className="primary" disabled={!ready} onClick={() => act(L.beginMonth(s), "page")}>{ready ? "한 달을 시작한다" : "네 주를 채워 주세요"}</button>
         </div>
       </section>
+      {bag && <Bag s={s} act={act} tab={bag} onClose={() => setBag(null)} Effects={Effects} />}
     </main>
   );
 }
@@ -174,7 +186,7 @@ function Stage({ s, img, girl, night, side, children }) {
     <main className="stage">
       <div className="picture">
         <Pixel name={scene} x={room ? 0.6 : FOCUS[img] ?? 0.5} y={0.3} live />
-        {room && girl && <Girl mood={girl} night={night} x={0.12} spanH={340} alt={s.name} />}
+        {room && girl && <Girl mood={girl} outfit={s.outfit} wear={s.wear} night={night} x={0.12} spanH={340} alt={s.name} />}
       </div>
       <div className="talk">{side}<div className="win sheet">{children}</div></div>
     </main>
@@ -226,6 +238,7 @@ function Preview({ s, c, chance }) {
     <span className="preview">
       {chance !== null && <b>성공 {chance}% ({Object.keys(c.check.by).map((k) => STATS[k].name).join("·")})</b>}
       {seen.map(([k, v]) => <i key={k} className={isGood([k, v]) ? "up" : "down"}>{k === "gold" ? fxText([k, v]) : `${FX_NAMES[k]} ${v > 0 ? "오름" : "내림"}`}</i>)}
+      {c.give && L.GOODS[c.give].price && <i className="up">{L.GOODS[c.give].name} 얻음</i>}
       {(Math.abs(c.fx?.bond || 0) >= 4 || (chance === null && !seen.length)) && <i>마음에 남는다</i>}
     </span>
   );
@@ -235,7 +248,7 @@ const NIGHT_SCENES = ["first_night", "where_from"];
 
 function SceneView({ s, act, onNext }) {
   const v = s.view, scene = L.sceneById(v.id), talk = v.kind === "talk", open = v.picked === null;
-  const texts = talk ? [scene.text] : scene.text;
+  const texts = L.sceneText(s, scene);
   const bond = v.fx?.find(([k]) => k === "bond")?.[1] || 0;
   const girl = open ? (feeling(s) === "tired" ? "tired" : "calm") : bond > 0 ? "smile" : bond < 0 ? "sad" : feeling(s);
   const choices = open && (
@@ -259,6 +272,8 @@ function SceneView({ s, act, onNext }) {
           {v.win !== null && <p className={`grade ${v.win ? "great" : "bad"}`}>{v.win ? "해냈다" : "뜻대로 되지 않았다"}</p>}
           <p>{L.fill(v.reply, s)}</p>
           <Effects fx={v.fx} />
+          {v.give && <div className="got"><Thumb id={v.give} /><p><b>얻은 것: {L.GOODS[v.give].name}</b></p></div>}
+          {v.keep && <div className="got"><Thumb id={v.keep} /><p><b>추억 상자에 담은 것: {KEEPSAKES[v.keep].name}</b></p></div>}
           <button className="next" onClick={onNext} autoFocus>다음</button>
         </>
       )}
@@ -279,6 +294,7 @@ function Summary({ s, onNext }) {
         </dl>
       </div>
       <Effects fx={[...v.stats, ["bond", v.bond], ["fatigue", v.fatigue]].filter(([, n]) => n)} />
+      {v.helped && <div className="got">{v.gift && <Thumb id={v.gift} />}<p>{L.fill(L.requestOf(s, v.helped).done, s)}{v.gift && <b>얻은 것: {L.GOODS[v.gift].name}</b>}</p></div>}
       {v.debt && <p className="warn">빚이 생겼다. 다음 달은 일을 나가야 한다.</p>}
       <button className="next" onClick={onNext} autoFocus>{s.month === 11 ? "한 해를 돌아본다" : `${MONTHS[s.month + 1]}월로`}</button>
     </Stage>
@@ -291,7 +307,7 @@ function Ending({ s, meta, onHome }) {
     <main className="ending">
       <div className="picture">
         <Pixel name={data.img} y={0.25} x={FOCUS[data.img] ?? 0.5} live />
-        {room && <Girl mood={e.id === "frail" ? "tired" : "sad"} x={0.3} spanH={320} alt={s.name} />}
+        {room && <Girl outfit={s.outfit} wear={s.wear} mood={e.id === "frail" ? "tired" : "sad"} x={0.3} spanH={320} alt={s.name} />}
       </div>
       <article className="win">
         <p className="soft">{s.name}, 열한 살 봄</p>
@@ -318,7 +334,7 @@ function Title({ saved, meta, onContinue, onNew, muted, onMute }) {
     <main className="title">
       <div className="picture">
         <Pixel name="pm-room-night" x={0.6} y={0.3} live />
-        <Girl mood="smile" night x={0.12} spanH={340} alt="은빛 머리의 열 살 아이" />
+        <Girl mood="smile" outfit={saved?.outfit} wear={saved?.wear} night x={0.12} spanH={340} alt="은빛 머리의 열 살 아이" />
       </div>
       <Tools muted={muted} onMute={onMute} />
       <div className="cover">
@@ -362,6 +378,7 @@ function Tips({ onClose }) {
           <li><Icon name="coin" />당신이 일하면 돈이 생기지만, 아이는 혼자 기다려요.</li>
           <li><Icon name="moon" />피로가 쌓이면 실패가 늘고, 85를 넘으면 앓아누워요.</li>
           <li><Icon name="retry" />한 주가 끝날 때마다 남은 주의 일정을 바꿀 수 있어요.</li>
+          <li><Icon name="dress" />장터에서 옷과 살림을 사면 일정과 도전이 쉬워져요. 선물은 한 달에 하나예요.</li>
           <li><Icon name="heart" />아이는 당신의 선택을 기억해요. 마음은 미리 숫자로 알 수 없어요.</li>
         </ul>
         <button className="primary" onClick={onClose} autoFocus>알겠어요</button>

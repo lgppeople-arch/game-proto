@@ -33,3 +33,9 @@ Paul이 도트 방향을 고르고, 옛날 도트보다 해상도가 높은 요�
 
 ## 6. 아이콘
 Game-icons.net 한 벌만 쓴다. `src/daughter/icons/`에 넣은 파일 이름이 아이콘 이름이다. 이모지를 섞지 않는다.
+
+
+## 7. 옷과 머리 장식
+- 인물 그림 위에 같은 크기(278x431)의 투명 그림을 겹친다. 옷은 `outfit-{id}-{day|night}.png`, 머리 장식은 `wear-{id}-{day|night}.png`. 옷마다 표정을 새로 그리지 않는다.
+- `python3 tools/outfits.py`로 만든다. 원래 옷의 밝기(주름과 그늘)를 남기고 색을 새로 입힌 뒤, 깃과 망토 같은 모양을 덧그린다. 인물 기준 그림이 바뀌면 다시 돌린다.
+- 새 옷은 `tools/outfits.py`에 함수 하나, `src/daughter/data/items.js`에 이름·값·효과 한 줄을 더하면 된다.
