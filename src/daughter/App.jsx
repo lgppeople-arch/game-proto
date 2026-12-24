@@ -35,7 +35,7 @@ function Meter({ label, value, tone = "" }) {
     <div className={`meter ${tone}`}>
       <span>{label}</span>
       <div className="track" role="meter" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}>
-        {Array.from({ length: 20 }, (_, i) => <i key={i} className={i < Math.round(v / 5) ? "on" : ""} />)}
+        <i style={{ width: `${v}%` }} />
       </div>
       <b>{v}</b>
     </div>
@@ -71,7 +71,7 @@ function Status({ s, tools }) {
         {MONTHS.map((m, i) => <li key={m} className={`${i < s.month ? "past" : i === s.month ? "now" : ""} ${[3, 6, 9, 11].includes(i) ? "big" : ""}`}>{m}</li>)}
       </ol>
       <div className="who">
-        <div className="face"><Girl mood={feeling(s)} spanW={170} spanH={170} /></div>
+        <div className="face"><Girl mood={feeling(s)} spanW={212} spanH={212} /></div>
         <p><b>{s.name}</b> <span>{mood(s)}</span></p>
       </div>
       <div className="meters">
@@ -113,10 +113,9 @@ function Plan({ s, act, tools }) {
 
   return (
     <main className="plan">
-      <div className="view">
-        <Pixel name="pm-room-bg" x={0} y={0.55} />
-        <Girl mood={feeling(s)} x={0.04} alt={`방에 선 ${s.name}`} />
-        <section className="win picks" aria-labelledby="h-picks">
+      <div className="view"><Pixel name="pm-room-bg" x={0.4} y={0.4} live /></div>
+      <div className="hero"><Girl mood={feeling(s)} alt={`방에 선 ${s.name}`} /></div>
+      <section className="win picks" aria-labelledby="h-picks">
           <h2 id="h-picks">{SLOT_NAMES[target]}에 할 일</h2>
           <div className="tabs" role="group" aria-label="일정 종류">
             {Object.entries(GROUPS).map(([g, title]) => <button key={g} aria-pressed={tab === g} onClick={() => setTab(g)}>{title}</button>)}
@@ -134,8 +133,7 @@ function Plan({ s, act, tools }) {
               );
             })}
           </div>
-        </section>
-      </div>
+      </section>
       <Status s={s} tools={tools} />
       <section className="win month" aria-label={`${s.name}의 한 달`}>
         <div className="stances" role="group" aria-label="이번 달, 당신은">
@@ -175,8 +173,8 @@ function Stage({ s, img, girl, night, side, children }) {
   return (
     <main className="stage">
       <div className="picture">
-        <Pixel name={scene} x={room ? 0.6 : FOCUS[img] ?? 0.5} y={0.3} />
-        {room && girl && <Girl mood={girl} night={night} x={0.08} spanH={300} alt={s.name} />}
+        <Pixel name={scene} x={room ? 0.6 : FOCUS[img] ?? 0.5} y={0.3} live />
+        {room && girl && <Girl mood={girl} night={night} x={0.12} spanH={340} alt={s.name} />}
       </div>
       <div className="talk">{side}<div className="win sheet">{children}</div></div>
     </main>
@@ -292,8 +290,8 @@ function Ending({ s, meta, onHome }) {
   return (
     <main className="ending">
       <div className="picture">
-        <Pixel name={data.img} y={0.25} x={FOCUS[data.img] ?? 0.5} />
-        {room && <Girl mood={e.id === "frail" ? "tired" : "sad"} x={0.3} spanH={260} alt={s.name} />}
+        <Pixel name={data.img} y={0.25} x={FOCUS[data.img] ?? 0.5} live />
+        {room && <Girl mood={e.id === "frail" ? "tired" : "sad"} x={0.3} spanH={320} alt={s.name} />}
       </div>
       <article className="win">
         <p className="soft">{s.name}, 열한 살 봄</p>
@@ -319,8 +317,8 @@ function Title({ saved, meta, onContinue, onNew, muted, onMute }) {
   return (
     <main className="title">
       <div className="picture">
-        <Pixel name="pm-room-night" x={0.6} y={0.3} />
-        <Girl mood="smile" night x={0.08} spanH={300} alt="은빛 머리의 열 살 아이" />
+        <Pixel name="pm-room-night" x={0.6} y={0.3} live />
+        <Girl mood="smile" night x={0.12} spanH={340} alt="은빛 머리의 열 살 아이" />
       </div>
       <Tools muted={muted} onMute={onMute} />
       <div className="cover">

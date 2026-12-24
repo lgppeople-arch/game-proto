@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, useState, useEffect } from "react";
 
-// 도트 하나가 화면 점의 정수배가 되도록 크기를 정한다. 그래야 도트가 뭉개지지 않는다.
+// 그림의 실제 도트 수. tools/pixel-art.py와 맞춘다.
+const SCENE = [800, 450], GIRL = [278, 431];
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 function useBox() {
   const ref = useRef(null);
   const [box, setBox] = useState(null);
@@ -14,73 +17,147 @@ function useBox() {
   }, []);
   return [ref, box];
 }
-const snap = (n, d) => Math.round(n * d) / d;
 
-// 상자를 가득 채우는 배경 그림. x, y는 잘릴 때 남길 위치(0~1)
-export function Pixel({ name, className = "", x = 0.5, y = 0.35, children }) {
-  const [ref, b] = useBox();
-  let style = { visibility: "hidden" };
-  if (b) {
-    const k = Math.max(1, Math.ceil(Math.max((b.w * b.d) / 640, (b.h * b.d) / 360) - 0.02)) / b.d;
-    style = { width: 640 * k, height: 360 * k, left: snap((b.w - 640 * k) * x, b.d), top: snap((b.h - 360 * k) * y, b.d) };
+const images = new Map();
+function load(src) {
+  if (!images.has(src)) {
+    const img = new Image();
+    img.src = src;
+    images.set(src, img);
   }
-  return <div className={`pixel ${className}`} ref={ref}><img src={`./pixel/${name}.png`} alt="" style={style} />{children}</div>;
+  return images.get(src);
 }
 
-const REDUCED = "(prefers-reduced-motion: reduce)";
+// 도트를 정수배로 또렷하게 키운 다음 필요한 크기로 살짝 줄인다. 어떤 화면 크기에서도 도트 크기가 고르다.
+function Art({ src, size: [w, h], zoom, alt = "", ...rest }) {
+  const ref = useRef(null);
+  const k = Math.min(4, Math.max(1, Math.ceil(zoom - 0.02)));
+  useLayoutEffect(() => {
+    const img = load(src);
+    const draw = () => {
+      const cv = ref.current;
+      if (!cv) return;
+      cv.width = w * k; cv.height = h * k;
+      const g = cv.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      g.drawImage(img, 0, 0, w * k, h * k);
+    };
+    if (img.complete && img.naturalWidth) { draw(); return; }
+    img.addEventListener("load", draw);
+    return () => img.removeEventListener("load", draw);
+  }, [src, k, w, h]);
+  return <canvas ref={ref} {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })} {...rest} />;
+}
+
+/* 조명. 위치는 그림의 왼쪽 위를 0, 오른쪽 아래를 1로 본 값이다.
+   glow: [x, y, 크기, 색]  /  bits: 떠다니는 점 (area = 태어나는 곳, v = 1초에 움직이는 도트 수) */
+const FIRE = "255,140,50", LAMP = "255,196,110";
+const EMBER = { colors: ["#ffd98a", "#ff9a3c", "#e2552b"], v: [3, -26], life: 2.6, sway: 7 };
+const DUST = { colors: ["#fff3d0", "#ffe2a4"], v: [3, -3], life: 7, sway: 5, dim: 0.6 };
+const LIGHTS = {
+  "pm-room-bg": { glow: [[0.66, 0.65, 0.3, FIRE]], bits: [{ ...DUST, n: 34, area: [0.14, 0.2, 0.6, 0.85] }, { ...EMBER, n: 5, area: [0.63, 0.62, 0.69, 0.68] }] },
+  "pm-room-night": { glow: [[0.66, 0.65, 0.62, FIRE], [0.66, 0.66, 0.2, "255,214,130"]], bits: [{ ...EMBER, n: 20, area: [0.62, 0.6, 0.7, 0.7] }] },
+  "pm-act-magic": { glow: [[0.12, 0.43, 0.34, LAMP], [0.31, 0.3, 0.16, LAMP], [0.88, 0.46, 0.2, LAMP], [0.4, 0.55, 0.36, "90,190,255"]], bits: [{ n: 24, area: [0.3, 0.45, 0.55, 0.8], colors: ["#bff0ff", "#ffe9a8", "#7cc8ff"], v: [2, -16], life: 3, sway: 10 }] },
+  "pm-act-job": { glow: [[0.14, 0.53, 0.3, FIRE]], bits: [{ ...EMBER, n: 6, area: [0.12, 0.5, 0.17, 0.55] }, { ...DUST, n: 16, area: [0.3, 0.2, 0.8, 0.8] }] },
+  "pm-act-sword": { bits: [{ ...DUST, n: 30, area: [0, 0.1, 1, 0.95] }] },
+  "pm-act-grace": { glow: [[0.62, 0.09, 0.4, LAMP]], bits: [{ ...DUST, n: 28, area: [0.05, 0.1, 0.95, 0.9] }] },
+  "pm-rare-stargaze": { glow: [[0.79, 0.22, 0.26, LAMP], [0.15, 0.25, 0.2, LAMP]], bits: [{ n: 26, area: [0, 0.3, 1, 1], colors: ["#ffd98a", "#ffb45a"], v: [2, -9], life: 6, sway: 8 }] },
+  "pm-vac-forest": { bits: [{ n: 32, area: [0, 0.2, 1, 1], colors: ["#fbffc0", "#d8f28a"], v: [5, -4], life: 5, sway: 9 }] },
+  "pm-vac-beach": { bits: [{ n: 30, area: [0.4, 0.55, 1, 0.92], colors: ["#ffffff", "#d9fbff"], v: [0, 0], life: 1.4, sway: 0 }] },
+  "pm-festival-bg": { glow: [[0.26, 0.47, 0.14, LAMP], [0.78, 0.5, 0.14, LAMP]], bits: [{ n: 26, area: [0, -0.1, 1, 0.8], colors: ["#e8792e", "#f2b04a", "#c04a2a"], v: [-14, 24], life: 6, sway: 14 }] },
+  "camp-bg": { glow: [[0.41, 0.85, 0.22, FIRE], [0.265, 0.5, 0.16, FIRE], [0.67, 0.6, 0.14, FIRE]], bits: [{ ...EMBER, n: 26, area: [0.2, 0.5, 0.7, 0.9] }] },
+  "bg-elf": { glow: [[0.19, 0.54, 0.1, LAMP], [0.92, 0.54, 0.1, LAMP]], bits: [{ n: 24, area: [0, 0.4, 1, 1], colors: ["#bfe8d8", "#8fc7e0"], v: [4, -4], life: 6, sway: 10 }] },
+  "pm-crest": { bits: [{ ...DUST, n: 26, area: [0.1, 0.1, 0.9, 0.9] }] },
+};
+
+function Bits({ list }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (still()) return;
+    const cv = ref.current, g = cv.getContext("2d"), [W, H] = SCENE;
+    const born = (b, age = 0) => ({ b, age, x: (b.area[0] + Math.random() * (b.area[2] - b.area[0])) * W, y: (b.area[1] + Math.random() * (b.area[3] - b.area[1])) * H, life: b.life * (0.6 + Math.random() * 0.8), turn: Math.random() * 6.3, big: Math.random() < 0.25, color: b.colors[Math.floor(Math.random() * b.colors.length)] });
+    const all = list.flatMap((b) => Array.from({ length: b.n }, () => born(b, Math.random() * b.life)));
+    let last = 0, raf;
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      if (now - last < 40) return; // 1초에 25번이면 충분하다
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      g.clearRect(0, 0, W, H);
+      all.forEach((p, i) => {
+        p.age += dt;
+        if (p.age > p.life) { all[i] = born(p.b); return; }
+        p.x += (p.b.v[0] + Math.sin(p.turn + p.age * 2) * p.b.sway) * dt;
+        p.y += p.b.v[1] * dt;
+        g.globalAlpha = Math.sin((p.age / p.life) * Math.PI) * (p.b.dim ?? 1);
+        g.fillStyle = p.color;
+        const s = p.big ? 2 : 1;
+        g.fillRect(Math.round(p.x), Math.round(p.y), s, s);
+      });
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [list]);
+  return <canvas ref={ref} className="bits" width={SCENE[0]} height={SCENE[1]} aria-hidden="true" />;
+}
+
+// 상자를 가득 채우는 배경 그림. x, y는 잘릴 때 남길 위치(0~1), live면 조명이 움직인다.
+export function Pixel({ name, className = "", x = 0.5, y = 0.35, live = false }) {
+  const [ref, b] = useBox();
+  const light = live && LIGHTS[name];
+  let frame = null;
+  if (b && b.w) {
+    const s = Math.max(b.w / SCENE[0], b.h / SCENE[1]), w = SCENE[0] * s, h = SCENE[1] * s;
+    frame = (
+      <div className="frame" style={{ width: w, height: h, left: (b.w - w) * x, top: (b.h - h) * y }}>
+        <Art src={`./pixel/${name}.png`} size={SCENE} zoom={s * b.d} />
+        {light?.glow?.map(([gx, gy, r, c], i) => <i key={i} className="glow" style={{ left: `${gx * 100}%`, top: `${gy * 100}%`, width: `${r * 100}%`, "--c": c, animationDelay: `${-i * 0.7}s` }} />)}
+        {light?.bits && <Bits list={light.bits} />}
+      </div>
+    );
+  }
+  return <div className={`pixel ${className}`} ref={ref}>{frame}</div>;
+}
 
 // 아이의 모습. spanW x spanH 도트가 상자에 들어오도록 크기를 고른다.
-export function Girl({ mood = "calm", night = false, alt = "", x = 0.5, spanW = 222, spanH = 240 }) {
+export function Girl({ mood = "calm", night = false, alt = "", x = 0.5, spanW = GIRL[0], spanH = 300 }) {
   const [ref, b] = useBox();
   const [blink, setBlink] = useState(false);
   useEffect(() => {
-    if (mood === "tired" || window.matchMedia(REDUCED).matches) return;
+    if (mood === "tired" || still()) return;
     let t;
     const loop = (shut) => { setBlink(shut); t = setTimeout(() => loop(!shut), shut ? 130 : 2600 + Math.random() * 3000); };
     t = setTimeout(() => loop(true), 1800);
     return () => { clearTimeout(t); setBlink(false); };
   }, [mood]);
   const src = (m) => `./pixel/girl-${night ? "night" : "day"}-${m}.png`;
-  let style = { visibility: "hidden" };
-  if (b) {
-    const k = Math.max(1, Math.round(Math.min((b.w * b.d) / spanW, (b.h * b.d) / spanH))) / b.d;
-    const h = 344 * k;
-    style = { width: 222 * k, height: h, left: snap((b.w - 222 * k) * x, b.d), top: snap(Math.max(b.h - h, Math.min(8, b.h * 0.03)), b.d) };
+  const shut = mood === "smile" ? "blink" : "tired";
+  let body = null;
+  if (b && b.w) {
+    const s = Math.min(b.w / spanW, b.h / spanH), w = GIRL[0] * s, h = GIRL[1] * s;
+    const style = { width: w, height: h, left: (b.w - w) * x, top: Math.max(b.h - h, Math.min(8, b.h * 0.03)) };
+    body = (
+      <>
+        <Art src={src(mood)} size={GIRL} zoom={s * b.d} alt={alt} style={style} />
+        {mood !== "tired" && <Art src={src(shut)} size={GIRL} zoom={s * b.d} style={{ ...style, opacity: blink ? 1 : 0 }} />}
+      </>
+    );
   }
-  return (
-    <div className="girl" ref={ref}>
-      <img src={src(mood)} alt={alt} style={style} />
-      {blink && mood === "smile" && <img src={src("blink")} alt="" style={style} />}
-      {blink && mood !== "smile" && <img src={src("tired")} alt="" style={style} />}
-    </div>
-  );
+  return <div className="girl" ref={ref}>{body}</div>;
 }
 
-// 12x12 도트 아이콘. #이 칠한 칸이다.
-const ART = {
-  sword: ["..........##", ".........###", "........###.", ".......###..", "......###...", ".#...###....", ".##.###.....", "..####......", "...##.......", "..####......", ".##.##......", "##.........."],
-  study: ["............", ".####..####.", "#....##....#", "#.##.##.##.#", "#....##....#", "#.##.##.##.#", "#....##....#", "#.##.##.##.#", "#....##....#", "#####..#####", "....####....", "............"],
-  magic: [".....#......", ".....#......", "....###.....", "....###.....", "..#######...", "###########.", "..#######...", "....###.....", "....###..#..", ".....#..###.", ".....#...#..", "............"],
-  manners: ["............", "#....##....#", "##...##...##", "###.####.###", "############", "############", ".##########.", ".##########.", "............", ".##########.", ".##########.", "............"],
-  music: ["....########", "....########", "....#......#", "....#......#", "....#......#", "....#......#", "..###....###", ".####...####", ".####...####", "..##.....##.", "............", "............"],
-  healer: ["............", "....####....", "....####....", "....####....", ".##########.", ".##########.", ".##########.", ".##########.", "....####....", "....####....", "....####....", "............"],
-  inn: ["...#...#....", "....#...#...", "...#...#....", "............", "############", ".##########.", ".##########.", "############", ".##########.", ".##########.", "..########..", "............"],
-  farm: [".....##.....", "....####....", ".##..##..##.", ".###.##.###.", "..########..", ".##..##..##.", ".###.##.###.", "..########..", ".....##.....", ".....##.....", ".....##.....", ".....##....."],
-  courier: ["............", ".##########.", ".#...##...#.", ".#...##...#.", ".#...##...#.", ".##########.", ".#........#.", ".#........#.", ".#........#.", ".#........#.", ".##########.", "............"],
-  nap: ["............", "............", "#...........", "#.###.......", "#.###.#####.", "#.###.######", "############", "############", "#..........#", "#..........#", "............", "............"],
-  play: ["..##....##..", ".####..####.", ".####..####.", "..##....##..", "............", ".####..####.", "############", "############", "############", ".####..####.", ".#..#..#..#.", "............"],
-  outing: [".....##.....", "....####....", "...######...", "..########..", "....####....", "...######...", "..########..", ".##########.", "############", ".....##.....", ".....##.....", "............"],
-  coin: ["...######...", "..#......#..", ".#..####..#.", "#..#....#..#", "#..#.......#", "#..#.####..#", "#..#....#..#", "#..#....#..#", ".#..####..#.", "..#......#..", "...######...", "............"],
-  sound: ["............", "....#....#..", "...##..#..#.", ".####...#.#.", ".####...#.#.", ".####...#.#.", ".####...#.#.", ".####...#.#.", "...##..#..#.", "....#....#..", "............", "............"],
-  mute: ["............", "....#.......", "...##.......", ".####.#...#.", ".####..#.#..", ".####...#...", ".####..#.#..", ".####.#...#.", "...##.......", "....#.......", "............", "............"],
-  home: [".....##.....", "....####....", "...######...", "..########..", ".##########.", "############", "..########..", "..###..###..", "..###..###..", "..###..###..", "..###..###..", "............"],
-  heart: ["............", "..##....##..", ".####..####.", "############", "############", "############", ".##########.", "..########..", "...######...", "....####....", ".....##.....", "............"],
-  moon: ["....####....", "..####......", ".####.......", ".###........", "####........", "####........", "####........", ".###.......#", ".####.....##", "..#########.", "....#####...", "............"],
-  retry: ["............", "..#..####...", "..###....#..", "..####....#.", "..........#.", ".#........#.", ".#........#.", ".#........#.", "..#......#..", "...######...", "............", "............"],
-  check: ["............", "..........##", ".........###", "........###.", "##.....###..", "###...###...", ".###.###....", "..#####.....", "...###......", "....#.......", "............", "............"],
-  close: ["............", ".##......##.", ".###....###.", "..###..###..", "...######...", "....####....", "....####....", "...######...", "..###..###..", ".###....###.", ".##......##.", "............"],
-};
+// 아이콘: Game-icons.net 한 벌에, 작게 쓰는 단순한 모양 몇 개를 더했다. icons/ 폴더의 파일 이름이 곧 아이콘 이름이다.
+const ICONS = Object.fromEntries(Object.entries(import.meta.glob("./icons/*.svg", { query: "?raw", import: "default", eager: true }))
+  .map(([path, svg]) => [path.slice(8, -4), [...svg.matchAll(/\sd="([^"]+)"/g)].map((m) => m[1]).join("")]));
+ICONS.close = "M120 80 256 216 392 80 432 120 296 256 432 392 392 432 256 296 120 432 80 392 216 256 80 120z";
+ICONS.coin = "M256 40a216 216 0 1 0 0 432 216 216 0 1 0 0-432zm0 44a172 172 0 1 1 0 344 172 172 0 1 1 0-344zm0 52-84 120 84 120 84-120z";
+ICONS.home = "M256 56 40 250l32 34 32-28v200h112V328h80v128h112V256l32 28 32-34z";
+ICONS.mute = ICONS.sound;
 export function Icon({ name }) {
-  const d = ART[name].map((row, y) => [...row.matchAll(/#+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`).join("")).join("");
-  return <svg className="ico" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true"><path fill="currentColor" d={d} /></svg>;
+  return (
+    <svg className={`ico ico-${name}`} viewBox="0 0 512 512" aria-hidden="true">
+      <path fill="currentColor" d={ICONS[name]} />
+      {name === "mute" && <path stroke="currentColor" strokeWidth="44" d="M70 70 442 442" />}
+    </svg>
+  );
 }
