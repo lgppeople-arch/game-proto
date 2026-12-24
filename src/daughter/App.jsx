@@ -220,7 +220,7 @@ function Rest({ s, act }) {
 function SlotView({ s, act, onNext }) {
   const v = s.view, a = ACTIVITIES[v.id], sick = v.grade === "sick";
   return (
-    <Stage s={s} img={v.img} girl={sick || v.id === "nap" ? "tired" : feeling(s)} night={sick} side={<Rest s={s} act={act} />}>
+    <Stage s={s} img={v.img} girl={sick || v.id === "nap" ? "shut" : feeling(s)} night={sick} side={<Rest s={s} act={act} />}>
       <h2>{sick ? "열이 내리지 않는다" : a.name}<small>{SLOT_NAMES[v.i]}</small></h2>
       <p>{sick ? `${L.fill("{name:은/는}", s)} 일정을 시작하지 못하고 누웠다. 약값이 들었다.` : a.note}</p>
       <p className={`grade ${v.grade}`}>{GRADES[v.grade]}</p>

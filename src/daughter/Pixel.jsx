@@ -128,7 +128,7 @@ export function Girl({ mood = "calm", night = false, outfit = "play", wear = nul
   const [ref, b] = useBox();
   const [blink, setBlink] = useState(false);
   useEffect(() => {
-    if (mood === "tired" || still()) return;
+    if (mood === "shut" || still()) return;
     let t;
     const loop = (shut) => { setBlink(shut); t = setTimeout(() => loop(!shut), shut ? 130 : 2600 + Math.random() * 3000); };
     t = setTimeout(() => loop(true), 1800);
@@ -137,7 +137,7 @@ export function Girl({ mood = "calm", night = false, outfit = "play", wear = nul
   const time = night ? "night" : "day";
   const src = (m) => `./pixel/girl-${time}-${m}.png`;
   const worn = [outfit && outfit !== "play" && `outfit-${outfit}`, wear && `wear-${wear}`].filter(Boolean);
-  const shut = mood === "smile" ? "blink" : "tired";
+  const shut = mood === "smile" ? "blink" : "shut";
   let body = null;
   if (b && b.w) {
     const s = Math.min(b.w / spanW, b.h / spanH), w = GIRL[0] * s, h = GIRL[1] * s;
@@ -145,7 +145,7 @@ export function Girl({ mood = "calm", night = false, outfit = "play", wear = nul
     body = (
       <>
         <Art src={src(mood)} size={GIRL} zoom={s * b.d} alt={alt} style={style} />
-        {mood !== "tired" && <Art src={src(shut)} size={GIRL} zoom={s * b.d} style={{ ...style, opacity: blink ? 1 : 0 }} />}
+        {mood !== "shut" && <Art src={src(shut)} size={GIRL} zoom={s * b.d} style={{ ...style, opacity: blink ? 1 : 0 }} />}
         {worn.map((f) => <Art key={f} src={`./pixel/${f}-${time}.png`} size={GIRL} zoom={s * b.d} style={style} />)}
       </>
     );

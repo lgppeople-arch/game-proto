@@ -69,46 +69,86 @@ def scene(name, im, k=96):
     cv2.imwrite(str(OUT / f"{name}.png"), snap(im, palette(to_lab(im), k)), [cv2.IMWRITE_PNG_COMPRESSION, 9])
 
 
-def stroke(im, pts, color, width):
-    """부드러운 선. 양 끝은 가늘게."""
-    big = cv2.resize(im, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
-    n = len(pts) - 1
-    for i in range(n):
-        t = max(2, round(4 * width * (.45 + .55 * np.sin(np.pi * (i + .5) / n))))
-        a, b = (tuple(int(round(v * 4)) for v in p) for p in (pts[i], pts[i + 1]))
-        cv2.line(big, a, b, color, t, cv2.LINE_AA)
-    return cv2.resize(big, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_AREA)
+def brush(im, pts, widths, color, alpha=1.0, blur=0):
+    """굵기가 변하는 붓 선. pts를 지나는 곡선을 8배로 그려 부드럽게 얹는다."""
+    pts, n = np.array(pts, "f4"), 40
+    at = np.linspace(0, len(pts) - 1, n)
+    if len(pts) == 3:  # 세 점이면 가운데 점을 지나는 둥근 곡선
+        t = np.linspace(0, 1, n)[:, None]
+        mid = 2 * pts[1] - (pts[0] + pts[2]) / 2
+        line = (1 - t) ** 2 * pts[0] + 2 * t * (1 - t) * mid + t ** 2 * pts[2]
+    else:
+        line = np.stack([np.interp(at, range(len(pts)), pts[:, i]) for i in (0, 1)], 1)
+    wide = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(widths)), widths) / 2
+    way = np.gradient(line, axis=0)
+    side = np.stack([-way[:, 1], way[:, 0]], 1) / np.linalg.norm(way, axis=1, keepdims=True) * wide[:, None]
+    x0, y0 = np.floor(line.min(0) - 20).astype(int)
+    x1, y1 = np.ceil(line.max(0) + 20).astype(int)
+    mask = np.zeros(((y1 - y0) * 8, (x1 - x0) * 8), "u1")
+    cv2.fillPoly(mask, [((np.concatenate([line + side, (line - side)[::-1]]) - (x0, y0)) * 8).round().astype("i4")], 255)
+    mask = cv2.resize(mask, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA).astype("f4") / 255
+    if blur:
+        mask = cv2.GaussianBlur(mask, (0, 0), blur)
+    m, out = mask[..., None] * alpha, im.astype("f4")
+    out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - m) + np.array(color, "f4") * m
+    return out
+
+
+# 눈의 자리 (오려낸 인물 444x689 기준): 덮을 곳, 피부색을 가져올 곳, 감은 눈의 선(바깥, 가운데, 안쪽), 반쯤 뜬 눈의 선, 속눈썹
+EYES = [
+    dict(cover=[(167, 145), (176, 136), (195, 131), (214, 136), (223, 147), (221, 161), (208, 172), (190, 173), (176, 167), (168, 155)], skin=(234, 160),
+         shut=[(169, 155), (193, 167), (218, 161)], half=[(170, 154), (194, 146), (219, 156)], out=-1),
+    dict(cover=[(253, 164), (260, 153), (272, 149), (283, 151), (290, 158), (291, 172), (283, 186), (271, 190), (258, 187), (252, 176)], skin=(240, 165),
+         shut=[(290, 178), (274, 184), (256, 174)], half=[(290, 172), (274, 161), (255, 169)], out=1),
+]
+LASH, LIP = (40, 38, 62), (62, 80, 150)
 
 
 def face(im, mood):
-    """원본 그림에서 눈과 입만 고쳐 표정을 만든다. 좌표는 오려낸 인물(444x689) 기준."""
+    """원본 그림에서 눈과 입만 고쳐 표정을 만든다.
+    smile 웃음, calm 보통, sad 슬픔, tired 졸려서 반쯤 감은 눈, blink 웃으며 감은 눈, shut 편히 감은 눈."""
     out = im.astype("f4")
 
-    def skin(shape, at, soft=1.2):
+    def paint(shape, at, soft, shade=1.0):
         nonlocal out
         mask = np.zeros(im.shape[:2], "u1")
-        cv2.fillPoly(mask, [np.array(shape)], 255)
+        cv2.fillPoly(mask, [np.array(shape, "i4")], 255)
         mask = cv2.GaussianBlur(mask, (0, 0), soft)[..., None] / 255
         x, y = at
-        out = out * (1 - mask) + np.median(im[y - 5:y + 6, x - 5:x + 6].reshape(-1, 3), 0) * mask
+        out = out * (1 - mask) + np.median(im[y - 5:y + 6, x - 5:x + 6].reshape(-1, 3), 0) * shade * mask
 
-    lash, lip, fold = (34, 32, 58), (62, 80, 150), (110, 140, 205)
-    if mood in ("blink", "tired"):
-        skin([(168, 141), (180, 132), (200, 129), (216, 134), (222, 146), (220, 160), (208, 171), (190, 172), (176, 165), (168, 152)], (234, 160))
-        skin([(254, 164), (260, 152), (272, 148), (283, 151), (291, 158), (293, 172), (284, 185), (272, 190), (258, 186), (253, 176)], (240, 165))
-        out = out.clip(0, 255).astype("u1")
-        for cx, cy, half in ((196, 157, 23), (272, 176, 17)):
-            xs = np.linspace(-half, half, 14)
-            out = stroke(out, [(cx + x, cy + .14 * x + 7 * (1 - (x / half) ** 2)) for x in xs], lash, 4.2)
-            out = stroke(out, [(cx + .8 * x, cy - 13 + .14 * x - 3 * (1 - (x / half) ** 2)) for x in xs], fold, 1.8)
-        out = stroke(out, [(174, 154), (170, 157), (167, 158)], lash, 2.4)
-        out = stroke(out, [(288, 178), (291, 180), (293, 180)], lash, 2.4)
-        out = out.astype("f4")
-    if mood in ("calm", "sad", "tired"):
-        skin([(202, 203), (212, 204), (226, 211), (243, 211), (243, 222), (226, 222), (204, 214)], (222, 200))
-        bend = -5 if mood == "sad" else 1
-        xs = np.linspace(-11, 11, 10)
-        out = stroke(out.clip(0, 255).astype("u1"), [(222 + x, 213 + .2 * x + bend * (1 - (x / 11) ** 2)) for x in xs], lip, 2.4)
+    for eye in EYES:
+        o = eye["out"]
+        if mood in ("blink", "shut"):
+            paint(eye["cover"], eye["skin"], 1.4)
+            a, m, z = (np.array(p, "f4") for p in eye["shut"])
+            if mood == "blink":  # 웃을 때는 위로 둥글게 휜다
+                m = m - (0, 17 if o < 0 else 15)
+                a, z = a + (0, 5), z + (0, 3)
+            out = brush(out, [a - (0, 5), m - (0, 6), z - (0, 5)], [4, 12, 5], (128, 160, 226), .5, 3)  # 눈꺼풀 그늘
+            out = brush(out, [a + (3 * -o, -13), m - (0, 17), z - (0, 12)], [.6, 1.8, .6], (120, 150, 212), .75)  # 쌍꺼풀
+            out = brush(out, [a, m, z], [3.4, 5.4, 5.0, 3.4, 1.2], LASH)
+            out = brush(out, [a + (2 * -o, 0), a + (3 * o, -1), a + (6 * o, -4)], [3.4, 2.2, .5], LASH)  # 눈꼬리
+            for k, long in ((.12, 6), (.26, 5)):  # 아래로 내려온 속눈썹
+                root = (1 - k) * a + k * z + (m - (a + z) / 2) * 4 * k * (1 - k)
+                fall = -.35 if mood == "blink" else 1
+                out = brush(out, [root, root + (2 * o, long * .5 * fall), root + (4.5 * o, long * fall)], [2.4, 1.6, .4], LASH)
+        elif mood == "tired":
+            a, m, z = (np.array(p, "f4") for p in eye["half"])
+            t = np.linspace(0, 1, 16)[:, None]
+            lid = (1 - t) ** 2 * a + 2 * t * (1 - t) * (2 * m - (a + z) / 2) + t ** 2 * z
+            top = [p for p in eye["cover"] if p[1] < m[1] + 4]
+            top = sorted(top, key=lambda p: p[0], reverse=lid[0, 0] < lid[-1, 0])
+            paint([*lid.round().astype(int).tolist(), *top], eye["skin"], .9, .97)
+            out = brush(out, [a - (0, 4), m - (0, 5), z - (0, 4)], [4, 9, 4], (128, 160, 226), .45, 2.5)
+            out = brush(out, [a + (2 * -o, -10), m - (0, 11), z - (0, 9)], [.6, 2, .6], (112, 142, 206), .8)
+            out = brush(out, [a, m, z], [3.6, 6.2, 5.8, 4.0, 1.6], LASH)
+            out = brush(out, [a + (2 * -o, 0), a + (3 * o, 0), a + (6 * o, -2)], [3.6, 2.2, .5], LASH)
+            out = brush(out, [a + (3 * -o, 2), m + (0, 5), z + (0, 2)], [2, 5, 2], (70, 70, 90), .35, 1.5)  # 눈동자에 지는 그늘
+    if mood in ("calm", "sad", "tired", "shut"):
+        paint([(202, 203), (212, 204), (226, 211), (243, 211), (243, 222), (226, 222), (204, 214)], (222, 200), 1.2)
+        bend = {"sad": -5, "tired": -2}.get(mood, 2)
+        out = brush(out, [(211, 211), (222, 213.5 + bend), (233, 215.5)], [1, 2.8, 2.4, .8], LIP)
     return out.clip(0, 255).astype("u1")
 
 
@@ -135,7 +175,7 @@ def girl():
     }
     for tag, light in lights.items():
         colors = None
-        for mood in ("smile", "calm", "sad", "tired", "blink"):
+        for mood in ("smile", "calm", "sad", "tired", "blink", "shut"):
             im = shrink(light(face(base, mood)), GIRL)
             if colors is None:
                 colors = palette(to_lab(im)[cut > 0], 200)
