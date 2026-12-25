@@ -11,15 +11,15 @@ export const STATS = {
 export const ACTIVITIES = {
   sword: { group: "learn", name: "검술 도장", gold: -26, fatigue: 10, gain: { courage: 3.75, body: 1.5 }, img: "act-sword", note: "나무 검을 천 번 휘두른다." },
   study: { group: "learn", name: "글공부", gold: -23, fatigue: 7.5, gain: { mind: 3.75, grace: 0.75 }, img: "act-study", note: "촛불 아래에서 옛이야기를 읽는다." },
-  magic: { group: "learn", name: "마법 수업", gold: -34, fatigue: 10.5, gain: { magic: 4.5, mind: 0.75 }, img: "pm-act-magic", note: "손끝에 작은 빛을 모은다." },
-  manners: { group: "learn", name: "예절 교실", gold: -30, fatigue: 7, gain: { grace: 4.5 }, img: "pm-act-grace", note: "걷는 법부터 다시 배운다." },
-  music: { group: "learn", name: "노래와 하프", gold: -26, fatigue: 6, gain: { heart: 3.75, grace: 0.75 }, img: "pm-rare-stargaze", note: "마음에 있는 것을 소리로 꺼낸다." },
-  healer: { group: "learn", name: "치유사 조수", gold: -11, fatigue: 8, gain: { heart: 2.25, mind: 2.25 }, img: "pm-act-job", note: "붕대를 감고 약초 이름을 외운다." },
-  inn: { group: "work", name: "여관 일손", gold: 23, fatigue: 9, gain: { grace: 0.75, body: 0.75 }, img: "pm-act-job", note: "갓 구운 빵을 나른다." },
+  magic: { group: "learn", name: "마법 수업", gold: -34, fatigue: 10.5, gain: { magic: 4.5, mind: 0.75 }, img: "act-magic", note: "손끝에 작은 빛을 모은다." },
+  manners: { group: "learn", name: "예절 교실", gold: -30, fatigue: 7, gain: { grace: 4.5 }, img: "act-manners", note: "걷는 법부터 다시 배운다." },
+  music: { group: "learn", name: "노래와 하프", gold: -26, fatigue: 6, gain: { heart: 3.75, grace: 0.75 }, img: "act-music", note: "마음에 있는 것을 소리로 꺼낸다." },
+  healer: { group: "learn", name: "치유사 조수", gold: -11, fatigue: 8, gain: { heart: 2.25, mind: 2.25 }, img: "act-healer", note: "붕대를 감고 약초 이름을 외운다." },
+  inn: { group: "work", name: "여관 일손", gold: 23, fatigue: 9, gain: { grace: 0.75, body: 0.75 }, img: "act-inn", note: "갓 구운 빵을 나른다." },
   farm: { group: "work", name: "농장 일", gold: 29, fatigue: 12, gain: { body: 3 }, img: "act-farm", note: "흙과 땀의 한 주." },
   courier: { group: "work", name: "약초 배달", gold: 20, fatigue: 8, gain: { courage: 1.5, body: 0.75 }, img: "pm-vac-forest", note: "혼자서 숲길을 걷는다." },
   nap: { group: "rest", name: "집에서 쉬기", gold: 0, fatigue: -21, gain: {}, img: "pm-room-bg", note: "늦잠과 따뜻한 수프." },
-  play: { group: "rest", name: "친구와 놀기", gold: 0, fatigue: -11, gain: { heart: 0.75, courage: 0.75 }, img: "pm-vac-forest", note: "해가 질 때까지 뛰어논다." },
+  play: { group: "rest", name: "친구와 놀기", gold: 0, fatigue: -11, gain: { heart: 0.75, courage: 0.75 }, img: "act-play", note: "해가 질 때까지 뛰어논다." },
   outing: { group: "rest", name: "함께 나들이", gold: -23, fatigue: -20, bond: 4.5, gain: { heart: 0.75 }, img: "pm-vac-beach", note: "둘이서 바람을 쐰다.", needs: "together" },
 };
 

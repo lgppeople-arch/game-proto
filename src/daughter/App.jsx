@@ -177,7 +177,7 @@ function Plan({ s, act, tools }) {
 
 const GRADES = { great: "눈부시게 해냈다", good: "잘 해냈다", bad: "잘되지 않았다", rest: "편히 쉬었다", sick: "앓아누웠다" };
 // 좁은 상자에서도 얼굴이 남도록 그림마다 가로 위치를 정해 둔다
-const FOCUS = { "act-sword": 0.62, "act-study": 0.62, "act-farm": 0.55, "pm-act-sword": 0.58, "pm-act-magic": 0.68, "pm-act-job": 0.6, "pm-act-grace": 0.5, "pm-rare-stargaze": 0.55, "pm-vac-forest": 0.7, "pm-vac-beach": 0.42, "pm-room-bg": 0.9, "pm-room-night": 0.9 };
+const FOCUS = { "act-sword": 0.62, "act-study": 0.62, "act-farm": 0.55, "act-magic": 0.62, "act-manners": 0.64, "act-music": 0.6, "act-healer": 0.63, "act-inn": 0.64, "act-play": 0.55, "pm-act-sword": 0.58, "pm-act-magic": 0.68, "pm-act-job": 0.6, "pm-act-grace": 0.5, "pm-rare-stargaze": 0.55, "pm-vac-forest": 0.7, "pm-vac-beach": 0.42, "pm-room-bg": 0.9, "pm-room-night": 0.9 };
 
 // 방 장면에는 지금 기분에 맞는 표정으로 아이가 서 있다
 function Stage({ s, img, girl, night, side, children }) {
