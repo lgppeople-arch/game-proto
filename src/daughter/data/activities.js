@@ -17,10 +17,10 @@ export const ACTIVITIES = {
   healer: { group: "learn", name: "치유사 조수", gold: -11, fatigue: 8, gain: { heart: 2.25, mind: 2.25 }, img: "act-healer", note: "붕대를 감고 약초 이름을 외운다." },
   inn: { group: "work", name: "여관 일손", gold: 23, fatigue: 9, gain: { grace: 0.75, body: 0.75 }, img: "act-inn", note: "갓 구운 빵을 나른다." },
   farm: { group: "work", name: "농장 일", gold: 29, fatigue: 12, gain: { body: 3 }, img: "act-farm", note: "흙과 땀의 한 주." },
-  courier: { group: "work", name: "약초 배달", gold: 20, fatigue: 8, gain: { courage: 1.5, body: 0.75 }, img: "pm-vac-forest", note: "혼자서 숲길을 걷는다." },
+  courier: { group: "work", name: "약초 배달", gold: 20, fatigue: 8, gain: { courage: 1.5, body: 0.75 }, img: "act-courier", note: "혼자서 숲길을 걷는다." },
   nap: { group: "rest", name: "집에서 쉬기", gold: 0, fatigue: -21, gain: {}, img: "pm-room-bg", note: "늦잠과 따뜻한 수프." },
   play: { group: "rest", name: "친구와 놀기", gold: 0, fatigue: -11, gain: { heart: 0.75, courage: 0.75 }, img: "act-play", note: "해가 질 때까지 뛰어논다." },
-  outing: { group: "rest", name: "함께 나들이", gold: -23, fatigue: -20, bond: 4.5, gain: { heart: 0.75 }, img: "pm-vac-beach", note: "둘이서 바람을 쐰다.", needs: "together" },
+  outing: { group: "rest", name: "함께 나들이", gold: -23, fatigue: -20, bond: 4.5, gain: { heart: 0.75 }, img: "act-outing", note: "둘이서 바람을 쐰다.", needs: "together" },
 };
 
 export const WEEKS = 4;

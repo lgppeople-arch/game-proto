@@ -285,17 +285,22 @@ def chroma_cutout(im: np.ndarray) -> np.ndarray:
     for lbl in border_labels:
         bg_mask[labels == lbl] = 255
 
-    # 내부 닫힌 구멍 중 팔 사이처럼 순수 배경색과 매우 가까운 구멍만 추가 제거
-    pure_bg = (dist < 26) & (green_dom > 55)
+    # 내부 닫힌 구멍(하프 줄 사이, 손잡이 안쪽 등) 중 크로마 초록에 가까운 틈새 제거
+    pure_bg = (dist < 72) & (green_dom > 28) & (hsv[..., 1] >= 105) & (hue_diff <= 15)
     bg_mask[pure_bg] = 255
 
     fg_mask = cv2.bitwise_not(bg_mask)
-    # 1px 경계 초록 번짐(despill) 정리
+    # 1) 경계 초록 번짐(despill) + 2) 김·유리·비닐처럼 반투명하게 #00B140(H≈71)와 섞인 픽셀의 크로마 초록 제거
+    # 자연스러운 약초·나뭇잎은 따뜻한 노란-올리브 녹색(H < 54, hue_diff >= 17)이므로 손상되지 않는다.
     edge = cv2.dilate(bg_mask, np.ones((5, 5), np.uint8)) & fg_mask
     clean = bgr.copy().astype("f4")
     rb_max = np.maximum(clean[..., 2], clean[..., 0])
-    spill = (edge > 0) & (clean[..., 1] > rb_max + 8)
-    clean[..., 1] = np.where(spill, np.minimum(clean[..., 1], rb_max + 4), clean[..., 1])
+    chroma_spill = (fg_mask > 0) & (hue_diff <= 16) & (clean[..., 0] >= clean[..., 2] - 28) & (clean[..., 1] > rb_max + 6)
+    spill = ((edge > 0) & (clean[..., 1] > rb_max + 6)) | chroma_spill
+    clean[..., 1] = np.where(spill, np.minimum(clean[..., 1], rb_max), clean[..., 1])
+    # 반투명 김(연한 청록)의 파란 기운도 살짝 눌러 깨끗한 흰 김으로 되돌림
+    steam_tint = chroma_spill & (clean[..., 0] > clean[..., 2] + 4)
+    clean[..., 0] = np.where(steam_tint, (clean[..., 0] + clean[..., 2]) * 0.5, clean[..., 0])
 
     # 축소 시 가장자리 초록 번짐 방지를 위해 배경 픽셀을 전경 색으로 메움
     clean_u8 = clean.round().clip(0, 255).astype("u1")

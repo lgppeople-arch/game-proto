@@ -49,7 +49,7 @@ export const MORE_POOL = [
       { label: "꽃을 심고 오자고 한다", fx: { gold: -15, kind: 1, heart: 5, fatigue: 14 }, memory: "검은 땅에 심은 꽃", reply: "꽃모종 열두 개를 심었다. \"여기 살던 집이 열두 채였어요.\" 당신은 그 수를 이미 알고 있었다." },
       { label: "오래 있지 않고 데리고 나온다", fx: { bond: -3, courage: 3, fatigue: 6 }, memory: "금방 돌아선 고향", reply: "{name:은/는} 뒤돌아보지 않았다. 그렇게 하는 법을 당신에게서 배운 것 같았다." },
     ] },
-  { id: "shooting_star", months: [2, 5, 7], img: "pm-rare-stargaze", title: "별똥별이 많은 밤",
+  { id: "shooting_star", months: [2, 5, 7], img: "act-lantern", title: "별똥별이 많은 밤",
     text: ["오늘 밤 별똥별이 비처럼 쏟아진다고 한다. 언덕은 춥고 멀다. {name:은/는} 벌써 신발을 신고 있다."],
     when: [{ on: "star", text: "오늘 밤 별똥별이 비처럼 쏟아진다고 한다. {name}의 로브가 아까부터 희미하게 빛나고 있다. \"옷이 먼저 아나 봐요.\"" }],
     choices: [
@@ -142,13 +142,13 @@ export const MORE_MINI = [
     choices: [{ label: "네 것이니 네가 가지라고 한다", fx: { bond: 4, gold: -15 }, keep: "coin", reply: "{name:은/는} 한 닢을 골라 깨물어 보고 상자에 넣었다. 나머지로는 당신의 장갑을 사 왔다. 조금 작았다." }, { label: "살림 장부에 함께 적는다", fx: { mind: 3, grace: 1, gold: 10 }, reply: "'수입: {name}.' 장부에 처음 생긴 줄이었다. {name:은/는} 그 줄을 여러 번 보았다." }] },
   { act: "farm", id: "m2_farm", img: "act-farm", title: "길 잃은 새끼 양", text: ["새끼 양 한 마리가 {name}만 따라다닌다. 농장 주인이 웃는다."],
     choices: [{ label: "직접 우유를 먹이게 한다", fx: { heart: 3, kind: 1, fatigue: 6 }, reply: "양은 {name}의 소매를 물고 놓지 않았다. 소매가 한 뼘 늘어났다." }, { label: "무리로 돌려보내게 한다", fx: { mind: 2, body: 2, kind: -1 }, reply: "양은 세 번 돌아왔다가 네 번째에 어미를 찾았다. {name:은/는} 울타리에 오래 기대 있었다." }] },
-  { act: "courier", id: "m2_courier", img: "pm-vac-forest", title: "주소 없는 편지", text: ["배달 가방에 주소 없는 편지가 있다. 겉에는 '감나무집 큰딸에게'라고만 적혀 있다."],
+  { act: "courier", id: "m2_courier", img: "act-courier", title: "주소 없는 편지", text: ["배달 가방에 주소 없는 편지가 있다. 겉에는 '감나무집 큰딸에게'라고만 적혀 있다."],
     choices: [{ label: "감나무가 있는 집을 모두 찾아간다", fx: { body: 3, courage: 2, fatigue: 11, gold: 15 }, reply: "일곱 번째 집에서 할머니가 나왔다. \"내가 큰딸이야. 오십 년 전에는.\"" }, { label: "우편소에 맡긴다", fx: { mind: 3, fatigue: -3 }, reply: "{name:은/는} 우편소 앞을 지날 때마다 그 편지가 아직 있는지 물었다." }] },
   { act: "nap", id: "m2_nap", img: "pm-room-bg", title: "비 새는 지붕", text: ["침대 위로 빗방울이 떨어진다. {name:이/가} 그릇을 받쳐 놓고 박자를 맞추고 있다."],
     choices: [{ label: "그릇을 더 가져온다", fx: { heart: 3, bond: 4 }, reply: "그릇 여덟 개가 저마다 다른 소리를 냈다. 비가 그치자 둘 다 조금 아쉬워했다." }, { label: "지붕을 고치러 올라간다", fx: { gold: -15, fatigue: -8, bond: 1 }, reply: "그날 밤은 조용하고 따뜻했다. {name:은/는} 한 번도 깨지 않았다." }] },
   { act: "play", id: "m2_play", img: "act-play", title: "숨바꼭질", text: ["해가 졌는데 {name:이/가} 나오지 않는다. 아이들은 벌써 집에 갔다. 너무 잘 숨은 것이다."],
     choices: [{ label: "이름을 크게 부른다", fx: { bond: 4, courage: 1 }, reply: "덤불에서 머리가 쏙 나왔다. \"제가 이긴 거죠?\" 아무도 찾지 않았다는 말은 하지 않았다." }, { label: "술래가 되어 찾아낸다", fx: { bond: 6, fatigue: 5, mind: -1 }, reply: "\"찾았다.\" {name:은/는} 잠깐 말이 없었다. \"...찾아 줄 줄 몰랐어요.\"" }] },
-  { act: "outing", id: "m2_outing", img: "pm-vac-beach", title: "가라앉는 배", text: ["빌린 배에서 물이 샌다. {name:이/가} 당신을 본다. 물가까지는 꽤 남았다."],
+  { act: "outing", id: "m2_outing", img: "act-outing", title: "가라앉는 배", text: ["빌린 배에서 물이 샌다. {name:이/가} 당신을 본다. 물가까지는 꽤 남았다."],
     choices: [{ label: "모자로 물을 퍼내며 노를 젓는다", fx: { body: 3, bond: 5, fatigue: 8 }, reply: "\"왼쪽! 아니, 다른 왼쪽!\" 물가에 닿았을 때 둘 다 목이 쉬어 있었다." }, { label: "여기서부터 헤엄치자고 한다", fx: { courage: 5, body: 2, fatigue: 12 }, reply: "{name:이/가} 먼저 뛰어들었다. 봄에는 물가에도 가지 않던 아이였다." }] },
 ];
 

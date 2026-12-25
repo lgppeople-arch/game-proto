@@ -16,7 +16,7 @@ export const STORY = {
     ],
   },
   3: {
-    id: "summer_lake", img: "pm-vac-beach", title: "여름 호수의 내기",
+    id: "summer_lake", img: "story-summer-lake", title: "여름 호수의 내기",
     text: ["마을 아이들이 호수 건너 바위까지 헤엄치기 내기를 한다. 여관집 토비가 {name:을/를} 보며 말했다.", "\"전쟁터에서 온 애는 물도 무서워한다며?\" {name}의 귀가 빨개졌다."],
     choices: [
       { label: "\"다녀와. 여기서 보고 있을게.\"", check: { by: { body: 0.7, courage: 0.7 }, dc: 32 }, fx: { fatigue: 12 },
@@ -36,7 +36,7 @@ export const STORY = {
     ],
   },
   6: {
-    id: "harvest", img: "pm-festival-bg", title: "수확제", maxChecks: 3,
+    id: "harvest", img: "story-harvest", title: "수확제", maxChecks: 3,
     text: ["광장에 깃발이 걸렸다. 열 살부터 나갈 수 있는 어린이 무대에 {name}의 이름을 올릴 수 있다.", "무엇을 보여 줄까? 이긴 아이는 상금 120G와 수확의 관을 받는다."],
     choices: [
       { label: "검술 시범", check: { by: { courage: 1, body: 0.4 }, dc: 58 }, fx: { fatigue: 10 },
@@ -70,7 +70,7 @@ export const STORY = {
     ],
   },
   9: {
-    id: "blizzard", img: "bg-elf", title: "눈보라 속의 아이",
+    id: "blizzard", img: "story-blizzard", title: "눈보라 속의 아이",
     text: ["눈보라가 사흘째다. 토비가 땔감을 주우러 갔다가 돌아오지 않는다는 소식이 왔다.", "{name:이/가} 벌써 외투를 입고 있다. \"저, 길 알아요. 토비가 어디로 갔을지도요.\""],
     choices: [
       { label: "함께 눈길을 뚫고 나선다", check: { by: { courage: 0.8, body: 0.8 }, dc: 70 }, fx: { fatigue: 20 },
@@ -90,7 +90,7 @@ export const STORY = {
 // 3월의 마지막 밤. 12월의 대답에 따라 달라진다.
 export const FINALE = {
   truthTold: {
-    id: "finale_truth", img: "pm-rare-stargaze", title: "열한 번째 봄",
+    id: "finale_truth", img: "story-birthday", title: "열한 번째 봄",
     text: ["집에 온 지 꼭 한 해. 생일을 모르는 아이를 위해 오늘을 생일로 정했다.", "{name:이/가} 촛불을 끄기 전에 말했다. \"그날 이야기, 계속 생각했어요. 두고 간 것도 {parent}고, 돌아온 것도 {parent}예요.\""],
     choices: [
       { label: "\"미안하다. 정말 미안하다.\"", fx: { bond: 22, heart: 4 }, memory: "생일 촛불 앞에서 들은 사과", reply: "\"용서하는 건 아직 잘 모르겠어요. 그래도 여기가 집이에요.\" 촛불이 꺼지고, 아이가 먼저 안겼다." },
@@ -98,7 +98,7 @@ export const FINALE = {
     ],
   },
   truthPromised: {
-    id: "finale_promise", img: "pm-rare-stargaze", title: "열한 번째 봄",
+    id: "finale_promise", img: "story-birthday", title: "열한 번째 봄",
     text: ["집에 온 지 꼭 한 해. 생일을 모르는 아이를 위해 오늘을 생일로 정했다.", "{name:이/가} 새끼손가락을 내밀었다. \"저 한 살 더 컸어요. 약속.\""],
     choices: [
       { label: "약속대로 전부 말한다", fx: { bond: 4, courage: 4, fatigue: 10 }, memory: "약속을 지킨 생일", reply: "이야기가 끝났을 때 초는 다 녹아 있었다. \"말해 줘서 고마워요.\" 아이는 웃지 않았지만, 손을 놓지도 않았다." },
@@ -106,7 +106,7 @@ export const FINALE = {
     ],
   },
   truthLied: {
-    id: "finale_lie", img: "pm-rare-stargaze", title: "열한 번째 봄",
+    id: "finale_lie", img: "story-birthday", title: "열한 번째 봄",
     text: ["집에 온 지 꼭 한 해. 생일을 모르는 아이를 위해 오늘을 생일로 정했다.", "촛불 앞에서 {name:이/가} 편지 한 장을 꺼냈다. 지난여름 다녀간 전우의 글씨였다. \"우연이 아니었네요.\""],
     choices: [
       { label: "무릎을 꿇고 처음부터 다시 말한다", fx: { bond: -8, heart: 4, courage: 3 }, memory: "너무 늦게 들은 진실", reply: "\"처음부터 말해 줬으면 덜 아팠을 거예요.\" 그래도 아이는 방문을 잠그지 않았다." },
@@ -226,13 +226,13 @@ export const MINI = [
     choices: [{ label: "쫓아가서 돌려준다", fx: { body: 3, kind: 1, fatigue: 9 }, reply: "다음 마을까지 뛰었다. 손님은 지갑보다 {name}의 신발을 보고 놀랐다." }, { label: "살림에 보탠다", fx: { gold: 55, kind: -1, bond: -2 }, reply: "식탁에 고기가 올랐다. {name:은/는} 맛있다고 두 번 말했다." }] },
   { act: "farm", id: "m_farm", img: "act-farm", title: "도망친 황소", text: ["황소가 울타리를 부쉈다. {name:이/가} 길 한가운데 서 있다."],
     choices: [{ label: "\"눈을 피하지 마!\"", fx: { courage: 5, body: 2, fatigue: 9 }, reply: "황소가 한 뼘 앞에서 멈췄다. {name:은/는} 이마를 쓰다듬고 나서야 주저앉았다." }, { label: "몸을 던져 끌어낸다", fx: { bond: 7, gold: -30 }, reply: "당신은 갈비뼈에 금이 갔다. 약값이 들었지만 {name:이/가} 일주일 내내 죽을 끓였다." }] },
-  { act: "courier", id: "m_courier", img: "bg-elf", title: "두 갈래 숲길", text: ["급한 약이다. 지름길은 늑대가 나오는 숲이다."],
+  { act: "courier", id: "m_courier", img: "act-courier", title: "두 갈래 숲길", text: ["급한 약이다. 지름길은 늑대가 나오는 숲이다."],
     choices: [{ label: "지름길로 간다", check: { by: { courage: 0.8, body: 0.6 }, dc: 24 }, fx: { fatigue: 8 }, win: { fx: { courage: 5, gold: 35 }, reply: "약은 제때 닿았다. 늑대는 두 마리였다고, 나중에야 말했다." }, lose: { fx: { fatigue: 14, courage: 1 }, reply: "나무 위에서 밤을 새웠다. 약병은 품 안에서 무사했다." } }, { label: "돌아가는 길로 간다", fx: { fatigue: 5, mind: 2 }, reply: "하루 늦었지만 환자는 기다려 주었다. {name:은/는} 길가 약초의 이름을 다섯 개 더 외웠다." }] },
   { act: "nap", id: "m_nap", img: "pm-room-bg", title: "늦은 아침", text: ["해가 중천이다. {name:은/는} 이불 속에서 책을 읽고 있다."],
     choices: [{ label: "하루 더 쉬게 한다", fx: { fatigue: -12, bold: -1 }, reply: "이불 속에서 웃음소리가 났다. 책이 아주 재미있는 모양이다." }, { label: "함께 집을 고친다", fx: { body: 3, bond: 4, fatigue: 8 }, reply: "지붕 위에서 먹은 점심이 그달의 가장 좋은 일이 되었다." }] },
   { act: "play", id: "m_play", img: "act-play", title: "대장 뽑기", text: ["아이들이 대장을 뽑는다. {name:이/가} 당신을 힐끗 본다."],
     choices: [{ label: "나서 보라고 눈짓한다", fx: { courage: 3, grace: 2, bold: 1, fatigue: 5 }, reply: "첫 명령은 \"제일 작은 애부터 간식 먹기\"였다." }, { label: "모른 척한다", fx: { heart: 3, bond: -1 }, reply: "{name:은/는} 부대장이 되었다. 대장보다 바빠 보였다." }] },
-  { act: "outing", id: "m_outing", img: "pm-vac-beach", title: "조개껍데기 두 개", text: ["{name:이/가} 조개껍데기 두 개를 주웠다. 하나는 예쁘고 하나는 깨졌다. \"하나 골라요.\""],
+  { act: "outing", id: "m_outing", img: "act-outing", title: "조개껍데기 두 개", text: ["{name:이/가} 조개껍데기 두 개를 주웠다. 하나는 예쁘고 하나는 깨졌다. \"하나 골라요.\""],
     choices: [{ label: "예쁜 것을 고른다", fx: { bond: 3, heart: 2 }, reply: "\"그럴 줄 알았어요. 제일 예쁜 걸 주고 싶었거든요.\"" }, { label: "깨진 것을 고른다", fx: { bond: 6, kind: 1, courage: -1 }, reply: "{name:은/는} 한참 조개를 보다가 말했다. \"저도 그렇게 골랐어요?\"" }] },
   ...MORE_MINI,
 ];
@@ -281,7 +281,7 @@ export const ENDINGS = {
   grace: { title: "고개를 숙이지 않는 아이", img: "act-manners", text: "{name:이/가} 방에 들어서면 어른들이 자세를 고친다. 아이는 그것을 알고 있다." },
   heart: { title: "노래를 기억하는 아이", img: "act-music", text: "{name}의 노래에는 돌아오지 못한 사람들이 산다. 듣는 이는 누구나 한 사람쯤 떠올린다." },
   body: { title: "들판을 달리는 아이", img: "act-farm", text: "{name:은/는} 이 마을에서 가장 빨리, 가장 멀리 달린다. 이제는 무엇에게서 도망치는 것이 아니다." },
-  balanced: { title: "모든 문 앞에 선 아이", img: "pm-vac-beach", text: "{name:은/는} 무엇 하나 특별하지 않다고 투덜댄다. 당신은 그 말이 모든 문이 열려 있다는 뜻임을 안다." },
+  balanced: { title: "모든 문 앞에 선 아이", img: "act-outing", text: "{name:은/는} 무엇 하나 특별하지 않다고 투덜댄다. 당신은 그 말이 모든 문이 열려 있다는 뜻임을 안다." },
   healer: { title: "작은 치유사", img: "act-healer", text: "다친 새도, 우는 아이도 {name}에게 온다. 아이는 아픈 곳을 묻기 전에 먼저 곁에 앉는다." },
   frail: { title: "앓아누운 봄", img: "pm-room-bg", text: "{name:은/는} 창가 침대에서 열한 살을 맞았다. 너무 많은 것을 너무 빨리 해내려 했던 한 해였다. 봄볕 아래에서, 이제 천천히 숨을 고른다." },
   closed: { title: "방문을 닫은 아이", img: "pm-room-bg", text: "{name:은/는} 예의 바르고, 손이 가지 않는다. 방문은 언제나 닫혀 있다. 당신은 문 앞에서 노크할 말을 고른다." },
