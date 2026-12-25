@@ -58,8 +58,8 @@ button:disabled { cursor: not-allowed; color: var(--faint); }
 .frame > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bits { image-rendering: pixelated; }
 .glow { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(var(--c), .42), rgba(var(--c), .13) 45%, rgba(var(--c), 0)); animation: flicker 2.8s ease-in-out infinite; }
-.girl { position: absolute; inset: 0; overflow: hidden; }
-.girl canvas { position: absolute; }
+.girl, .npc { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.girl canvas, .npc canvas { position: absolute; }
 
 .head { display: flex; align-items: center; gap: 10px; }
 .head h1 { font-size: 34px; line-height: 44px; white-space: nowrap; margin-right: auto; }
@@ -234,6 +234,7 @@ mark { font: var(--small); line-height: 18px; margin-left: 8px; padding: 0 6px; 
 .thumb { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 4px; background: #37303f no-repeat; box-shadow: inset 0 0 0 1px var(--hair); image-rendering: auto; }
 .thumb.cloth { background-size: 74px auto; background-position: -7px -44px; }
 .thumb.head { background-size: 98px auto; background-position: -22px 10px; }
+.thumb.item { background-size: 46px 46px; background-position: center; image-rendering: pixelated; }
 .thumb .ico { color: var(--gold); width: 26px; height: 26px; }
 .about { flex: none; display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); min-height: 176px; align-content: start; }
 .about h2 { font-size: 20px; line-height: 28px; color: var(--gold); }
@@ -328,6 +329,7 @@ mark { font: var(--small); line-height: 18px; margin-left: 8px; padding: 0 6px; 
   .thumb { width: 44px; height: 44px; }
   .thumb.cloth { background-size: 62px auto; background-position: -5px -37px; }
   .thumb.head { background-size: 84px auto; background-position: -19px 8px; }
+  .thumb.item { background-size: 38px 38px; }
   .about { min-height: 0; gap: 6px; padding-top: 8px; line-height: 24px; }
   .about .primary { justify-self: stretch; }
 

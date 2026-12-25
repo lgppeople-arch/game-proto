@@ -4,6 +4,9 @@ __pycache__/
 *.pyc
 .DS_Store
 data/cache/
+tools/art/raw/
+tools/art/inbox/
+tools/art/sheets/
 
 node_modules/
 dist/

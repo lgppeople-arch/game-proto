@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Pixel, Girl, Icon } from "./Pixel.jsx";
+import { Pixel, Girl, Npc, Icon } from "./Pixel.jsx";
+import { NPC_ART } from "./data/artManifest.js";
 import { ACTIVITIES, GROUPS, STANCES, STATS, MONTHS, SEASONS } from "./data/activities.js";
 import { ENDINGS } from "./data/scenes.js";
 import { KEEPSAKES } from "./data/items.js";
@@ -179,14 +180,30 @@ const GRADES = { great: "눈부시게 해냈다", good: "잘 해냈다", bad: "�
 // 좁은 상자에서도 얼굴이 남도록 그림마다 가로 위치를 정해 둔다
 const FOCUS = { "act-sword": 0.62, "act-study": 0.62, "act-farm": 0.55, "act-magic": 0.62, "act-manners": 0.64, "act-music": 0.6, "act-healer": 0.63, "act-inn": 0.64, "act-play": 0.55, "pm-act-sword": 0.58, "pm-act-magic": 0.68, "pm-act-job": 0.6, "pm-act-grace": 0.5, "pm-rare-stargaze": 0.55, "pm-vac-forest": 0.7, "pm-vac-beach": 0.42, "pm-room-bg": 0.9, "pm-room-night": 0.9 };
 
-// 방 장면에는 지금 기분에 맞는 표정으로 아이가 서 있다
-function Stage({ s, img, girl, night, side, children }) {
-  const room = img === "pm-room-bg", scene = room && night ? "pm-room-night" : img;
+// 사람 없는 사건 배경(3순위 16종): 집 장면처럼 리아를 왼쪽에 세워 입은 옷과 표정이 보이게 한다
+const STAGE_BGS = new Set([
+  "bg-rain-house", "bg-entryway", "bg-night-kitchen", "bg-market-alley", "bg-night-market",
+  "bg-count-parlor", "bg-winter-ball", "bg-fever-alley", "bg-treehouse", "bg-burnt-village",
+  "bg-frozen-pond", "bg-backstage", "bg-broken-bridge", "bg-star-hill", "bg-peddler-fire", "bg-empty-lake",
+]);
+const NIGHT_BGS = new Set([
+  "bg-rain-house", "bg-night-kitchen", "bg-night-market", "bg-winter-ball",
+  "bg-fever-alley", "bg-backstage", "bg-star-hill", "bg-peddler-fire",
+]);
+const NPC_NAMES = { tobi: "토비", soot: "숯", cecil: "세실", hagen: "하겐", nil: "닐", chloe: "클로에", pia: "피아" };
+
+// 방이나 빈 사건 배경에는 지금 기분과 입은 옷 차림으로 아이가 서 있고, 함께 있는 친구(NPC)도 곁에 선다
+function Stage({ s, img, girl, npc, stand = false, night, side, children }) {
+  const room = img === "pm-room-bg", empty = room || stand || STAGE_BGS.has(img);
+  const scene = room && night ? "pm-room-night" : img;
+  const dark = Boolean(night || NIGHT_BGS.has(img));
+  const showNpc = Boolean(empty && npc && NPC_ART.has(npc));
   return (
     <main className="stage">
       <div className="picture">
-        <Pixel name={scene} x={room ? 0.6 : FOCUS[img] ?? 0.5} y={0.3} live />
-        {room && girl && <Girl mood={girl} outfit={s.outfit} wear={s.wear} night={night} x={0.12} spanH={340} alt={s.name} />}
+        <Pixel name={scene} x={empty ? 0.6 : FOCUS[img] ?? 0.5} y={0.3} live />
+        {empty && girl && <Girl mood={girl} outfit={s.outfit} wear={s.wear} night={dark} x={showNpc ? 0.06 : 0.12} spanH={340} alt={s.name} />}
+        {showNpc && <Npc id={npc} night={dark} x={0.38} spanH={340} alt={NPC_NAMES[npc] || ""} />}
       </div>
       <div className="talk">{side}<div className="win sheet">{children}</div></div>
     </main>
@@ -264,7 +281,7 @@ function SceneView({ s, act, onNext }) {
     </div>
   );
   return (
-    <Stage s={s} img={scene.img || "pm-room-bg"} girl={girl} night={talk || NIGHT_SCENES.includes(v.id)} side={choices}>
+    <Stage s={s} img={scene.img || "pm-room-bg"} girl={girl} npc={scene.npc} stand={scene.stand} night={talk || NIGHT_SCENES.includes(v.id)} side={choices}>
       {talk ? <h2>어느 저녁</h2> : <h2>{scene.title}</h2>}
       {open ? texts.map((t) => <p key={t}>{L.fill(t, s)}</p>) : (
         <>

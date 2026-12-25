@@ -2,15 +2,19 @@ import { useEffect, useState } from "react";
 import { Pixel, Girl, Icon } from "./Pixel.jsx";
 import { ACTIVITIES, STATS } from "./data/activities.js";
 import { OUTFITS, WEARS, TOOLS, GIFTS, KEEPSAKES } from "./data/items.js";
+import { ITEM_ART } from "./data/artManifest.js";
 import * as L from "./logic.js";
 
 const TABS = { closet: "옷장", market: "장터", gift: "선물", keep: "추억", request: "부탁" };
 
-// 옷과 장식은 실제 그림을 오려서, 나머지는 아이콘으로 보여 준다
+// 옷·장식은 스탠딩을 오려서, 물건 도트가 있으면 도트를, 아직 없으면 Game-icons 아이콘을 보여 준다
 export function Thumb({ id }) {
   if (id in OUTFITS || id in WEARS) {
     const file = id === "play" ? "girl-day-smile" : `${id in OUTFITS ? "outfit" : "wear"}-${id}-day`;
     return <i className={`thumb ${id in OUTFITS ? "cloth" : "head"}`} style={{ backgroundImage: `url(./pixel/${file}.png)` }} aria-hidden="true" />;
+  }
+  if (ITEM_ART.has(id)) {
+    return <i className="thumb item" style={{ backgroundImage: `url(./pixel/item-${id}.png)` }} aria-hidden="true" />;
   }
   return <i className="thumb"><Icon name={KEEPSAKES[id]?.icon || TOOLS[id]?.icon || id} /></i>;
 }

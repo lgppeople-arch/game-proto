@@ -117,7 +117,7 @@ export const FINALE = {
 
 // ---- 나머지 달에 하나씩 뽑히는 사건 (한 해에 한 번씩만)
 export const POOL = [
-  { id: "stray_dog", months: [1, 2, 5], img: "pm-vac-forest", title: "빗속의 강아지",
+  { id: "stray_dog", months: [1, 2, 5], img: "pm-vac-forest", npc: "soot", title: "빗속의 강아지",
     text: ["{name:이/가} 젖은 외투 안에 무언가를 숨기고 들어왔다. 외투가 낑낑거린다."],
     choices: [
       { label: "키우게 해 준다", fx: { gold: -25, bond: 7, kind: 1, fatigue: 5 }, flag: "dog", memory: "강아지 '숯'을 데려온 날", reply: "이름은 '숯'이 되었다. 한 달에 먹이값 8G가 든다. {name:은/는} 새벽마다 먼저 일어난다." },
@@ -183,7 +183,7 @@ export const POOL = [
       { label: "약값만 보낸다", fx: { gold: -45, grace: 3 }, memory: "강 건너로 보낸 약값", reply: "치유사가 감사 편지를 보냈다. {name:은/는} 편지를 읽고 물었다. \"돈이 없었으면 어떡했을까요?\"" },
       { label: "문을 닫고 지나가길 기다린다", fx: { fatigue: -12, bond: -4, kind: -1 }, memory: "닫아 둔 창문", reply: "병은 우리 집을 지나갔다. 골목에서는 세 집의 불이 꺼졌다." },
     ] },
-  { id: "tobi_gift", months: [5, 7], flag: "tobiFriend", img: "pm-vac-forest", title: "토비의 비밀 기지",
+  { id: "tobi_gift", months: [5, 7], flag: "tobiFriend", img: "pm-vac-forest", npc: "tobi", title: "토비의 비밀 기지",
     text: ["토비가 나무 위 오두막에 {name:을/를} 초대했다. 하룻밤 자고 오고 싶다고 한다."],
     choices: [
       { label: "허락한다", fx: { fatigue: -16, courage: 3, heart: 3, bond: -3, bold: 1 }, memory: "나무 위에서 본 별", reply: "아침에 돌아온 {name}의 머리에 나뭇잎이 붙어 있었다. 하루 만에 할 이야기가 산더미였다." },
@@ -253,7 +253,7 @@ export const TALKS = [
     choices: [{ label: "서툴게라도 묶어 준다", give: "ribbon_old", fx: { bond: 7, grace: -1 }, reply: "리본은 비뚤어졌다. {name:은/는} 하루 종일 풀지 않았다." }, { label: "묶는 법을 가르쳐 준다", fx: { grace: 4, bond: 1 }, reply: "세 번 만에 혼자 해냈다. 거울을 보는 얼굴이 조금 어른스러웠다." }] },
   { id: "t_ribbon2", flag: "ribbonNew", text: "{name}의 베개 밑에서 그을린 옛 리본이 나왔다.",
     choices: [{ label: "제자리에 돌려놓는다", fx: { bond: 4 }, reply: "다음 날 {name:은/는} 옛 리본과 새 리본을 함께 매고 나왔다." }, { label: "꿰매어 말없이 건넨다", fx: { bond: 6, fatigue: 4, heart: 1 }, reply: "\"...버린 거 아니었어요.\" \"알아.\"" }] },
-  { id: "t_dog", flag: "dog", text: "숯이 {name}의 신발을 물어뜯었다. {name:이/가} 숯을 숨기고 있다.",
+  { id: "t_dog", flag: "dog", npc: "soot", text: "숯이 {name}의 신발을 물어뜯었다. {name:이/가} 숯을 숨기고 있다.",
     choices: [{ label: "새 신발을 산다", fx: { gold: -25, bond: 4 }, reply: "숯은 새 신발 상자에 들어가 잤다." }, { label: "신발을 직접 꿰매게 한다", fx: { mind: 2, body: 2, bond: -1 }, reply: "삐뚤빼뚤한 바늘땀 사이로 발가락이 보였다. {name:은/는} 마음에 들어 했다." }] },
   { id: "t_fest", flag: "festWin", text: "수확의 관을 만지작거리던 {name:이/가} 말했다. \"다음에도 이겨야 해요?\"",
     choices: [{ label: "\"아니. 재미있었으면 됐어.\"", fx: { bond: 5, fatigue: -5, bold: -1 }, reply: "{name:은/는} 관을 숯검정 묻은 냄비 위에 걸어 두었다. 꽤 어울렸다." }, { label: "\"이길 수 있다면 이겨야지.\"", fx: { best: 5, bond: -3, bold: 1 }, reply: "\"그럼 내일부터 다시 할래요.\" 눈빛이 달라졌다." }] },

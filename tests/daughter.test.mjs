@@ -4,6 +4,7 @@ import fs from "node:fs";
 import * as L from "../src/daughter/logic.js";
 import { ACTIVITIES, STATS } from "../src/daughter/data/activities.js";
 import { OUTFITS, WEARS, TOOLS, GIFTS, KEEPSAKES, REQUESTS } from "../src/daughter/data/items.js";
+import { ITEM_ART, NPC_ART } from "../src/daughter/data/artManifest.js";
 import { STORY, FINALE, POOL, MINI, TALKS, ENDINGS } from "../src/daughter/data/scenes.js";
 
 // 정해진 씨앗으로 한 해를 끝까지 진행한다. pickFor는 (상태) → [네 주의 일정, 태도]
@@ -194,4 +195,17 @@ test("옷 자료: 그림이 낮과 밤 모두 있고, 장면이 가리키는 물
     assert.ok(x.choices.filter((c) => !c.own && !c.lack).length >= 2, x.id);
   }
   for (const r of REQUESTS) { assert.ok(ACTIVITIES[r.act], r.id); if (r.item) assert.ok(L.GOODS[r.item], r.id); }
+});
+
+test("아트 매니페스트: 등록된 물건·인물 도트 파일이 실제로 존재한다", () => {
+  const validItems = new Set([...Object.keys(TOOLS), ...Object.keys(GIFTS), ...Object.keys(KEEPSAKES)]);
+  for (const id of ITEM_ART) {
+    assert.ok(validItems.has(id), `알 수 없는 물건 도트 ID: ${id}`);
+    assert.ok(fs.existsSync(new URL(`../public/pixel/item-${id}.png`, import.meta.url)), `item-${id}.png`);
+  }
+  for (const id of NPC_ART) {
+    for (const t of ["day", "night"]) {
+      assert.ok(fs.existsSync(new URL(`../public/pixel/npc-${id}-${t}.png`, import.meta.url)), `npc-${id}-${t}.png`);
+    }
+  }
 });

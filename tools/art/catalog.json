@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "game": "아르카디아의 딸",
+  "notes": "1막(1~59번) 전체 그림 카탈로그. 2~4막 항목도 같은 형식으로 추가하면 tools/art-factory.py가 자동으로 생성·변환한다.",
+  "templates": {
+    "ria_10_scene": "첨부한 두 그림은 내 게임의 실제 화면이야. 같은 게임에 바로 이어서 들어갈 새 장면을 처음부터 픽셀 아트로 그려 줘.\n\n장면: {scene}\n\n꼭 지킬 점:\n- 주인공은 첨부 그림과 똑같은 열 살 아이야. 은백금 짧은 단발, 호박색 눈, 작은 얼굴과 작은 체구를 그대로 유지해 줘. 더 나이 들어 보이면 안 돼.\n- 두 눈을 또렷하게 뜨고 있어야 해. 웃거나 노래할 때도 눈을 감지 마.\n- 그림체, 도트 크기, 색감, 따뜻한 조명을 첨부 그림과 똑같이 맞춰 줘. 가로 800칸, 세로 450칸 정도의 고해상도 도트이고, 모든 도트가 같은 크기의 네모여야 해.\n- 바둑판 모양 점무늬를 쓰지 말고, 흐릿하게 번지는 부분 없이 또렷하게 그려 줘.\n- 가로로 긴 16:9 그림. 아이는 가운데에서 살짝 오른쪽, 얼굴은 화면 위쪽 절반에 잘 보이게.\n- 화면 아래 3분의 1은 대화창이 덮으니 중요한 것을 두지 마.\n- 글자, 로고, 테두리, 게임 화면 창은 넣지 마.",
+    "ria_11_ending": "첨부한 두 그림은 내 게임의 실제 화면이야. 같은 게임에 바로 이어서 들어갈 새 장면을 처음부터 픽셀 아트로 그려 줘.\n\n장면: {scene}\n\n꼭 지킬 점:\n- 주인공은 첨부 그림과 똑같은 아이가 막 열한 살이 된 모습이야. 은백금 짧은 단발, 호박색 눈, 작은 얼굴과 작은 체구를 그대로 유지해 줘. 더 나이 들어 보이면 안 돼.\n- 두 눈을 또렷하게 뜨고 있어야 해. 웃거나 노래할 때도 눈을 감지 마.\n- 그림체, 도트 크기, 색감, 따뜻한 조명을 첨부 그림과 똑같이 맞춰 줘. 가로 800칸, 세로 450칸 정도의 고해상도 도트이고, 모든 도트가 같은 크기의 네모여야 해.\n- 바둑판 모양 점무늬를 쓰지 말고, 흐릿하게 번지는 부분 없이 또렷하게 그려 줘.\n- 가로로 긴 16:9 그림. 아이는 가운데에서 살짝 오른쪽, 얼굴은 화면 위쪽 절반에 잘 보이게.\n- 화면 아래 3분의 1은 대화창이 덮으니 중요한 것을 두지 마.\n- 글자, 로고, 테두리, 게임 화면 창은 넣지 마.",
+    "empty_bg": "첨부한 세 그림은 내 게임의 실제 화면이야. 같은 게임에 들어갈 배경을 처음부터 픽셀 아트로 그려 줘.\n\n장소: {scene}\n\n꼭 지킬 점:\n- 사람은 한 명도 그리지 마. 인물은 내가 따로 올릴 거야.\n- 화면 왼쪽 3분의 1에는 인물이 서니 그 자리에 중요한 물건을 두지 마.\n- 그림체, 도트 크기, 색감, 따뜻한 조명을 첨부 그림과 똑같이 맞춰 줘. 가로 800칸, 세로 450칸 정도의 고해상도 도트이고, 모든 도트가 같은 크기의 네모여야 해.\n- 바둑판 모양 점무늬를 쓰지 말고, 흐릿하게 번지는 부분 없이 또렷하게 그려 줘.\n- 가로로 긴 16:9 그림. 눈높이에서 바라본 모습.\n- 화면 아래 3분의 1은 대화창이 덮으니 중요한 것을 두지 마.\n- 글자, 로고, 테두리, 게임 화면 창은 넣지 마.",
+    "npc_human": "첨부한 그림은 내 게임의 주인공이야. 같은 게임에 나올 다른 인물을 처음부터 픽셀 아트로 그려 줘. 주인공은 그리지 마.\n\n인물: {scene}\n\n꼭 지킬 점:\n- 첨부 그림과 같은 크기와 각도로 머리부터 허벅지까지. 한 명만, 보통 표정으로.\n- 두 눈을 또렷하게 뜨고 있어야 해. 웃거나 노래할 때도 눈을 감지 마.\n- 그림체, 도트 크기, 색감, 따뜻한 조명을 첨부 그림과 똑같이 맞춰 줘. 고해상도 도트이고, 모든 도트가 같은 크기의 네모여야 해.\n- 바둑판 모양 점무늬를 쓰지 말고, 흐릿하게 번지는 부분 없이 또렷하게 그려 줘.\n- 세로로 긴 2:3 그림. 배경은 무늬 없는 진한 초록색(#00B140) 한 가지. 바닥 그림자도 넣지 마.\n- 글자, 로고, 테두리, 게임 화면 창은 넣지 마.",
+    "npc_animal": "첨부한 그림은 내 게임의 주인공이야. 같은 게임에 나올 강아지를 처음부터 픽셀 아트로 그려 줘. 주인공은 그리지 마.\n\n동물: {scene}\n\n꼭 지킬 점:\n- 강아지 한 마리만, 발끝까지 온몸이 다 보이게.\n- 두 눈을 또렷하게 뜨고 있어야 해. 웃거나 노래할 때도 눈을 감지 마.\n- 그림체, 도트 크기, 색감, 따뜻한 조명을 첨부 그림과 똑같이 맞춰 줘. 고해상도 도트이고, 모든 도트가 같은 크기의 네모여야 해.\n- 바둑판 모양 점무늬를 쓰지 말고, 흐릿하게 번지는 부분 없이 또렷하게 그려 줘.\n- 세로로 긴 2:3 그림. 배경은 무늬 없는 진한 초록색(#00B140) 한 가지. 바닥 그림자도 넣지 마.\n- 글자, 로고, 테두리, 게임 화면 창은 넣지 마.",
+    "item_sheet": "첨부한 두 그림은 내 게임의 실제 화면이야. 같은 게임의 물건 그림 {count}개를 처음부터 픽셀 아트로 한 장에 그려 줘.\n\n물건(왼쪽 위부터 차례로): {scene}\n\n꼭 지킬 점:\n- 가로 4칸, 세로 2줄로 간격을 넓게 두고, 물건끼리 닿지 않게. 크기는 모두 비슷하게.\n- 그림체, 도트 크기, 색감, 따뜻한 조명을 첨부 그림과 똑같이 맞춰 줘. 고해상도 도트이고, 모든 도트가 같은 크기의 네모여야 해.\n- 바둑판 모양 점무늬를 쓰지 말고, 흐릿하게 번지는 부분 없이 또렷하게 그려 줘.\n- 가로로 긴 16:9 그림. 배경은 무늬 없는 진한 초록색(#00B140) 한 가지. 칸막이와 그림자는 넣지 마.\n- 글자, 로고, 테두리, 게임 화면 창은 넣지 마.",
+    "ria_edit": "첨부한 그림에서 아래에 적은 것만 바꿔 줘.\n\n바꿀 것: {scene}\n\n꼭 지킬 점:\n- 얼굴, 표정, 머리 모양, 자세, 손의 위치, 몸의 크기, 그림 안에서의 위치는 하나도 바꾸지 마. 두 그림을 겹치면 딱 맞아야 해.\n- 첨부 그림과 같은 크기의 도트와 같은 명암으로, 옷감의 주름과 그늘까지 그려 줘.\n- 배경은 첨부 그림과 똑같은 진한 초록색 한 가지로 두고, 그림 비율도 그대로.\n- 글자, 로고, 테두리, 게임 화면 창은 넣지 마."
+  },
+  "items": [
+    {
+      "num": 1, "act": 1, "priority": 1, "kind": "activity", "id": "act-magic", "title": "마법 수업",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "어둑한 둥근 탑 교실의 마법 수업. 아이가 가슴 앞에 모은 두 손 사이에 작고 푸르스름한 빛 덩어리가 떠 있고, 그 빛이 놀란 얼굴을 비춘다. 리넨 옷 위에 조금 큰 남색 견습생 망토. 뒤에는 유리병 선반, 놋쇠 천구의, 촛불."
+    },
+    {
+      "num": 2, "act": 1, "priority": 1, "kind": "activity", "id": "act-manners", "title": "예절 교실",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "밝고 우아한 응접실의 예절 수업. 아이가 머리 위에 책 한 권을 올리고 두 팔을 살짝 벌린 채 조심조심 걷는다. 집중한 표정. 단정한 크림색 어린이 원피스에 파란 허리띠. 뒤에는 커튼 달린 큰 창, 반짝이는 마루, 찻잔이 놓인 탁자."
+    },
+    {
+      "num": 3, "act": 1, "priority": 1, "kind": "activity", "id": "act-music", "title": "노래와 하프",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "저녁 햇살이 드는 아늑한 음악실. 아이가 나무 의자에 앉아 작은 하프를 안고 연주하며 조용히 노래한다. 편안한 표정, 리넨 옷. 뒤에는 벽에 걸린 류트와 악보대."
+    },
+    {
+      "num": 4, "act": 1, "priority": 1, "kind": "activity", "id": "act-healer", "title": "치유사 조수",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "마을 치유사의 집, 부드러운 아침 빛. 아이가 돌돌 만 흰 붕대와 초록 약초가 담긴 작은 그릇을 들고 있다. 진지하고 다정한 표정, 리넨 옷 위에 깨끗한 흰 앞치마. 뒤에는 들보에 매단 마른 약초, 항아리 선반, 빈 침대."
+    },
+    {
+      "num": 5, "act": 1, "priority": 1, "kind": "activity", "id": "act-inn", "title": "여관 일손",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "시골 여관. 아이가 갓 구운 빵과 수프 그릇이 놓인 나무 쟁반을 두 손으로 조심히 나른다. 뿌듯한 웃음, 조금 큰 갈색 앞치마. 왼쪽에는 불이 타는 벽돌 화덕, 뒤에는 나무 탁자와 등불."
+    },
+    {
+      "num": 6, "act": 1, "priority": 1, "kind": "activity", "id": "act-courier", "title": "약초 배달",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "아침 안개와 햇살이 비치는 이끼 낀 숲길. 아이가 약초 가방을 메고 가방끈을 두 손으로 쥔 채 혼자 걸어온다. 씩씩하지만 조금 긴장한 표정, 짧은 여행 망토와 장화. 뒤에는 키 큰 고목들."
+    },
+    {
+      "num": 7, "act": 1, "priority": 1, "kind": "activity", "id": "act-play", "title": "친구와 놀기",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "노을 지는 언덕, 아래로 중세 마을이 보인다. 아이가 나뭇가지를 깃발처럼 치켜들고 웃으며 앞장서 달린다. 리넨 옷과 바지, 장화. 뒤쪽 멀리 주근깨 난 갈색 머리 남자아이와 검은 머리를 땋은 여자아이가 따라온다."
+    },
+    {
+      "num": 8, "act": 1, "priority": 1, "kind": "activity", "id": "act-outing", "title": "함께 나들이",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "맑은 여름날의 호숫가. 아이가 자갈밭에 쪼그려 앉아 손바닥에 올린 소라 껍데기를 이쪽으로 내밀어 보인다. 아주 기쁜 표정, 밀짚모자와 리넨 옷. 뒤에는 맑고 푸른 물, 작은 나무 선착장, 돗자리와 소풍 바구니, 흰 구름."
+    },
+    {
+      "num": 9, "act": 1, "priority": 1, "kind": "activity", "id": "act-lantern", "title": "별밤과 등불",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "봄밤의 등불 축제. 아이가 돌난간 발코니에 서서 눈물이 살짝 맺힌 채 부드럽게 웃는다. 머리에 남색 리본, 리넨 옷 위에 따뜻한 숄. 뒤로 작은 성과 마을 위 짙푸른 별하늘에 종이 등불이 수없이 떠오른다."
+    },
+
+    {
+      "num": 10, "act": 1, "priority": 2, "kind": "story", "id": "story-summer-lake", "title": "여름 호수의 내기",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "한여름 호숫가의 낡은 나무 선착장. 리넨 셔츠와 무릎까지 걷은 바지를 입은 아이가 맨발로 선착장 끝에 서서, 멀리 호수 한가운데의 바위를 바라보며 주먹을 꼭 쥔다. 조금 겁나지만 지기 싫은 표정이 옆으로 잘 보인다. 뒤에는 팔짱을 낀 주근깨 난 갈색 머리 남자아이와 구경하는 마을 아이 둘. 반짝이는 물결과 푸른 산. 모두 옷을 입고 있다."
+    },
+    {
+      "num": 11, "act": 1, "priority": 2, "kind": "story", "id": "story-harvest", "title": "수확제의 어린이 무대",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "가을 저녁 마을 광장의 작은 나무 무대. 아이가 무대 가운데에서 두 손을 모으고 떨리면서도 환하게 웃는다. 깨끗한 리넨 옷에 붉은 조끼. 머리 위로 밀 이삭과 단풍 장식, 색색의 깃발, 걸어 둔 등불. 무대 아래에는 구경하는 마을 사람들의 뒷모습이 작게 보인다."
+    },
+    {
+      "num": 12, "act": 1, "priority": 2, "kind": "story", "id": "story-blizzard", "title": "눈보라 속의 아이",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "눈보라 치는 겨울 숲의 저녁. 두꺼운 외투와 목도리를 두른 아이가 등불을 높이 들고, 눈밭에 주저앉은 주근깨 난 갈색 머리 남자아이에게 손을 내민다. 걱정스럽지만 단단한 표정. 푸른 눈보라 속에서 등불 둘레만 따뜻한 주황빛이다. 다친 곳이나 피는 그리지 마."
+    },
+    {
+      "num": 13, "act": 1, "priority": 2, "kind": "story", "id": "story-birthday", "title": "열한 번째 봄",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_10_scene",
+      "scene": "봄 저녁의 아늑한 시골집 식탁. 초 열한 개가 켜진 소박한 케이크 앞에 아이가 앉아 촛불 빛을 받으며 조용히 웃는다. 눈가가 조금 촉촉하다. 창밖에는 꽃 핀 나무와 이른 별. 식탁에는 들꽃 한 병과 나무 접시 두 개."
+    },
+
+    {
+      "num": 14, "act": 1, "priority": 3, "kind": "bg", "id": "bg-rain-house", "title": "비 오는 집 앞",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg", "night": true,
+      "scene": "비가 쏟아지는 저녁의 시골집 앞마당. 물웅덩이에 창문 불빛이 비치고, 처마 끝에서 빗물이 떨어진다. 돌담과 젖은 나무 문."
+    },
+    {
+      "num": 15, "act": 1, "priority": 3, "kind": "bg", "id": "bg-entryway", "title": "현관과 문 앞",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg",
+      "scene": "오래된 시골집 안쪽에서 본 현관. 열린 나무 문으로 낮의 빛이 길게 들어온다. 벽에 걸린 외투와 모자, 작은 의자, 장화 두 켤레."
+    },
+    {
+      "num": 16, "act": 1, "priority": 3, "kind": "bg", "id": "bg-night-kitchen", "title": "밤의 부엌 식탁",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg", "night": true,
+      "scene": "밤의 시골집 부엌. 촛불 하나가 켜진 낡은 식탁에 술잔 두 개와 병, 빈 의자 두 개. 뒤쪽 방문이 조금 열려 있고 그 틈은 어둡다."
+    },
+    {
+      "num": 17, "act": 1, "priority": 3, "kind": "bg", "id": "bg-market-alley", "title": "한낮의 장터 골목",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg",
+      "scene": "맑은 날 중세 마을의 장터 골목. 옷감을 늘어놓은 재봉사의 가게, 빵 가게, 과일 수레. 줄무늬 천막과 돌길. 축제 장식은 없다."
+    },
+    {
+      "num": 18, "act": 1, "priority": 3, "kind": "bg", "id": "bg-night-market", "title": "야시장",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg", "night": true,
+      "scene": "밤의 야시장. 줄지어 걸린 색색의 종이 등불 아래, 안에 작은 불꽃이 든 유리구슬들을 늘어놓은 노점이 화면 오른쪽에 있다. 젖은 돌길에 빛이 비친다."
+    },
+    {
+      "num": 19, "act": 1, "priority": 3, "kind": "bg", "id": "bg-count-parlor", "title": "백작가의 응접실",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg",
+      "scene": "백작가의 화려하지만 조금 차가운 응접실. 장미가 꽂힌 꽃병, 찻잔과 삼단 과자 접시가 놓인 둥근 탁자, 벨벳 의자, 높은 창과 긴 커튼."
+    },
+    {
+      "num": 20, "act": 1, "priority": 3, "kind": "bg", "id": "bg-winter-ball", "title": "겨울 가면무도회",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg", "night": true,
+      "scene": "겨울밤 백작가의 무도회장. 샹들리에와 촛불, 창밖에 내리는 눈, 벽에 걸린 금빛과 은빛 가면들, 반짝이는 빈 무도회 바닥."
+    },
+    {
+      "num": 21, "act": 1, "priority": 3, "kind": "bg", "id": "bg-fever-alley", "title": "열병이 도는 골목",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg", "night": true,
+      "scene": "해 질 녘의 가난한 강 건너 골목. 닫힌 창문들, 문고리에 묶은 흰 천, 문 앞에 놓인 물통과 약초 바구니, 창 하나에 켜진 작은 촛불. 조용하고 쓸쓸하지만 무섭지는 않게."
+    },
+    {
+      "num": 22, "act": 1, "priority": 3, "kind": "bg", "id": "bg-treehouse", "title": "나무 위 비밀 기지",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg",
+      "scene": "커다란 떡갈나무 위의 엉성한 나무 오두막 안. 판자 벽 틈으로 노을빛이 들고, 담요와 나무 검, 조약돌을 담은 병, 밧줄 사다리, 창밖으로 마을이 내려다보인다."
+    },
+    {
+      "num": 23, "act": 1, "priority": 3, "kind": "bg", "id": "bg-burnt-village", "title": "불탄 마을",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg",
+      "scene": "전쟁이 지나간 뒤의 작은 마을 터. 검게 그을린 기둥 몇 개와 무너진 종탑, 그 사이로 돋은 풀과 들꽃. 흐린 하늘에서 옅은 햇살이 든다. 슬프지만 고요하게."
+    },
+    {
+      "num": 24, "act": 1, "priority": 3, "kind": "bg", "id": "bg-frozen-pond", "title": "얼어붙은 연못",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg",
+      "scene": "맑은 겨울 낮의 얼어붙은 연못. 푸르스름한 얼음과 눈 쌓인 둑, 눈 덮인 나무들, 연못가에 놓인 나무 썰매 두 개."
+    },
+    {
+      "num": 25, "act": 1, "priority": 3, "kind": "bg", "id": "bg-backstage", "title": "유랑 극단의 무대 뒤",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg", "night": true,
+      "scene": "유랑 극단의 천막 안, 무대 뒤. 알록달록한 의상과 왕관, 가면이 걸린 옷걸이, 거울과 촛불, 붉은 막 틈으로 새어 드는 무대의 불빛."
+    },
+    {
+      "num": 26, "act": 1, "priority": 3, "kind": "bg", "id": "bg-broken-bridge", "title": "다리가 떠내려간 강",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg",
+      "scene": "폭우가 지나간 아침의 강가. 불어난 흙빛 강물, 양쪽 끝만 남은 부서진 나무다리, 이쪽 말뚝에 감긴 굵은 밧줄, 구름 사이로 드는 햇살."
+    },
+    {
+      "num": 27, "act": 1, "priority": 3, "kind": "bg", "id": "bg-star-hill", "title": "별 언덕의 밤",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg", "night": true,
+      "scene": "마을이 내려다보이는 풀 언덕의 밤. 짙푸른 하늘에 별똥별이 여러 줄기 떨어진다. 나무 한 그루와 바위, 멀리 작은 집들의 불빛."
+    },
+    {
+      "num": 28, "act": 1, "priority": 3, "kind": "bg", "id": "bg-peddler-fire", "title": "떠돌이 상인의 모닥불",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg", "night": true,
+      "scene": "해 질 녘 길가의 작은 모닥불. 주전자와 냄비, 천 덮개를 씌운 상인의 수레에 매달린 병과 주머니와 씨앗 자루. 뒤로 들판과 보랏빛 하늘."
+    },
+    {
+      "num": 29, "act": 1, "priority": 3, "kind": "bg", "id": "bg-empty-lake", "title": "빈 호숫가",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2", "room-pixel"], "template": "empty_bg",
+      "scene": "맑은 낮의 호숫가. 자갈밭과 작은 나무 선착장, 묶어 둔 조각배, 화면 오른쪽에 세워 둔 화가의 이젤과 물감 상자, 건너편의 푸른 산."
+    },
+
+    {
+      "num": 30, "act": 1, "priority": 4, "kind": "npc", "id": "tobi", "title": "토비",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "npc_human", "animal": false,
+      "scene": "토비. 열한 살 남자아이, 여관집 아들. 헝클어진 갈색 머리와 주근깨, 코에 붙인 작은 반창고. 소매를 걷은 셔츠와 멜빵바지. 허리에 손을 얹고 으스대지만 어딘가 여린 얼굴."
+    },
+    {
+      "num": 31, "act": 1, "priority": 4, "kind": "npc", "id": "soot", "title": "숯",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "npc_animal", "animal": true,
+      "scene": "숯. 사람이 아니라 까만 털의 어린 강아지. 한쪽 귀가 접혔고 가슴에 흰 털이 조금, 목에 작은 가죽 목줄. 앉아서 올려다보는 온몸 모습."
+    },
+
+    {
+      "num": 32, "act": 1, "priority": 5, "kind": "items", "id": "sheet-tools", "title": "살림 8개",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "item_sheet", "count": 8,
+      "slots": ["blanket", "boots", "lamp", "woodsword", "harp", "starmap", "teaset", "herbal"],
+      "scene": "거위털 이불, 튼튼한 장화, 책상 등불, 참나무 목검, 작은 하프, 별 지도, 꽃무늬 찻잔, 약초 도감"
+    },
+    {
+      "num": 33, "act": 1, "priority": 5, "kind": "items", "id": "sheet-gifts", "title": "선물 7개",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "item_sheet", "count": 7,
+      "slots": ["tart", "tea", "salve", "book", "doll", "kite", "candy", null],
+      "scene": "사과 타르트, 김이 나는 꿀차, 약초 찜질 주머니, 고래가 그려진 모험 이야기책, 얼굴이 빈 나무 인형, 제비 모양 연, 별사탕 한 봉지. 마지막 칸은 비워 줘"
+    },
+    {
+      "num": 34, "act": 1, "priority": 5, "kind": "items", "id": "sheet-keeps-1", "title": "추억 앞 8개",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "item_sheet", "count": 8,
+      "slots": ["orb", "bluewax", "invite", "collar", "stone", "shell", "drawing", "scarf"],
+      "scene": "안에 불꽃이 든 유리구슬, 탑 문장이 찍힌 푸른 밀랍 봉인, 장미가 그려진 초대장, 강아지의 작은 가죽 목줄, 무지갯빛 돌멩이, 호숫가의 조개, 종탑과 투구 쓴 사람을 그린 아이의 그림, 비뚤배뚤한 털목도리"
+    },
+    {
+      "num": 35, "act": 1, "priority": 5, "kind": "items", "id": "sheet-keeps-2", "title": "추억 뒤 7개",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "item_sheet", "count": 7,
+      "slots": ["portrait", "key", "seed", "coin", "medal", "letter", "wish", null],
+      "scene": "어른과 아이의 작은 초상화 액자, 녹슨 열쇠, 화분에 심은 씨앗의 새싹, 이 자국이 난 동전, 쇠로 만든 작은 종, 봉투에 넣은 편지, 별 모양으로 접은 종이. 마지막 칸은 비워 줘"
+    },
+
+    {
+      "num": 36, "act": 1, "priority": 6, "kind": "outfit", "id": "apron", "title": "약초 앞치마",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "ria_edit",
+      "scene": "옷을 하늘색 원피스와 주머니 깊은 흰 앞치마로. 주머니에 약초가 조금 보인다."
+    },
+    {
+      "num": 37, "act": 1, "priority": 6, "kind": "outfit", "id": "training", "title": "가죽 훈련복",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "ria_edit",
+      "scene": "옷을 크림색 셔츠와 끈으로 조인 갈색 가죽 조끼, 가죽 손목 보호대, 청록색 치마로."
+    },
+    {
+      "num": 38, "act": 1, "priority": 6, "kind": "outfit", "id": "school", "title": "남색 학생복",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "ria_edit",
+      "scene": "옷을 하얀 깃과 붉은 매듭이 달린 단정한 남색 학생복으로."
+    },
+    {
+      "num": 39, "act": 1, "priority": 6, "kind": "outfit", "id": "festival", "title": "수확제 드레스",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "ria_edit",
+      "scene": "옷을 붉은 조끼와 초록 치마의 시골 축제 옷으로. 치맛단에 별 자수."
+    },
+    {
+      "num": 40, "act": 1, "priority": 6, "kind": "outfit", "id": "winter", "title": "털 망토",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "ria_edit",
+      "scene": "옷을 자주색 원피스와 흰 털을 두른 붉은 겨울 망토로."
+    },
+    {
+      "num": 41, "act": 1, "priority": 6, "kind": "outfit", "id": "star", "title": "별밤 로브",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "ria_edit",
+      "scene": "옷을 은은한 별 자수가 놓인 짙은 남색 로브와 어깨 망토로."
+    },
+    {
+      "num": 42, "act": 1, "priority": 6, "kind": "outfit", "id": "silk", "title": "비단 드레스",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "ria_edit",
+      "scene": "옷을 금실 덩굴무늬가 놓인 연보라색 비단 어린이 드레스로. 목까지 단정하게 올라온 모양."
+    },
+    {
+      "num": 43, "act": 1, "priority": 6, "kind": "wear", "id": "flower", "title": "들꽃 화관",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "ria_edit",
+      "scene": "머리에 작은 들꽃을 엮은 화관 하나만 더해 줘. 옷은 그대로."
+    },
+    {
+      "num": 44, "act": 1, "priority": 6, "kind": "wear", "id": "crown", "title": "수확의 관",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "ria_edit",
+      "scene": "머리에 밀 이삭과 단풍잎을 엮은 관 하나만 더해 줘. 옷은 그대로."
+    },
+    {
+      "num": 45, "act": 1, "priority": 6, "kind": "wear", "id": "beret", "title": "빨간 베레모",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "ria_edit",
+      "scene": "머리에 폭신한 빨간 베레모 하나만 비스듬히 씌워 줘. 앞머리가 자연스럽게 눌리게. 옷은 그대로."
+    },
+
+    {
+      "num": 46, "act": 1, "priority": 7, "kind": "ending", "id": "end-courage", "title": "검을 쥔 아이",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_11_ending",
+      "scene": "새벽 도장 마당. 아이가 굳은살 박인 손으로 목검을 어깨에 걸치고, 떠오르는 해를 등지고 당당히 서 있다."
+    },
+    {
+      "num": 47, "act": 1, "priority": 7, "kind": "ending", "id": "end-mind", "title": "불을 끄지 않는 아이",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_11_ending",
+      "scene": "깊은 밤의 다락방. 책과 종이가 산처럼 쌓인 책상에서 아이가 등불 아래 눈을 반짝이며 무언가를 적는다."
+    },
+    {
+      "num": 48, "act": 1, "priority": 7, "kind": "ending", "id": "end-magic", "title": "별을 움직이는 아이",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_11_ending",
+      "scene": "밤의 열린 창가. 아이가 손을 뻗자 별빛이 실처럼 손끝으로 모여든다. 놀라지 않고 차분히 웃는다."
+    },
+    {
+      "num": 49, "act": 1, "priority": 7, "kind": "ending", "id": "end-grace", "title": "고개를 숙이지 않는 아이",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_11_ending",
+      "scene": "큰 저택의 문이 열리고, 단정한 옷을 입은 아이가 턱을 들고 걸어 들어온다. 양옆 어른들은 흐릿한 뒷모습."
+    },
+    {
+      "num": 50, "act": 1, "priority": 7, "kind": "ending", "id": "end-heart", "title": "노래를 기억하는 아이",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_11_ending",
+      "scene": "저녁 언덕의 돌비석들 곁에서 아이가 작은 하프를 안고 노래한다. 들꽃과 날아오르는 반딧불."
+    },
+    {
+      "num": 51, "act": 1, "priority": 7, "kind": "ending", "id": "end-body", "title": "들판을 달리는 아이",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_11_ending",
+      "scene": "초록 봄 들판을 아이가 활짝 웃으며 달려온다. 뒤로 까만 강아지와 흩날리는 꽃잎."
+    },
+    {
+      "num": 52, "act": 1, "priority": 7, "kind": "ending", "id": "end-balanced", "title": "모든 문 앞에 선 아이",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_11_ending",
+      "scene": "봄 햇살 아래 여러 갈래 길이 만나는 언덕. 작은 가방을 멘 아이가 길들을 앞에 두고 설레는 얼굴로 이쪽을 돌아본다."
+    },
+    {
+      "num": 53, "act": 1, "priority": 7, "kind": "ending", "id": "end-healer", "title": "작은 치유사",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_11_ending",
+      "scene": "햇살 드는 치유사의 집. 아이가 의자에 앉은 더 어린 꼬마 곁에 앉아 손에 붕대를 감아 주며 다정하게 웃는다."
+    },
+    {
+      "num": 54, "act": 1, "priority": 7, "kind": "ending", "id": "end-closed", "title": "방문을 닫은 아이",
+      "aspect": "16:9", "refs": ["ria-pixel-1", "ria-pixel-2"], "template": "ria_11_ending",
+      "scene": "저녁의 어둑한 복도. 살짝 열린 방문 틈으로 아이가 문고리를 잡은 채 이쪽을 조심스럽게 바라본다. 방 안쪽만 따뜻한 빛."
+    },
+
+    {
+      "num": 55, "act": 1, "priority": 8, "pending": true, "kind": "npc", "id": "cecil", "title": "세실",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "npc_human", "animal": false,
+      "scene": "세실. 열 살 여자아이, 방직상의 딸. 곱게 땋아 올린 붉은 갈색 머리, 초록 눈, 구김 하나 없는 값비싼 자주색 원피스. 꼿꼿한 자세와 지지 않으려는 눈빛."
+    },
+    {
+      "num": 56, "act": 1, "priority": 8, "pending": true, "kind": "npc", "id": "hagen", "title": "하겐",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "npc_human", "animal": false,
+      "scene": "하겐. 열두 살 남자아이, 검술 도장 상급생. 짧은 검은 머리, 짙은 눈썹, 회색 도장 옷과 가죽 띠. 군인처럼 바르게 선 자세."
+    },
+    {
+      "num": 57, "act": 1, "priority": 8, "pending": true, "kind": "npc", "id": "nil", "title": "닐",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "npc_human", "animal": false,
+      "scene": "닐. 열 살 아이, 구빈원에서 지낸다. 눈을 조금 가리는 잿빛 갈색 머리, 마른 얼굴, 기운 자국이 있는 큰 외투. 두 눈은 또렷이 보이고 조심스럽게 살피는 표정."
+    },
+    {
+      "num": 58, "act": 1, "priority": 8, "pending": true, "kind": "npc", "id": "chloe", "title": "클로에",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "npc_human", "animal": false,
+      "scene": "클로에. 열두 살 여자아이, 백작가의 맏딸. 곧고 긴 짙은 금발에 푸른 머리띠, 목까지 단추를 채운 단정한 남색 드레스. 완벽한 자세와 어딘가 외로운 눈."
+    },
+    {
+      "num": 59, "act": 1, "priority": 8, "pending": true, "kind": "npc", "id": "pia", "title": "피아",
+      "aspect": "2:3", "refs": ["ria-standing"], "template": "npc_human", "animal": false,
+      "scene": "피아. 열 살 여자아이, 몰래 장터에 나온 막내 공주. 곱슬한 밝은 밤색 머리를 두건으로 가렸고, 평범한 갈색 망토 밑으로 고운 옷깃이 살짝 보인다. 장난스럽고 들뜬 얼굴."
+    }
+  ]
+}

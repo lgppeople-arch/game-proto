@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, useEffect } from "react";
+import { NPC_ART } from "./data/artManifest.js";
 
 // 그림의 실제 도트 수. tools/pixel-art.py와 맞춘다.
 const SCENE = [800, 450], GIRL = [278, 431];
@@ -76,6 +77,16 @@ const LIGHTS = {
   "pm-festival-bg": { glow: [[0.26, 0.47, 0.14, LAMP], [0.78, 0.5, 0.14, LAMP]], bits: [{ n: 26, area: [0, -0.1, 1, 0.8], colors: ["#e8792e", "#f2b04a", "#c04a2a"], v: [-14, 24], life: 6, sway: 14 }] },
   "camp-bg": { glow: [[0.41, 0.85, 0.22, FIRE], [0.265, 0.5, 0.16, FIRE], [0.67, 0.6, 0.14, FIRE]], bits: [{ ...EMBER, n: 26, area: [0.2, 0.5, 0.7, 0.9] }] },
   "bg-elf": { glow: [[0.19, 0.54, 0.1, LAMP], [0.92, 0.54, 0.1, LAMP]], bits: [{ n: 24, area: [0, 0.4, 1, 1], colors: ["#bfe8d8", "#8fc7e0"], v: [4, -4], life: 6, sway: 10 }] },
+  "bg-rain-house": { glow: [[0.64, 0.48, 0.28, LAMP]], bits: [{ n: 36, area: [0, -0.1, 1, 0.85], colors: ["#b9d4ee", "#89aed6"], v: [-12, 95], life: 1.4, sway: 0, dim: 0.7 }] },
+  "bg-night-kitchen": { glow: [[0.56, 0.5, 0.36, LAMP]], bits: [{ ...DUST, n: 18, area: [0.25, 0.15, 0.85, 0.85] }] },
+  "bg-night-market": { glow: [[0.65, 0.46, 0.34, LAMP], [0.78, 0.52, 0.24, FIRE]], bits: [{ ...EMBER, n: 14, area: [0.5, 0.2, 0.92, 0.78] }] },
+  "bg-winter-ball": { glow: [[0.56, 0.18, 0.44, LAMP]], bits: [{ n: 26, area: [0.05, 0, 0.95, 0.85], colors: ["#fff4d6", "#d9ecff"], v: [2, 12], life: 6, sway: 8, dim: 0.75 }] },
+  "bg-fever-alley": { glow: [[0.72, 0.46, 0.22, LAMP]], bits: [{ ...DUST, n: 16, area: [0.1, 0.2, 0.9, 0.85] }] },
+  "bg-treehouse": { glow: [[0.74, 0.38, 0.36, LAMP]], bits: [{ ...DUST, n: 24, area: [0.1, 0.15, 0.9, 0.85] }] },
+  "bg-frozen-pond": { bits: [{ n: 28, area: [0, -0.1, 1, 0.9], colors: ["#ffffff", "#d9f0ff"], v: [-6, 18], life: 5.5, sway: 10, dim: 0.8 }] },
+  "bg-backstage": { glow: [[0.7, 0.52, 0.32, LAMP], [0.85, 0.44, 0.26, FIRE]], bits: [{ ...DUST, n: 22, area: [0.2, 0.1, 0.95, 0.85] }] },
+  "bg-star-hill": { bits: [{ n: 26, area: [0, 0.05, 1, 0.65], colors: ["#fff4c8", "#c5e4ff"], v: [2, 4], life: 3.5, sway: 4 }] },
+  "bg-peddler-fire": { glow: [[0.56, 0.62, 0.34, FIRE]], bits: [{ ...EMBER, n: 22, area: [0.46, 0.48, 0.68, 0.72] }] },
   "pm-crest": { bits: [{ ...DUST, n: 26, area: [0.1, 0.1, 0.9, 0.9] }] },
 };
 
@@ -147,6 +158,20 @@ export function Girl({ mood = "calm", night = false, outfit = "play", wear = nul
     );
   }
   return <div className="girl" ref={ref}>{body}</div>;
+}
+
+// 함께 등장하는 인물·강아지 스탠딩. public/pixel/npc-{id}-{day|night}.png 가 있을 때만 표시한다.
+export function Npc({ id, night = false, alt = "", x = 0.38, spanW = GIRL[0], spanH = 340 }) {
+  const [ref, b] = useBox();
+  if (!id || !NPC_ART.has(id)) return null;
+  const time = night ? "night" : "day";
+  let body = null;
+  if (b && b.w) {
+    const s = Math.min(b.w / spanW, b.h / spanH), w = GIRL[0] * s, h = GIRL[1] * s;
+    const style = { width: w, height: h, left: (b.w - w) * x, top: Math.max(b.h - h, Math.min(8, b.h * 0.03)) };
+    body = <Art src={`./pixel/npc-${id}-${time}.png`} size={GIRL} zoom={s * b.d} alt={alt} style={style} />;
+  }
+  return <div className="npc" ref={ref}>{body}</div>;
 }
 
 // 아이콘: Game-icons.net 한 벌에, 작게 쓰는 단순한 모양 몇 개를 더했다. icons/ 폴더의 파일 이름이 곧 아이콘 이름이다.
