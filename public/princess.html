@@ -555,6 +555,7 @@
         <div style="display:flex;gap:8px;margin-top:6px">
           <button class="btn primary" id="btnConfirmStart" style="flex:1;padding:12px;font-size:14px">✨ 새 양육 시작하기</button>
           <button class="btn" id="btnContinueSave" style="display:none;padding:12px;font-size:14px">📂 이어서 하기</button>
+          <button class="btn" id="btnCancelStart" style="display:none;padding:12px;font-size:14px">취소</button>
         </div>
       </div>
     </div>
@@ -2482,7 +2483,8 @@
          <small style="color:var(--muted)">최종 명성: ${S.fame} · 수확제 우승: ${S.festWins}회 · 무사수행: ${S.adventures}회 · 엔딩 도감 ${unlocked.length}/${ENDINGS.length} 해금!</small>`,
         [{ title: "✨ 새로운 딸 양육 시작하기", desc: `다른 부모 조합으로 ${ENDINGS.length}종 엔딩을 수집해 보세요!` }]
       );
-      document.getElementById("startOverlay").classList.add("show");
+      S = null;
+      openStartOverlay();
     }
 
     // Shop & Wardrobe
@@ -2578,7 +2580,20 @@
     document.getElementById("btnCloseCg").onclick = () => document.getElementById("cgOverlay").classList.remove("show");
 
     // Start / Continue / New Game
+    function readSave() {
+      try {
+        const d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+        return d && d.stats ? d : null;
+      } catch { return null; }
+    }
+    function openStartOverlay() {
+      document.getElementById("btnContinueSave").style.display = !S && readSave() ? "inline-block" : "none";
+      document.getElementById("btnCancelStart").style.display = S ? "inline-block" : "none";
+      document.getElementById("startOverlay").classList.add("show");
+    }
     document.getElementById("btnConfirmStart").onclick = () => {
+      const prev = readSave();
+      if (prev && !confirm(`${prev.name}의 양육 기록(${Math.floor(prev.monthIdx / 12) + 1}년차)이 지워집니다. 새로 시작할까요?`)) return;
       startNewGame(
         document.getElementById("inpDaughterName").value.trim() || "아리아",
         document.getElementById("selParentGender").value,
@@ -2586,24 +2601,22 @@
         document.getElementById("selParentTrait").value
       );
     };
-    document.getElementById("btnNewGame").onclick = () => document.getElementById("startOverlay").classList.add("show");
-
-    const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-    if (saved && saved.stats) {
-      const btnCont = document.getElementById("btnContinueSave");
-      btnCont.style.display = "inline-block";
-      btnCont.onclick = () => {
-        S = {
-          ...saved,
-          parentGender: saved.parentGender === "mother" ? "mother" : "father",
-          parentJob: PARENT_JOBS[saved.parentJob] ? saved.parentJob : "vanguard",
-          parentTrait: PARENT_TRAITS[saved.parentTrait] ? saved.parentTrait : "warm",
-        };
-        document.getElementById("startOverlay").classList.remove("show");
-        addLog(`📂 저장된 <b>${S.name}</b>의 양육 기록을 불러왔습니다!`);
-        renderAll();
+    document.getElementById("btnCancelStart").onclick = () => document.getElementById("startOverlay").classList.remove("show");
+    document.getElementById("btnNewGame").onclick = openStartOverlay;
+    document.getElementById("btnContinueSave").onclick = () => {
+      const saved = readSave(); // 누르는 순간의 최신 저장을 읽는다.
+      if (!saved) return;
+      S = {
+        ...saved,
+        parentGender: saved.parentGender === "mother" ? "mother" : "father",
+        parentJob: PARENT_JOBS[saved.parentJob] ? saved.parentJob : "vanguard",
+        parentTrait: PARENT_TRAITS[saved.parentTrait] ? saved.parentTrait : "warm",
       };
-    }
+      document.getElementById("startOverlay").classList.remove("show");
+      addLog(`📂 저장된 <b>${S.name}</b>의 양육 기록을 불러왔습니다!`);
+      renderAll();
+    };
+    openStartOverlay();
 
     // Live2D-style 2.5D Mouse Parallax & Interactive Head-Pat on Main Portrait!
     (function initPortraitParallax() {

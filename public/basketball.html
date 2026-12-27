@@ -1790,6 +1790,15 @@
       });
     }
 
+    // 반대편 서부 준결승(5전 3선승)의 승자. 우리가 방금 이긴 팀은 제외된다.
+    function simOtherWestSemifinal() {
+      const [a, b] = getConfStandings("west").slice(0, 4).filter((t) => !t.isPlayer && t.id !== LEAGUE.seriesOppId);
+      const pA = clamp(0.5 + (teamOvr(a) - teamOvr(b)) * 0.04, 0.15, 0.85);
+      let wa = 0, wb = 0;
+      while (wa < 3 && wb < 3) { if (Math.random() < pA) wa++; else wb++; }
+      return wa === 3 ? a : b;
+    }
+
     function advanceSchedule(silent = false) {
       const my = getPlayerTeam();
       const medRec = 7 + (LEAGUE.facilities.medical - 1) * 3;
@@ -1827,7 +1836,7 @@
         if (LEAGUE.seriesWins >= 3) {
           if (LEAGUE.phase === "po_qf") {
             LEAGUE.phase = "po_cf"; LEAGUE.seriesWins = 0; LEAGUE.seriesLosses = 0;
-            LEAGUE.seriesOppId = getConfStandings("west").find((t) => !t.isPlayer).id;
+            LEAGUE.seriesOppId = simOtherWestSemifinal().id;
           } else if (LEAGUE.phase === "po_cf") {
             LEAGUE.phase = "po_final"; LEAGUE.seriesWins = 0; LEAGUE.seriesLosses = 0;
             LEAGUE.seriesOppId = getConfStandings("east")[0].id;
@@ -2173,6 +2182,19 @@
       });
     }
 
+    // 오프시즌 진행 상황도 저장해, 새로고침으로 추첨이나 지명을 되돌릴 수 없게 한다.
+    let OFFSEASON_STAGE = null; // null | "awards" | "lottery" | "draft"
+    let OFFSEASON_TAX_MSG = "";
+    function resumeOffseason(o) {
+      MATCH.finished = true;
+      DRAFT_CLASS = o.draftClass; DRAFT_ORDER = o.order; DRAFT_CURSOR = o.cursor; DRAFT_LOG = o.log;
+      OFFSEASON_STAGE = o.stage; OFFSEASON_TAX_MSG = o.taxMsg;
+      if (o.stage === "awards") renderOffseasonAwards();
+      else if (o.stage === "lottery") renderLotteryCeremony();
+      else renderDraftRoom();
+      document.getElementById("offseasonModal").classList.add("show");
+    }
+
     function openOffseasonModal() {
       ensureDraftPicksSync();
       const my = getPlayerTeam();
@@ -2196,6 +2218,13 @@
         return rookie;
       }).sort((a, b) => (b.ovr * 0.55 + b.pot * 0.45) - (a.ovr * 0.55 + a.pot * 0.45));
 
+      OFFSEASON_STAGE = "awards"; OFFSEASON_TAX_MSG = taxMsg;
+      renderOffseasonAwards();
+      saveCareer(true);
+    }
+
+    function renderOffseasonAwards() {
+      const my = getPlayerTeam(), taxMsg = OFFSEASON_TAX_MSG;
       // Calculate Season Awards (MVP, DPOY, ROY)
       const allP = [];
       LEAGUE.teams.forEach((t) => t.roster.forEach((p) => {
@@ -2261,11 +2290,13 @@
           if (my.roster.length <= 6) return showToast("최소 6명의 로스터는 유지해야 합니다!");
           my.roster = my.roster.filter((x) => x.id !== id);
           b.textContent = "방출됨"; b.disabled = true;
+          saveCareer(true);
         };
       });
       document.getElementById("btnStartLottery").onclick = () => {
         runDraftLottery();
         sfx(620, 0.16, "sine", 0.1);
+        OFFSEASON_STAGE = "lottery"; saveCareer(true);
         renderLotteryCeremony();
       };
       document.getElementById("offseasonModal").classList.add("show");
@@ -2295,6 +2326,7 @@
       document.getElementById("btnEnterDraftRoom").onclick = () => {
         DRAFT_CURSOR = 0;
         DRAFT_LOG = [];
+        OFFSEASON_STAGE = "draft";
         renderDraftRoom();
       };
     }
@@ -2327,6 +2359,7 @@
       const curSlot = done ? null : DRAFT_ORDER[DRAFT_CURSOR];
       const curTeam = curSlot ? getTeam(curSlot.ownerTeamId) : null;
       const isMyTurn = curTeam && curTeam.isPlayer;
+      saveCareer(true);
 
       const body = document.getElementById("offseasonModalBody");
       body.innerHTML = `
@@ -2402,6 +2435,7 @@
 
     function finishOffseasonAndStartNext() {
       document.getElementById("offseasonModal").classList.remove("show");
+      OFFSEASON_STAGE = null;
       LEAGUE.season += 1;
       LEAGUE.allStarDone = false;
       LEAGUE.cupDone = false;
@@ -3216,6 +3250,7 @@
         if (LEAGUE.week >= 30) break;
         advanceSchedule(true); c++;
       }
+      saveCareer(true);
       renderAll(); showToast(`⏭️ ${c}경기 진행 완료 (현재 ${LEAGUE.week}/30경기)`);
     };
     document.getElementById("btnNextMatch").onclick = () => advanceSchedule(false);
@@ -3367,6 +3402,12 @@
           allStarDone: LEAGUE.allStarDone, cupDone: LEAGUE.cupDone, cupWinner: LEAGUE.cupWinner,
           txLog: LEAGUE.txLog, history: LEAGUE.history, nextPid,
           teams: LEAGUE.teams, schedule: LEAGUE.schedule, freeAgents: LEAGUE.freeAgents,
+          // 끝난 경기는 다시 치르지 않고 다음 일정으로 넘어가도록 표시한다.
+          matchDone: Boolean(MATCH && MATCH.finished),
+          offseason: OFFSEASON_STAGE ? {
+            stage: OFFSEASON_STAGE, taxMsg: OFFSEASON_TAX_MSG,
+            draftClass: DRAFT_CLASS, order: DRAFT_ORDER, cursor: DRAFT_CURSOR, log: DRAFT_LOG,
+          } : null,
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
         if (!silent) showToast("💾 구단 커리어가 안전하게 저장되었습니다!");
@@ -3398,6 +3439,8 @@
         LEAGUE.tradePartnerId = sel.value;
         loadNextMatch();
         renderAll();
+        if (d.offseason) resumeOffseason(d.offseason);
+        else if (d.matchDone) advanceSchedule(false);
         return true;
       } catch { return false; }
     }
