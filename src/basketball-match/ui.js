@@ -1,7 +1,9 @@
 // 점수판, 조작, 소리, 그리고 비교용 "지금 화면". 게임 규칙과 도트 그림은 건드리지 않는다.
 import './main.js';
 import { HOOP } from './game.js';
-const A = globalThis.ABL, $ = (id) => document.getElementById(id), stage = $('stage');
+import { MATCH, send } from './config.js';
+import { shades } from './league.js';
+const A = globalThis.ABL, LEAGUE = Boolean(MATCH), $ = (id) => document.getElementById(id), stage = $('stage');
 
 // ---- 화면 크기: 도트가 고르게 보이도록 정수 배율을 먼저 고른다 ------------------------------------------------
 const canvas = $('view');
@@ -29,10 +31,11 @@ for (const t of ['pointerup', 'pointercancel']) pad.addEventListener(t, () => { 
 for (const [id, a] of [['tShoot', 'shoot'], ['tPass', 'pass']]) { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(a); }); for (const t of ['pointerup', 'pointercancel']) b.addEventListener(t, () => lift(a)); }
 function play(mine) {
   A.ui.auto = !mine; document.body.classList.toggle('playing', mine); $('start').hidden = true; $('mode').textContent = mine ? '자동 경기로 보기' : '직접 해 보기';
-  A.restart(); if (mine) { canvas.focus(); say('경기 시작', 'gold'); }
+  if (LEAGUE) { A.ui.hold = false; document.body.classList.remove('waiting'); } else A.restart();                          // 단장 게임의 경기는 다시 시작할 수 없다
+  if (mine) { canvas.focus(); say('경기 시작', 'gold'); }
 }
-$('go').onclick = () => { sound.wake(); play(true); }; $('watch').onclick = () => { sound.wake(); play(false); }; $('mode').onclick = () => { sound.wake(); play(A.ui.auto); $('mode').blur(); };
-$('again').onclick = () => { $('end').hidden = true; play(!A.ui.auto); };
+$('go').onclick = () => { sound.wake(); play(true); }; $('watch').onclick = () => { sound.wake(); play(false); }; $('mode').onclick = () => { sound.wake(); if (LEAGUE && A.ui.hold) return; play(A.ui.auto); $('mode').blur(); };
+$('again').onclick = () => { if (LEAGUE) { send('abl-close'); return; } $('end').hidden = true; play(!A.ui.auto); };
 
 // ---- 소리: 짧고 부드러운 소리만 쓴다 ----------------------------------------------------------------------------
 const sound = (() => {
@@ -45,9 +48,26 @@ const sound = (() => {
 $('snd').onclick = () => { sound.wake(); const v = sound.toggle(); $('snd').textContent = v ? '소리 켜짐' : '소리 꺼짐'; $('snd').blur(); };
 
 // ---- 점수판과 알림 ------------------------------------------------------------------------------------------------
-const TEAM = ['그리핀즈', '딥쓰리스']; let sayT = 0;
+const TEAM = LEAGUE ? MATCH.teams.map((t) => t.name) : ['그리핀즈', '딥쓰리스']; let sayT = 0;
 function say(t, c) { const s = $('say'); s.textContent = t; s.className = 'say ' + (c ?? ''); void s.offsetWidth; s.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => s.classList.remove('on'), 1150); }
 let lastDr = 1;
+const mmss = (s) => { const n = Math.ceil(s); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+if (LEAGUE) {
+  document.body.classList.add('league', 'waiting');
+  document.querySelector('.t0').textContent = TEAM[0]; document.querySelector('.t1').textContent = TEAM[1];
+  const [deep, dark] = shades(MATCH.teams[1].color).slice(0, 2).map((n) => `#${n.toString(16).padStart(6, '0')}`);
+  document.querySelector('.t1').style.background = dark; $('s1').style.background = deep;
+  const [mine, foe] = MATCH.score, gap = mine === foe ? '동점' : mine > foe ? `${mine - foe}점 앞섬` : `${foe - mine}점 뒤짐`;
+  $('startT').textContent = `${MATCH.label}, ${gap}`;
+  $('startS').textContent = '주황 팀이 우리 선수입니다. 시간이 끝났을 때 동점이면 다음 골을 넣는 팀이 이깁니다.';
+  $('left').hidden = false; $('again').textContent = '구단으로 돌아가기';
+}
+/** 단장 게임에 지금까지의 기록을 알린다. 중간에 창을 닫아도 이 기록은 남는다 */
+function report(over) {
+  const g = A.game;
+  send('abl-progress', { over, left: g.left, sudden: g.sudden, score: [...g.score], players: g.P.map((p) => ({ id: p.def.id, stm: Math.round(p.stm), box: { ...p.box } })) });
+}
+let sentAt = 0;
 function frame() {
   const g = A.game, v = A.view; requestAnimationFrame(frame); if (!g) return;
   for (const [e, a] of A.ui.events.splice(0)) {
@@ -56,11 +76,14 @@ function frame() {
     if (e === 'block') { say(`${a.p.def.name} 블록!`, col); sound.block(); } if (e === 'steal') say(`${a.p.def.name} 가로채기!`, col);
     if (e === 'rim') sound.rim(); if (e === 'bounce') sound.bounce(Math.min(.35, a.v * .06)); if (e === 'violation') say('14초 초과! 공격권이 넘어갑니다', 'gold');
     if (e === 'quality' && a.q >= 0) say(a.q > .8 ? '딱 좋은 타이밍!' : a.k < .72 ? '조금 빨랐어요' : '조금 늦었어요', a.q > .8 ? 'gold' : '');
-    if (e === 'over') { sound.end(); setTimeout(() => { $('endT').textContent = `${TEAM[a.team]} 승리`; $('endS').textContent = `${g.score[0]} : ${g.score[1]}`; const m = [...g.P].sort((x, y) => y.pts - x.pts)[0]; $('endM').textContent = `최다 득점 ${m.def.name} (${m.def.raceName}) ${m.pts}점`; $('end').hidden = false; }, 1500); }
+    if (e === 'sudden') say('동점! 다음 골이 승리', 'gold');
+    if (e === 'over') { if (LEAGUE) { report(true); document.body.classList.add('waiting'); } sound.end(); setTimeout(() => { $('endT').textContent = `${TEAM[a.team]} 승리`; $('endS').textContent = `${g.score[0]} : ${g.score[1]}`; const m = [...g.P].sort((x, y) => y.box.pts - x.box.pts)[0]; $('endM').textContent = `${LEAGUE ? '승부처 ' : ''}최다 득점 ${m.def.name} (${m.def.raceName}) ${m.box.pts}점`; $('end').hidden = false; }, 1500); }
     if (e === 'restart') $('end').hidden = true;
   }
+  if (LEAGUE && !A.ui.hold && !g.over && g.time - sentAt > 1) { sentAt = g.time; report(false); }
+  if (LEAGUE) { $('left').textContent = g.sudden ? '연장' : mmss(g.left); $('left').classList.toggle('hot', g.left <= 10); }
   $('s0').textContent = g.score[0]; $('s1').textContent = g.score[1]; const c = Math.max(0, Math.ceil(g.clock)); $('clock').textContent = c; $('clock').classList.toggle('hot', c <= 4); $('scoreboard').dataset.off = g.off;
-  const u = g.P[g.user]; if (u && !A.ui.auto) $('who').textContent = `#${u.def.no} ${u.def.name} · ${u.def.raceName}`; else $('who').textContent = '자동 경기';
+  const u = g.P[g.user]; if (u && !A.ui.auto) $('who').textContent = `#${u.def.no} ${u.def.name} · ${u.def.raceName}${LEAGUE ? ` · 체력 ${Math.round(u.stm)}` : ''}`; else $('who').textContent = A.ui.hold ? '경기 준비' : '자동 경기';
   const dr = v?.dr ?? 1; if (g.ball.mode === 'held' && lastDr > .06 && dr <= .06) sound.bounce(.2); lastDr = dr;
   if (document.body.dataset.v !== 'new') classic(g);
 }
@@ -91,4 +114,4 @@ function classic(g) {
   const b = g.ball, bx = X(b.x), by = Y(b.d), z = Math.max(0, b.h - 1) * 18; ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.ellipse(bx, by + 8, 7, 3, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(bx, by - z, 7.5, 0, 7); ctx.fill(); ctx.strokeStyle = '#431407'; ctx.lineWidth = 1.4; ctx.stroke();
 }
 for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { document.body.dataset.v = b.dataset.view; for (const o of document.querySelectorAll('[data-view]')) o.setAttribute('aria-pressed', o === b); b.blur(); fit(); };
-$('load').hidden = true; frame();
+$('load').hidden = true; frame(); send('abl-shown');

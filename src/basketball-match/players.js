@@ -1,4 +1,4 @@
-// 선수 6명의 몸과 동작. 그림 파일은 없고, 전부 아래 숫자로 그려진다.
+// 선수의 몸과 동작. 종족마다 본을 두고, 선수 번호로 머리와 수염을 조금씩 바꾼다. 그림 파일은 없고, 전부 아래 숫자로 그려진다.
 import { rampFrom } from './engine/pixelcore.js';
 import { createBody } from './engine/body.js';
 import { onTwo } from './engine/body/onTwo.js';
@@ -42,15 +42,32 @@ export const ROSTER = [
     row: { ...BARE, head: .165, build: 1.14, muscle: 1, face: { jaw: 1.3, brow: 1.3, stern: true } }, skin: 'skinScaled', hair: null, shoes: 'shoeK' },
 ];
 
+// ---- 단장 게임에서 온 선수의 겉모습 -------------------------------------------------------------------------------
+const LOOK = Object.fromEntries(ROSTER.map((d) => [d.race, d]));
+const TAIL = LOOK.elf.row.hairCut, SHORT = LOOK.human.row.hairCut, HAIRS = ['hairBlack', 'hairRed', 'hairGold'];
+const WIDE = { PG: .94, SG: .97, SF: 1, PF: 1.05, C: 1.09 };
+export function dress(d) {
+  const o = LOOK[d.race], n = d.look, row = { ...o.row, build: o.row.build * (WIDE[d.pos] ?? 1) };
+  let { skin, hair } = o;
+  if (d.race === 'human') { skin = n % 2 ? 'skinDark' : 'skinHuman'; hair = HAIRS[(n >> 1) % 3]; row.beard = [0, .12, .4][n % 3]; if (n % 5 === 0) { row.hairCut = TAIL; row.beard = 0; } }
+  if (d.race === 'dwarf') { hair = HAIRS[n % 3]; row.beard = n % 2 ? .95 : .6; }
+  if (d.race === 'elf') { hair = n % 3 ? 'hairGold' : 'hairBlack'; if (n % 4 === 1) row.hairCut = SHORT; }
+  if (d.race === 'arcane' && n % 3 === 0) row.hairCut = TAIL;
+  return { ...d, row, skin, hair, shoes: n % 2 ? 'shoeW' : 'shoeK' };
+}
+/** 상대 팀 유니폼. white 면 흰 윗옷에 팀 색 바지 */
+const KIT = { away: null };
+export function setAwayKit(ramp, white) { R.away = ramp; KIT.away = white ? { top: R.cream, legs: ramp, num: ramp, belt: ramp[3] } : { top: ramp, legs: R.cream, num: R.white, belt: ramp[3] }; }
+
 // 3x5 숫자: 등번호
 const DIG = ['111101101101111', '010110010010111', '111001111100111', '111001011001111', '101101111001001', '111100111001111', '111100111101111', '111001001010010', '111101111101111', '111101111001111'];
 
 export function createAthlete(d, z) {
-  const team = d.team ? R.green : R.orange, H = d.H, skin = R[d.skin];
-  const colors = { skin, top: team, legs: d.team ? R.cream : R.char, shoes: R[d.shoes], belt: d.team ? 0x34b884 : 0xe88c24 };
+  const kit = d.team ? KIT.away ?? { top: R.green, legs: R.cream, num: R.white, belt: 0x34b884 } : { top: R.orange, legs: R.char, num: R.white, belt: 0xe88c24 }, H = d.H, skin = R[d.skin];
+  const colors = { skin, top: kit.top, legs: kit.legs, shoes: R[d.shoes], belt: kit.belt };
   if (d.hair) colors.hair = R[d.hair];
   const parts = {
-    num: { ramp: R.white, flat: true, layer: 'body', outline: false },
+    num: { ramp: kit.num, flat: true, layer: 'body', outline: false },
     horn: { ramp: R.bone, layer: 'head' },
     ear: { ramp: skin, layer: 'head' },
     crest: { ramp: R.skinHorned, layer: 'head' },
@@ -58,7 +75,7 @@ export function createAthlete(d, z) {
   };
   const s = String(d.no), k = Math.max(1, Math.round(H / 62));
   const body = createBody({
-    built: onTwo(), row: d.row, size: H, outline: INK, light: [0.25, -0.95], colors, parts, z, name: d.id, shadow: false,
+    built: onTwo(), row: d.row, size: H, outline: INK, light: [0.25, -0.95], colors, parts, z, name: String(d.id), shadow: false,
     add(fig, J, layer) {
       const P = fig.part, hu = J.headU, hv = J.headV, h = H * (d.row.head ?? .175);
       if (layer === 'head') {

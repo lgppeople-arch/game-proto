@@ -23,6 +23,8 @@ body[data-v=new] #oldBox,body[data-v=old] #newBox{display:none}body[data-v=new] 
 #scoreboard b{font:700 1.5em/1 Oswald,sans-serif;font-variant-numeric:tabular-nums;min-width:1.9em;justify-content:center;color:#fff}
 .t0{background:#a8500e}.t1{background:#0b6b4c}#s0{background:#7c3608}#s1{background:#084c36}
 #clock{font:700 1.35em/1 Oswald,sans-serif;min-width:2.1em;justify-content:center;color:var(--gold)}#clock.hot{color:#ff6a50}
+#left{color:var(--ink);min-width:2.6em}#left.hot{color:#ff6a50}
+.league #oldBox,.league #bar .seg,.waiting #mode{display:none}.league #bar{justify-content:end}.league main{width:min(1920px,100%,calc((100vh - 112px)*16/9))}.league .t0,.league .t1{max-width:24cqw;overflow:hidden;text-overflow:ellipsis;display:block}
 [data-off="0"] .t0,[data-off="1"] .t1{box-shadow:inset 0 -4px 0 var(--ink)}
 #who{position:absolute;left:1.6cqw;bottom:1.6cqw;font-weight:700;font-size:clamp(12px,1.6cqw,20px);background:#0a0e20d9;padding:.25em .7em}
 .say{position:absolute;left:0;right:0;top:27%;text-align:center;font-weight:900;font-size:clamp(20px,5cqw,64px);line-height:1.1;opacity:0;pointer-events:none;color:#fff;-webkit-text-stroke:.16em #0a0e20;paint-order:stroke fill}
@@ -48,9 +50,9 @@ button:hover{background:#33427a}button:focus-visible{outline:3px solid var(--gol
 <figure id="newBox"><div id="stage">
 <canvas id="view" tabindex="0" aria-label="도트로 그린 농구 경기 화면"></canvas>
 <div id="load">경기장에 불을 켜는 중입니다</div>
-<div id="scoreboard" data-off="0"><span class="t0">그리핀즈</span><b id="s0">0</b><span id="clock">14</span><b id="s1">0</b><span class="t1">딥쓰리스</span></div>
+<div id="scoreboard" data-off="0"><span class="t0">그리핀즈</span><b id="s0">0</b><b id="left" hidden></b><span id="clock">14</span><b id="s1">0</b><span class="t1">딥쓰리스</span></div>
 <div id="who">자동 경기</div><div id="say" class="say" role="status"></div>
-<div id="start" class="sheet"><div><h1>먼저 11점을 넣으면 승리</h1><p>주황 팀 그리핀즈를 직접 움직입니다.</p></div><button class="main" id="go">직접 해 보기</button><button id="watch">자동 경기 보기</button></div>
+<div id="start" class="sheet"><div><h1 id="startT">먼저 11점을 넣으면 승리</h1><p id="startS">주황 팀 그리핀즈를 직접 움직입니다.</p></div><button class="main" id="go">직접 해 보기</button><button id="watch">자동 경기 보기</button></div>
 <div id="end" class="sheet" hidden><div><h2><span id="endT"></span> <span id="endS"></span></h2><p id="endM"></p></div><button class="main" id="again">한 판 더</button></div>
 </div><figcaption>새 화면: 픽셀코어로 그린 도트 경기장</figcaption></figure>
 <figure id="oldBox"><canvas id="old" width="800" height="440" aria-label="지금 게임의 경기 화면"></canvas><figcaption>지금 화면: 같은 경기를 현재 게임 방식으로 그린 모습</figcaption></figure>

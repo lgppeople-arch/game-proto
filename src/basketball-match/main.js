@@ -1,17 +1,27 @@
 // ABL 농구: 픽셀코어 시험 장면. 규칙은 game.js, 선수는 players.js, 경기장은 court.js
-import { setFrame, createApp, bakeScene, Z, buildPalette, registerPalette, withUrlEnv, mergeEnv, keyLight, hexToLinear, createReflection, createLife, createWind, createLamp } from './engine/pixelcore.js';
+import { rampFrom, setFrame, createApp, bakeScene, Z, buildPalette, registerPalette, withUrlEnv, mergeEnv, keyLight, hexToLinear, createReflection, createLife, createWind, createLamp } from './engine/pixelcore.js';
 import { createLobes } from './engine/lobes.js';
 import { rise } from './engine/lobes/rise.js';
 import { tongues } from './engine/lobes/tongues.js';
 import { R, ROSTER, createAthlete, createMotion, poseAthlete } from './players.js';
 import { W, H, C, LAYERS, STAGES, TORCH, RIM, project, drawCrowd, drawBanners, drawHoop } from './court.js';
-import { createGame, HOOP } from './game.js';
+import { createGame, BEST } from './game.js';
 import { PALETTE } from './palette.js';
+import { PALETTES } from './palettes.js';
+import { MATCH } from './config.js';
+import { toAthlete, lineUp, matchUps, shades, clash } from './league.js';
+import { dress, setAwayKit } from './players.js';
 
 setFrame(W, H);
+// ---- 단장 게임에서 열렸으면 그 팀과 선수로 바꾼다 ------------------------------------------------------------------
+const AWAY = MATCH?.teams[1];
+if (AWAY) { const ramp = shades(AWAY.color); setAwayKit(rampFrom(ramp, 6), clash(MATCH.teams[0].color, AWAY.color)); C.greenC = rampFrom(ramp.slice(0, 4), 4); }
+const LINES = MATCH?.teams.map((t) => lineUp(t.players));
+const TEAM = LINES ? LINES.flatMap((line, n) => line.map((p) => dress(toAthlete(p, n)))) : ROSTER;
+const RULES = MATCH ? { roster: TEAM, seconds: MATCH.seconds, base: MATCH.score, marks: matchUps(LINES[0], LINES[1], MATCH.stopperId) } : {};
 const FLAT = Object.values(C).flat(), BALL = [0x5c2008, 0xb04c10, 0xe87c24, 0xffb060];
 const RAW = globalThis.location?.search.includes('raw=1');
-registerPalette('abl', (!RAW && PALETTE) ? PALETTE : buildPalette({ ramps: [...Object.values(R), BALL], colors: FLAT, merge: .012 }));
+registerPalette('abl', !RAW && (AWAY ? PALETTES[AWAY.id] : PALETTE) || buildPalette({ ramps: [...Object.values(R), BALL], colors: FLAT, merge: .012 }));
 const lin = (h) => hexToLinear(h), WARM = lin(0xffe0b0), FIRE = lin(0xff9040), COOL = lin(0x90a8ff);
 const ENV = withUrlEnv(mergeEnv({
   palette: 'abl', sky: { top: [.01, .015, .04], bottom: [.03, .04, .09] },
@@ -25,12 +35,12 @@ const SPOTS = [[150, 1.25], [392, 1.0], [640, .82], [850, .9]];
 
 const POOLS = [[190, 440, .42], [520, 440, .5], [790, 425, .6]];
 let G = null, S = null;                                                    // 경기, 화면 상태
-const UI = { events: [], input: null, auto: true };
-globalThis.ABL = { get game() { return G; }, get view() { return S; }, ui: UI, restart: () => S?.restart(), project };
+const UI = { events: [], input: null, auto: true, hold: Boolean(MATCH) && !globalThis.ABL_MATCH };
+globalThis.ABL = { get game() { return G; }, get view() { return S; }, ui: UI, match: MATCH, restart: () => S?.restart(), project };
 
 /** @param {any} app */
 function arena(app) {
-  const bodies = ROSTER.map((d) => createAthlete(d, Z.ACTOR)), P1 = {}, HAND = [0, 0];
+  const bodies = TEAM.map((d) => createAthlete(d, Z.ACTOR)), P1 = {}, HAND = [0, 0];
   const st = { shake: 0, swish: 0, rim: 0, joy: 0, side: -1, flash: 0, flare: 0, flareTeam: 0, stop: 0, marks: [], seed: app.seed, tick: 0, restart };
   let motions = [], places = [], life = null, floorMirror = null, fires = [], trail = [];
   S = st;
@@ -41,7 +51,7 @@ function arena(app) {
     if (e === 'block') { st.joy = Math.max(st.joy, .7); st.side = a.p.team; st.shake = 4; st.stop = 4; }
     if (e === 'over') { st.joy = 1; }
   }
-  function restart() { st.seed = (st.seed * 7 + 13) | 0; G = createGame({ seed: st.seed, on }); motions = bodies.map(createMotion); trail = []; st.joy = 0; st.t = 0; G.P.forEach((p, i) => { motions[i].yaw = p.yaw; place(p, i, 1, true); }); UI.events.push(['restart', {}]); }
+  function restart() { st.seed = (st.seed * 7 + 13) | 0; G = createGame({ seed: st.seed, on, ...RULES }); motions = bodies.map(createMotion); trail = []; st.joy = 0; st.t = 0; G.P.forEach((p, i) => { motions[i].yaw = p.yaw; place(p, i, 1, true); }); UI.events.push(['restart', {}]); }
 
   function place(p, i, dt, force) {
     const b = bodies[i], m = motions[i], held = G.ball.mode === 'held' && G.ball.by === i;
@@ -68,6 +78,7 @@ function arena(app) {
     update(dt) {
       st.tick++; st.t = (st.t ?? 0) + dt;
       if (st.stop > 0) { st.stop--; return; }
+      if (UI.hold) { life.update(dt, { x: 0, y: 0 }); return; }
       const slow = G.phase === 'scored' && G.t < .5 && st.rim > 1 ? .5 : 1, inp = UI.input?.() ?? null;
       G.step(dt * slow, UI.auto ? null : inp);
       for (let i = 0; i < 6; i++) place(G.P[i], i, dt * slow, false);
@@ -93,7 +104,7 @@ function arena(app) {
       }
       drawBall(r); life.draw(b, 1);
       // 슛 막대: 초록 칸에서 손을 떼면 가장 잘 들어간다
-      if (G.meter >= 0) { const q = places[G.user], x = q.px + (q.px > 860 ? -46 : 34), y = q.py - 96, h = 72; fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0, on: null }); fx.rect(x - 2, y - 2, 12, h + 4, 0x0a0c16, .9); fx.rect(x, y, 8, h, 0x2c3450, 1); const lo = Math.round(h * (1 - .83)), hi = Math.round(h * (1 - .61)); fx.rect(x, y + lo, 8, hi - lo, 0x34b884, 1); const m = Math.round(h * (1 - G.meter)); fx.rect(x, y + m, 8, h - m, 0xffecb0, .55); fx.rect(x - 4, y + m - 1, 16, 3, 0xfffaea, 1); } life.drawFx(fx);
+      if (G.meter >= 0) { const q = places[G.user], x = q.px + (q.px > 860 ? -46 : 34), y = q.py - 96, h = 72; fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0, on: null }); fx.rect(x - 2, y - 2, 12, h + 4, 0x0a0c16, .9); fx.rect(x, y, 8, h, 0x2c3450, 1); const lo = Math.round(h * (1 - BEST - G.zone)), hi = Math.round(h * (1 - BEST + G.zone)); fx.rect(x, y + lo, 8, hi - lo, 0x34b884, 1); const m = Math.round(h * (1 - G.meter)); fx.rect(x, y + m, 8, h - m, 0xffecb0, .55); fx.rect(x - 4, y + m - 1, 16, 3, 0xfffaea, 1); } life.drawFx(fx);
       // 슛 궤적
       fx.style({ blend: 'add', lit: false, gain: 1, z: 0, on: null }); for (const [x, y, a] of trail) fx.circle(Math.round(x), Math.round(y), 5 * (1 - a / .3), 0xff9040, .18 * (1 - a / .3));
       for (const [x, k] of SPOTS) r.addLight({ kind: 'spot', x, y: -70, dir: Math.PI / 2 + (480 - x) * .0005, color: WARM, intensity: .42 * k + st.flash * .2, radius: 470, width: .66, soft: true, scatter: .6, gi: .15, important: true });

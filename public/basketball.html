@@ -114,7 +114,7 @@
     .tab-pane.active { display: block; }
 
     .match-grid { display: grid; grid-template-columns: 1.58fr 1fr; gap: 13px; }
-    @media (max-width: 980px) { .match-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .match-grid { grid-template-columns: minmax(0, 1fr); } }
 
     .scoreboard {
       display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
@@ -144,6 +144,15 @@
     .bonus-tag {
       display: inline-block; font-size: 9.5px; font-weight: 900; padding: 1px 5px;
       border-radius: 4px; background: rgba(248,113,113,0.25); color: #fca5a5; margin-left: 4px;
+    }
+
+    @media (max-width: 560px) {
+      .scoreboard { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; padding: 8px; }
+      .scoreboard .team-dot, .scoreboard .sb-sub { display: none; }
+      .scoreboard .sb-team { flex-wrap: wrap; justify-content: center; text-align: center; gap: 2px; }
+      .scoreboard .sb-team.away .sb-score { order: 1; }
+      .scoreboard .sb-name { font-size: 12px; }
+      .scoreboard .sb-clock { padding: 3px 8px; font-size: 16px; }
     }
 
     .court-wrap {
@@ -300,6 +309,20 @@
       backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-bg.show { display: flex; }
+    #clutchModal.playing { padding: 0; background: #0a0e20; }
+    #clutchModal.playing .modal-box { display: none; }
+    #clutchStage { display: none; }
+    #clutchModal.playing #clutchStage { display: flex; flex-direction: column; width: 100%; height: 100%; }
+    #clutchStage iframe { flex: 1; width: 100%; border: 0; }
+    .clutch-bar { display: flex; justify-content: flex-end; padding: 6px 12px; }
+    .clutch-pick { display: grid; gap: 6px; margin: 10px 0; }
+    .clutch-pick button {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; text-align: left; padding: 9px 11px; border-radius: 7px;
+      background: var(--panel2); border: 1px solid rgba(255,255,255,0.14); color: var(--text); cursor: pointer; font-size: 13px;
+    }
+    .clutch-pick button[aria-pressed="true"] { border-color: var(--good); background: #14532d; }
+    .clutch-pick button[aria-pressed="true"] small { color: #bbf7d0; }
+    .clutch-pick small { color: var(--muted); font-size: 12px; flex-basis: 100%; }
     .modal-box {
       width: 100%; max-width: 560px; background: transparent;
       border: 20px solid transparent;
@@ -411,6 +434,7 @@
                 <button class="btn" id="btnTimeout" disabled>⏱️ 작전타임 (7)</button>
                 <button class="btn" id="btnSpeed">⏩ 배속: 1x</button>
                 <button class="btn" id="btnSimEnd">⚡ 즉시 결과</button>
+                <button class="btn primary" id="btnClutch" title="4쿼터 마지막 1분 30초를 3대3 도트 경기로 직접 뜁니다">🔥 승부처 직접 뛰기</button>
                 <button class="btn" id="btnSim5">⏭️ 5경기 진행</button>
               </div>
               <button class="btn primary" id="btnNextMatch" style="display:none">다음 경기로 →</button>
@@ -660,6 +684,12 @@
 
   <!-- Weekly Locker Room Event & All-Star Modal -->
   <div class="modal-bg" id="eventModal"><div class="modal-box" id="eventModalBody" style="max-width:520px"></div></div>
+
+  <!-- 승부처 3대3: basketball-match.html 을 안에 띄운다 -->
+  <div class="modal-bg" id="clutchModal">
+    <div class="modal-box" id="clutchPick"></div>
+    <div id="clutchStage"><div class="clutch-bar"><button class="btn" id="btnClutchQuit">그만하고 남은 시간 자동 진행</button></div></div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -1738,6 +1768,138 @@
       saveCareer(true);
       renderAll();
     }
+
+    // =========================================================================
+    // 승부처 직접 뛰기: 4쿼터 마지막을 도트 3대3 경기(basketball-match.html)로 치르고 기록을 돌려받는다
+    // =========================================================================
+    const CLUTCH_SEC = 90, CLUTCH_MIN_SEC = 20;
+    const CLUTCH_KEYS = ["id", "name", "race", "pos", "jersey", "ovr", "stm", ...ATTR_META.map((a) => a.key)];
+    let CLUTCH = null; // { picks, startSec, report, frame, done }
+
+    function clutchSides() {
+      const mySide = MATCH.home.isPlayer ? "home" : "away", oppSide = mySide === "home" ? "away" : "home";
+      return { mySide, oppSide, myOn: MATCH[`${mySide}On`], oppOn: MATCH[`${oppSide}On`], opp: MATCH[oppSide] };
+    }
+
+    function openClutch() {
+      if (!MATCH || MATCH.finished) return;
+      MATCH.running = false;
+      document.getElementById("btnTipOff").textContent = "▶️ 경기 재개";
+      const best = [...clutchSides().myOn].sort((a, b) => b.player.ovr - a.player.ovr).slice(0, 3).map((s) => s.player.id);
+      CLUTCH = { picks: new Set(best), startSec: 0, report: null, frame: null, done: false };
+      renderClutchPick();
+      document.getElementById("clutchModal").classList.add("show");
+    }
+
+    function renderClutchPick() {
+      const { myOn } = clutchSides(), full = CLUTCH.picks.size === 3;
+      const early = MATCH.quarter < 4 || MATCH.secLeft > CLUTCH_SEC;
+      document.getElementById("clutchPick").innerHTML = `
+        <h3 style="margin:0 0 6px;color:var(--gold2)">🔥 승부처에 나갈 3명을 고르세요</h3>
+        <p style="margin:0;font-size:13px;line-height:1.6">4쿼터 마지막 ${CLUTCH_SEC}초를 3대3으로 직접 뜁니다. ${early ? "그전까지는 자동으로 진행합니다. " : ""}넣은 점수와 기록은 이 경기에 그대로 더해집니다.</p>
+        <div class="clutch-pick">${myOn.map(({ player: p }) => `
+          <button data-pick="${p.id}" aria-pressed="${CLUTCH.picks.has(p.id)}">
+            <span class="race-pill" style="background:${RACES[p.race].color}">${RACES[p.race].badge}</span><b>${p.name}</b><span>${p.pos} · OVR ${p.ovr}</span>
+            <small>3점 ${Math.round(p.t3)} · 미들 ${Math.round(p.mid)} · 골밑 ${Math.round(p.fin)} · 속도 ${Math.round(p.ath)} · 수비 ${Math.round(p.pdef)}/${Math.round(p.idef)} · 체력 ${Math.round(p.stm)}</small>
+          </button>`).join("")}</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" id="btnClutchCancel">취소</button>
+          <button class="btn primary" id="btnClutchGo" ${full ? "" : "disabled"}>${full ? "경기장으로" : `${CLUTCH.picks.size}/3명 선택`}</button>
+        </div>`;
+      document.querySelectorAll("[data-pick]").forEach((b) => {
+        b.onclick = () => {
+          const id = Number(b.dataset.pick);
+          if (CLUTCH.picks.has(id)) CLUTCH.picks.delete(id);
+          else if (CLUTCH.picks.size < 3) CLUTCH.picks.add(id);
+          else { showToast("3명까지만 고를 수 있습니다. 먼저 한 명을 빼 주세요."); return; }
+          renderClutchPick();
+          document.querySelector(`[data-pick="${id}"]`).focus();
+        };
+      });
+      document.getElementById("btnClutchCancel").onclick = closeClutch;
+      document.getElementById("btnClutchGo").onclick = startClutch;
+    }
+
+    function startClutch() {
+      let g = 0;
+      while (!MATCH.finished && (MATCH.quarter < 4 || MATCH.secLeft > CLUTCH_SEC + 20) && g < 550) { resolvePossessionCore(true); g++; }
+      if (MATCH.finished) { closeClutch(); return; }
+      MATCH.secLeft = Math.min(MATCH.secLeft, CLUTCH_SEC);
+      MATCH.phase = "setup";
+      CLUTCH.startSec = MATCH.secLeft;
+      updateMatchUI();
+
+      const frame = document.createElement("iframe");
+      frame.name = "abl-league"; // basketball-match/config.js 가 이 이름을 보고 단장 게임에서 열렸음을 안다
+      frame.title = "승부처 3대3 경기";
+      frame.setAttribute("sandbox", "allow-scripts");
+      const inline = document.getElementById("clutchPage"); // 파일 하나로 묶어 배포할 때만 있다
+      if (inline) frame.srcdoc = inline.textContent.replaceAll("<~/script", "</script");
+      else frame.src = "./basketball-match.html";
+      CLUTCH.frame = frame;
+      document.getElementById("clutchStage").append(frame);
+      document.getElementById("btnClutchQuit").textContent = "그만하고 남은 시간 자동 진행";
+      document.getElementById("clutchModal").classList.add("playing");
+    }
+
+    function clutchSetup() {
+      const { mySide, oppSide, myOn, oppOn, opp } = clutchSides(), my = getPlayerTeam();
+      const slim = (p) => Object.fromEntries(CLUTCH_KEYS.map((k) => [k, p[k]]));
+      // 교체나 부상으로 고른 선수가 빠졌으면 코트에 있는 다음 선수로 채운다
+      const byOvr = (arr) => arr.map((s) => s.player).sort((a, b) => b.ovr - a.ovr);
+      const mine = byOvr(myOn).sort((a, b) => CLUTCH.picks.has(b.id) - CLUTCH.picks.has(a.id)).slice(0, 3);
+      const label = LEAGUE.phase === "regular" ? "4쿼터 승부처" : "플레이오프 승부처";
+      return {
+        seconds: CLUTCH.startSec, label, stopperId: LEAGUE.aceDefenderId,
+        score: [MATCH[`${mySide}Score`], MATCH[`${oppSide}Score`]],
+        teams: [
+          { id: my.id, name: my.name, color: my.color, players: mine.map(slim) },
+          { id: opp.id, name: opp.name, color: opp.color, players: byOvr(oppOn).slice(0, 3).map(slim) },
+        ],
+      };
+    }
+
+    // 3대3 기록을 원래 경기에 더한다. 끝까지 뛰지 않았으면 남은 시간은 기존 방식으로 진행한다.
+    function applyClutch() {
+      if (CLUTCH.done) return;
+      CLUTCH.done = true;
+      const { mySide, oppSide, myOn, oppOn } = clutchSides(), rep = CLUTCH.report;
+      if (rep) {
+        const before = [MATCH[`${mySide}Score`], MATCH[`${oppSide}Score`]], played = CLUTCH.startSec - rep.left;
+        myOn.concat(oppOn).forEach((s) => s.sec += played);
+        rep.players.forEach(({ id, stm, box }) => {
+          const st = myOn.concat(oppOn).find((s) => s.player.id === id);
+          Object.keys(box).forEach((k) => st[k] += box[k]);
+          st.player.stm = stm;
+        });
+        MATCH[`${mySide}Score`] = rep.score[0]; MATCH[`${oppSide}Score`] = rep.score[1];
+        MATCH.secLeft = rep.over ? 0 : Math.max(1, Math.round(rep.left));
+        addPbp(`🔥 승부처 3대3: 우리 +${rep.score[0] - before[0]}, 상대 +${rep.score[1] - before[1]}`, "pbp-hi");
+      }
+      if (rep && rep.over) { finishMatch(false); return; }
+      let g = 0;
+      while (!MATCH.finished && g < 550) { resolvePossessionCore(true); g++; }
+    }
+
+    function closeClutch() {
+      if (CLUTCH && CLUTCH.frame) { applyClutch(); CLUTCH.frame.remove(); }
+      CLUTCH = null;
+      document.getElementById("clutchModal").classList.remove("show", "playing");
+      updateMatchUI();
+    }
+
+    addEventListener("message", (e) => {
+      if (!CLUTCH || !CLUTCH.frame || e.source !== CLUTCH.frame.contentWindow || !e.data) return;
+      if (e.data.type === "abl-ready") e.source.postMessage({ type: "abl-setup", match: clutchSetup() }, "*");
+      if (e.data.type === "abl-shown") CLUTCH.frame.focus();
+      if (e.data.type === "abl-progress" && !CLUTCH.done) {
+        CLUTCH.report = e.data;
+        if (e.data.over) { applyClutch(); document.getElementById("btnClutchQuit").textContent = "구단으로 돌아가기"; }
+      }
+      if (e.data.type === "abl-close") closeClutch();
+    });
+    document.getElementById("btnClutch").onclick = openClutch;
+    document.getElementById("btnClutchQuit").onclick = closeClutch;
 
     function getNextBtnText() {
       if (LEAGUE.phase === "regular" && LEAGUE.week < 30) return `다음 경기 (${LEAGUE.week + 1}/30) →`;
@@ -2819,6 +2981,7 @@
       document.getElementById("gameClock").textContent = `${m}:${s}`;
       document.getElementById("shotClock").textContent = MATCH.shotClock;
       document.getElementById("gameQtr").textContent = MATCH.finished ? "경기 종료" : `${MATCH.label} · ${MATCH.quarter}Q`;
+      document.getElementById("btnClutch").disabled = MATCH.finished || (MATCH.quarter >= 4 && MATCH.secLeft < CLUTCH_MIN_SEC);
       document.getElementById("btnTimeout").textContent = `⏱️ 작전타임 (${MATCH.timeoutsLeft})`;
 
       const mySide = MATCH.home.isPlayer ? "home" : "away";
