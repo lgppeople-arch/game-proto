@@ -4,3 +4,4 @@
 - **UI Icons (`lucide-react`)**: [Lucide Icons](https://lucide.dev/) under ISC License.
 - **Voronoi / Delaunay Continent Geometry (`d3-delaunay`)**: [d3-delaunay](https://github.com/d3/d3-delaunay) under ISC License (inspired by [Azgaar's Fantasy Map Generator](https://github.com/Azgaar/Fantasy-Map-Generator), MIT License).
 - **Portraits & Dark-Fantasy Backdrops (`public/portraits/*.jpg`, `public/ui/*.jpg`)**: Custom dark-fantasy ink-and-oil illustrations generated for 「심장을 벤 자」.
+- **PixelCore (`src/basketball-match/engine/`, `public/basketball-match.html`)**: [PixelCore](https://github.com/xikhar/pixelcore) 0.4.0, © 2026 Shikhar, under MIT License (full text in `src/basketball-match/engine/LICENSE`).

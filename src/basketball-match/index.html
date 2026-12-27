@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABL 농구: 도트 경기장 시험판</title>
+<meta name="claude:search" content="A playable 3-on-3 half-court basketball scene in high-resolution lit pixel art, in Korean. Six fantasy-race players (human, dwarf, horned, elf, arcane, scaled) play first to 11 in a torch-lit night arena. The viewer moves a player, shoots with a timing bar, passes and blocks, or watches an automatic game, and can compare it with the older top-down circle view.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Oswald:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0e20;--ink:#f4ecd8;--mute:#a9b0cc;--gold:#e5b95c;--or:#f08c28;--gr:#3cc890;--line:#2a3560}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{width:min(1920px,100%,calc((100vh - 128px)*16/9));min-width:min(100%,640px);margin:auto}
+#views{display:grid;gap:12px}
+#stage{position:relative;aspect-ratio:16/9;background:#05070f;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;container-type:inline-size}
+#view{display:block;width:100%;height:100%;outline:none;image-rendering:pixelated}
+figure{margin:0}figcaption{padding:6px 16px;color:var(--mute);font-size:14px}
+#old{display:block;width:100%;max-width:800px;margin:auto}
+body[data-v=new] #oldBox,body[data-v=old] #newBox{display:none}body[data-v=new] figcaption{display:none}
+@media(min-width:1000px){body[data-v=both] main{width:min(1920px,100%)}body[data-v=both] #views{grid-template-columns:3fr 2fr;align-items:center}}
+#scoreboard{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;background:#0a0e20;font-weight:900;font-size:clamp(12px,1.9cqw,24px);line-height:1;white-space:nowrap}
+#scoreboard>*{display:flex;align-items:center;padding:.5em .7em}
+#scoreboard b{font:700 1.5em/1 Oswald,sans-serif;font-variant-numeric:tabular-nums;min-width:1.9em;justify-content:center;color:#fff}
+.t0{background:#a8500e}.t1{background:#0b6b4c}#s0{background:#7c3608}#s1{background:#084c36}
+#clock{font:700 1.35em/1 Oswald,sans-serif;min-width:2.1em;justify-content:center;color:var(--gold)}#clock.hot{color:#ff6a50}
+[data-off="0"] .t0,[data-off="1"] .t1{box-shadow:inset 0 -4px 0 var(--ink)}
+#who{position:absolute;left:1.6cqw;bottom:1.6cqw;font-weight:700;font-size:clamp(12px,1.6cqw,20px);background:#0a0e20d9;padding:.25em .7em}
+.say{position:absolute;left:0;right:0;top:27%;text-align:center;font-weight:900;font-size:clamp(20px,5cqw,64px);line-height:1.1;opacity:0;pointer-events:none;color:#fff;-webkit-text-stroke:.16em #0a0e20;paint-order:stroke fill}
+.say.on{animation:pop 1.15s both}.say.orange{color:#ffb03c}.say.green{color:#8cf0c0}.say.gold{color:#ffe08a}
+@keyframes pop{0%{opacity:0;transform:scale(.7)}12%{opacity:1;transform:scale(1.08)}20%,75%{opacity:1;transform:none}100%{opacity:0}}
+.sheet{position:absolute;inset:auto 0 0 0;padding:3cqw 4cqw;background:linear-gradient(#0a0e2000,#0a0e20f2 45%);display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px}
+.sheet h1,.sheet h2{margin:0;font-weight:900;font-size:clamp(22px,4.4cqw,52px);line-height:1.1}.sheet p{margin:.3em 0 0;font-size:clamp(13px,1.7cqw,18px)}.sheet div{flex:1 1 260px}
+button{font:700 16px/1 "Noto Sans KR",sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:#24305c;color:var(--ink);cursor:pointer}
+button:hover{background:#33427a}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button.main{background:var(--gold);color:#1c1408}button.main:hover{background:#f4cf7c}
+#bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;align-items:center}#bar .seg{display:flex;margin-right:auto}#bar .seg button{border-radius:0}#bar .seg button[aria-pressed=true]{background:var(--ink);color:#0a0e20}
+#keys{padding:0 16px 16px;color:var(--mute);font-size:15px;margin:0}#keys b{color:var(--ink)}
+#touch{display:none;justify-content:space-between;align-items:center;padding:8px 20px;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(pointer:coarse){.playing #touch{display:flex}.kb{display:none}}@media(pointer:fine){.tc{display:none}}
+#pad{width:132px;height:132px;border-radius:50%;background:#18224a;display:grid;place-items:center;touch-action:none}#nub{width:56px;height:56px;border-radius:50%;background:var(--gold)}
+#touch button{width:84px;height:84px;border-radius:50%;touch-action:none;margin-left:10px;padding:0}#tShoot{background:var(--or);color:#1c1408}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);text-align:center;padding:16px}
+@media(prefers-reduced-motion:reduce){.say.on{animation:none;opacity:1}}
+</style>
+</head>
+<body data-v="new">
+<main>
+<div id="views">
+<figure id="newBox"><div id="stage">
+<canvas id="view" tabindex="0" aria-label="도트로 그린 농구 경기 화면"></canvas>
+<div id="load">경기장에 불을 켜는 중입니다</div>
+<div id="scoreboard" data-off="0"><span class="t0">그리핀즈</span><b id="s0">0</b><span id="clock">14</span><b id="s1">0</b><span class="t1">딥쓰리스</span></div>
+<div id="who">자동 경기</div><div id="say" class="say" role="status"></div>
+<div id="start" class="sheet"><div><h1>먼저 11점을 넣으면 승리</h1><p>주황 팀 그리핀즈를 직접 움직입니다.</p></div><button class="main" id="go">직접 해 보기</button><button id="watch">자동 경기 보기</button></div>
+<div id="end" class="sheet" hidden><div><h2><span id="endT"></span> <span id="endS"></span></h2><p id="endM"></p></div><button class="main" id="again">한 판 더</button></div>
+</div><figcaption>새 화면: 픽셀코어로 그린 도트 경기장</figcaption></figure>
+<figure id="oldBox"><canvas id="old" width="800" height="440" aria-label="지금 게임의 경기 화면"></canvas><figcaption>지금 화면: 같은 경기를 현재 게임 방식으로 그린 모습</figcaption></figure>
+</div>
+<div id="touch"><div id="pad"><div id="nub"></div></div><div><button id="tPass">패스</button><button id="tShoot">슛</button></div></div>
+<div id="bar"><div class="seg" role="group" aria-label="화면 비교"><button data-view="new" aria-pressed="true">새 화면</button><button data-view="old" aria-pressed="false">지금 화면</button><button data-view="both" aria-pressed="false">나란히</button></div><button id="mode">직접 해 보기</button><button id="snd">소리 켜짐</button></div>
+<p id="keys"><span class="kb"><b>방향키</b> 이동, <b>스페이스</b> 누르고 있다가 초록 칸에서 떼면 슛, 수비 때는 점프, <b>X</b> 패스, 수비 때는 선수 바꾸기. 골대 가까이에서 슛하면 덩크합니다.</span><span class="tc">왼쪽 원으로 이동합니다. 슛은 누르고 있다가 초록 칸에서 떼세요. 수비 때 슛은 점프, 패스는 선수 바꾸기입니다.</span></p>
+</main>
+<img id="emblem" src="emblem.jpg" alt="" hidden>
+<script>addEventListener('error',e=>{const l=document.getElementById('load');l.hidden=false;l.textContent='화면을 켜지 못했습니다. 최신 크롬, 엣지, 사파리에서 열어 주세요. '+(e.message||'')});addEventListener('unhandledrejection',e=>{const l=document.getElementById('load');l.hidden=false;l.textContent='화면을 켜지 못했습니다. '+(e.reason&&e.reason.message||e.reason)});</script>
+<script type="module" src="ui.js"></script>
+</body>
+</html>
