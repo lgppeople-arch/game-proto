@@ -3,6 +3,9 @@ import './main.js';
 import { HOOP } from './game.js';
 import { MATCH, send } from './config.js';
 import { shades } from './league.js';
+import { RIM } from './court.js';
+import { createEffects } from './effects.js';
+import { createSamples } from './sounds.js';
 const A = globalThis.ABL, LEAGUE = Boolean(MATCH), $ = (id) => document.getElementById(id), stage = $('stage');
 
 // ---- 화면 크기: 도트가 고르게 보이도록 정수 배율을 먼저 고른다 ------------------------------------------------
@@ -39,13 +42,21 @@ $('again').onclick = () => { if (LEAGUE) { send('abl-close'); return; } $('end')
 
 // ---- 소리: 짧고 부드러운 소리만 쓴다 ----------------------------------------------------------------------------
 const sound = (() => {
-  let ac = null, out = null, on = true, noise = null;
-  const wake = () => { if (ac || !(globalThis.AudioContext)) { ac?.resume?.(); return; } ac = new AudioContext(); out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; };
+  let ac = null, out = null, on = true, noise = null, sample = () => false;
+  const hit = (name, v) => on && ac && sample(name, v);
+  const wake = () => { if (ac || !(globalThis.AudioContext)) { ac?.resume?.(); return; } ac = new AudioContext(); out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination); sample = createSamples(ac, out); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; };
   const tone = (f0, f1, t, v, type = 'sine') => { if (!ac || !on) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(f1, n + t); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(out); o.start(n); o.stop(n + t); };
   const hush = (f, t, v, rise = .02) => { if (!ac || !on) return; const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), n = ac.currentTime; s.buffer = noise; s.loop = true; b.type = 'lowpass'; b.frequency.value = f; g.gain.setValueAtTime(.001, n); g.gain.linearRampToValueAtTime(v, n + rise); g.gain.exponentialRampToValueAtTime(.001, n + t); s.connect(b).connect(g).connect(out); s.start(n, Math.random()); s.stop(n + t); };
-  return { wake, bounce: (v = .3) => tone(150, 62, .11, v), swish: () => hush(1500, .28, .16), rim: () => { tone(330, 300, .2, .1, 'triangle'); tone(150, 80, .12, .2); }, cheer: (v) => hush(620, 1.9, v, .25), dunk: () => { tone(110, 40, .3, .7); }, block: () => tone(190, 70, .14, .5), end: () => { tone(392, 392, .5, .16, 'triangle'); setTimeout(() => tone(523, 523, .8, .16, 'triangle'), 260); }, toggle: () => (on = !on) };
+  return { wake, bounce: (v = .3) => { if (!hit('bounce', v * 2)) tone(150, 62, .11, v); }, swish: () => hush(1500, .28, .16), rim: () => { if (!hit('rim', .4)) tone(150, 80, .12, .2); }, caught: () => { hit('caught', .22); }, land: () => { hit('land', .8); }, cheer: (v) => hush(620, 1.9, v, .25), dunk: () => { if (!hit('thud', .9)) tone(110, 40, .3, .7); hit('slam', .35); }, block: () => { if (!hit('block', .8)) tone(190, 70, .14, .5); }, end: () => { tone(392, 392, .5, .16, 'triangle'); setTimeout(() => tone(523, 523, .8, .16, 'triangle'), 260); }, toggle: () => (on = !on) };
 })();
 $('snd').onclick = () => { sound.wake(); const v = sound.toggle(); $('snd').textContent = v ? '소리 켜짐' : '소리 꺼짐'; $('snd').blur(); };
+
+// ---- 순간 효과 -----------------------------------------------------------------------------------------------------
+const fx = createEffects($('fx'), canvas, RIM), spot = {};
+const at = (p, h) => A.project(p.x, p.d, h, spot);
+function setCalm(on) { fx.calm = on; $('calm').textContent = on ? '화면 효과 약하게' : '화면 효과 보통'; $('calm').setAttribute('aria-pressed', on); }
+$('calm').onclick = () => { setCalm(!fx.calm); $('calm').blur(); };
+setCalm(matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 // ---- 점수판과 알림 ------------------------------------------------------------------------------------------------
 const TEAM = LEAGUE ? MATCH.teams.map((t) => t.name) : ['그리핀즈', '딥쓰리스']; let sayT = 0;
@@ -67,18 +78,22 @@ function report(over) {
   const g = A.game;
   send('abl-progress', { over, left: g.left, sudden: g.sudden, score: [...g.score], players: g.P.map((p) => ({ id: p.def.id, stm: Math.round(p.stm), box: { ...p.box } })) });
 }
-let sentAt = 0;
+let sentAt = 0, drawnAt = performance.now();
 function frame() {
   const g = A.game, v = A.view; requestAnimationFrame(frame); if (!g) return;
+  const now = performance.now(); fx.update(Math.min(.05, (now - drawnAt) / 1000)); drawnAt = now;
   for (const [e, a] of A.ui.events.splice(0)) {
     const mine = a.p && a.p.team === 0, col = mine ? 'orange' : 'green';
-    if (e === 'score') { if (a.dunk) { say(`${a.p.def.name} 덩크!`, col); sound.dunk(); } else { say(a.val === 3 ? `${a.p.def.name} 3점!` : `${a.p.def.name} 득점`, col); sound.swish(); } sound.cheer(a.dunk || a.val === 3 ? .22 : .13); }
-    if (e === 'block') { say(`${a.p.def.name} 블록!`, col); sound.block(); } if (e === 'steal') say(`${a.p.def.name} 가로채기!`, col);
+    if (e === 'score') { if (a.dunk) { fx.dunk(); say(`${a.p.def.name} 덩크!`, col); sound.dunk(); } else { if (a.val === 3) fx.three(); say(a.val === 3 ? `${a.p.def.name} 3점!` : `${a.p.def.name} 득점`, col); sound.swish(); } sound.cheer(a.dunk || a.val === 3 ? .22 : .13); }
+    if (e === 'block') { at(a.p, a.p.h + 2.1); fx.block(spot.x, spot.y, true); say(`${a.p.def.name} 블록!`, col); sound.block(); } if (e === 'steal') say(`${a.p.def.name} 가로채기!`, col);
+    if (e === 'land') { at(a.p, 0); fx.land(spot.x, spot.y); sound.land(); }
+    if (e === 'caught') sound.caught();
     if (e === 'rim') sound.rim(); if (e === 'bounce') sound.bounce(Math.min(.35, a.v * .06)); if (e === 'violation') say('14초 초과! 공격권이 넘어갑니다', 'gold');
+    if (e === 'quality' && a.q > .8 && v) fx.perfect(v.handX, v.handY);
     if (e === 'quality' && a.q >= 0) say(a.q > .8 ? '딱 좋은 타이밍!' : a.k < .72 ? '조금 빨랐어요' : '조금 늦었어요', a.q > .8 ? 'gold' : '');
     if (e === 'sudden') say('동점! 다음 골이 승리', 'gold');
-    if (e === 'over') { if (LEAGUE) { report(true); document.body.classList.add('waiting'); } sound.end(); setTimeout(() => { $('endT').textContent = `${TEAM[a.team]} 승리`; $('endS').textContent = `${g.score[0]} : ${g.score[1]}`; const m = [...g.P].sort((x, y) => y.box.pts - x.box.pts)[0]; $('endM').textContent = `${LEAGUE ? '승부처 ' : ''}최다 득점 ${m.def.name} (${m.def.raceName}) ${m.box.pts}점`; $('end').hidden = false; }, 1500); }
-    if (e === 'restart') $('end').hidden = true;
+    if (e === 'over') { if (LEAGUE) { report(true); document.body.classList.add('waiting'); } if (a.team === 0 || (A.ui.auto && !LEAGUE)) fx.win(); sound.end(); setTimeout(() => { $('endT').textContent = `${TEAM[a.team]} 승리`; $('endS').textContent = `${g.score[0]} : ${g.score[1]}`; const m = [...g.P].sort((x, y) => y.box.pts - x.box.pts)[0]; $('endM').textContent = `${LEAGUE ? '승부처 ' : ''}최다 득점 ${m.def.name} (${m.def.raceName}) ${m.box.pts}점`; $('end').hidden = false; }, 1500); }
+    if (e === 'restart') { fx.clear(); $('end').hidden = true; }
   }
   if (LEAGUE && !A.ui.hold && !g.over && g.time - sentAt > 1) { sentAt = g.time; report(false); }
   if (LEAGUE) { $('left').textContent = g.sudden ? '연장' : mmss(g.left); $('left').classList.toggle('hot', g.left <= 10); }

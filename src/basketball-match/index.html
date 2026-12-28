@@ -13,6 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Noto San
 main{width:min(1920px,100%,calc((100vh - 128px)*16/9));min-width:min(100%,640px);margin:auto}
 #views{display:grid;gap:12px}
 #stage{position:relative;aspect-ratio:16/9;background:#05070f;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;container-type:inline-size}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 #view{display:block;width:100%;height:100%;outline:none;image-rendering:pixelated}
 figure{margin:0}figcaption{padding:6px 16px;color:var(--mute);font-size:14px}
 #old{display:block;width:100%;max-width:800px;margin:auto}
@@ -48,7 +49,7 @@ button:hover{background:#33427a}button:focus-visible{outline:3px solid var(--gol
 <main>
 <div id="views">
 <figure id="newBox"><div id="stage">
-<canvas id="view" tabindex="0" aria-label="도트로 그린 농구 경기 화면"></canvas>
+<canvas id="view" tabindex="0" aria-label="도트로 그린 농구 경기 화면"></canvas><canvas id="fx" width="960" height="540" aria-hidden="true"></canvas>
 <div id="load">경기장에 불을 켜는 중입니다</div>
 <div id="scoreboard" data-off="0"><span class="t0">그리핀즈</span><b id="s0">0</b><b id="left" hidden></b><span id="clock">14</span><b id="s1">0</b><span class="t1">딥쓰리스</span></div>
 <div id="who">자동 경기</div><div id="say" class="say" role="status"></div>
@@ -58,7 +59,7 @@ button:hover{background:#33427a}button:focus-visible{outline:3px solid var(--gol
 <figure id="oldBox"><canvas id="old" width="800" height="440" aria-label="지금 게임의 경기 화면"></canvas><figcaption>지금 화면: 같은 경기를 현재 게임 방식으로 그린 모습</figcaption></figure>
 </div>
 <div id="touch"><div id="pad"><div id="nub"></div></div><div><button id="tPass">패스</button><button id="tShoot">슛</button></div></div>
-<div id="bar"><div class="seg" role="group" aria-label="화면 비교"><button data-view="new" aria-pressed="true">새 화면</button><button data-view="old" aria-pressed="false">지금 화면</button><button data-view="both" aria-pressed="false">나란히</button></div><button id="mode">직접 해 보기</button><button id="snd">소리 켜짐</button></div>
+<div id="bar"><div class="seg" role="group" aria-label="화면 비교"><button data-view="new" aria-pressed="true">새 화면</button><button data-view="old" aria-pressed="false">지금 화면</button><button data-view="both" aria-pressed="false">나란히</button></div><button id="mode">직접 해 보기</button><button id="calm"></button><button id="snd">소리 켜짐</button></div>
 <p id="keys"><span class="kb"><b>방향키</b> 이동, <b>스페이스</b> 누르고 있다가 초록 칸에서 떼면 슛, 수비 때는 점프, <b>X</b> 패스, 수비 때는 선수 바꾸기. 골대 가까이에서 슛하면 덩크합니다.</span><span class="tc">왼쪽 원으로 이동합니다. 슛은 누르고 있다가 초록 칸에서 떼세요. 수비 때 슛은 점프, 패스는 선수 바꾸기입니다.</span></p>
 </main>
 <img id="emblem" src="emblem.jpg" alt="" hidden>

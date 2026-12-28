@@ -166,7 +166,7 @@ export function createGame({ seed = 1, on = () => {}, roster = ROSTER, seconds =
         if (rnd() < p.def.fin + .3) { ball.mode = 'net'; ball.t = 0; Object.assign(ball, { x: HOOP.x, d: HOOP.d, h: 3.0, vh: -4, vx: 0, vd: 0 }); score(p, 2, true); } else { loose(HOOP.x, HOOP.d, 3.3, rand(-4, -2), rand(-2, 2), 4); ball.miss = true; on('rim', {}); }
         p.act = 'hang'; p.at = 0;
       }
-    } else if (p.act === 'hang') { if (p.at > .34) { p.act = 'fall'; p.at = 0; p.vh = 0; } } else if (p.act === 'fall') { if (p.h <= 0) p.act = null; } else if (p.act === 'block') { drive(p, dt, p.vx * .9, p.vd * .9); if (p.at > .2 && p.h <= 0) p.act = null; } else if (p.act === 'pass' && p.at > .26) p.act = null;
+    } else if (p.act === 'hang') { if (p.at > .34) { p.act = 'fall'; p.at = 0; p.vh = 0; } } else if (p.act === 'fall') { if (p.h <= 0) { p.act = null; on('land', { p }); } } else if (p.act === 'block') { drive(p, dt, p.vx * .9, p.vd * .9); if (p.at > .2 && p.h <= 0) p.act = null; } else if (p.act === 'pass' && p.at > .26) p.act = null;
     if (p.act !== 'dunk' && p.act !== 'hang') { if (p.h > 0 || p.vh > 0) { p.vh -= G * dt; p.h += p.vh * dt; if (p.h <= 0) { p.h = 0; p.vh = 0; } } p.x = clamp(p.x + p.vx * dt, .4, 13.7); p.d = clamp(p.d + p.vd * dt, .4, 14.6); p.speed = Math.hypot(p.vx, p.vd); }
   }
 
@@ -175,7 +175,7 @@ export function createGame({ seed = 1, on = () => {}, roster = ROSTER, seconds =
     if (b.mode === 'held') return;                                         // 손 위치는 화면 쪽에서 정한다 (hand)
     if (b.mode === 'pass') {
       const k = Math.min(1, b.t / b.T), q = b.to; b.x = b.from.x + (q.x - b.from.x) * k; b.d = b.from.d + (q.d - b.from.d) * k; b.h = b.from.h + (1.3 - b.from.h) * k + Math.sin(k * Math.PI) * .25;
-      if (k >= 1) { q.from = P[b.last]; q.got = g.time; give(q); q.think = rand(.15, .5); }
+      if (k >= 1) { q.from = P[b.last]; q.got = g.time; give(q); on('caught', { p: q }); q.think = rand(.15, .5); }
     } else if (b.mode === 'shot') {
       const k = Math.min(1, b.t / b.T), A = .9 + b.T * 1.15; b.x = b.from.x + (b.to.x - b.from.x) * k; b.d = b.from.d + (b.to.d - b.from.d) * k; b.h = b.from.h + (b.to.h - b.from.h) * k + 4 * A * k * (1 - k);
       if (k >= 1) {

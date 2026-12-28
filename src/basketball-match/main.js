@@ -46,7 +46,7 @@ function arena(app) {
   S = st;
   function on(e, a) {
     UI.events.push([e, a]);
-    if (e === 'score') { st.joy = 1; st.side = a.p.team; st.swish = 1; st.rim = a.dunk ? 5 : 0; st.shake = a.dunk ? 7 : 2; st.flash = a.dunk ? 1 : .45; st.flare = 1; st.flareTeam = a.p.team; st.stop = a.dunk ? 5 : 0; }
+    if (e === 'score') { st.joy = 1; st.side = a.p.team; st.swish = 1; st.rim = a.dunk ? 5 : 0; st.shake = a.dunk ? 7 : 2; st.flash = a.dunk ? 1 : .45; st.flare = 1; st.flareTeam = a.p.team; st.stop = a.dunk ? 7 : 0; }
     if (e === 'rim') { st.rim = 2.5; st.joy = Math.max(st.joy, .3); st.side = -1; }
     if (e === 'block') { st.joy = Math.max(st.joy, .7); st.side = a.p.team; st.shake = 4; st.stop = 4; }
     if (e === 'over') { st.joy = 1; }

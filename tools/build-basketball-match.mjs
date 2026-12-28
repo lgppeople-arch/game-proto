@@ -26,7 +26,7 @@ const emblem = readFileSync(`${dir}emblem.jpg`).toString('base64');
 const page = readFileSync(`${dir}index.html`, 'utf8');
 if (!page.includes(SCRIPT) || !page.includes(EMBLEM)) throw new Error('index.html에서 바꿀 자리를 찾지 못했습니다.');
 const html = page
-  .replace(SCRIPT, () => `<script type="module">/* PixelCore (MIT, github.com/xikhar/pixelcore) */\n${code}</script>`)
+  .replace(SCRIPT, () => `<script type="module">/* PixelCore (MIT, github.com/xikhar/pixelcore) · pixelfx (MIT, github.com/patch-gg/pixelfx, (c) 2026 Patch, Hugo Duprez, rehan-remade) · Kenney Impact Sounds (CC0) */\n${code}</script>`)
   .replace(EMBLEM, () => `src="data:image/jpeg;base64,${emblem}"`);
 writeFileSync(out, html);
 console.log(`${out} ${(html.length / 1e6).toFixed(2)}MB`);
